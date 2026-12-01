@@ -2,6 +2,13 @@
 
 ## Log
 
+### 2026-12-01 — traqfreq moves onto jimbo-ui before cut-over 2; local dev from jimbo-dj's own backup
+
+- **Decision (Ryan):** move traqfreq onto jimbo-ui now (phase PU, T31b–T31f), before T32, keeping its name and subway theme; anything new goes into jimbo-ui by PR. The yellow stays as the Berlin look's accent plus a jimbo-ui option that fills the top bar with it; the seven line colours become jimbo-ui section colours (a new generic token set, C9) with square `SectionMark`s. For local dev, jimbo-dj's own `GET /api/backup` over Tailscale, sampled on the laptop (`scripts/dev.py`).
+- **Why:** the screens P6 still adds (imports page, logs) are then built once, in jimbo-ui, and traqfreq looks like Ryan's other apps without losing a feature. jimbo-dj's backup is an online backup made by jimbo-dj itself on the mini, so no other host opens its live file (the 2026-11-10 SMB checkpoint breakage).
+- **Alternatives:** after P6 (every new page built twice); keeping Berlin as an app-only theme (jimbo-ui is binding, J4); reading the DB over SMB (unsafe); a snapshot command in traqfreq's container plus an SMB file copy (more steps, same result).
+- **Consequences:** jimbo-ui's rules win where they differ from Berlin's: no outlines (dark-mode MIXES and FETCH marks use a lighter shade instead), status as a tone and a word rather than a shape, yellow can't be an accent on a light page (C6), so Berlin is written dark (yellow accent) and mid (a yellow page). The old kit and jimbo-ui live side by side until T31f; `check.mjs` gains J (foundation as released, pending listed).
+
 ### 2026-12-01 — The play log and MusicBrainz stay jimbo-dj's code; the nightly run is on by default
 
 - **Decision:** jimbo-dj's history imports (`import_lastfm_api`, `import_plex`, `_insert`, `dedupe`, `rematch`, `_finish_import`) and its MusicBrainz enricher are vendored unchanged, with `requests` as a dependency rather than an edited copy. Only `PlexServer.history` (GET only), `statcache.forget`, MusicBrainz's User-Agent and on/off switch are stand-ins. `playlog.py` hands them only `db.connect` (library.sqlite, once `plex` is owned) and logs each import with the listen ids it added. The nightly run (02:00 in TZ) is on by default, because every step refuses until the copy; the watcher stays off until Ryan turns it on after the first sync.

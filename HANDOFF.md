@@ -565,7 +565,20 @@ The last build session of cut-over 1. Spec: [docs/specs/t29-cutovers.md](docs/sp
 - **Checked in the browser** on the fixture (port 4483, scratch copy, owned, one stand-in nightly chain): the card in dark desktop and light at 375 px (no side-scroll), no console errors. After that check each run row starts with its job (Plex sync, Last.fm import, Plex plays, MusicBrainz), since four kinds now share the list.
 - **Nothing live:** no copy, nothing switched off in jimbo-dj, Plex, Last.fm and MusicBrainz never called.
 
-## Next: cut-over 1's deploy (Ryan), then T32
+## T31b done (2026-12-01, `claude/t31b-jimbo-ui-foundation`, from `claude/t31-play-log-musicbrainz` 8ea112c, stacked on PRs #35–#37, none merged yet; laptop clone)
+First session of **PU, traqfreq on jimbo-ui** (Ryan, 2026-12-01: before T32, keep the name and subway theme, everything new into jimbo-ui). Spec: [docs/specs/t31b-jimbo-ui.md](docs/specs/t31b-jimbo-ui.md), listed in `docs/specs/README.md` (T31b–T31f, gate "Same app, jimbo-ui look").
+- **Ryan's choices (asked in this session):** local data = jimbo-dj's own backup, then a sample; the yellow = the Berlin look's accent plus a jimbo-ui option that fills the top bar with it (PR 2, T31c); the line colours = jimbo-ui section colours (new, generic).
+- **Local dev on realistic data** (`scripts/dev.py`, `uv run python scripts/dev.py`): `fetch` = jimbo-dj's `GET http://macmini:4490/api/backup` (SQLite online backup made by jimbo-dj on the mini; a GET, no change to jimbo-dj) over Tailscale into `data/dev/snapshot.sqlite`; `seed` = 2,000 random live tracks (+ N/50 removed) with albums, artists, MusicBrainz rows, every `rating_key` table, and every listen of each sampled song (by match key; `dup_of` names a source, not a listen, so songs come whole) into `data/dev/jimbodj.sqlite`; `--full` keeps everything; `run` serves :4492 (built `web/dist`, or `--vite`) with every `TRAQFREQ_*` from the shell dropped and watcher, nightly, MusicBrainz off, no Plex/Last.fm/Jellyfin/Navidrome settings. First run: snapshot 785 MB, 55,989 track rows; seed 61 MB, 2,040 tracks, 21,087 listens; HISTORY looked right in the browser. I couldn't SSH to the mini (no key), which is why the backup endpoint is the route. `tests/test_dev.py` (3, fixture only).
+- **jimbo-ui#11** (https://github.com/ryanjpeterson/jimbo-ui/pull/11, open, branch `amend/section-colours`, worked in a separate worktree `~/Development/jimbo-ui-sections` so the shared jimbo-ui checkout, on another session's branch, wasn't touched): rule C9 and section colours (`BRAND.sections`, `--section-n`, `-foreground` ≥ 4.5:1, `-mark` ≥ 3:1 in every tone), `SectionMark`, the Berlin look (dark: yellow accent on `#111111`; mid: ink on a yellow page; C6 rules out yellow on white), Fira Sans in `FONTS`, `tokens.mjs --sections`; traqfreq registered in `registry/apps.json` and its words in the stay-generic scan. Contrast check, typecheck, versions, plugin validate pass; `test:screens` not run (the Style guide gains a block).
+- **traqfreq's foundation, beside the old kit** (not imported by the running app yet: `globals.css` brings Tailwind's preflight, so T31c imports it with the shell): `jimbo-ui.json` (0.18.1, `auth: none`, pending: `SectionMark`, the section mapping), the 0.18.1 foundation files, Tailwind 4 plugin, `@/` alias, jimbo-ui's packages pinned, `brand.config.ts` (Berlin dark, the six line colours), `tokens.css` from PR 1's `tokens.mjs`. The old Berlin tokens build to `web/src/styles/berlin.css` now.
+- **`check.mjs` J:** foundation byte-identical to the release (`scripts/jimbo-foundation.json`), nothing else in `components/ui`, pending files marked with their PR and listed, no UI package but jimbo-ui's; jimbo-ui's files skipped by C1, K1, W1. 2 self-tests.
+- Tests: pytest 327, Vitest 240, brand checks (C1 C2 C4 C7 T2 T3 W1 W2 K1 J), 15 self-tests, build. uv 0.13.10 from a throwaway venv again.
+
+## Next: T31c (the shell on jimbo-ui), then cut-over 1's deploy and T32
+- **T31c:** import `globals.css` and the pending `sections.css`; `BrowserRouter`; the reference kit, `AppShell` (with the accent top bar: open jimbo-ui PR 2 first, pending meanwhile), `HeaderTitle` "traqfreq", the dock (LIBRARY, two modules, Map, SETUP); the map home as the domain `LineMap`; `/jimbo-ui` from `JimboConfigPage` (`auth: none`), whose Style guide replaces `/kit`; page heads with `SectionMark`. Check every old-kit page still looks as before under preflight (light, dark, 375 px) on the dev data (`scripts/dev.py run --vite`). If jimbo-ui#11 is released first, update to it and drop the two pending files.
+- Ryan's cut-over 1 deploy is unchanged (below) and doesn't wait for PU; T32 starts after PU's gate.
+
+## Cut-over 1's deploy (Ryan)
 **Ryan's deploy steps, in this order** (merge #35, #36 and T31's PR first, then `deploy traqfreq`):
 1. **traqfreq's `.env` on the mini** (next to `docker-compose.yml` in `/Volumes/jimbos-sloppydrive/traqfreq`):
    - `TRAQFREQ_PLEX_URL=http://host.docker.internal:32400` (or however jimbo-dj reaches Plex), `TRAQFREQ_PLEX_TOKEN=` jimbo-dj's `PLEX_TOKEN`.
@@ -581,7 +594,7 @@ The last build session of cut-over 1. Spec: [docs/specs/t29-cutovers.md](docs/sp
 6. **The gate week:** watch the switch-off check on SETUP; after 7 nights run `python scripts/c1_gate.py --url http://macmini:4492` and record it here.
 - **Rollback** if needed: `traqfreq-cutover rollback plex --reason "…"`, then jimbo-dj's Sync job back on, the two env lines removed, restart (spec, cut-over 1).
 - Then T32 (cut-over 2: uploads and undo per import).
-- Later, Ryan's call (2026-12-01): move traqfreq onto jimbo-ui, keeping its name and subway theme, as phases of their own after this.
+- Ryan's call (2026-12-01): PU (traqfreq on jimbo-ui, T31b–T31f) comes before T32; T31b is done (above).
 Still open from T28's deploy check: the Ask box's sound lines are too broad (a choice for Ryan); SETUP's P3/P4 cards show Not passed on today's data. Navidrome's old scan error (T18) not seen since.
 
 ## Open questions

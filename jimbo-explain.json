@@ -9,9 +9,9 @@
     "audience": "self",
     "url": "http://macmini:4492",
     "repo": "ryanjpeterson/traqfreq",
-    "stack": ["Python", "FastAPI", "React", "TypeScript", "SQLite"],
+    "stack": ["Python", "FastAPI", "React", "TypeScript", "SQLite", "Tailwind CSS", "shadcn/ui (via jimbo-ui)"],
     "integrations": [
-      { "name": "jimbo-dj", "kind": "jimbo", "direction": "read", "required": true, "what": "its database: library, listening history, stored stats" },
+      { "name": "jimbo-dj", "kind": "jimbo", "direction": "read", "required": true, "what": "its database: library, listening history, stored stats; for local dev, its online backup (GET /api/backup) over Tailscale (T31b)" },
       { "name": "Plex", "kind": "self-hosted", "direction": "read", "required": true, "what": "the library and Plex plays through jimbo-dj's sync; from T30–T31 traqfreq's own sync, watcher and play history import (GET only), live from cut-over 1" },
       { "name": "Jellyfin", "kind": "self-hosted", "direction": "read", "required": false, "what": "one song across servers (P3)" },
       { "name": "Navidrome", "kind": "self-hosted", "direction": "read", "required": false, "what": "one song across servers (P3)" },
@@ -21,8 +21,8 @@
       { "name": "MusicBrainz", "kind": "service", "direction": "read", "required": false, "what": "T31: genres, origins, release dates and labels by the IDs Plex gave (jimbo-dj's enricher, vendored), one request a second; free, keyless" },
       { "name": "Tailscale", "kind": "self-hosted", "direction": "read", "required": true, "what": "the only way in" }
     ],
-    "standards": ["jimbo-deploy", "jimbo-explain"],
-    "now": ["P6 cut-overs (T29–T31 done, 2026-12-01): cut-over 1 built on the fixture: traqfreq's own library.sqlite with the one-time copy and its check, the Plex sync and watcher, the play log (Last.fm, Plex history) and MusicBrainz (jimbo-dj's, vendored, writing only once plex is owned), the nightly run, the switch-off check on SETUP and the gate script", "P5 PLAYLISTS passed its gate on live data (2026-11-26); traqfreq shows everything jimbo-dj shows, read-only", "Next: cut-over 1's deploy (Ryan: jimbo-dj's sync off, traqfreq-cutover copy plex, the first sync, the watcher on, a gate week), then T32; later, traqfreq onto jimbo-ui keeping its name and subway theme"]
+    "standards": ["jimbo-deploy", "jimbo-explain", "jimbo-ui"],
+    "now": ["PU, traqfreq onto jimbo-ui before cut-over 2 (T31b done, 2026-12-01): the spec, local dev on realistic data (scripts/dev.py), jimbo-ui's foundation beside the old kit, the Berlin look and section colours as jimbo-ui PR #11; next T31c, the shell", "P6 cut-overs: cut-over 1 built on the fixture (T29–T31); its deploy is Ryan's (jimbo-dj's sync off, traqfreq-cutover copy plex, the first sync, the watcher, a gate week)", "P5 PLAYLISTS passed its gate on live data (2026-11-26); traqfreq shows everything jimbo-dj shows, read-only"]
   },
   "files": {}
 }

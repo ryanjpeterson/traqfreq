@@ -13,12 +13,14 @@ Docker compose on the Mac mini (service `web`, port 4492), deployed with jimbo-d
 - Python 3.12 (CI and image; the laptop runs tests on 3.14): FastAPI for the API.
 - TypeScript 5.9, React 19, Vite 8: the web app (`web/`).
 - Node 22: the build, the token generator and brand checks.
+- From T31b (PU): jimbo-ui 0.18.1 — Tailwind CSS 4 (`@tailwindcss/vite`), shadcn/ui primitives on Radix (`radix-ui`), `class-variance-authority`, `clsx`, `tailwind-merge`, `lucide-react`, `cmdk`, `vaul`, `sonner`, `tw-animate-css`, `react-router-dom`; pinned in `web/package.json`, foundation files in `web/src/components/ui`, `web/src/lib`, `web/src/styles/globals.css`. Not imported by the running app until T31c.
 
 ## Data and storage
 
 - jimbo-dj's SQLite (`jimbodj.sqlite`, about 600 MB, mostly embeddings): read-only.
 - `data/traqfreq.sqlite`: traqfreq's own `stats` table of built summaries (rebuildable at any time), server `snapshots` and the `refreshes` log.
-- `tokens/berlin.json`: the design tokens, generated into `web/src/styles/tokens.css`.
+- `tokens/berlin.json`: the old kit's design tokens, generated into `web/src/styles/berlin.css` (until T31f). jimbo-ui's theme: `web/src/lib/brand.config.ts` and `web/src/styles/tokens.css` (from jimbo-ui's `scripts/tokens.mjs`).
+- `data/dev/`: local dev data (`scripts/dev.py`): jimbo-dj's backup and a sample of it, git-ignored, never in tests.
 
 ## Dependencies
 
