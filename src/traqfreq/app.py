@@ -10,7 +10,7 @@ from datetime import datetime
 from urllib.parse import urlencode
 from zoneinfo import ZoneInfo
 
-from . import __version__, ask, counted, entities, history, identity, junction, legacy, library, library_gate, matching, nightly, own, periods, playlog, plexsync, playlists, playlists_compare, proposals, reach, reading, servers, servers_gate, store, tagpages, tags, tags_gate
+from . import __version__, ask, c1_gate, counted, entities, history, identity, junction, legacy, library, library_gate, matching, nightly, own, periods, playlog, plexsync, playlists, playlists_compare, proposals, reach, reading, servers, servers_gate, store, tagpages, tags, tags_gate
 from .settings import CORE, MODULES, Settings
 
 
@@ -65,6 +65,16 @@ def create_app(settings: Settings | None = None, server_transport=None, ask_tran
                          "env": ["TRAQFREQ_LASTFM_USER", "TRAQFREQ_LASTFM_API_KEY"]}
         out["musicbrainz"] = playlog.mb_status(settings)
         return out
+
+    @app.get("/api/cutovers/gate")
+    def cutovers_gate() -> dict:
+        """T31: the gate of cut-over 1 (c1_gate): switch-off, tracks against Plex, Plex plays, Last.fm's count, the P1
+        and P2 numbers moving only by what's new, and a sync and an import every night. Read-only; Plex and Last.fm
+        with GET only. 409 before the copy. ``scripts/c1_gate.py --url`` prints it."""
+        try:
+            return c1_gate.check(settings, app.state.server_transport)
+        except LookupError as e:
+            raise HTTPException(409, str(e))
 
     @app.get("/api/legacy/activity")
     def legacy_activity() -> dict:
