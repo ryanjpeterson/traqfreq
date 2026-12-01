@@ -1,4 +1,5 @@
-/** T30: GET /api/cutovers — P6's cut-overs, the switch-off check, the run log, the watcher and the Plex settings. */
+/** T30: GET /api/cutovers — P6's cut-overs, the switch-off check, the run log, the watcher and the Plex settings.
+ *  T31: the nightly run, Last.fm and MusicBrainz. */
 export const CUTOVERS_API = '/api/cutovers';
 
 export type CutoverState = 'not_copied' | 'owned' | 'rolled_back';
@@ -21,7 +22,14 @@ export type Run = {
 };
 export type Watcher = { enabled: boolean; interval: number; checked_at: number | null; changed_at: number | null; scanning: boolean; error: string | null };
 export type PlexSettings = { url: string | null; token_set: boolean; section: string | null; path_map: string | null; env: string[] };
-export type Cutovers = { file: string; cutovers: Cutover[]; runs: Run[]; watcher: Watcher; plex: PlexSettings };
+/** T31: the nightly run, Last.fm (never the key) and MusicBrainz. */
+export type Nightly = { at: string | null; tz: string; enabled: boolean; next: number | null; last: number | null; env: string };
+export type Lastfm = { user: string | null; key_set: boolean; env: string[] };
+export type MusicBrainz = { enabled: boolean; env: string; status: { remaining: number; last_fetched_at: number | null } | null };
+export type Cutovers = {
+  file: string; cutovers: Cutover[]; runs: Run[]; watcher: Watcher; plex: PlexSettings;
+  nightly: Nightly; lastfm: Lastfm; musicbrainz: MusicBrainz;
+};
 
 /** Unix seconds → "2026-11-05 02:00 UTC". */
 export function unixUtc(at: number | string | null | undefined, utc: string): string {

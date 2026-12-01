@@ -69,6 +69,10 @@ def _check_owned(settings: Settings, job: str, t0: float, reason: str) -> None:
                 f"the play log. Run traqfreq-cutover copy {CUTOVER} at deploy, after jimbo-dj's sync is off.")
 
 
+def _ids(a: int, b: int) -> str:
+    return f"id {a}" if a == b else f"ids {a}–{b}"
+
+
 def _max_id(con) -> int:
     return con.execute("SELECT COALESCE(MAX(id), 0) FROM listens").fetchone()[0]
 
@@ -88,7 +92,7 @@ def _import(settings: Settings, job: str, source: str, reason: str, work) -> dic
             except Exception as e:  # noqa: BLE001 - logged; history is extra, a sync never fails over it
                 why = _clean(f"{type(e).__name__}: {e}", settings)
                 after = _max_id(con)
-                undo = (f"Listens ids {before + 1}–{after} were added before the error: delete them, then dedupe and "
+                undo = (f"Listens {_ids(before + 1, after)} were added before the error: delete them, then dedupe and "
                         f"rematch (cut-over 2 builds the button)." if after > before else NOTHING)
                 own.log_run(settings.data_dir, job, t0, False, {"first_id": before + 1, "last_id": after},
                             f"Failed: {why}", reason, undo)
@@ -100,9 +104,9 @@ def _import(settings: Settings, job: str, source: str, reason: str, work) -> dic
         counts = {**r, "import_id": import_id, "first_id": before + 1 if after > before else None,
                   "last_id": after if after > before else None}
         note = (f"{r.get('added', 0):,} new listens of {r.get('rows', 0):,} read"
-                + (f", {r['duplicates']:,} counted once with another source" if r.get("duplicates") else "")
+                + (f" ({r['duplicates']:,} listens in all are another play's duplicate)" if r.get("duplicates") else "")
                 + f"; {r.get('matched', 0):,} of {r.get('songs', 0):,} songs are in the library")
-        undo = (f"Import {import_id} (history_imports) added listens ids {before + 1}–{after}: delete them and that "
+        undo = (f"Import {import_id} (history_imports) added listens {_ids(before + 1, after)}: delete them and that "
                 f"history_imports row, then dedupe and rematch (cut-over 2 builds the button)."
                 if after > before else f"Import {import_id} added no listens: nothing to undo.")
         run_id = own.log_run(settings.data_dir, job, t0, True, counts, note, reason, undo)

@@ -6,7 +6,8 @@ import { rowText, unixUtc } from '../app/cutovers';
 import ANSWERS from './cutovers.answers.json';
 
 // T30: GET /api/cutovers on the fixture (invented rows), from scripts/cutovers_answers.py: before the copy; after the
-// copy and one sync from the Plex stand-in ("clean"); and after a write on jimbo-dj's side ("moved").
+// copy and one sync from the Plex stand-in ("clean"); and after a write on jimbo-dj's side ("moved"). T31: the sync is
+// the nightly chain (sync, Last.fm and Plex history, MusicBrainz), with stand-ins for Last.fm and MusicBrainz.
 const A = ANSWERS as Record<string, any>;  // eslint-disable-line @typescript-eslint/no-explicit-any
 
 function api(cutovers: unknown) {
@@ -48,12 +49,20 @@ describe('the cut-overs card on SETUP', () => {
     expect(c.getByText('Not copied')).toBeTruthy();
     expect(c.getByText(/jimbo-dj still writes these tables/)).toBeTruthy();
     expect(c.queryByText('Switch-off check')).toBeNull();
-    expect(c.getByText('No sync has run in traqfreq yet.')).toBeTruthy();
+    expect(c.getByText('Nothing has run in traqfreq yet.')).toBeTruthy();
     expect(c.getByText('Off unless TRAQFREQ_WATCH=on.')).toBeTruthy();
     expect(c.getByText('http://plex.test:32400')).toBeTruthy();
     const sync = within(c.getByRole('list', { name: 'Plex sync' }));
     expect(sync.getByText('Set')).toBeTruthy();
     expect(document.body.textContent).not.toContain('invented-plex-token');
+    // T31: the nightly run, Last.fm (the key only as Set) and MusicBrainz waiting for the cut-over
+    expect(c.getByText(/^Every day at 02:00 \(America\/Denver\): sync, then the play log and MusicBrainz · next 2026-11-09 09:00 UTC$/)).toBeTruthy();
+    const log = within(c.getByRole('list', { name: 'Play log' }));
+    expect(log.getByText('invented-user')).toBeTruthy();
+    expect(log.getByText('Set')).toBeTruthy();
+    expect(log.getByText('Looks up once traqfreq owns the cut-over.')).toBeTruthy();
+    expect(c.getByText(/Set with TRAQFREQ_LASTFM_USER, TRAQFREQ_LASTFM_API_KEY, TRAQFREQ_MUSICBRAINZ$/)).toBeTruthy();
+    expect(document.body.textContent).not.toContain('invented-lastfm-key');
   });
 
   it('after the copy and a sync: traqfreq writes, nothing missed, the run with its reason and undo', async () => {
@@ -63,9 +72,13 @@ describe('the cut-overs card on SETUP', () => {
     expect(await c.findByText('traqfreq writes')).toBeTruthy();
     expect(c.getByText('Nothing missed')).toBeTruthy();
     const runs = within(c.getByRole('list', { name: 'Runs' }));
-    expect(runs.getByText('Done')).toBeTruthy();
+    expect(runs.getAllByText('Done')).toHaveLength(4);  // newest first: MusicBrainz, Plex plays, Last.fm, the sync
     expect(runs.getByText(/^5 tracks read from Plex, 1 no longer there/)).toBeTruthy();
-    expect(runs.getByText(/Why: Nightly sync · Undo: Nothing to undo/)).toBeTruthy();
+    expect(runs.getAllByText(/^Why: Nightly \(02:00\) · Undo: Nothing to undo: a sync only mirrors Plex/)).toHaveLength(1);
+    expect(runs.getByText(/^2 new listens of 4 read/)).toBeTruthy();
+    expect(runs.getByText(/Undo: Import 5 \(history_imports\) added listens ids 11–12: delete them/)).toBeTruthy();
+    expect(runs.getByText('1 found, 0 not on MusicBrainz, 0 failed')).toBeTruthy();
+    expect(within(c.getByRole('list', { name: 'Play log' })).getByText('0 left to look up')).toBeTruthy();
   });
 
   it('after jimbo-dj wrote: names the new rows and the moved marks', async () => {

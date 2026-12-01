@@ -58,6 +58,28 @@
         "TRAQFREQ_PLEX_MUSIC_SECTION",
         "TRAQFREQ_PLEX_PATH_MAP"
       ]
+    },
+    "nightly": {
+      "at": "02:00",
+      "tz": "America/Denver",
+      "enabled": true,
+      "started": true,
+      "next": 1794214800.0,
+      "last": null,
+      "env": "TRAQFREQ_NIGHTLY"
+    },
+    "lastfm": {
+      "user": "invented-user",
+      "key_set": true,
+      "env": [
+        "TRAQFREQ_LASTFM_USER",
+        "TRAQFREQ_LASTFM_API_KEY"
+      ]
+    },
+    "musicbrainz": {
+      "enabled": true,
+      "env": "TRAQFREQ_MUSICBRAINZ",
+      "status": null
     }
   },
   "clean": {
@@ -147,8 +169,8 @@
               "traqfreq": "3"
             },
             "plex_history_version": {
-              "jimbodj": null,
-              "traqfreq": null
+              "jimbodj": "2",
+              "traqfreq": "2"
             },
             "server": {
               "jimbodj": "{\"name\": \"Fixture Plex\", \"version\": \"1.41.0\", \"machine_id\": \"fixture0\", \"plex_pass\": true, \"section\": \"Music\", \"section_key\": \"1\"}",
@@ -386,8 +408,8 @@
                 "traqfreq": "3"
               },
               "plex_history_version": {
-                "jimbodj": null,
-                "traqfreq": null
+                "jimbodj": "2",
+                "traqfreq": "2"
               },
               "server": {
                 "jimbodj": "{\"name\": \"Fixture Plex\", \"version\": \"1.41.0\", \"machine_id\": \"fixture0\", \"plex_pass\": true, \"section\": \"Music\", \"section_key\": \"1\"}",
@@ -481,6 +503,68 @@
     ],
     "runs": [
       {
+        "id": 4,
+        "job": "musicbrainz",
+        "started_at": 1794200400.0,
+        "seconds": 0.0,
+        "ok": true,
+        "counts": {
+          "errors": 0,
+          "left": 0,
+          "looked_up": 1,
+          "missing": 0,
+          "ok": 1,
+          "todo": 1
+        },
+        "note": "1 found, 0 not on MusicBrainz, 0 failed",
+        "reason": "Nightly (02:00)",
+        "undo": "Nothing to undo: these are MusicBrainz's answers kept as a cache (mb_artists, mb_releases); each is read again after 120 days."
+      },
+      {
+        "id": 3,
+        "job": "plex_history",
+        "started_at": 1794200400.0,
+        "seconds": 0.0,
+        "ok": true,
+        "counts": {
+          "added": 2,
+          "duplicates": 2,
+          "first_id": 11,
+          "import_id": 5,
+          "last_id": 12,
+          "matched": 5,
+          "rows": 4,
+          "songs": 7,
+          "source": "plex",
+          "versions": 0
+        },
+        "note": "2 new listens of 4 read (2 listens in all are another play's duplicate); 5 of 7 songs are in the library",
+        "reason": "Nightly (02:00)",
+        "undo": "Import 5 (history_imports) added listens ids 11–12: delete them and that history_imports row, then dedupe and rematch (cut-over 2 builds the button)."
+      },
+      {
+        "id": 2,
+        "job": "lastfm_import",
+        "started_at": 1794200400.0,
+        "seconds": 0.0,
+        "ok": true,
+        "counts": {
+          "added": 1,
+          "duplicates": 2,
+          "first_id": 10,
+          "import_id": 4,
+          "last_id": 10,
+          "matched": 4,
+          "rows": 1,
+          "songs": 6,
+          "source": "lastfm",
+          "versions": 0
+        },
+        "note": "1 new listens of 1 read (2 listens in all are another play's duplicate); 4 of 6 songs are in the library",
+        "reason": "Nightly (02:00)",
+        "undo": "Import 4 (history_imports) added listens id 10: delete them and that history_imports row, then dedupe and rematch (cut-over 2 builds the button)."
+      },
+      {
         "id": 1,
         "job": "plex_sync",
         "started_at": 1794200400.0,
@@ -495,7 +579,7 @@
           "tracks": 5
         },
         "note": "5 tracks read from Plex, 1 no longer there, 2 albums, 1 artists, 5 audio formats read",
-        "reason": "Nightly sync",
+        "reason": "Nightly (02:00)",
         "undo": "Nothing to undo: a sync only mirrors Plex, and the next one reads it again."
       }
     ],
@@ -519,6 +603,42 @@
         "TRAQFREQ_PLEX_MUSIC_SECTION",
         "TRAQFREQ_PLEX_PATH_MAP"
       ]
+    },
+    "nightly": {
+      "at": "02:00",
+      "tz": "America/Denver",
+      "enabled": true,
+      "started": true,
+      "next": 1794214800.0,
+      "last": 1794200400.0,
+      "env": "TRAQFREQ_NIGHTLY"
+    },
+    "lastfm": {
+      "user": "invented-user",
+      "key_set": true,
+      "env": [
+        "TRAQFREQ_LASTFM_USER",
+        "TRAQFREQ_LASTFM_API_KEY"
+      ]
+    },
+    "musicbrainz": {
+      "enabled": true,
+      "env": "TRAQFREQ_MUSICBRAINZ",
+      "status": {
+        "enabled": true,
+        "artists": {
+          "with_id": 1,
+          "fetched": 1,
+          "total": 4
+        },
+        "albums": {
+          "with_id": 2,
+          "fetched": 2,
+          "total": 5
+        },
+        "remaining": 0,
+        "last_fetched_at": 1794200400
+      }
     }
   },
   "moved": {
@@ -608,8 +728,8 @@
               "traqfreq": "3"
             },
             "plex_history_version": {
-              "jimbodj": null,
-              "traqfreq": null
+              "jimbodj": "2",
+              "traqfreq": "2"
             },
             "server": {
               "jimbodj": "{\"name\": \"Fixture Plex\", \"version\": \"1.41.0\", \"machine_id\": \"fixture0\", \"plex_pass\": true, \"section\": \"Music\", \"section_key\": \"1\"}",
@@ -855,8 +975,8 @@
                 "traqfreq": "3"
               },
               "plex_history_version": {
-                "jimbodj": null,
-                "traqfreq": null
+                "jimbodj": "2",
+                "traqfreq": "2"
               },
               "server": {
                 "jimbodj": "{\"name\": \"Fixture Plex\", \"version\": \"1.41.0\", \"machine_id\": \"fixture0\", \"plex_pass\": true, \"section\": \"Music\", \"section_key\": \"1\"}",
@@ -950,6 +1070,68 @@
     ],
     "runs": [
       {
+        "id": 4,
+        "job": "musicbrainz",
+        "started_at": 1794200400.0,
+        "seconds": 0.0,
+        "ok": true,
+        "counts": {
+          "errors": 0,
+          "left": 0,
+          "looked_up": 1,
+          "missing": 0,
+          "ok": 1,
+          "todo": 1
+        },
+        "note": "1 found, 0 not on MusicBrainz, 0 failed",
+        "reason": "Nightly (02:00)",
+        "undo": "Nothing to undo: these are MusicBrainz's answers kept as a cache (mb_artists, mb_releases); each is read again after 120 days."
+      },
+      {
+        "id": 3,
+        "job": "plex_history",
+        "started_at": 1794200400.0,
+        "seconds": 0.0,
+        "ok": true,
+        "counts": {
+          "added": 2,
+          "duplicates": 2,
+          "first_id": 11,
+          "import_id": 5,
+          "last_id": 12,
+          "matched": 5,
+          "rows": 4,
+          "songs": 7,
+          "source": "plex",
+          "versions": 0
+        },
+        "note": "2 new listens of 4 read (2 listens in all are another play's duplicate); 5 of 7 songs are in the library",
+        "reason": "Nightly (02:00)",
+        "undo": "Import 5 (history_imports) added listens ids 11–12: delete them and that history_imports row, then dedupe and rematch (cut-over 2 builds the button)."
+      },
+      {
+        "id": 2,
+        "job": "lastfm_import",
+        "started_at": 1794200400.0,
+        "seconds": 0.0,
+        "ok": true,
+        "counts": {
+          "added": 1,
+          "duplicates": 2,
+          "first_id": 10,
+          "import_id": 4,
+          "last_id": 10,
+          "matched": 4,
+          "rows": 1,
+          "songs": 6,
+          "source": "lastfm",
+          "versions": 0
+        },
+        "note": "1 new listens of 1 read (2 listens in all are another play's duplicate); 4 of 6 songs are in the library",
+        "reason": "Nightly (02:00)",
+        "undo": "Import 4 (history_imports) added listens id 10: delete them and that history_imports row, then dedupe and rematch (cut-over 2 builds the button)."
+      },
+      {
         "id": 1,
         "job": "plex_sync",
         "started_at": 1794200400.0,
@@ -964,7 +1146,7 @@
           "tracks": 5
         },
         "note": "5 tracks read from Plex, 1 no longer there, 2 albums, 1 artists, 5 audio formats read",
-        "reason": "Nightly sync",
+        "reason": "Nightly (02:00)",
         "undo": "Nothing to undo: a sync only mirrors Plex, and the next one reads it again."
       }
     ],
@@ -988,6 +1170,42 @@
         "TRAQFREQ_PLEX_MUSIC_SECTION",
         "TRAQFREQ_PLEX_PATH_MAP"
       ]
+    },
+    "nightly": {
+      "at": "02:00",
+      "tz": "America/Denver",
+      "enabled": true,
+      "started": true,
+      "next": 1794214800.0,
+      "last": 1794200400.0,
+      "env": "TRAQFREQ_NIGHTLY"
+    },
+    "lastfm": {
+      "user": "invented-user",
+      "key_set": true,
+      "env": [
+        "TRAQFREQ_LASTFM_USER",
+        "TRAQFREQ_LASTFM_API_KEY"
+      ]
+    },
+    "musicbrainz": {
+      "enabled": true,
+      "env": "TRAQFREQ_MUSICBRAINZ",
+      "status": {
+        "enabled": true,
+        "artists": {
+          "with_id": 1,
+          "fetched": 1,
+          "total": 4
+        },
+        "albums": {
+          "with_id": 2,
+          "fetched": 2,
+          "total": 5
+        },
+        "remaining": 0,
+        "last_fetched_at": 1794200400
+      }
     }
   }
 }
