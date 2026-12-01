@@ -1,0 +1,107 @@
+# T31b–T31f: traqfreq on jimbo-ui (PU)
+
+**Goal (Ryan, 2026-12-01):** move traqfreq onto jimbo-ui, his shared UI system, before cut-over 2 (T32), so the screens P6 still adds (the imports page, the log) are built once, in jimbo-ui. traqfreq keeps its name and its subway theme. Every component it needs is rebuilt on jimbo-ui, so nothing loses function while the look matches his other apps. Anything new goes into jimbo-ui itself (a PR to `ryanjpeterson/jimbo-ui`), not into traqfreq. And a local build he can look at against realistic data.
+
+**Ryan's choices (asked in T31b, 2026-12-01):**
+1. **Local data:** jimbo-dj's own online backup (`GET :4490/api/backup`) over Tailscale, then a sample of it on the laptop (`scripts/dev.py`).
+2. **The yellow:** yellow `#F0D722` is the Berlin template's accent, *and* a jimbo-ui PR adds a generic AppShell option that fills the top bar with the accent. The yellow bar stays.
+3. **The line colours:** a jimbo-ui PR adds a generic palette of **section colours** (up to eight named colours, each with its foreground), for any app whose sections carry a colour. traqfreq maps its seven lines onto it.
+
+**jimbo-ui is binding (its rules J1–J6).** From T31b on, traqfreq has a `jimbo-ui.json` and follows jimbo-ui's rulebook. Where traqfreq's own Berlin rules and jimbo-ui's disagree, jimbo-ui wins, and this spec says what changes (see "What replaces traqfreq's brand rules"). Until each page has moved, the old kit and jimbo-ui live side by side in `web/`; a page is on one or the other, never a mix.
+
+## Sessions and gate
+
+| Session | What |
+|---|---|
+| **T31b** | This spec. Local dev on realistic data (`scripts/dev.py`). `jimbo-ui.json`, traqfreq registered in jimbo-ui. jimbo-ui's foundation and Tailwind 4 in `web/`, beside the old kit; the brand checks taught about it. jimbo-ui PR 1: section colours, the Berlin template, Fira Sans. |
+| **T31c** | The shell: `BrowserRouter`, `AppShell` with the yellow bar (PR 2, pending until released), the dock, `HeaderTitle` "traqfreq", the map home as the domain `LineMap`, the jimbo-ui config page at `/jimbo-ui` (its Style guide replaces `/kit`). Section marks (`SectionMark`) and page heads. |
+| **T31d** | SETUP (servers, cut-overs and the switch-off card, every gate card) and LIBRARY (numbers, rows, albums, artists, a track, compare). |
+| **T31e** | HISTORY: overview, heatmap, counted once, years, Wrapped, Top, compare, rows. |
+| **T31f** | TAGS and PLAYLISTS (the ladder, genres, proposals, lines, the Junction and its levers, the Ask box). The old kit, `tokens/berlin.json` and its build removed; the brand checks replaced; the gate. |
+
+**Gate "Same app, jimbo-ui look":**
+1. **Nothing lost.** Every Vitest page test from before the move still passes. A test may change how it finds things (role and name, not class names); it may not drop an assertion about what a page shows, links or does. The feature checklist below is walked on the dev data, at 375 px and desktop, in a light, a mid and a dark look, and recorded in HANDOFF.
+2. **On jimbo-ui.** jimbo-ui's `scripts/inventory.mjs` shows traqfreq with no binding break (J2: `components/ui` exactly as released, no other UI library, no Radix outside it; J5: every pending piece marked, listed and its PR still open; J6: the config page at `/jimbo-ui`). No import of the old kit is left, and `web/src/components/kit` is gone.
+3. **Checks green.** `uv run pytest`, `node scripts/check.mjs` (its new form), `node --test scripts/check.test.mjs`, `cd web && npm test`, the build, and jimbo-ui's `contrast.mjs --check` on the Berlin template.
+4. **Deployed** on the mini from `main` and looked at by Ryan.
+
+Then T32 (cut-over 2) builds its imports page in jimbo-ui from the start.
+
+## Feature checklist (every one keeps working)
+- **F1 Every number opens its rows.** Each count on every page is a link to the rows behind it, with the rule and parameters shown (W3, Transparent).
+- **F2 Nav.** LIBRARY first, then each switched-on module in order, then SETUP; Search; an off module leaves no trace and its path is "No such page" (old L1, L2).
+- **F3 The map home.** The lines drawn with their stations, off lines dashed, a list view and a screen-reader summary (old L6), each line's card with its state and Open.
+- **F4 Status in words.** Ready, needs something, off: always a word, never colour alone.
+- **F5 The heatmap** with its levels, legend, list by month and year stepping; bar lists with their one-line summary.
+- **F6 Counted once:** gap buckets, checks and their findings, each opening rows.
+- **F7 Rows pages:** paged, newest first, the SQL rule shown, each row's why line opening and closing.
+- **F8 The Junction drawing:** lines joining, their conditions (AND, OR, NOT, nested groups) with counts, the reach stops.
+- **F9 Levers:** each line's share, read-only today (P5), the count beside it, off levers shown as off; adjustable where the page already allows it (the Ask box field).
+- **F10 Picked tracks:** in flow order, each with its line, key and BPM, and "why this track" (old B3).
+- **F11 SETUP's cut-overs card:** each cut-over's state, the switch-off check with every moved table, its new rows and moved marks, the Plex and play-log settings (secrets only as Set), the nightly run, the runs with reason and undo; every gate card (P1–P5, cut-over 1).
+- **F12 Compare pages** for P1–P5 with matches, stale rows and explained differences.
+- **F13 The dev board's job:** every component in every state, viewable in dev. On jimbo-ui this is the config page's **Style guide** tab, with traqfreq's own components added to it (jimbo-ui P5); `/kit` goes.
+- **F14 Phone:** no page side-scroll at 375 px; key and BPM under the artist on station rows; touch targets 44 px.
+
+## Component map
+The eleven kit components and the shell, each to jimbo-ui. "Kit" = jimbo-ui's reference kit (`reference/web/src/components/ui/*`), "foundation" = its shadcn primitives (`components/ui/*`), **PR** = added to jimbo-ui first (generic, J4), and meanwhile a J5 pending version in `web/src/components/jimbo-pending/`, listed in `jimbo-ui.json` `components.pending`.
+
+| traqfreq | Today | On jimbo-ui | Notes |
+|---|---|---|---|
+| **LineBullet** | square badge L1…S0 in the module colour, sizes 22–44 | **`SectionMark`** (PR 1): a square mark in a section colour with a short code (L1), sizes sm–xl, text in the section's foreground | Generic: a section's coloured code. The square uses the kit's small radius. Decorative or labelled, as now. |
+| **NavItem** | top-bar link, wordmark, current = module fill | `AppShell` tabs (top-bar links on desktop, the dock on phones); `HeaderTitle` for the wordmark; in-page pickers (Top's period, what, order) → `PillTabs` or `ViewSwitch` (links, so the URL holds the view) | The current tab: the shell's own active style (underline on the yellow bar, solid fill in the dock). |
+| **Status** | ready filled, needs outlined, off dashed, with a word | `Badge` with a tone (`tones`): ready → accent, needs → highlight, off → muted; the word stays | jimbo-ui's flat rule (S1) has no outlines or dashes on shapes, so the shape difference goes; the word was always there (F4). |
+| **Band** | module strip: mark + name · screen | `PageHeader` (a compact hero, L11): eyebrow = `SectionMark` + module name, title = the screen, `plain` | Section-coloured head via PR 1's `tone="section-n"`. |
+| **Button** | primary ink, secondary outline, quiet link, href routes | foundation `Button` (`default`, `secondary`, `ghost`, `link`), `asChild` with a router `Link` | One primary per view stays (K2 = jimbo-ui's rule too). |
+| **ConditionChip** | AND OR NOT true false, removable | kit **`ConditionGroup`** (jimbo-ui 0.18, from jimbo-dj): All of / Any of / Except groups, `ConditionChip`, rows | Already in jimbo-ui. Nested groups render as groups inside groups. |
+| **LineLever** | read-only share bar, range input, off, optional field | kit **`ShareSliders`** (shares that add up) and **`RangeField`**; read-only → `ProgressBar` with the count; the Ask field → kit `TextField` | A line's colour on its bar: section colour (PR 1). |
+| **StationRow** | position, line, title, artist, key, BPM, why toggle | **`TrackRow`** (PR 3): a numbered row with a coloured mark, title and subtitle, trailing facts (key · BPM) and an expandable why | Generic: a numbered row with an inline detail. Checked against `EntityRow`/`EventRow` first; if one fits with a `detail` variant, that instead (dedupe rule). |
+| **Text** | title, heading, body, label, note | `.h-page`, `.h-section`, `.eyebrow`, `.meta`, kit `Lede` (W3 notes) | |
+| **Card** | label, off dashed | kit `Section` (titled block), foundation `Card`; off → `EmptyState` or a muted `Badge` | |
+| **ArtTile** | art or "No artwork", key · BPM chip | kit `MediaCard` with `badge`; no art → its fallback | |
+| **Top bar** | yellow chrome, black text, nav | `AppShell` **`bar="accent"`** (PR 2): the top bar filled with the accent, text in its foreground | Generic: any app may fill its top bar with the accent. |
+| **Phone bottom bar** | 76 px, five at most: LIBRARY, two modules, Map, SETUP | the floating tab dock (≤ 5 tabs), same five | Icons from `lucide-react` (jimbo-ui P4), or the section mark as the icon. |
+| **Map home** | lines drawn with CSS from bullets, list view, summary | domain **`LineMap`** in traqfreq (`web/src/components/LineMap.tsx`), built from jimbo-ui tokens and section colours, plus the kit `List` for its list view | A domain component: listed in `jimbo-ui.json` `local` as `kind: domain`. |
+| **Junction drawing** | lines joining into the playlist | domain **`JunctionDrawing`**, tokens and section colours only; its counts link (F1) | Domain. |
+| **Heatmap** | HISTORY's year grid, five levels | kit **`Heatmap`** | `--heat-*` tokens go. |
+| **Bar lists, top artists** | share bars in lists | kit `RankedList`, `BarChart` | |
+| **Headline numbers** | big number + rule + jimbo-dj comparison | kit `StatTile` / `StatGrid` (with `to` when jimbo-ui#7 lands; until then the tile inside a `Link`) | F1. |
+| **Rows pages** | `StationRow` lists, 50 a page | kit `List` of `EventRow` (dated listens) or `TrackRow`, `Pager` | |
+| **`/kit` dev board** | every component, every state, dev only | the config page's **Style guide** tab, with `LineMap`, `JunctionDrawing`, `SectionMark` states | J6 / P5. |
+
+The section codes and names stay in `strings.json` (`module.*`); which section colour each line uses lives in `brand.config.ts`.
+
+## The subway theme on jimbo-ui
+Berlin · Gelb becomes jimbo-ui pieces, each through a jimbo-ui PR (generic names, never "traqfreq"):
+
+1. **PR 1 — section colours, the Berlin template, Fira Sans** (T31b, feature release):
+   - **Section colours:** a fixed palette of up to eight named colours an app maps its sections to (`--section-1…8` and `--section-1…8-foreground`), set in the app's `brand.config.ts` (`sections`), not by the theme, so they stay the same in every look. The engine makes each foreground (white or ink, ≥ 4.5:1) and, where a colour is under 3:1 against the page in a tone, uses the colour's own lighter shade there as a mark colour (`--section-n-mark`). This replaces Berlin's 1 px paper outline on MIXES and FETCH in dark mode: jimbo-ui's flat rule (S1) forbids outlines on shapes. A rule in group C, the tokens in `globals.css`, `contrast.mjs` checks them.
+   - **The Berlin template** (Everyday): accent `#F0D722` (yellow), background `#FFFFFF` (paper), highlight `#E60012` (red), support `#0079C2` (blue); headings and body in Fira Sans (700 / 400); motif **squares** (already in jimbo-ui); backdrop solid. Written in light; mid and dark come from its own colours, as for every look. The accent's foreground is ink (the engine flips text dark on yellow).
+   - **Fira Sans** in `FONTS` (sans).
+   - The Style guide panel and the showcase show the section colours and `SectionMark`.
+   - **`SectionMark`** (kit): see the component map.
+2. **PR 2 — the accent top bar** (T31c): `AppShell bar="accent"`; the bar's links and actions in the accent's foreground, the current tab underlined in it. Off by default.
+3. **PR 3 — `TrackRow`** (T31f), if no existing row fits.
+
+The square badges (L1 H2 T3 D4 M5 F6 S0) are `SectionMark`s; the motif (`ThemeDots`, the favicon) is squares. traqfreq's default theme is the Berlin template; like every jimbo-ui app, someone can pick another look on `/jimbo-ui` (the theme is app-wide; traqfreq has no auth, so `auth: "none"`).
+
+**Fonts:** traqfreq self-hosts Fira Sans today (`@fontsource/fira-sans`; no CDN at runtime). jimbo-ui's `FONTS` entries load from Google Fonts. T31c checks how the foundation loads a font; if it fetches from Google at runtime, PR 2 also proposes a self-hosted path for a font an app bundles, and traqfreq keeps `@fontsource` meanwhile.
+
+## What replaces traqfreq's brand rules
+| Today | From PU |
+|---|---|
+| `docs/specs/brand.md` (Berlin rules C/T/L/K/W/D/B) | jimbo-ui's rulebook (B C S K L N M P J A) for everything visual. **`docs/brand.md`** (jimbo-ui's per-app note): the identity choices (subway idea, Berlin template, sections → lines, squares motif) and the app rules jimbo-ui doesn't cover, kept with their old letters: T2 module names one word in CAPITALS, W1 copy in `strings.json`, W2 plain words, W3 numbers carry units and show their source, D1 no sample data in `dist`, L1/L2 nav order and off modules, L6 a list view and summary for every drawing, B1–B3 (logged changes, preview before write, why this track). `brand.md` moves to `docs/specs/brand-berlin.md` as history at T31f. |
+| `tokens/berlin.json` → `scripts/build-tokens.mjs` → `tokens.css` | jimbo-ui's theme engine: `brand.config.ts` (default theme = Berlin template, `sections`), `tokens.css` from jimbo-ui's `scripts/tokens.mjs`, the mapping in foundation `globals.css`. `tokens/`, `build-tokens.mjs` and the `tokens` npm script removed at T31f. |
+| `check.mjs` **C1** literal colours / fonts / radii | jimbo-ui C1 (tokens only), checked in `check.mjs` (no hex, `rgb(`, arbitrary colours, palette colours or named fonts in `web/src` outside foundation) and by `inventory.mjs`. |
+| **C2** seven module colours, **C4** contrast, **C7** nav colours | `contrast.mjs --check` in jimbo-ui (every template, and section colours against every tone); the shell's own colours. Removed from `check.mjs` at T31f. |
+| **K1** only the eleven kit components | **J2/J3**: in `check.mjs` as **J**: no UI package but jimbo-ui's (React, Radix through foundation only, `lucide-react`, `cmdk`, `vaul`, `sonner`), `components/ui` files byte-identical to the release (`jimbo-ui.json` `version`), no Radix import outside it, no raw `<button> <a> <input> <select> <textarea>` in pages (use the primitives), `className` on jimbo-ui components only layout classes (a list of colour, border, radius, shadow, padding, height and type-size prefixes is refused). During PU, K1 stays for pages still on the old kit; a page on jimbo-ui must not import the old kit. |
+| **T2 T3 W1 W2** copy lint | Kept as they are (app copy rules). |
+| CLAUDE.md **Design** section | The jimbo-ui block (jimbo-ui's "Register an app"), plus: the Berlin template is the default; sections map L/H/T/D/M/F/S; module names in CAPITALS; copy in `strings.json`; the dev run. |
+
+## Local dev with realistic data
+**Built in T31b.** `scripts/dev.py`, run with `uv run python scripts/dev.py`:
+- **`fetch`** downloads jimbo-dj's `GET http://macmini:4490/api/backup` over Tailscale into `data/dev/snapshot.sqlite` (through a `.part` file; SQLite's quick check must pass). jimbo-dj makes that copy itself, on the mini, with SQLite's online backup, so the live file is never opened by another host. **Never open jimbo-dj's database over SMB** (a checkpoint from another host broke it on 2026-11-10). The endpoint is a GET; it writes a temporary file in jimbo-dj's data folder and deletes it after sending (jimbo-dj's own code, unchanged).
+- **`seed [--tracks 2000] [--seed 7] [--full]`** samples the snapshot (opened read-only) into `data/dev/jimbodj.sqlite`: N random live tracks and N/50 removed ones; their albums, artists and MusicBrainz rows; every row of each table keyed by `rating_key` (analysis, features, file tags, matches, clusters, embeddings); **every listen of each sampled track's song** (by match key), and every listen of the same share of songs not in the library, so repeats and duplicates keep the listen they are of (`dup_of` names a source; `counted.py` finds the listen by jimbo-dj's window); every other table whole when it has at most 50,000 rows (meta, imports, saved playlists, stored stats), else empty. jimbo-dj's stored stats are for the whole library, so compare and gate cards show differences on a sample; `--full` copies the whole snapshot instead (counts and gates then match jimbo-dj as of the snapshot).
+- **`run [--vite] [--build] [--modules L,H,T,S]`** (also the default: fetch and seed first if missing) starts traqfreq on `127.0.0.1:4492` against the seed, with its own data folder `data/dev/data`. It drops every `TRAQFREQ_*` setting from the shell and turns off every writer and outside call: no Plex, Last.fm, MusicBrainz, Jellyfin, Navidrome, watcher or nightly run. It serves `web/dist` (built if missing), or with `--vite` runs Vite's dev server (hot reload, `/kit` until T31c) beside it.
+- **Out of git, out of tests:** everything is under `data/` (git-ignored, as is `*.sqlite`). Tests use only `scripts/make_fixture.py`; `tests/test_dev.py` checks the sampler on the fixture (same schema, albums and artists only of sampled tracks, songs whole, the snapshot byte-identical) and that the run's environment has no secrets and no writers.
+- First run (T31b, 2026-12-01): the snapshot 785 MB (55,989 track rows); the seed 61 MB (2,040 tracks, 1,587 albums, 731 artists, 21,087 listens).

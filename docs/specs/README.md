@@ -11,6 +11,7 @@ One session = one 5-hour window = one pushed branch. P0–P5 (T1–T28) give a f
 | P4 | TAGS, read-only | T20–T23 | Ladder and per-track tags right |
 | P5 | PLAYLISTS: Junction preview | T24–T28 | Same tracks as jimbo-dj |
 | P6 | Cut-overs, one writer at a time | T29–T44 | Each switched off in jimbo-dj for a week, nothing missed |
+| PU | traqfreq on jimbo-ui (between cut-overs 1 and 2) | T31b–T31f | Same app, jimbo-ui look: nothing lost, no binding break |
 | P7 | DISCOVER, MIXES, FETCH, language loop | ~30 | Per module |
 | P8 | Retire jimbo-dj; other nine directions as skins | ~5 | jimbo-dj off for a week |
 
@@ -61,6 +62,10 @@ Spec: [t29-cutovers.md](t29-cutovers.md). Order confirmed by Ryan 2026-11-27. Ea
   - **T29** Spec; `library.sqlite`, the cut-over registry, the reading connection, the one-time copy with its count check, rollback, status (`own.py`, `traqfreq-cutover`), on the fixture. *Done.*
   - **T30** Plex sync and the watcher, the runs log, the switch-off check on SETUP.
   - **T31** Play log (Last.fm API, Plex history, dedupe, rematch), MusicBrainz; deploy, copy, switch-off; gate script.
+- **PU, before cut-over 2: traqfreq on jimbo-ui** (Ryan, 2026-12-01). Spec: [t31b-jimbo-ui.md](t31b-jimbo-ui.md). Gate: every page test still passes, the feature checklist walked in light, mid and dark at 375 px and desktop, no jimbo-ui binding break, deployed and looked at.
+  - **T31b** Spec; local dev on realistic data (`scripts/dev.py`); `jimbo-ui.json`; jimbo-ui's foundation beside the old kit; jimbo-ui PR 1 (section colours, Berlin template, Fira Sans, `SectionMark`).
+  - **T31c** Shell: `AppShell` with the yellow bar (PR 2), dock, map home (`LineMap`), `/jimbo-ui` config page replacing `/kit`.
+  - **T31d** SETUP and LIBRARY. **T31e** HISTORY. **T31f** TAGS and PLAYLISTS; old kit, tokens and brand checks removed; gate.
 - **2. History imports:** **T32** uploads with undo per import; **T33** ListenBrainz; **T34** imports page, time zone, gate.
 - **3. Analyzer:** **T35** copy, queue, the agent's endpoints; **T36** the agent pointed at :4492, progress, gate.
 - **4. Playlists:** **T37** NaviBeat first, copy, saving, the three switches stored; **T38** push to Plex, Jellyfin, Navidrome (preview, log, undo); **T39** scheduled mixes, Keep fresh, re-cluster, gate.
