@@ -1,4 +1,4 @@
-import { Band, Card, LineBullet, Status, Text, type ModuleId } from '../components/kit';
+import { Band, Button, Card, LineBullet, Status, Text, type ModuleId } from '../components/kit';
 import { t, tMaybe, type StringKey } from '../copy/t';
 import { useGet, type Activity, type Measure, type ModuleSwitch, type Summary } from '../app/api';
 import { formatUtc } from '../app/time';
@@ -55,6 +55,13 @@ export function Setup({ modules, navigate }: { modules: ModuleSwitch[]; navigate
                 <Text variant="note">{t('setup.db.source')}</Text>
               </div>
             )}
+          </Card>
+
+          <Card label={t('jimbo.link')}>
+            <div className="stack">
+              <Text>{t('jimbo.linkNote')}</Text>
+              <div><Button href="/jimbo-ui" onClick={() => navigate('/jimbo-ui')}>{t('jimbo.open')}</Button></div>
+            </div>
           </Card>
 
           <CutoversCard />

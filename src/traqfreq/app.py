@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
@@ -10,7 +11,7 @@ from datetime import datetime
 from urllib.parse import urlencode
 from zoneinfo import ZoneInfo
 
-from . import __version__, ask, c1_gate, counted, entities, history, identity, junction, legacy, library, library_gate, matching, nightly, own, periods, playlog, plexsync, playlists, playlists_compare, proposals, reach, reading, servers, servers_gate, store, tagpages, tags, tags_gate
+from . import __version__, ask, brand, c1_gate, counted, entities, history, identity, junction, legacy, library, library_gate, matching, nightly, own, periods, playlog, plexsync, playlists, playlists_compare, proposals, reach, reading, servers, servers_gate, store, tagpages, tags, tags_gate
 from .settings import CORE, MODULES, Settings
 
 
@@ -696,6 +697,48 @@ def create_app(settings: Settings | None = None, server_transport=None, ask_tran
             except LookupError as e:
                 raise HTTPException(404, str(e))
         return read_playlists(run)
+
+    # T31c: the jimbo-ui config page's look (app-wide; traqfreq has no sign-in, jimbo-ui.json auth "none").
+    @app.get("/api/theme")
+    def theme_get() -> dict:
+        return {"theme": brand.get_theme(settings.data_dir), "faviconUrl": brand.favicon_url(settings.data_dir)}
+
+    @app.put("/api/theme")
+    async def theme_put(request: Request) -> dict:
+        try:
+            body = await request.json()
+        except ValueError:
+            raise HTTPException(400, "Send the theme as JSON.")
+        try:
+            return {"theme": brand.set_theme(settings.data_dir, body.get("theme") if isinstance(body, dict) else None)}
+        except brand.BrandError as e:
+            raise HTTPException(400, str(e))
+
+    @app.delete("/api/theme")
+    def theme_reset() -> dict:
+        brand.reset_theme(settings.data_dir)
+        return {"ok": True}
+
+    @app.get("/api/brand/favicon")
+    def favicon_get():
+        found = brand.favicon(settings.data_dir)
+        if not found:
+            raise HTTPException(404, "No uploaded favicon.")
+        return FileResponse(found[0], media_type=found[1])
+
+    @app.put("/api/brand/favicon")
+    async def favicon_put(request: Request) -> dict:
+        data = await request.body()
+        try:
+            brand.set_favicon(settings.data_dir, request.headers.get("content-type", ""), data)
+        except brand.BrandError as e:
+            raise HTTPException(400, str(e))
+        return {"ok": True}
+
+    @app.delete("/api/brand/favicon")
+    def favicon_delete() -> dict:
+        brand.remove_favicon(settings.data_dir)
+        return {"ok": True}
 
     @app.get("/api/modules")
     def modules() -> dict:

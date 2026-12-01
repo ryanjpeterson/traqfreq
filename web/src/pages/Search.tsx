@@ -1,12 +1,13 @@
-import { Text } from '../components/kit';
-import { t } from '../copy/t';
-import { EmptyState } from './ModulePage';
+import { Page, PageHeader } from '@/components/ui/kit';
+import { t } from '@/copy/t';
+import { SetupEmpty } from './SetupEmpty';
 
-export function Search({ navigate }: { navigate: (href: string) => void }) {
+/** jimbo-ui (T31c): search has nothing to search until the library and history are read (D1). */
+export function Search() {
   return (
-    <div className="stack">
-      <Text variant="title">{t('search.title')}</Text>
-      <EmptyState body={t('search.empty')} navigate={navigate} />
-    </div>
+    <Page>
+      <PageHeader title={t('search.title')} />
+      <SetupEmpty body={t('search.empty')} />
+    </Page>
   );
 }

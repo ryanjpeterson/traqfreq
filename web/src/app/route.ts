@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useState } from 'react';
-import { MODULE_IDS, type ModuleId } from '../components/kit';
+import { useCallback } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { MODULE_IDS, type ModuleId } from './modules';
 
 /** Each module's page. Its path is the module name in lower case (/library … /setup). */
 export const MODULE_PATH: Record<ModuleId, string> = {
@@ -97,20 +98,15 @@ export function parseRoute(pathname: string): Route {
   return module ? { page: 'module', module } : { page: 'notFound' };
 }
 
-const here = () => window.location.pathname + window.location.search;
-
-/** A tiny History API router: the current path (with its query string) and a navigate function. */
+/** T31c: the current path (with its query string) and a navigate function, on React Router's BrowserRouter (jimbo-ui:
+ *  the URL holds the view), so the old-kit pages' `navigate(href)` and jimbo-ui's links share one history. */
 export function usePath(): [string, (href: string) => void] {
-  const [path, setPath] = useState(here);
-  useEffect(() => {
-    const onPop = () => setPath(here());
-    window.addEventListener('popstate', onPop);
-    return () => window.removeEventListener('popstate', onPop);
-  }, []);
+  const location = useLocation();
+  const go = useNavigate();
+  const path = location.pathname + location.search;
   const navigate = useCallback((href: string) => {
-    if (href !== here()) window.history.pushState(null, '', href);
-    setPath(here());
+    if (href !== window.location.pathname + window.location.search) go(href);
     window.scrollTo?.(0, 0);
-  }, []);
+  }, [go]);
   return [path, navigate];
 }

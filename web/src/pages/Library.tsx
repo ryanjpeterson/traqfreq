@@ -5,7 +5,7 @@ import { formatUtc } from '../app/time';
 import { sourceName } from '../app/history';
 import { count, fmt1, pct, tracksHref, valueLabel, type LibraryGate, type LibraryStats } from '../app/library';
 import { artistHref, listHref } from '../app/entities';
-import { EmptyState } from './ModulePage';
+import { EmptyState } from './EmptyState';
 import { LibraryCompareCard } from './LibraryCompare';
 import { PlaylistsCard } from './Playlists';
 import { PlaylistsGateCard } from './PlaylistsGate';

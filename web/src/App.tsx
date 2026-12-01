@@ -1,8 +1,15 @@
-import { lazy, Suspense, useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { BrowserRouter, Link, Route as RouterRoute, Routes } from 'react-router-dom';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { HistoryIcon, LibraryIcon, MapIcon, SettingsIcon, TagsIcon, type LucideIcon } from 'lucide-react';
+import { AppShell, TopBarButton, type ShellTab } from '@/components/jimbo-pending/AppShell';
+import { SearchIcon } from '@/components/ui/overlays';
+import { useApplyBrand } from '@/lib/useBrand';
 import { t, type StringKey } from './copy/t';
 import { useModules, type ModuleSwitch } from './app/api';
-import { BottomBar, TopBar } from './app/Nav';
-import { parseRoute, usePath, type Route } from './app/route';
+import { phoneModules } from './app/nav';
+import type { ModuleId } from './app/modules';
+import { MODULE_PATH, parseRoute, usePath, type Route } from './app/route';
 import { History } from './pages/History';
 import { HistoryCompare } from './pages/HistoryCompare';
 import { HistoryCounted } from './pages/HistoryCounted';
@@ -10,6 +17,7 @@ import { HistoryRows } from './pages/HistoryRows';
 import { HistoryTop } from './pages/HistoryTop';
 import { HistoryWrapped } from './pages/HistoryWrapped';
 import { HistoryYears } from './pages/HistoryYears';
+import { JimboConfig } from './pages/JimboConfig';
 import { Library } from './pages/Library';
 import { LibraryRows } from './pages/LibraryRows';
 import { LibraryCompare } from './pages/LibraryCompare';
@@ -28,25 +36,50 @@ import { GenreMap, TagPage, TagTrackRows } from './pages/TagsGenre';
 import { ServerCopies, ServerMatches, SetupServers } from './pages/Servers';
 import './app/app.css';
 
-// The kit board is dev only: import.meta.env.DEV is false in production, so Vite drops it from the build (D1).
-const KitBoard = import.meta.env.DEV ? lazy(() => import('./dev/KitBoard').then((m) => ({ default: m.KitBoard }))) : null;
-
 export function App() {
-  if (KitBoard && window.location.pathname === '/kit') {
-    return <Suspense><KitBoard /></Suspense>;
-  }
   return <Shell />;
 }
 
-function pageTitle(route: Route): string {
+/** T31c: the providers (React Query for jimbo-ui's theme, BrowserRouter: the URL holds the view) around the frame. */
+export function Shell() {
+  const [client] = useState(() => new QueryClient({ defaultOptions: { queries: { retry: false } } }));
+  return (
+    <QueryClientProvider client={client}>
+      <BrowserRouter>
+        <Routes>
+          {/* The jimbo-ui config page (J6, P5; auth "none": open to anyone using the app). Its Style guide replaced /kit. */}
+          <RouterRoute path="/jimbo-ui" element={<Frame config />} />
+          <RouterRoute path="*" element={<Frame />} />
+        </Routes>
+      </BrowserRouter>
+    </QueryClientProvider>
+  );
+}
+
+function pageTitle(route: Route, config: boolean): string {
+  if (config) return t('jimbo.title');
   if (route.page === 'map') return t('map.title');
   if (route.page === 'search') return t('search.title');
   if (route.page === 'module') return t(`module.${route.module}` as StringKey);
   return t('notFound.title');
 }
 
-/** The shell: chrome top bar, the page, and the phone bottom bar. */
-export function Shell() {
+const TAB_ICON: Record<ModuleId, LucideIcon> = { L: LibraryIcon, H: HistoryIcon, T: TagsIcon, D: MapIcon, M: MapIcon, F: MapIcon, S: SettingsIcon };
+
+/** The dock and the desktop tabs (L1, L3): LIBRARY, up to two switched-on modules, the map, SETUP. Off modules leave no
+ *  trace (L2). On desktop AppShell shows the same tabs without the map (the name in the bar goes home). */
+export function shellTabs(modules: ModuleSwitch[]): ShellTab[] {
+  const ms = phoneModules(modules);
+  const tab = (m: ModuleId): ShellTab => {
+    const Icon = TAB_ICON[m];
+    return { to: MODULE_PATH[m], label: t(`module.${m}` as StringKey), icon: <Icon size={24} />, also: m === 'S' ? ['/jimbo-ui'] : undefined };
+  };
+  return [...ms.slice(0, -1).map(tab), { to: '/', label: t('nav.map'), icon: <MapIcon size={24} /> }, tab('S')];
+}
+
+/** The frame: jimbo-ui's AppShell with the accent (yellow) top bar and the dock; old-kit pages sit in `.oldkit`. */
+function Frame({ config = false }: { config?: boolean }) {
+  useApplyBrand();
   const [path, navigate] = usePath();
   const [modules, known] = useModules();
   let route = parseRoute(path);
@@ -58,25 +91,31 @@ export function Shell() {
   }
 
   useEffect(() => {
-    document.title = `${pageTitle(route)} · ${t('title.suffix')}`;
+    document.title = `${pageTitle(route, config)} · ${t('title.suffix')}`;
   });
 
   const r = route;
+  const query = path.replace(/^[^?]*/, '');
+  const onJimbo = config || r.page === 'map' || r.page === 'search' || r.page === 'notFound'
+    || (r.page === 'module' && ['D', 'M', 'F'].includes(r.module));
+  const oldKit = (
+    <div className={r.page === 'module' ? 'oldkit is-banded' : 'oldkit'} aria-busy={waiting || undefined}>
+      {r.page === 'module' && r.module === 'S' && <SetupPage sub={r.sub} modules={modules} query={query} navigate={navigate} />}
+      {r.page === 'module' && r.module === 'H' && !waiting && <HistoryPage sub={r.sub} query={query} navigate={navigate} />}
+      {r.page === 'module' && r.module === 'L' && <LibraryPage sub={r.sub} entityKey={r.key} playlistRef={r.ref} query={query} navigate={navigate} />}
+      {r.page === 'module' && r.module === 'T' && !waiting && <TagsPage sub={r.sub} entityKey={r.key} tag={r.tag} query={query} navigate={navigate} />}
+    </div>
+  );
   return (
-    <>
-      <TopBar modules={modules} route={r} navigate={navigate} />
-      <main className={r.page === 'module' ? 'is-banded' : undefined} aria-busy={waiting || undefined}>
-        {r.page === 'map' && <MapHome modules={modules} navigate={navigate} />}
-        {r.page === 'search' && <Search navigate={navigate} />}
-        {r.page === 'module' && r.module === 'S' && <SetupPage sub={r.sub} modules={modules} query={path.replace(/^[^?]*/, '')} navigate={navigate} />}
-        {r.page === 'module' && r.module === 'H' && !waiting && <HistoryPage sub={r.sub} query={path.replace(/^[^?]*/, '')} navigate={navigate} />}
-        {r.page === 'module' && r.module === 'L' && <LibraryPage sub={r.sub} entityKey={r.key} playlistRef={r.ref} query={path.replace(/^[^?]*/, '')} navigate={navigate} />}
-        {r.page === 'module' && r.module === 'T' && !waiting && <TagsPage sub={r.sub} entityKey={r.key} tag={r.tag} query={path.replace(/^[^?]*/, '')} navigate={navigate} />}
-        {r.page === 'module' && !['S', 'H', 'L', 'T'].includes(r.module) && !waiting && <ModulePage module={r.module as 'D' | 'M' | 'F'} navigate={navigate} />}
-        {r.page === 'notFound' && <NotFound navigate={navigate} />}
-      </main>
-      <BottomBar modules={modules} route={r} navigate={navigate} />
-    </>
+    <AppShell tabs={shellTabs(modules)} bar="accent"
+      actions={<TopBarButton label={t('nav.search')} asChild><Link to="/search"><SearchIcon /></Link></TopBarButton>}>
+      {config && <JimboConfig />}
+      {!config && r.page === 'map' && <MapHome modules={modules} />}
+      {!config && r.page === 'search' && <Search />}
+      {!config && r.page === 'module' && ['D', 'M', 'F'].includes(r.module) && !waiting && <ModulePage module={r.module as 'D' | 'M' | 'F'} />}
+      {!config && r.page === 'notFound' && <NotFound />}
+      {!onJimbo && oldKit}
+    </AppShell>
   );
 }
 

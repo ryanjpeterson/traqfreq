@@ -1530,5 +1530,17 @@
   "p5gate.feature.listened": "listened",
   "unit.tree.one": "tree",
   "unit.tree.other": "trees",
-  "ask.sound.onNear": "on {m} of the {n} nearest tracks"
+  "ask.sound.onNear": "on {m} of the {n} nearest tracks",
+  "jimbo.title": "Look and style guide",
+  "jimbo.link": "Look and style guide",
+  "jimbo.linkNote": "The jimbo-ui config page: theme, brand and every component.",
+  "guide.lines": "Lines",
+  "guide.marks": "Section marks",
+  "guide.marksNote": "Each line's code on its section colour (L1 H2 T3 D4 M5 F6), SETUP in ink (S0). Sizes sm, md, lg and xl.",
+  "guide.map": "Line map",
+  "guide.mapNote": "The map home's drawing: on lines solid with two stops, off lines dashed. Decorative; the page says it in words and as a list.",
+  "guide.head": "Module heads",
+  "guide.headNote": "A module page's head: its section mark and name as the eyebrow, the screen as the title.",
+  "guide.headScreen": "Counted once",
+  "jimbo.open": "Open jimbo-ui config"
 }

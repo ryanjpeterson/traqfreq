@@ -1,12 +1,14 @@
-import { Button, Text } from '../components/kit';
-import { t } from '../copy/t';
+import { Link } from 'react-router-dom';
+import { Button } from '@/components/ui/button';
+import { Page, PageHeader } from '@/components/ui/kit';
+import { t } from '@/copy/t';
 
-export function NotFound({ navigate }: { navigate: (href: string) => void }) {
+/** jimbo-ui (T31c): an unknown path, or an off module's (L2). */
+export function NotFound() {
   return (
-    <div className="stack">
-      <Text variant="title">{t('notFound.title')}</Text>
-      <Text>{t('notFound.body')}</Text>
-      <div><Button href="/" onClick={() => navigate('/')}>{t('notFound.toMap')}</Button></div>
-    </div>
+    <Page>
+      <PageHeader title={t('notFound.title')} actions={<Button asChild><Link to="/">{t('notFound.toMap')}</Link></Button>} />
+      <p className="max-w-prose text-muted-foreground">{t('notFound.body')}</p>
+    </Page>
   );
 }

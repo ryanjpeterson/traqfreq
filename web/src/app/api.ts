@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import type { ModuleId } from '../components/kit';
+import type { ModuleId } from './modules';
 
 export type ModuleSwitch = { id: ModuleId; on: boolean; core: boolean };
 export type MeasureId = 'tracks' | 'albums' | 'artists' | 'plays';
