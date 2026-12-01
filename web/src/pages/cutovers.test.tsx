@@ -73,6 +73,8 @@ describe('the cut-overs card on SETUP', () => {
     expect(c.getByText('Nothing missed')).toBeTruthy();
     const runs = within(c.getByRole('list', { name: 'Runs' }));
     expect(runs.getAllByText('Done')).toHaveLength(4);  // newest first: MusicBrainz, Plex plays, Last.fm, the sync
+    expect(runs.getAllByRole('listitem').map((li) => li.querySelector('strong')?.textContent?.split(' · ')[0]))
+      .toEqual(['MusicBrainz', 'Plex plays', 'Last.fm import', 'Plex sync']);
     expect(runs.getByText(/^5 tracks read from Plex, 1 no longer there/)).toBeTruthy();
     expect(runs.getAllByText(/^Why: Nightly \(02:00\) · Undo: Nothing to undo: a sync only mirrors Plex/)).toHaveLength(1);
     expect(runs.getByText(/^2 new listens of 4 read/)).toBeTruthy();

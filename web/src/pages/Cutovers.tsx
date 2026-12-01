@@ -1,5 +1,5 @@
 import { Card, Status, Text } from '../components/kit';
-import { t, tf } from '../copy/t';
+import { t, tf, type StringKey } from '../copy/t';
 import { useGet } from '../app/api';
 import { CUTOVERS_API, rowText, unixUtc, type Cutover, type Cutovers, type Run, type SwitchOff } from '../app/cutovers';
 
@@ -151,11 +151,14 @@ function SwitchOffPart({ s }: { s: SwitchOff }) {
   );
 }
 
+const JOBS = ['plex_sync', 'lastfm_import', 'plex_history', 'musicbrainz'];
+
 function RunRow({ r }: { r: Run }) {
+  const job = JOBS.includes(r.job) ? t(`cutover.job.${r.job}` as StringKey) : r.job;
   return (
     <li>
       <span>
-        <strong>{`${utc(r.started_at)} · ${tf('unit.sec', { n: r.seconds })}`}</strong>
+        <strong>{`${job} · ${utc(r.started_at)} · ${tf('unit.sec', { n: r.seconds })}`}</strong>
         <span className="sub">{r.note}</span>
         <span className="sub">{`${t('cutover.run.reason')}: ${r.reason} · ${t('cutover.run.undo')}: ${r.undo}`}</span>
       </span>

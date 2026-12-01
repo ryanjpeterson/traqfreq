@@ -8,7 +8,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - T31: MusicBrainz lookups after each sync: jimbo-dj's enricher vendored unchanged (not the artist pages), one request a second, `TRAQFREQ_MUSICBRAINZ` (on unless 0).
 - T31: the nightly run (`src/traqfreq/nightly.py`): the sync, the play log and MusicBrainz at `TRAQFREQ_NIGHTLY` (02:00 in TZ by default, `off` for none); a missed night runs once when traqfreq is back. The watcher and `traqfreq-cutover sync` run the same chain (`plexsync.run_all`); `traqfreq-cutover history` and `musicbrainz` run a part.
 - T31: the cut-over 1 gate (`src/traqfreq/c1_gate.py`, `GET /api/cutovers/gate`, `scripts/c1_gate.py --url`): switch-off clean, every Plex track live in traqfreq, every Plex play of the week a listen, Last.fm's own count equal, the P1/P2 numbers moving only by what's new, and a sync and an import every night.
-- T31: SETUP's Cut-overs card shows the nightly run, the Last.fm settings (the key only as Set) and MusicBrainz.
+- T31: SETUP's Cut-overs card shows the nightly run, the Last.fm settings (the key only as Set) and MusicBrainz, and each run row starts with its job.
 - T31: HANDOFF lists Ryan's deploy steps for cut-over 1, in order.
 ### Changed
 - T31: `requests` is a dependency (jimbo-dj's vendored Last.fm and MusicBrainz code uses it). Tests block every real request.
