@@ -10,7 +10,7 @@ from datetime import datetime
 from urllib.parse import urlencode
 from zoneinfo import ZoneInfo
 
-from . import __version__, ask, counted, entities, history, identity, junction, legacy, library, library_gate, matching, own, periods, plexsync, playlists, playlists_compare, proposals, reach, reading, servers, servers_gate, store, tagpages, tags, tags_gate
+from . import __version__, ask, counted, entities, history, identity, junction, legacy, library, library_gate, matching, nightly, own, periods, playlog, plexsync, playlists, playlists_compare, proposals, reach, reading, servers, servers_gate, store, tagpages, tags, tags_gate
 from .settings import CORE, MODULES, Settings
 
 
@@ -55,10 +55,15 @@ def create_app(settings: Settings | None = None, server_transport=None, ask_tran
         cut-over log entries, from traqfreq's library.sqlite. Read-only: copies and rollbacks are run with the
         traqfreq-cutover command at deploy. T30: each owned cut-over's switch-off check (jimbo-dj's side now
         against the copy's stamp, with the rows new on jimbo-dj's side), the newest runs, the watcher's state and
-        the Plex settings (never the token)."""
+        the Plex settings (never the token). T31: the nightly run, the Last.fm settings (never the key) and
+        MusicBrainz (on or off; once owned, what's looked up and what's left)."""
         out = own.status(settings.data_dir, legacy_db=settings.legacy_db)
         out["watcher"] = plexsync.watch_state()
         out["plex"] = plexsync.settings_view(settings)
+        out["nightly"] = nightly.state(settings)
+        out["lastfm"] = {"user": settings.lastfm_user, "key_set": bool(settings.lastfm_api_key),
+                         "env": ["TRAQFREQ_LASTFM_USER", "TRAQFREQ_LASTFM_API_KEY"]}
+        out["musicbrainz"] = playlog.mb_status(settings)
         return out
 
     @app.get("/api/legacy/activity")
@@ -688,6 +693,7 @@ def create_app(settings: Settings | None = None, server_transport=None, ask_tran
         return {"modules": [{"id": m, "on": m in settings.modules, "core": m in CORE} for m in MODULES]}
 
     plexsync.start_watcher(settings)  # T30: only when TRAQFREQ_WATCH=on; writes only once plex is owned
+    nightly.start(settings)  # T31: at TRAQFREQ_NIGHTLY (02:00 by default); every step refuses until plex is owned
 
     if (settings.web_dir / "index.html").is_file():
         app.mount("/", SPAStaticFiles(directory=settings.web_dir, html=True), name="web")

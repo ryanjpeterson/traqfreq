@@ -452,7 +452,8 @@ def status(data_dir: Path, log_limit: int = 20, legacy_db: Path | None = None) -
 
 
 def main(argv: list[str] | None = None) -> int:
-    """``traqfreq-cutover status | copy <name> --reason … | rollback <name> --reason … | sync --reason …``. Uses TRAQFREQ_DATA_DIR
+    """``traqfreq-cutover status | copy <name> --reason … | rollback <name> --reason … | sync --reason … [--no-musicbrainz]
+    | history --reason … | musicbrainz --reason … [--limit N]``. Uses TRAQFREQ_DATA_DIR
     and TRAQFREQ_LEGACY_DB like the app. Run on the mini at deploy, never against real data in tests."""
     import argparse
 
@@ -461,8 +462,15 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="traqfreq-cutover", description=__doc__.split("\n\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("status")
-    sync = sub.add_parser("sync", help="T30: one Plex sync into library.sqlite (only once plex is owned)")
+    sync = sub.add_parser("sync", help="T30/T31: a Plex sync into library.sqlite, then the Last.fm and Plex history "
+                                       "imports and MusicBrainz (only once plex is owned)")
     sync.add_argument("--reason", required=True)
+    sync.add_argument("--no-musicbrainz", action="store_true", help="leave the MusicBrainz lookups to the next run")
+    hist = sub.add_parser("history", help="T31: the Last.fm and Plex history imports only")
+    hist.add_argument("--reason", required=True)
+    mb = sub.add_parser("musicbrainz", help="T31: the MusicBrainz lookups only")
+    mb.add_argument("--reason", required=True)
+    mb.add_argument("--limit", type=int, default=None)
     for cmd in ("copy", "rollback"):
         p = sub.add_parser(cmd)
         p.add_argument("name", choices=sorted(CUTOVERS))
@@ -475,7 +483,17 @@ def main(argv: list[str] | None = None) -> int:
         elif args.cmd == "sync":
             from . import plexsync
 
-            out = plexsync.run(s, args.reason)
+            out = plexsync.run_all(s, args.reason, musicbrainz=not args.no_musicbrainz)
+            if not out["sync"].get("ok"):
+                raise CutoverError(out["sync"]["note"])
+        elif args.cmd == "history":
+            from . import playlog
+
+            out = {"history": playlog.after_sync(s, args.reason)}
+        elif args.cmd == "musicbrainz":
+            from . import playlog
+
+            out = playlog.enrich(s, args.reason, limit=args.limit)
         elif args.cmd == "copy":
             if s.legacy_db is None:
                 raise CutoverError("TRAQFREQ_LEGACY_DB is not set")

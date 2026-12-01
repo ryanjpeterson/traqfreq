@@ -42,6 +42,14 @@ class FakePlex:
 
     def __init__(self, scanning=False, down=False):
         self.requests: list[httpx.Request] = []
+        # T31: Plex's play history (rating key, viewedAt, title, artist, album), newest last; section 5 only
+        self.plays = [
+            (101, 1793564160, "Westkreuz", "Kollektiv Nord", "Ringbahn"),  # the fixture's Plex listen 2 (2026-11-01 20:16)
+            (103, 1793564460, "Harbour Lights", "The Paper Lanterns", "Low Tide Radio"),  # listen 3
+            (104, 1794300000, "Static Gulls", "The Paper Lanterns", "Low Tide Radio"),  # new
+            (107, 1794300600, "Neue Linie", "Kollektiv Nord", "Ringbahn II"),  # new, a track new in Plex
+        ]
+        self.other_plays = [(9001, 1794300300, "A Chapter", "A Narrator", "An Audiobook")]  # section 7
         self.scanning = scanning
         self.down = down
         self.tracks = [
@@ -97,6 +105,15 @@ class FakePlex:
                         '<Country tag="Germany"/><Genre tag="Black Metal"/></Directory></MediaContainer>')
             else:
                 return httpx.Response(404)
+        elif path == "/status/sessions/history/all":
+            plays = {"5": self.plays, "7": self.other_plays}.get(q.get("librarySectionID"), self.plays + self.other_plays)
+            since = int(q.get("viewedAt>", 0))
+            rows = sorted((p for p in plays if p[1] > since), key=lambda p: -p[1])
+            start = int(q.get("X-Plex-Container-Start", 0))
+            rows = rows[start:start + int(q.get("X-Plex-Container-Size", 100))]
+            body = ("<MediaContainer>" + "".join(
+                f'<Track {_a(ratingKey=rk, type="track", viewedAt=at, title=t, grandparentTitle=ar, parentTitle=al)}/>'
+                for rk, at, t, ar, al in rows) + "</MediaContainer>")
         elif path.startswith("/library/metadata/"):
             keys = {int(k) for k in path.rsplit("/", 1)[1].split(",")}
             body = "<MediaContainer>" + "".join(self._track(t, True) for t in self.tracks if t[0] in keys) + "</MediaContainer>"
@@ -226,8 +243,10 @@ def test_watcher(owned, monkeypatch):
     assert watcher.check(on_change) == "Plex is scanning; waiting for it to finish"
     plex.scanning = False
     assert watcher.check(on_change) == "synced: +1 tracks"
-    reasons = [r["reason"] for r in own.runs(owned.data_dir)]
+    reasons = [r["reason"] for r in own.runs(owned.data_dir, job=plexsync.JOB)]
     assert reasons == ["Watcher: Plex changed (+1 tracks)", "Watcher: Plex changed (first look)"]
+    # T31: each sync is followed by Plex's play history, as in jimbo-dj
+    assert [r["reason"] for r in own.runs(owned.data_dir, job="plex_history")] == reasons
     assert all(r.method == "GET" for r in plex.requests)
 
 
