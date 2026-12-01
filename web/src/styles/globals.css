@@ -1,0 +1,578 @@
+/* Part of jimbo-ui (foundation — don't edit here; change jimbo-ui and update). */
+@import "tailwindcss";
+@import "./tokens.css";
+
+@import "tw-animate-css";
+
+/* ─────────────────────────────────────────────────────────────────────────
+   The token mapping — the one place jimbo's theme meets shadcn/ui.
+   src/lib/theme.ts turns a theme (two to four source colours, fonts,
+   backdrop) into "R G B" channels (--c-bg, --c-accent…; defaults in
+   tokens.css). This block names them the way shadcn's components expect, so
+   every shadcn component picks up any jimbo theme with no colour code of its
+   own. It's set on :root and on every .theme-scope (ThemeScope), so a part of
+   the page in another theme repaints too. Don't add a second mapping, and
+   don't set these anywhere else.
+
+     jimbo           shadcn
+     bg              --background          (bg-deep: --background-deep)
+     text            --foreground, --card-foreground, --popover-foreground…
+     surface         --card, --popover, --sidebar
+     surface-2       --secondary, --muted, --accent (shadcn's hover surface)
+     text-muted      --muted-foreground   (text-subtle: --subtle-foreground)
+     accent          --primary (+ --primary-foreground, shades), --ring, --chart-1
+     highlight       --highlight (+ foreground, shades), --chart-2
+     support         --support (+ foreground, shades), --chart-3
+     border          --border, --input
+   Note the one trap: shadcn's --accent is the quiet hover surface, not the
+   brand colour. jimbo's accent colour is --primary (bg-primary).
+   ───────────────────────────────────────────────────────────────────────── */
+@layer base {
+  :root, .theme-scope {
+    --background: rgb(var(--c-bg));
+    --background-deep: rgb(var(--c-bg-deep));
+    --foreground: rgb(var(--c-text));
+    --card: rgb(var(--c-surface));
+    --card-foreground: rgb(var(--c-text));
+    --popover: rgb(var(--c-surface));
+    --popover-foreground: rgb(var(--c-text));
+    --secondary: rgb(var(--c-surface-2));
+    --secondary-foreground: rgb(var(--c-text));
+    --muted: rgb(var(--c-surface-2));
+    --muted-foreground: rgb(var(--c-text-muted));
+    --subtle-foreground: rgb(var(--c-text-subtle));
+    --accent: rgb(var(--c-surface-2));
+    --accent-foreground: rgb(var(--c-text));
+    --destructive: #C62828;
+    --destructive-foreground: #FFFFFF;
+    --border: rgb(var(--c-border));
+    --input: rgb(var(--c-border));
+    --ring: rgb(var(--c-accent));
+    --primary: rgb(var(--c-accent));
+    --primary-foreground: rgb(var(--c-on-accent));
+    --primary-hover: rgb(var(--c-accent-hover));
+    --primary-lighter: rgb(var(--c-accent-lighter));
+    --primary-light: rgb(var(--c-accent-light));
+    --primary-dark: rgb(var(--c-accent-dark));
+    --primary-darker: rgb(var(--c-accent-darker));
+    --primary-950: rgb(var(--c-accent-950));
+    --primary-900: rgb(var(--c-accent-900));
+    --primary-800: rgb(var(--c-accent-800));
+    --primary-700: rgb(var(--c-accent-700));
+    --highlight: rgb(var(--c-highlight));
+    --highlight-foreground: rgb(var(--c-on-highlight));
+    --highlight-hover: rgb(var(--c-highlight-hover));
+    --highlight-lighter: rgb(var(--c-highlight-lighter));
+    --highlight-light: rgb(var(--c-highlight-light));
+    --highlight-dark: rgb(var(--c-highlight-dark));
+    --highlight-darker: rgb(var(--c-highlight-darker));
+    --highlight-950: rgb(var(--c-highlight-950));
+    --highlight-900: rgb(var(--c-highlight-900));
+    --highlight-800: rgb(var(--c-highlight-800));
+    --highlight-700: rgb(var(--c-highlight-700));
+    --support: rgb(var(--c-support));
+    --support-foreground: rgb(var(--c-on-support));
+    --support-hover: rgb(var(--c-support-hover));
+    --support-lighter: rgb(var(--c-support-lighter));
+    --support-light: rgb(var(--c-support-light));
+    --support-dark: rgb(var(--c-support-dark));
+    --support-darker: rgb(var(--c-support-darker));
+    --support-950: rgb(var(--c-support-950));
+    --support-900: rgb(var(--c-support-900));
+    --support-800: rgb(var(--c-support-800));
+    --support-700: rgb(var(--c-support-700));
+    --chart-1: rgb(var(--c-accent));
+    --chart-2: rgb(var(--c-highlight));
+    --chart-3: rgb(var(--c-support));
+    --chart-4: rgb(var(--c-accent-light));
+    --chart-5: rgb(var(--c-support-dark));
+    --sidebar: rgb(var(--c-surface));
+    --sidebar-foreground: rgb(var(--c-text));
+    --sidebar-primary: rgb(var(--c-accent));
+    --sidebar-primary-foreground: rgb(var(--c-on-accent));
+    --sidebar-accent: rgb(var(--c-surface-2));
+    --sidebar-accent-foreground: rgb(var(--c-text));
+    --sidebar-border: rgb(var(--c-border));
+    --sidebar-ring: rgb(var(--c-accent));
+    /* Softly rounded, not pills: shadcn's scale from one radius (10 px). */
+    --radius: 0.625rem;
+  }
+}
+
+/* Tailwind theme (Tailwind 4: the config lives here, not in a JS file).
+   `inline` puts each var() into the utility itself, so it follows the
+   variables where it's used (a ThemeScope's colours, a heading's --fs).
+   Opacity modifiers work on all of them (bg-primary/15). */
+@theme inline {
+  /* One control height (h-control): buttons, fields, selects and switches
+     side by side line up. 44 px on phones (the touch target), 40 px from
+     sm. h-control-sm is the compact size for inside rows and cards. */
+  --spacing-control: var(--control-h);
+  --spacing-control-sm: var(--control-h-sm);
+  --color-background: var(--background);
+  --color-background-deep: var(--background-deep);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-subtle-foreground: var(--subtle-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-lighter: var(--primary-lighter);
+  --color-primary-light: var(--primary-light);
+  --color-primary-dark: var(--primary-dark);
+  --color-primary-darker: var(--primary-darker);
+  --color-primary-950: var(--primary-950);
+  --color-primary-900: var(--primary-900);
+  --color-primary-800: var(--primary-800);
+  --color-primary-700: var(--primary-700);
+  --color-highlight: var(--highlight);
+  --color-highlight-foreground: var(--highlight-foreground);
+  --color-highlight-hover: var(--highlight-hover);
+  --color-highlight-lighter: var(--highlight-lighter);
+  --color-highlight-light: var(--highlight-light);
+  --color-highlight-dark: var(--highlight-dark);
+  --color-highlight-darker: var(--highlight-darker);
+  --color-highlight-950: var(--highlight-950);
+  --color-highlight-900: var(--highlight-900);
+  --color-highlight-800: var(--highlight-800);
+  --color-highlight-700: var(--highlight-700);
+  --color-support: var(--support);
+  --color-support-foreground: var(--support-foreground);
+  --color-support-hover: var(--support-hover);
+  --color-support-lighter: var(--support-lighter);
+  --color-support-light: var(--support-light);
+  --color-support-dark: var(--support-dark);
+  --color-support-darker: var(--support-darker);
+  --color-support-950: var(--support-950);
+  --color-support-900: var(--support-900);
+  --color-support-800: var(--support-800);
+  --color-support-700: var(--support-700);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-control: var(--radius);
+
+  /* Headings and body follow the theme's type styles (sans, mono or serif),
+     set by src/lib/theme.ts as --font-display / --font-body (defaults below).
+     Weight and letter spacing follow --font-display-weight / -tracking. */
+  --font-display: var(--font-display);
+  --font-body: var(--font-body);
+
+  /* Every text size follows the theme's size setting: × --fs — the body
+     size, or the headings size inside .font-display. Line heights are ratios
+     so they follow too. Pixel sizes the kit uses are named (text-15 = 15px ×
+     --fs); use them instead of text-[15px]. */
+  --text-xs: calc(0.75rem * var(--fs, 1));     --text-xs--line-height: 1.333;
+  --text-sm: calc(0.875rem * var(--fs, 1));    --text-sm--line-height: 1.43;
+  --text-base: calc(1rem * var(--fs, 1));      --text-base--line-height: 1.5;
+  --text-lg: calc(1.125rem * var(--fs, 1));    --text-lg--line-height: 1.556;
+  --text-xl: calc(1.25rem * var(--fs, 1));     --text-xl--line-height: 1.4;
+  --text-2xl: calc(1.5rem * var(--fs, 1));     --text-2xl--line-height: 1.333;
+  --text-3xl: calc(1.875rem * var(--fs, 1));   --text-3xl--line-height: 1.2;
+  --text-4xl: calc(2.25rem * var(--fs, 1));    --text-4xl--line-height: 1.111;
+  --text-5xl: calc(3rem * var(--fs, 1));       --text-5xl--line-height: 1;
+  --text-6xl: calc(3.75rem * var(--fs, 1));    --text-6xl--line-height: 1;
+  --text-7xl: calc(4.5rem * var(--fs, 1));     --text-7xl--line-height: 1;
+  --text-8xl: calc(6rem * var(--fs, 1));       --text-8xl--line-height: 1;
+  --text-9xl: calc(8rem * var(--fs, 1));       --text-9xl--line-height: 1;
+  --text-7: calc(7px * var(--fs, 1));
+  --text-8: calc(8px * var(--fs, 1));
+  --text-9: calc(9px * var(--fs, 1));
+  --text-10: calc(10px * var(--fs, 1));
+  --text-10\.5: calc(10.5px * var(--fs, 1));
+  --text-11: calc(11px * var(--fs, 1));
+  --text-12: calc(12px * var(--fs, 1));
+  --text-13: calc(13px * var(--fs, 1));
+  --text-15: calc(15px * var(--fs, 1));
+  --text-17: calc(17px * var(--fs, 1));
+  --text-22: calc(22px * var(--fs, 1));
+  --text-24: calc(24px * var(--fs, 1));
+  --text-26: calc(26px * var(--fs, 1));
+  --text-28: calc(28px * var(--fs, 1));
+  --text-30: calc(30px * var(--fs, 1));
+  --text-32: calc(32px * var(--fs, 1));
+  --text-40: calc(40px * var(--fs, 1));
+}
+
+@theme {
+  --font-script: 'Caveat Brush', cursive;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  /* Tailwind 4 draws a bare `border` in currentColor; here it's the theme's
+     line colour, so a border never shows up in the text colour. */
+  *, ::after, ::before, ::backdrop, ::file-selector-button {
+    border-color: var(--border);
+  }
+  /* Buttons show a pointer, as they did before Tailwind 4. */
+  button:not(:disabled), [role="button"]:not(:disabled) { cursor: pointer; }
+  :root { --control-h: 2.75rem; --control-h-sm: 2.25rem; }
+  @media (min-width: 640px) {
+    :root { --control-h: 2.5rem; --control-h-sm: 2rem; }
+  }
+}
+
+@layer base {
+  /* Type: Archivo headings and Inter body by default; the theme can pick other
+     fonts and set their weight and letter spacing. */
+  :root {
+    --font-display: 'Archivo', ui-sans-serif, system-ui, sans-serif;
+    --font-body: 'Inter', ui-sans-serif, system-ui, sans-serif;
+    --font-display-weight: 800;
+    --font-body-weight: 400;
+    --font-display-tracking: -0.015em;
+    --font-body-tracking: 0em;
+    /* Type size: every text size is its usual size × --fs, which is the body
+       size, or the headings size on .font-display (theme: fonts.bodySize / headingsSize). */
+    --font-display-size: 1;
+    --font-body-size: 1;
+    --fs: var(--font-body-size);
+    /* The phone frame (guide section 6). Everything that touches an edge of
+       the screen uses these, never env() directly, so the top bar, dock,
+       sheets and pinned bars all clear the status bar and home indicator
+       the same way. Needs viewport-fit=cover in index.html. */
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-left: env(safe-area-inset-left, 0px);
+    --safe-right: env(safe-area-inset-right, 0px);
+    /* The top bar's height including the status bar: where content and
+       sticky sub-bars start. */
+    --top-bar: calc(3.5rem + var(--safe-top));
+    /* Room to leave under content on phones so nothing hides under the dock. */
+    --dock-space: calc(6.5rem + var(--safe-bottom));
+    /* Where bars pinned to the bottom sit: just above the dock. */
+    --above-dock: calc(5.75rem + var(--safe-bottom));
+  }
+  @media (min-width: 640px) {
+    :root { --top-bar: calc(4rem + var(--safe-top)); --dock-space: 2rem; --above-dock: 1.5rem; }
+  }
+  /* The page colour sits on html too, so any part of the screen the page
+     doesn't reach (overscroll, a short standalone viewport) is the theme's
+     background, never white or black. */
+  html { background-color: rgb(var(--c-bg)); }
+  /* A set height, so pages can fill it with h-full / min-h-full. */
+  html, body, #root { height: 100%; }
+  /* Full height on phones: dvh where supported, so the page fills the
+     screen in a browser tab and as an installed app alike. */
+  @supports (min-height: 100dvh) {
+    #root { min-height: 100dvh; }
+  }
+  body {
+    background-color: rgb(var(--c-bg));
+    /* iOS safe area: left and right here; top and bottom belong to the top
+       bar and the dock (padding body vertically made the page always taller
+       than the screen). */
+    padding-left: var(--safe-left);
+    padding-right: var(--safe-right);
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--font-body-weight);
+    letter-spacing: var(--font-body-tracking);
+    font-size: calc(1rem * var(--fs));
+    /* Prevent pull-to-refresh in PWA mode */
+    overscroll-behavior-y: contain;
+  }
+  /* The backdrop: an abstract pattern over a base, set by src/lib/theme.ts
+     (backdropCss) as --bg-image and friends. Before any script runs, the
+     default: three soft circles of the brand colours. It's its own fixed
+     layer the full height of the screen (lvh: as if the browser's bars were
+     hidden), because iOS ignores background-attachment: fixed and a body
+     background stops where the page does. #root stacks above it. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0 0 auto 0;
+    height: 100vh;
+    height: 100lvh;
+    z-index: 0;
+    pointer-events: none;
+    background-image: var(--bg-image,
+      radial-gradient(circle at 10% 4%, rgb(var(--c-accent) / 0.2), transparent 36%),
+      radial-gradient(circle at 98% 36%, rgb(var(--c-highlight) / 0.16), transparent 32%),
+      radial-gradient(circle at 14% 98%, rgb(var(--c-support) / 0.16), transparent 38%),
+      linear-gradient(rgb(var(--c-bg-deep) / 0), rgb(var(--c-bg-deep))));
+    background-size: var(--bg-size, 100% 100%);
+    background-position: var(--bg-position, 0 0);
+    background-repeat: var(--bg-repeat, no-repeat);
+    /* Backdrop motion (theme backdrop.motion) drift, breathe or sway: a slow
+       transform of this layer, set by theme.ts as --bg-animation; scaled up a
+       little first so its edges never show. Off when the device asks for
+       reduced motion. (Alive and pulse animate inside the pattern instead.) */
+    animation: var(--bg-animation, none);
+    transform-origin: 50% 50%;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    body::before { animation: none; }
+  }
+  #root { position: relative; z-index: 0; }
+  /* Full-width openers (Banner, HeroSection) fade into the page instead of
+     ending on a hard edge: the layer behind them goes transparent towards the
+     bottom (and the top too with .fade-both), so the page's backdrop — its
+     pattern and glow — shows through. Mask the background layer, never the text. */
+  .fade-out {
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 55%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 0%, #000 55%, transparent 100%);
+  }
+  .fade-out.fade-both {
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 22%, #000 55%, transparent 100%);
+    mask-image: linear-gradient(to bottom, transparent 0%, #000 22%, #000 55%, transparent 100%);
+  }
+  /* Part of the page in another theme (ThemeScope): the theme's variables are
+     set on the element, which repaints its own page colour and backdrop. */
+  .theme-scope {
+    background-color: rgb(var(--c-bg));
+    background-image: var(--bg-image);
+    background-size: var(--bg-size, 100% 100%);
+    background-position: var(--bg-position, 0 0);
+    background-repeat: var(--bg-repeat, no-repeat);
+    color: rgb(var(--c-text));
+    font-family: var(--font-body);
+    font-weight: var(--font-body-weight);
+    letter-spacing: var(--font-body-tracking);
+    --fs: var(--font-body-size);
+    font-size: calc(1rem * var(--fs));
+  }
+  /* Prevent iOS tap highlight */
+  * {
+    -webkit-tap-highlight-color: transparent;
+  }
+  /* Smooth scrolling. No double-tap zoom anywhere (taps are instant);
+     pinch-zoom stays in a browser tab. */
+  html {
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+    touch-action: manipulation;
+  }
+  /* The installed app doesn't zoom at all, like a native app (viewport.ts
+     lockAppZoom sets data-installed). Elements that pinch in JS (maps,
+     image viewers) set touch-action: none on themselves. */
+  html[data-installed] { touch-action: pan-x pan-y; }
+  ::selection { background: var(--primary); color: var(--primary-foreground); }
+}
+
+/* Headings: Archivo at a heavy weight with slightly tight tracking, on top of
+   the font family Tailwind's own `font-display` sets. A utility (not a base
+   rule) so `@apply font-display` in .h-page and .h-section brings the weight,
+   tracking and size too. Utilities like font-bold still override it. */
+@utility font-display {
+  --fs: var(--font-display-size);
+  font-weight: var(--font-display-weight);
+  letter-spacing: var(--font-display-tracking);
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Type scale (the only sizes pages should need)
+     .h-page      page title            30 → 36px  Archivo 800
+     .h-section   section title         20 → 22px  Archivo 800
+     body         default               15px       Inter
+     .meta        secondary line        14px       muted
+     .eyebrow     label above a title   11px caps  subtle
+   Numbers use tabular figures so columns of counts and dates line up.
+   ───────────────────────────────────────────────────────────────────────── */
+/* Hero scrims (C8): the page colour over a hero's picture (Hero, Banner) or
+   its theme blur (HeroSection, PageHeader, HeroCarousel), at the strength
+   theme.ts heroScrims works out for this theme — the least that keeps the
+   title ≥ 7:1 and its eyebrow and lines ≥ 4.5:1 over any picture. */
+@utility hero-scrim-image {
+  background-color: rgb(var(--c-bg) / var(--hero-scrim-image, 0.85));
+}
+@utility hero-scrim-blur {
+  background-color: rgb(var(--c-bg) / var(--hero-scrim-blur, 0.75));
+}
+
+@layer components {
+  /* Cards, fields, buttons, badges and tags are shadcn components now
+     (components/ui: Card, Input, Button, Badge) — the old .card, .glass,
+     .field, .btn-*, .chip and .lit-* classes are gone (S6, S8). What's left
+     here is type, the motif and a few layout helpers. */
+
+  /* Dots: a brand colour as a flat circle — one solid fill, no gradient,
+     outline, ring or shadow. The circle motif; size them with utilities
+     (guide: Circles). */
+  .dot-primary   { @apply rounded-full bg-primary; }
+  .dot-highlight { @apply rounded-full bg-highlight; }
+  .dot-support   { @apply rounded-full bg-support; }
+  /* The motif (ThemeDots): a brand colour in the theme's motif shape —
+     circles by default, or a flat shape from theme.ts MOTIFS drawn as a
+     mask (--motif-mask). Brand moments only; status and avatars keep .dot-*. */
+  .motif-primary, .motif-highlight, .motif-support {
+    display: inline-block;
+    border-radius: var(--motif-radius, 9999px);
+    -webkit-mask-image: var(--motif-mask, none);
+    mask-image: var(--motif-mask, none);
+    -webkit-mask-size: contain;
+    mask-size: contain;
+    -webkit-mask-position: center;
+    mask-position: center;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+  }
+  .motif-primary   { @apply bg-primary; }
+  .motif-highlight { @apply bg-highlight; }
+  .motif-support   { @apply bg-support; }
+  .eyebrow {
+    @apply text-11 font-semibold uppercase tracking-[0.12em] text-subtle-foreground;
+  }
+  .h-page {
+    @apply font-display text-30 leading-[1.05] text-foreground sm:text-4xl;
+  }
+  .h-section {
+    @apply font-display text-xl leading-tight text-foreground sm:text-22;
+  }
+  .meta {
+    @apply text-sm text-muted-foreground;
+  }
+  /* Hairline dividers between stacked items (rows in a list), on the parent
+     like divide-y. It also reaches one level down into groups — a wrapper
+     that starts with a ListGroupLabel (a month's label and its rows) — but
+     not into an ordinary row, so a <div> row's own children get no lines. */
+  .divide-etched > :not(:first-child),
+  .divide-etched > :has(> .list-group-label:first-child) > :not(:first-child) {
+    border-top: 1px solid var(--border);
+  }
+  /* Inline text action ("Edit", "Remove", "+ Add"). */
+  .link-action {
+    @apply text-sm font-semibold text-muted-foreground transition-colors hover:text-primary;
+  }
+}
+
+/* Scrollbars: anything that scrolls inside the page shows a themed bar at
+   all times — macOS hides scrollbars until you scroll, so a capped list
+   looked finished when it wasn't. Every element under <body> gets it (not
+   the page itself, which scrolls as usual): a surface-2 lane with a
+   text-subtle thumb (≥ 3:1 on the lane in every look), muted on hover,
+   accent while dragged. It's in the base layer, so a utility that hides a
+   bar on purpose still wins. Chrome and Safari draw these webkit bars;
+   Firefox gets the standard properties instead (they'd turn the webkit
+   ones off in Chrome, so only browsers without them get them). */
+@layer base {
+  body *::-webkit-scrollbar { width: 10px; height: 10px; }
+  body *::-webkit-scrollbar-track { background: var(--muted); border-radius: 9999px; }
+  body *::-webkit-scrollbar-thumb {
+    background: var(--subtle-foreground);
+    border: 2px solid transparent;
+    background-clip: padding-box;
+    border-radius: 9999px;
+    min-height: 32px;
+  }
+  body *::-webkit-scrollbar-thumb:hover { background-color: var(--muted-foreground); }
+  body *::-webkit-scrollbar-thumb:active { background-color: var(--primary); }
+  body *::-webkit-scrollbar-corner { background: transparent; }
+  @supports not selector(::-webkit-scrollbar) {
+    body * { scrollbar-color: var(--subtle-foreground) var(--muted); scrollbar-width: thin; }
+  }
+}
+
+/* A row of controls (a page's or section's actions, a field and its
+   button, a form's options): every button, field, select and switch in it
+   is one height, h-control, whatever size it was given, so the row reads
+   as one strip. Buttons in it are one size too — the same padding and type
+   whatever size they were given — so a primary never sits beside a smaller
+   neighbour. Wraps on narrow screens. */
+@utility controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  & > [data-slot="button"], & > [data-slot="input"], & > [data-slot="select-trigger"], & > [role="tablist"], & > [data-slot="toggle-group"] > *, & > label > [data-slot="input"] {
+    height: var(--control-h);
+  }
+  /* A bare wrapper (a component returning <span>…</span>) doesn't break the row:
+     it steps aside so its controls are sized like the rest. */
+  & > span:not([class]), & > div:not([class]) {
+    display: contents;
+  }
+  & > :is(span, div):not([class]) > :is([data-slot="button"], [data-slot="input"], [data-slot="select-trigger"], [role="tablist"]) {
+    height: var(--control-h);
+  }
+  & > [data-slot="button"]:not([data-size^="icon"]), & > :is(span, div):not([class]) > [data-slot="button"]:not([data-size^="icon"]) {
+    padding-inline: 1.25rem;
+    font-size: 0.9375rem;
+  }
+}
+/* A grid of controls: each cell one control high and the full width of its
+   column, so options laid out in two or more columns are one size. */
+@utility control-grid {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  & > [data-slot="button"], & > [data-slot="input"], & > [data-slot="select-trigger"], & > [role="tablist"], & > label > [data-slot="input"] {
+    height: var(--control-h);
+    width: 100%;
+  }
+}
+
+/* A box that scrolls inside the page: the bar always shows (above), its
+   room is kept so content doesn't shift when it appears, and scrolling to
+   the end doesn't carry on into the page. Cap its height (max-h-*). */
+@utility scroll-area {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+/* The same sideways (PillTabs scroll, a wide chart): room under the row for the bar. */
+@utility scroll-area-x {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  padding-bottom: 0.5rem;
+}
+
+/* Stop iOS Safari auto-zooming into form fields on focus: it does that for
+   any input under 16px (in a browser tab, where pinch-zoom is allowed). */
+@media (max-width: 639px) {
+  input, select, textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* Backdrop motions that move the whole layer (theme backdrop.motion; theme.ts
+   BACKDROP_MOTIONS). Each runs alternate, so it eases back the way it came —
+   no jump at the loop. Alive and pulse move the pattern's own lines and
+   shapes instead, inside its SVG (theme.ts animatePattern). */
+@keyframes jimbo-bg-drift {
+  from { transform: scale(1.14) translate(-3.5%, -2.5%); }
+  to   { transform: scale(1.14) translate(3.5%, 2.5%); }
+}
+@keyframes jimbo-bg-breathe {
+  from { transform: scale(1.02); }
+  to   { transform: scale(1.12); }
+}
+@keyframes jimbo-bg-sway {
+  from { transform: scale(1.18) rotate(-2.5deg); }
+  to   { transform: scale(1.18) rotate(2.5deg); }
+}
+
+/* An indeterminate ProgressBar: a third of the track sweeping across. */
+@keyframes jimbo-sweep {
+  from { left: -33%; }
+  to   { left: 100%; }
+}

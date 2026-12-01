@@ -1,4 +1,4 @@
-// Turns tokens/<direction>.json into CSS custom properties (web/src/styles/tokens.css).
+// Turns tokens/<direction>.json into CSS custom properties (web/src/styles/berlin.css; jimbo-ui's own tokens.css is app-owned beside it until PU's T31f removes this).
 // Usage: node scripts/build-tokens.mjs [tokens/berlin.json] [out.css]
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
@@ -59,7 +59,7 @@ export function buildCss(tokens) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const src = resolve(ROOT, process.argv[2] ?? 'tokens/berlin.json');
-  const out = resolve(ROOT, process.argv[3] ?? 'web/src/styles/tokens.css');
+  const out = resolve(ROOT, process.argv[3] ?? 'web/src/styles/berlin.css');
   mkdirSync(dirname(out), { recursive: true });
   writeFileSync(out, buildCss(JSON.parse(readFileSync(src, 'utf8'))));
   console.log(`tokens → ${out}`);

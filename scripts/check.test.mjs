@@ -1,9 +1,11 @@
 // node --test scripts/  — proves the brand checks catch what they should.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { cpSync, mkdtempSync, readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import {
-  checkContrast, checkModules, contrast, lintCopy, lintJsxCopy, lintKitFolder, lintLineVars, lintNavRules, lintPageImports, lintStyleSource,
+  checkContrast, checkJimbo, checkModules, contrast, jimboOwned, readManifest, lintCopy, lintJsxCopy, lintKitFolder, lintLineVars, lintNavRules, lintPageImports, lintStyleSource,
 } from './check.mjs';
 import { buildCss } from './build-tokens.mjs';
 
@@ -113,4 +115,40 @@ test('W1 catches copy literals in JSX text and text attributes', () => {
     `if (a > b && c < d) go();`,
   ].join('\n');
   assert.deepEqual(lintJsxCopy(ok, 'ok.tsx'), []);
+});
+
+test('J: foundation as released, pending marked and listed, jimbo-ui packages only', () => {
+  const root = new URL('..', import.meta.url).pathname;
+  assert.deepEqual(checkJimbo(root), []);
+  const tmp = mkdtempSync(join(tmpdir(), 'traqfreq-j-'));
+  try {
+    for (const p of ['jimbo-ui.json', 'scripts/jimbo-foundation.json', 'web/package.json', 'web/src/components/ui', 'web/src/components/jimbo-pending', 'web/src/lib', 'web/src/styles', 'web/src/components/ColorPicker.tsx']) {
+      cpSync(join(root, p), join(tmp, p), { recursive: true });
+    }
+    assert.deepEqual(checkJimbo(tmp), []);
+    // An edited primitive, an extra one, an unmarked and unlisted pending file, a foreign UI package.
+    writeFileSync(join(tmp, 'web/src/components/ui/button.tsx'), readFileSync(join(tmp, 'web/src/components/ui/button.tsx'), 'utf8') + '\n// tweak\n');
+    writeFileSync(join(tmp, 'web/src/components/ui/fancy.tsx'), 'export {};\n');
+    writeFileSync(join(tmp, 'web/src/components/jimbo-pending/Extra.tsx'), 'export {};\n');
+    const pkg = JSON.parse(readFileSync(join(tmp, 'web/package.json'), 'utf8'));
+    pkg.dependencies['@mui/material'] = '1.0.0';
+    writeFileSync(join(tmp, 'web/package.json'), JSON.stringify(pkg));
+    const msgs = checkJimbo(tmp).map(([, m]) => m).join('\n');
+    assert.match(msgs, /button\.tsx differs/);
+    assert.match(msgs, /fancy\.tsx is not a jimbo-ui/);
+    assert.match(msgs, /Extra\.tsx has no "jimbo-ui pending/);
+    assert.match(msgs, /Extra\.tsx is not listed/);
+    assert.match(msgs, /@mui\/material/);
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test('J: jimbo-ui files are skipped by C1 K1 W1, traqfreq files are not', () => {
+  const m = readManifest(new URL('..', import.meta.url).pathname);
+  assert.ok(jimboOwned('web/src/components/ui/button.tsx', m));
+  assert.ok(jimboOwned('web/src/components/jimbo-pending/SectionMark.tsx', m));
+  assert.ok(jimboOwned('web/src/styles/tokens.css', m));
+  assert.ok(!jimboOwned('web/src/pages/Library.tsx', m));
+  assert.ok(!jimboOwned('web/src/components/kit/Button.tsx', m));
 });

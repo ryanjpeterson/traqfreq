@@ -1,0 +1,74 @@
+/* This app's default theme tokens ("R G B" channels), so the page looks right
+   before any script runs. Owned by the app; generate from BRAND.defaultTheme
+   with jimbo-ui's scripts/tokens.mjs (or export it from a Brand page).
+   src/lib/theme.ts overrides them at runtime. */
+:root {
+  --c-bg: 17 17 17;
+  --c-bg-deep: 23 23 23;
+  --c-surface: 35 35 35;
+  --c-surface-2: 45 45 45;
+  --c-border: 75 75 75;
+  --c-text: 250 248 244;
+  --c-text-muted: 170 169 166;
+  --c-text-subtle: 152 151 149;
+  --c-accent: 240 215 34;
+  --c-accent-hover: 243 223 78;
+  --c-on-accent: 20 20 22;
+  --c-accent-lighter: 248 235 145;
+  --c-accent-light: 243 224 83;
+  --c-accent-dark: 187 168 27;
+  --c-accent-darker: 120 108 17;
+  --c-accent-top: 245 227 100;
+  --c-accent-bottom: 240 215 34;
+  --c-accent-950: 39 37 19;
+  --c-accent-900: 79 72 22;
+  --c-accent-800: 106 96 24;
+  --c-accent-700: 129 116 26;
+  --c-highlight: 255 51 65;
+  --c-highlight-hover: 255 92 103;
+  --c-on-highlight: 255 255 255;
+  --c-highlight-lighter: 255 153 160;
+  --c-highlight-light: 255 96 107;
+  --c-highlight-dark: 199 40 51;
+  --c-highlight-darker: 128 26 33;
+  --c-highlight-top: 255 51 65;
+  --c-highlight-bottom: 184 37 47;
+  --c-highlight-950: 41 20 22;
+  --c-highlight-900: 84 27 30;
+  --c-highlight-800: 112 31 36;
+  --c-highlight-700: 136 34 41;
+  --c-support: 77 163 221;
+  --c-support-hover: 113 181 228;
+  --c-on-support: 255 255 255;
+  --c-support-lighter: 166 209 238;
+  --c-support-light: 116 183 228;
+  --c-support-dark: 60 127 172;
+  --c-support-darker: 39 82 111;
+  --c-support-top: 77 163 221;
+  --c-support-bottom: 55 117 159;
+  --c-support-950: 23 32 37;
+  --c-support-900: 34 58 74;
+  --c-support-800: 41 75 99;
+  --c-support-700: 47 90 119;
+  --c-section-1: 230 0 18;
+  --c-on-section-1: 255 255 255;
+  --c-section-1-mark: 230 0 18;
+  --c-section-2: 0 121 194;
+  --c-on-section-2: 255 255 255;
+  --c-section-2-mark: 0 121 194;
+  --c-section-3: 0 132 58;
+  --c-on-section-3: 255 255 255;
+  --c-section-3-mark: 0 132 58;
+  --c-section-4: 115 84 194;
+  --c-on-section-4: 255 255 255;
+  --c-section-4-mark: 115 84 194;
+  --c-section-5: 176 0 110;
+  --c-on-section-5: 255 255 255;
+  --c-section-5-mark: 184 26 125;
+  --c-section-6: 109 76 47;
+  --c-on-section-6: 255 255 255;
+  --c-section-6-mark: 124 94 68;
+  --hero-scrim-image: 0.82;
+  --hero-scrim-blur: 0.72;
+  color-scheme: dark;
+}

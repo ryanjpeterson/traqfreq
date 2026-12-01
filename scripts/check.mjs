@@ -6,8 +6,14 @@
 //   T2 T3 W2  copy lint on every web/src/**/*strings.json
 //   K1  pages use only the eleven kit components: kit imports by name, no other UI imports, no raw controls
 //   W1  no copy literals in JSX outside the strings files (text nodes and text attributes)
+//   J   jimbo-ui (PU, docs/specs/t31b-jimbo-ui.md; jimbo-ui rules J2 and J5): foundation files byte-identical to the
+//       release in jimbo-ui.json (scripts/jimbo-foundation.json), nothing else in components/ui, every pending file
+//       marked with its PR and listed in components.pending, no UI package but jimbo-ui's. jimbo-ui's own files
+//       (foundation, tokens.css, brand.config.ts, jimbo-pending/) are skipped by C1 K1 W1.
+//   Refresh the manifest after a jimbo-ui update: node scripts/check.mjs --write-foundation <exported release dir>
 // Usage: node scripts/check.mjs [--root <dir>]
-import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync, existsSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -222,6 +228,84 @@ export function lintCopy(strings, file = 'strings.json') {
   return out;
 }
 
+
+// ---------- J (jimbo-ui) ----------
+export const FOUNDATION_MANIFEST = join('scripts', 'jimbo-foundation.json');
+const WEB_SRC = join('web', 'src');
+/** jimbo-ui's packages (its foundation and kit) plus traqfreq's own (React, the self-hosted font). */
+export const JIMBO_PACKAGES = new Set([
+  'react', 'react-dom', 'react-router-dom', 'radix-ui', 'class-variance-authority', 'clsx', 'tailwind-merge',
+  'lucide-react', 'cmdk', 'vaul', 'sonner', 'tw-animate-css',
+]);
+const sha = (text) => createHash('sha256').update(text).digest('hex');
+
+/** Files that are jimbo-ui's, not traqfreq's own code: skipped by C1, K1 and W1 (J checks them instead). */
+export function jimboOwned(rel, manifest) {
+  const p = rel.split('\\').join('/');
+  return Boolean(manifest?.files?.[p]) || p === 'web/src/styles/tokens.css' || p === 'web/src/lib/brand.config.ts'
+    || p.startsWith('web/src/components/jimbo-pending/');
+}
+
+export function readManifest(root) {
+  const f = join(root, FOUNDATION_MANIFEST);
+  return existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) : null;
+}
+
+/** J for the whole app: foundation as released, pending marked and listed, packages. */
+export function checkJimbo(root) {
+  const out = [];
+  const cfgFile = join(root, 'jimbo-ui.json');
+  if (!existsSync(cfgFile)) return out; // not on jimbo-ui (yet)
+  const cfg = JSON.parse(readFileSync(cfgFile, 'utf8'));
+  const manifest = readManifest(root);
+  if (!manifest) return [['J', `${FOUNDATION_MANIFEST} is missing; write it with --write-foundation`]];
+  if (manifest.version !== cfg.version) out.push(['J', `jimbo-ui.json is on ${cfg.version} but ${FOUNDATION_MANIFEST} is for ${manifest.version}`]);
+  for (const [p, hash] of Object.entries(manifest.files)) {
+    const f = join(root, p);
+    if (!existsSync(f)) out.push(['J', `${p} is missing (jimbo-ui ${manifest.version} foundation)`]);
+    else if (sha(readFileSync(f)) !== hash) out.push(['J', `${p} differs from jimbo-ui ${manifest.version}; foundation is never edited in an app (J2)`]);
+  }
+  const uiDir = join(root, WEB_SRC, 'components', 'ui');
+  if (existsSync(uiDir)) {
+    for (const n of readdirSync(uiDir)) {
+      const p = `web/src/components/ui/${n}`;
+      if (!manifest.files[p]) out.push(['J', `${p} is not a jimbo-ui ${manifest.version} primitive (J2)`]);
+    }
+  }
+  const pending = (cfg.components?.pending ?? []).map((x) => x.path.replace(/^\.\//, ''));
+  const pendDir = join(root, WEB_SRC, 'components', 'jimbo-pending');
+  if (existsSync(pendDir)) {
+    for (const n of readdirSync(pendDir)) {
+      const rel = `src/components/jimbo-pending/${n}`;
+      const head = readFileSync(join(pendDir, n), 'utf8').split('\n').slice(0, 3).join('\n');
+      const pr = head.match(/jimbo-ui pending: (https:\/\/github\.com\/ryanjpeterson\/jimbo-ui\/pull\/\d+)/);
+      if (!pr) out.push(['J', `web/${rel} has no "jimbo-ui pending: <PR url>" line at the top (J5)`]);
+      const entry = (cfg.components?.pending ?? []).find((x) => x.path.replace(/^\.\//, '') === rel);
+      if (!pending.includes(rel)) out.push(['J', `web/${rel} is not listed in jimbo-ui.json components.pending (J5)`]);
+      else if (pr && entry.pr !== pr[1]) out.push(['J', `web/${rel} names ${pr[1]} but jimbo-ui.json says ${entry.pr}`]);
+    }
+  }
+  for (const p of pending) if (!existsSync(join(root, 'web', p))) out.push(['J', `jimbo-ui.json lists web/${p} as pending but it doesn't exist`]);
+  const pkg = JSON.parse(readFileSync(join(root, 'web', 'package.json'), 'utf8'));
+  for (const name of Object.keys(pkg.dependencies ?? {})) {
+    if (!JIMBO_PACKAGES.has(name) && !name.startsWith('@fontsource/')) out.push(['J', `web/package.json depends on "${name}"; UI packages come from jimbo-ui only (J2)`]);
+  }
+  return out;
+}
+
+/** --write-foundation <release dir>: hash the release's foundation files as they sit in web/src. */
+export function writeFoundation(root, releaseDir, version) {
+  const files = {};
+  const base = join(releaseDir, 'foundation', 'src');
+  for (const f of walk(base, ['.ts', '.tsx', '.css'], () => false)) {
+    const p = `web/src/${relative(base, f).split('\\').join('/')}`;
+    files[p] = sha(readFileSync(f));
+  }
+  const manifest = { $comment: 'jimbo-ui foundation files as released (check.mjs J). Regenerate with --write-foundation after an update.', version, files };
+  writeFileSync(join(root, FOUNDATION_MANIFEST), JSON.stringify(manifest, null, 2) + '\n');
+  return manifest;
+}
+
 // ---------- runner ----------
 function walk(dir, exts, skip) {
   if (!existsSync(dir)) return [];
@@ -240,7 +324,8 @@ export function runAll(root) {
     const rel = relative(root, f);
     problems.push(...[...checkModules(tokens), ...checkContrast(tokens)].map(([r, m]) => [r, `${rel}: ${m}`]));
   }
-  const generated = (p) => p.endsWith(join('styles', 'tokens.css'));
+  const manifest = readManifest(root);
+  const generated = (p) => p.endsWith(join('styles', 'berlin.css')) || jimboOwned(relative(root, p), manifest);
   const isTest = (p) => /\.test\.tsx?$/.test(p) || p.includes(`${join('src', 'test')}`);
   const kitDir = join(root, 'web', 'src', 'components', 'kit');
   for (const f of walk(join(root, 'web', 'src'), ['.css', '.ts', '.tsx'], generated)) {
@@ -252,6 +337,7 @@ export function runAll(root) {
     if (f.endsWith('.tsx')) problems.push(...lintJsxCopy(text, rel));
   }
   if (existsSync(kitDir)) problems.push(...lintKitFolder(readdirSync(kitDir)));
+  problems.push(...checkJimbo(root));
   for (const copy of walk(join(root, 'web', 'src'), ['strings.json'], () => false)) {
     problems.push(...lintCopy(JSON.parse(readFileSync(copy, 'utf8')), relative(root, copy)));
   }
@@ -261,8 +347,15 @@ export function runAll(root) {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const i = process.argv.indexOf('--root');
   const root = resolve(i > 0 ? process.argv[i + 1] : join(dirname(fileURLToPath(import.meta.url)), '..'));
+  const w = process.argv.indexOf('--write-foundation');
+  if (w > 0) {
+    const version = JSON.parse(readFileSync(join(root, 'jimbo-ui.json'), 'utf8')).version;
+    const m = writeFoundation(root, resolve(process.argv[w + 1]), version);
+    console.log(`Wrote ${FOUNDATION_MANIFEST}: ${Object.keys(m.files).length} files, jimbo-ui ${version}`);
+    process.exit(0);
+  }
   const problems = runAll(root);
   for (const [rule, msg] of problems) console.log(`${rule}  ${msg}`);
-  console.log(problems.length ? `\n${problems.length} brand problem(s).` : 'Brand checks: C1 C2 C4 C7 T2 T3 W1 W2 K1 pass.');
+  console.log(problems.length ? `\n${problems.length} brand problem(s).` : 'Brand checks: C1 C2 C4 C7 T2 T3 W1 W2 K1 J pass.');
   process.exit(problems.length ? 1 : 0);
 }

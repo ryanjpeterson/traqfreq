@@ -1,0 +1,30 @@
+{
+  "$comment": "traqfreq on jimbo-ui (PU, docs/specs/t31b-jimbo-ui.md). The only record of this app for jimbo-ui; keep it current. Until T31f the old Berlin kit (web/src/components/kit) runs beside jimbo-ui, page by page.",
+  "version": "0.18.1",
+  "webRoot": "web",
+  "auth": "none",
+  "reference": {
+    "reference/web/src/components/ui/kit.tsx": "web/src/components/ui/kit.tsx (T31c)",
+    "reference/web/src/routes/AppShell.tsx": "web/src/app/AppShell.tsx (T31c)",
+    "reference/web/src/components/HeaderTitle.tsx": "web/src/components/HeaderTitle.tsx (T31c)",
+    "reference/web/src/routes/JimboConfigPage.tsx": "web/src/pages/JimboConfig.tsx (T31c)",
+    "reference/web/index.html": "web/index.html (T31c)"
+  },
+  "registry": {
+    "registered": "2026-12-01",
+    "audited": null
+  },
+  "components": {
+    "uses": [],
+    "local": [
+      { "name": "LineMap", "path": "src/pages/MapHome.tsx", "kind": "domain", "matches": null, "note": "the map home's drawing of the lines; becomes web/src/components/LineMap.tsx in T31c" },
+      { "name": "JunctionDrawing", "path": "src/pages/Playlists.tsx", "kind": "domain", "matches": null, "note": "lines joining into a playlist; its own component in T31f" },
+      { "name": "StationRow", "path": "src/components/kit/StationRow.tsx", "kind": "candidate", "matches": "entity-row", "note": "numbered row with a section mark, trailing facts and an expandable why; TrackRow PR or an EntityRow detail variant (T31f)" }
+    ],
+    "overrides": [],
+    "pending": [
+      { "name": "SectionMark", "path": "src/components/jimbo-pending/SectionMark.tsx", "pr": "https://github.com/ryanjpeterson/jimbo-ui/pull/11", "replaces": "LineBullet" },
+      { "name": "Section colours mapping", "path": "src/components/jimbo-pending/sections.css", "pr": "https://github.com/ryanjpeterson/jimbo-ui/pull/11", "replaces": "tokens/berlin.json modules" }
+    ]
+  }
+}
