@@ -11,11 +11,11 @@ Read-only views of jimbo-dj's data in the Berlin · Gelb look, each number with 
 | Feature | What it does | Where | Status |
 |-|-|-|-|
 | Read-only legacy DB | Opens jimbo-dj's SQLite with `mode=ro` and `query_only` | `src/traqfreq/legacy.py` | stable |
-| Nav | Top bar with module badges L1 H2 T3 D4 M5 F6 S0, phone bottom bar | `web/src/app/Nav.tsx` | stable |
-| Map home | The modules as a line map, which are on | `web/src/pages/MapHome.tsx` | stable |
+| Nav | jimbo-ui's `AppShell` with the yellow (accent) top bar and the dock: LIBRARY, up to two modules, Map, SETUP; a ☰ for every line when more are on; off modules leave no trace (T31c) | `web/src/App.tsx`, `web/src/app/nav.ts` | changed |
+| Map home | The modules as a line map (`LineMap`: section marks, tracks in the section colours, off lines dashed), a screen-reader summary and a list view; on jimbo-ui from T31c | `web/src/pages/MapHome.tsx`, `web/src/components/LineMap.tsx` | changed |
 | SETUP | Last scan, history imports, modules switched on (`TRAQFREQ_MODULES`), counts as jimbo-dj counts them, the gate cards | `/setup`, `web/src/pages/Setup.tsx` | stable |
 | Search | Search page placeholder | `/search` | beta |
-| Kit board | Every state of the eleven kit components (dev only); replaced by `/jimbo-ui`'s Style guide in T31c | `/kit`, `web/src/components/kit` | deprecated |
+| jimbo-ui config | Looks, colours, type, backdrop, brand, the Style guide (every jimbo-ui component, and traqfreq's line marks, line map and module heads) and About; the look saved app-wide on traqfreq's server; replaced the old `/kit` board (T31c) | `/jimbo-ui`, `web/src/pages/JimboConfig.tsx`, `src/traqfreq/brand.py` | new |
 | Local dev on realistic data | jimbo-dj's online backup over Tailscale, sampled into `data/dev/`, a read-only run on :4492 or with Vite | `scripts/dev.py` | new |
 | jimbo-ui foundation | jimbo-ui 0.18.1 beside the old kit; the Berlin look and section colours (pending jimbo-ui#11); `check.mjs` J | `jimbo-ui.json`, `web/src/components/ui`, `web/src/lib` | beta |
 

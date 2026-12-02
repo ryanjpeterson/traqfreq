@@ -22,7 +22,7 @@
       { "name": "Tailscale", "kind": "self-hosted", "direction": "read", "required": true, "what": "the only way in" }
     ],
     "standards": ["jimbo-deploy", "jimbo-explain", "jimbo-ui"],
-    "now": ["PU, traqfreq onto jimbo-ui before cut-over 2 (T31b done, 2026-12-01): the spec, local dev on realistic data (scripts/dev.py), jimbo-ui's foundation beside the old kit, the Berlin look and section colours as jimbo-ui PR #11; next T31c, the shell", "P6 cut-overs: cut-over 1 built on the fixture (T29–T31); its deploy is Ryan's (jimbo-dj's sync off, traqfreq-cutover copy plex, the first sync, the watcher, a gate week)", "P5 PLAYLISTS passed its gate on live data (2026-11-26); traqfreq shows everything jimbo-dj shows, read-only"]
+    "now": ["PU, traqfreq onto jimbo-ui before cut-over 2: T31b (spec, local dev, foundation, jimbo-ui#11) and T31c (2026-12-02: the shell with the yellow accent bar, jimbo-ui#12; the dock; the map home as LineMap; /jimbo-ui replaces /kit) done; next T31d, SETUP and LIBRARY", "P6 cut-overs: cut-over 1 built on the fixture (T29–T31); its deploy is Ryan's (jimbo-dj's sync off, traqfreq-cutover copy plex, the first sync, the watcher, a gate week)", "P5 PLAYLISTS passed its gate on live data (2026-11-26); traqfreq shows everything jimbo-dj shows, read-only"]
   },
   "files": {}
 }
