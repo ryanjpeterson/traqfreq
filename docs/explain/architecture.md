@@ -7,8 +7,10 @@
                                                               ├→ traqfreq.sqlite (caches, snapshots, refresh log, /data)
                                                               ├→ library.sqlite (P6: traqfreq's own copy of each cut-over's tables, /data)
                                                               ├→ Jellyfin, Navidrome (GET only, on refresh; readers T17, T18)
-                                                              ├→ Plex (T30: GET only, traqfreq's sync and watcher into library.sqlite, once plex is owned)
+                                                              ├→ Plex (T30: GET only, traqfreq's sync and watcher into library.sqlite, once plex is owned; T31: its play history)
+                                                              ├→ Last.fm, MusicBrainz (T31: after each sync, once plex is owned; free)
                                                               └→ jimbodj-text, Ollama (the Ask box, T28: words to numbers)
+    scripts/c1_gate.py → traqfreq (GET /api/cutovers/gate, which reads Plex and Last.fm with GET)
     scripts/p5_gate.py → traqfreq (GET) and jimbo-dj (GET /api/saved, POST /api/rules/preview: a preview, writes nothing)
 
 - `src/traqfreq/app.py`: the FastAPI app and every route; serves `web/dist`.
@@ -26,11 +28,11 @@
 
 - jimbo-dj's `data/jimbodj.sqlite` (with `-wal`, `-shm`): precious, owned and backed up by jimbo-dj; traqfreq never writes it.
 - `data/traqfreq.sqlite` in the server checkout: caches and server snapshots (`snapshots`, one row per server), all rebuildable by reading again.
-- `data/library.sqlite` (P6, from the first copy): traqfreq's own copy of each cut-over's tables, plus `cutovers`, `cutover_log` and `runs` (every sync, from T30). Precious from the copy on: once jimbo-dj's job is off, nowhere else has it (backed up from cut-over 7). Never opened over SMB.
+- `data/library.sqlite` (P6, from the first copy): traqfreq's own copy of each cut-over's tables, plus `cutovers`, `cutover_log` and `runs` (every sync from T30; every import and MusicBrainz pass from T31). Precious from the copy on: once jimbo-dj's job is off, nowhere else has it (backed up from cut-over 7). Never opened over SMB.
 
 ## Jobs and schedules
 
-Until cut-over 1 is copied, none: every number is built on request. From T30, the watcher (jimbo-dj's, vendored; off unless `TRAQFREQ_WATCH=on`) looks at Plex every `TRAQFREQ_WATCH_INTERVAL` seconds and syncs when the library changed, waiting while Plex scans; it writes nothing until the `plex` cut-over is owned. `traqfreq-cutover sync --reason …` runs one sync by hand. The nightly sync and imports come with T31.
+Until cut-over 1 is copied, none: every number is built on request. From T30, the watcher (jimbo-dj's, vendored; off unless `TRAQFREQ_WATCH=on`) looks at Plex every `TRAQFREQ_WATCH_INTERVAL` seconds and syncs when the library changed, waiting while Plex scans; it writes nothing until the `plex` cut-over is owned. From T31 each sync is followed by the play log (Last.fm, then Plex's plays) and MusicBrainz (`plexsync.run_all`), and a thread runs that chain nightly at `TRAQFREQ_NIGHTLY` (02:00 in TZ; a missed night runs once when the app is back). `traqfreq-cutover sync | history | musicbrainz --reason …` run them by hand. Cut-over 6 brings every job under one scheduler.
 
 ## Deploy
 

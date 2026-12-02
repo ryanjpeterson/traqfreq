@@ -4,6 +4,15 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 ### Added
+- T31: the play log after each sync (`src/traqfreq/playlog.py`): jimbo-dj's `import_lastfm_api`, `import_plex`, `_insert`, `dedupe`, `rematch` and `_finish_import` vendored unchanged at 1d8a7cb. New Last.fm scrobbles first (`TRAQFREQ_LASTFM_USER`, `TRAQFREQ_LASTFM_API_KEY`, the key never shown or logged), then Plex's plays (a GET-only `history` on the Plex stand-in), each play counted once by jimbo-dj's rules. Every import is a `runs` row naming its `history_imports` id and the listen ids it added. Only once the `plex` cut-over is owned.
+- T31: MusicBrainz lookups after each sync: jimbo-dj's enricher vendored unchanged (not the artist pages), one request a second, `TRAQFREQ_MUSICBRAINZ` (on unless 0).
+- T31: the nightly run (`src/traqfreq/nightly.py`): the sync, the play log and MusicBrainz at `TRAQFREQ_NIGHTLY` (02:00 in TZ by default, `off` for none); a missed night runs once when traqfreq is back. The watcher and `traqfreq-cutover sync` run the same chain (`plexsync.run_all`); `traqfreq-cutover history` and `musicbrainz` run a part.
+- T31: the cut-over 1 gate (`src/traqfreq/c1_gate.py`, `GET /api/cutovers/gate`, `scripts/c1_gate.py --url`): switch-off clean, every Plex track live in traqfreq, every Plex play of the week a listen, Last.fm's own count equal, the P1/P2 numbers moving only by what's new, and a sync and an import every night.
+- T31: SETUP's Cut-overs card shows the nightly run, the Last.fm settings (the key only as Set) and MusicBrainz, and each run row starts with its job.
+- T31: HANDOFF lists Ryan's deploy steps for cut-over 1, in order.
+### Changed
+- T31: `requests` is a dependency (jimbo-dj's vendored Last.fm and MusicBrainz code uses it). Tests block every real request.
+- T31: fixture: `mb_releases.group_mbid` and meta `plex_history_version`, as jimbo-dj's file has them. No count changes.
 - T30: traqfreq's Plex sync and watcher (`src/traqfreq/plexsync.py`): jimbo-dj's `library.sync`, `plex.py`, `metadata.py` and `watcher.py` vendored unchanged at 1d8a7cb, with a GET-only stand-in for plexapi's `PlexServer` and stand-ins for jimbo-dj's db and config. They write only `library.sqlite` and only once the `plex` cut-over is owned; before that, and without `TRAQFREQ_PLEX_URL`/`TRAQFREQ_PLEX_TOKEN`, or when `TRAQFREQ_PLEX_PATH_MAP` wouldn't give jimbo-dj's local paths, the sync refuses with the reason. The watcher is off unless `TRAQFREQ_WATCH=on`. `traqfreq-cutover sync --reason …`.
 - T30: the `runs` table in `library.sqlite`: every sync with when, how long, ok or not, its counts, note, reason and undo.
 - T30: the switch-off check. `GET /api/cutovers` compares jimbo-dj's side now with each owned cut-over's stamp (rows per table, highest listen id, last sync, newest import) and names the rows new there; it also carries the newest runs, the watcher's state and the Plex settings (never the token). The Cut-overs card on SETUP shows all of it.

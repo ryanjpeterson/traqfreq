@@ -1,0 +1,202 @@
+"""T31, P6 cut-over 1: traqfreq's play log and MusicBrainz lookups (docs/specs/t29-cutovers.md).
+
+After each Plex sync, as jimbo-dj's ``_history_after_sync`` does: new Last.fm scrobbles first (its free API, when
+TRAQFREQ_LASTFM_USER and TRAQFREQ_LASTFM_API_KEY are set; it's the source of truth), then Plex's newest plays, so a
+Plexamp play Last.fm also has counts once. Then the MusicBrainz enricher. jimbo-dj's code does the work, vendored
+unchanged (vendor/playlog.py: ``import_lastfm_api``, ``import_plex``, ``_insert``, ``dedupe``, ``rematch``,
+``_finish_import``; vendor/musicbrainz.py: ``enrich``). This module is the only way in, with traqfreq's rules:
+
+- **One writer.** Everything goes through ``vendor/db.connect``: traqfreq's library.sqlite only, and only once the
+  ``plex`` cut-over is owned; before that each step refuses with the reason. One import at a time (a lock), one
+  MusicBrainz pass at a time (another).
+- **Nothing counts twice.** jimbo-dj's ``_insert`` keeps out a listen already there and ``dedupe`` its priority
+  rules decide what counts, unchanged.
+- **Logged with an undo.** Every import, refused, failed or done, is a row in ``runs`` (when library.sqlite exists)
+  and every done import a ``history_imports`` row, as in jimbo-dj. An import's listens are the ids between the
+  highest before and after it (one writer, so nothing else lands between); the undo names them. Cut-over 2 builds
+  the button.
+- **Secrets stay secret.** The Last.fm key and the Plex token are never shown, returned or logged.
+"""
+from __future__ import annotations
+
+import threading
+import time
+
+from . import own
+from .settings import Settings
+from .vendor import db, musicbrainz, playlog, plex
+
+CUTOVER = "plex"
+JOB_LASTFM = "lastfm_import"
+JOB_PLEX = "plex_history"
+JOB_MB = "musicbrainz"
+NOTHING = "Nothing was written."
+MB_UNDO = ("Nothing to undo: these are MusicBrainz's answers kept as a cache (mb_artists, mb_releases); each is read "
+           "again after 120 days.")
+
+_history_lock = threading.Lock()
+_mb_lock = threading.Lock()
+
+
+class StepRefused(RuntimeError):
+    """The step didn't start: the reason says why. Nothing was written."""
+
+
+class StepFailed(RuntimeError):
+    """The step started and stopped on an error (Last.fm or Plex down, say). The message holds no secret."""
+
+
+def _clean(text: str, settings: Settings) -> str:
+    for secret in (settings.plex_token, settings.lastfm_api_key):
+        if secret:
+            text = text.replace(secret, "…")
+    return text
+
+
+def _refuse(settings: Settings, job: str, t0: float, reason: str, why: str):
+    if own.path(settings.data_dir).is_file():
+        own.log_run(settings.data_dir, job, t0, False, {}, f"Refused: {why}", reason or "-", NOTHING)
+    raise StepRefused(why)
+
+
+def _check_owned(settings: Settings, job: str, t0: float, reason: str) -> None:
+    if not (reason or "").strip():
+        raise StepRefused("a reason is required")
+    state = own.record(settings.data_dir, CUTOVER)["state"]
+    if state != own.OWNED:
+        _refuse(settings, job, t0, reason,
+                f"the {CUTOVER} cut-over isn't owned by traqfreq ({state.replace('_', ' ')}), so jimbo-dj still writes "
+                f"the play log. Run traqfreq-cutover copy {CUTOVER} at deploy, after jimbo-dj's sync is off.")
+
+
+def _ids(a: int, b: int) -> str:
+    return f"id {a}" if a == b else f"ids {a}–{b}"
+
+
+def _max_id(con) -> int:
+    return con.execute("SELECT COALESCE(MAX(id), 0) FROM listens").fetchone()[0]
+
+
+def _import(settings: Settings, job: str, source: str, reason: str, work) -> dict:
+    """Run one vendored import on library.sqlite and log it. ``work(con)`` returns jimbo-dj's ``_finish_import`` dict."""
+    t0 = time.time()
+    _check_owned(settings, job, t0, reason)
+    if not _history_lock.acquire(blocking=False):
+        _refuse(settings, job, t0, reason, "an import is already running")
+    try:
+        con = db.connect(own.path(settings.data_dir))
+        try:
+            before = _max_id(con)
+            try:
+                r = work(con)
+            except Exception as e:  # noqa: BLE001 - logged; history is extra, a sync never fails over it
+                why = _clean(f"{type(e).__name__}: {e}", settings)
+                after = _max_id(con)
+                undo = (f"Listens {_ids(before + 1, after)} were added before the error: delete them, then dedupe and "
+                        f"rematch (cut-over 2 builds the button)." if after > before else NOTHING)
+                own.log_run(settings.data_dir, job, t0, False, {"first_id": before + 1, "last_id": after},
+                            f"Failed: {why}", reason, undo)
+                raise StepFailed(why) from None
+            after = _max_id(con)
+            import_id = con.execute("SELECT MAX(id) FROM history_imports WHERE source = ?", (source,)).fetchone()[0]
+        finally:
+            con.close()
+        counts = {**r, "import_id": import_id, "first_id": before + 1 if after > before else None,
+                  "last_id": after if after > before else None}
+        note = (f"{r.get('added', 0):,} new listens of {r.get('rows', 0):,} read"
+                + (f" ({r['duplicates']:,} listens in all are another play's duplicate)" if r.get("duplicates") else "")
+                + f"; {r.get('matched', 0):,} of {r.get('songs', 0):,} songs are in the library")
+        undo = (f"Import {import_id} (history_imports) added listens {_ids(before + 1, after)}: delete them and that "
+                f"history_imports row, then dedupe and rematch (cut-over 2 builds the button)."
+                if after > before else f"Import {import_id} added no listens: nothing to undo.")
+        run_id = own.log_run(settings.data_dir, job, t0, True, counts, note, reason, undo)
+        return {"ok": True, "job": job, "run": run_id, "note": note, **counts}
+    finally:
+        _history_lock.release()
+
+
+def import_lastfm(settings: Settings, reason: str) -> dict:
+    """New scrobbles from Last.fm's API, from the newest one there is on (jimbo-dj's ``import_lastfm_api``)."""
+    if not (settings.lastfm_user and settings.lastfm_api_key):
+        t0 = time.time()
+        _check_owned(settings, JOB_LASTFM, t0, reason)
+        _refuse(settings, JOB_LASTFM, t0, reason, "TRAQFREQ_LASTFM_USER and TRAQFREQ_LASTFM_API_KEY are not both set")
+    return _import(settings, JOB_LASTFM, "lastfm", reason,
+                   lambda con: playlog.import_lastfm_api(con, settings.lastfm_user, settings.lastfm_api_key))
+
+
+def import_plex_history(settings: Settings, reason: str, transport=None) -> dict:
+    """Plex's play history for the music library, from the last Plex listen minus a day (jimbo-dj's ``import_plex``)."""
+    from .plexsync import config_for
+
+    if not (settings.plex_url and settings.plex_token):
+        t0 = time.time()
+        _check_owned(settings, JOB_PLEX, t0, reason)
+        _refuse(settings, JOB_PLEX, t0, reason, "TRAQFREQ_PLEX_URL and TRAQFREQ_PLEX_TOKEN are not both set")
+
+    def work(con):
+        cfg = config_for(settings, transport)
+        server = plex.connect(cfg)
+        try:
+            return playlog.import_plex(con, server, plex.music_section(server, cfg))
+        finally:
+            server.close()
+
+    return _import(settings, JOB_PLEX, "plex", reason, work)
+
+
+def after_sync(settings: Settings, reason: str, transport=None) -> list[dict]:
+    """jimbo-dj's ``_history_after_sync``: Last.fm first when it's set up, then Plex. A step that is refused or fails
+    is logged and the next one still runs. Returns each step's outcome."""
+    out = []
+    steps = [("lastfm", lambda: import_lastfm(settings, reason))] if settings.lastfm_user and settings.lastfm_api_key else []
+    steps.append(("plex", lambda: import_plex_history(settings, reason, transport)))
+    for name, step in steps:
+        try:
+            out.append({"step": name, **step()})
+        except (StepRefused, StepFailed) as e:
+            out.append({"step": name, "ok": False, "note": str(e)})
+    return out
+
+
+# --- MusicBrainz ----------------------------------------------------------------------------------------------
+def mb_status(settings: Settings) -> dict:
+    """What SETUP shows: on or off, and once plex is owned, jimbo-dj's ``status`` on the copy (read-only)."""
+    out = {"enabled": musicbrainz.enabled(), "env": "TRAQFREQ_MUSICBRAINZ", "status": None}
+    if own.record(settings.data_dir, CUTOVER)["state"] == own.OWNED:
+        con = db.connect(own.path(settings.data_dir))
+        try:
+            out["status"] = musicbrainz.status(con)
+        finally:
+            con.close()
+    return out
+
+
+def enrich(settings: Settings, reason: str, limit: int | None = None, should_stop=None) -> dict:
+    """jimbo-dj's enricher on library.sqlite: whatever ``todo`` lists, one request every 1.1 s. Logged in ``runs``."""
+    t0 = time.time()
+    _check_owned(settings, JOB_MB, t0, reason)
+    if not musicbrainz.enabled():
+        _refuse(settings, JOB_MB, t0, reason, "MusicBrainz is off (TRAQFREQ_MUSICBRAINZ=0)")
+    if not _mb_lock.acquire(blocking=False):
+        _refuse(settings, JOB_MB, t0, reason, "a MusicBrainz pass is already running")
+    try:
+        con = db.connect(own.path(settings.data_dir))
+        try:
+            todo = sum(len(v) for v in musicbrainz.todo(con).values())
+            try:
+                r = musicbrainz.enrich(con, should_stop=should_stop, limit=limit)
+            except Exception as e:  # noqa: BLE001 - what was looked up before the error is kept, as in jimbo-dj
+                why = _clean(f"{type(e).__name__}: {e}", settings)
+                own.log_run(settings.data_dir, JOB_MB, t0, False, {"todo": todo}, f"Failed: {why}", reason, MB_UNDO)
+                raise StepFailed(why) from None
+        finally:
+            con.close()
+        counts = {**r, "todo": todo}
+        note = (f"Nothing new to look up" if not todo else
+                f"{r['ok']:,} found, {r['missing']} not on MusicBrainz, {r['errors']} failed"
+                + (f", {r['left']:,} left for the next pass" if r["left"] else ""))
+        run_id = own.log_run(settings.data_dir, JOB_MB, t0, True, counts, note, reason, MB_UNDO)
+        return {"ok": True, "job": JOB_MB, "run": run_id, "note": note, **counts}
+    finally:
+        _mb_lock.release()

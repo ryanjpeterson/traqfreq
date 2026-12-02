@@ -27,3 +27,17 @@ def legacy_db(tmp_path) -> Path:
 def client(legacy_db, tmp_path) -> TestClient:
     s = Settings(data_dir=tmp_path / "data", legacy_db=legacy_db, port=4492, host="127.0.0.1")
     return TestClient(create_app(s))
+
+
+@pytest.fixture(autouse=True)
+def _no_outside_requests(monkeypatch):
+    """T31: Last.fm and MusicBrainz go through ``requests``. Tests never reach the internet: MusicBrainz is off unless a
+    test turns it on, and any real request fails the test (tests hand in a stand-in with ``monkeypatch``)."""
+    import requests
+
+    monkeypatch.setenv("TRAQFREQ_MUSICBRAINZ", "0")
+
+    def refuse(self, method, url, *a, **kw):
+        raise AssertionError(f"a test tried to reach {url.split('?')[0]}")
+
+    monkeypatch.setattr(requests.Session, "request", refuse)

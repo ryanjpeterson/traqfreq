@@ -34,6 +34,13 @@ services:
       TRAQFREQ_PLEX_PATH_MAP: ${TRAQFREQ_PLEX_PATH_MAP:-}
       TRAQFREQ_WATCH: ${TRAQFREQ_WATCH:-off}
       TRAQFREQ_WATCH_INTERVAL: ${TRAQFREQ_WATCH_INTERVAL:-300}
+      # T31: the play log after each sync (Last.fm's free API, then Plex's plays) and MusicBrainz (free, keyless, 1/s),
+      # and the nightly sync + imports at TRAQFREQ_NIGHTLY in TZ (off = none). Every step waits for the plex cut-over.
+      # The Last.fm key is a secret (never shown or logged).
+      TRAQFREQ_LASTFM_USER: ${TRAQFREQ_LASTFM_USER:-}
+      TRAQFREQ_LASTFM_API_KEY: ${TRAQFREQ_LASTFM_API_KEY:-}
+      TRAQFREQ_MUSICBRAINZ: ${TRAQFREQ_MUSICBRAINZ:-1}
+      TRAQFREQ_NIGHTLY: ${TRAQFREQ_NIGHTLY:-02:00}
     ports:
       - "${TRAQFREQ_PORT:-4492}:4492"
     volumes:

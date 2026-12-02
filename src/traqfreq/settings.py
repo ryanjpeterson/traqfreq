@@ -28,6 +28,17 @@ def parse_modules(raw: str | None) -> frozenset[str]:
     return frozenset(on)
 
 
+def parse_nightly(raw: str | None) -> str | None:
+    """TRAQFREQ_NIGHTLY: "HH:MM" (jimbo-dj's sync time, 02:00, by default), or off/0/false/no/empty for none."""
+    v = (raw or "").strip().lower()
+    if v in ("", "0", "off", "false", "no"):
+        return None
+    h, _, m = v.partition(":")
+    if not (h.isdigit() and m.isdigit() and int(h) < 24 and int(m) < 60):
+        raise ValueError(f"TRAQFREQ_NIGHTLY must be HH:MM or off, not {raw!r}")
+    return f"{int(h):02d}:{int(m):02d}"
+
+
 @dataclass(frozen=True)
 class Settings:
     data_dir: Path
@@ -57,6 +68,11 @@ class Settings:
     plex_token: str | None = field(default=None, repr=False)
     plex_section: str | None = None  # empty = the only music library
     plex_path_map: str | None = None  # "plex1=local1,plex2=local2", as jimbo-dj's PLEX_PATH_MAP
+    # T31, the rest of cut-over 1: the play log after each sync (Last.fm's free API, then Plex's history) and the
+    # nightly run. The Last.fm key is never shown or logged. nightly: "HH:MM" in TZ, None = off (TRAQFREQ_NIGHTLY=off).
+    lastfm_user: str | None = None
+    lastfm_api_key: str | None = field(default=None, repr=False)
+    nightly: str | None = None
 
     @classmethod
     def from_env(cls, env: dict[str, str] | None = None) -> "Settings":
@@ -85,4 +101,7 @@ class Settings:
             plex_token=env.get("TRAQFREQ_PLEX_TOKEN") or None,
             plex_section=env.get("TRAQFREQ_PLEX_MUSIC_SECTION") or None,
             plex_path_map=env.get("TRAQFREQ_PLEX_PATH_MAP") or None,
+            lastfm_user=env.get("TRAQFREQ_LASTFM_USER") or None,
+            lastfm_api_key=env.get("TRAQFREQ_LASTFM_API_KEY") or None,
+            nightly=parse_nightly(env.get("TRAQFREQ_NIGHTLY", "02:00")),
         )

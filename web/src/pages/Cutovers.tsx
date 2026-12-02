@@ -1,11 +1,12 @@
 import { Card, Status, Text } from '../components/kit';
-import { t, tf } from '../copy/t';
+import { t, tf, type StringKey } from '../copy/t';
 import { useGet } from '../app/api';
 import { CUTOVERS_API, rowText, unixUtc, type Cutover, type Cutovers, type Run, type SwitchOff } from '../app/cutovers';
 
 /** T30: P6's cut-overs on SETUP. Each cut-over's state; once traqfreq owns it, the switch-off check (jimbo-dj's side
  *  now against the copy's stamp, naming every row new on jimbo-dj's side); traqfreq's Plex sync (settings, watcher,
- *  the newest runs). Read-only: copies, rollbacks and syncs run with traqfreq-cutover. */
+ *  the newest runs). T31: the nightly run, the play log's Last.fm settings (never the key) and MusicBrainz. Read-only:
+ *  copies, rollbacks and syncs run with traqfreq-cutover. */
 export function CutoversCard() {
   const load = useGet<Cutovers>(CUTOVERS_API);
   return (
@@ -43,8 +44,36 @@ function Body({ c }: { c: Cutovers }) {
           </span>
           <Status state={c.watcher.enabled ? 'ready' : 'off'} label={t(c.watcher.enabled ? 'status.on' : 'status.off')} />
         </li>
+        <li>
+          <span>
+            {t('cutover.nightly')}
+            <span className="sub">
+              {c.nightly.enabled ? [tf('cutover.nightlyAt', { at: c.nightly.at ?? '', tz: c.nightly.tz }),
+                c.nightly.next && tf('cutover.nightlyNext', { at: utc(c.nightly.next) })].filter(Boolean).join(' · ')
+                : t('cutover.nightlyOffWhy')}
+            </span>
+          </span>
+          <Status state={c.nightly.enabled ? 'ready' : 'off'} label={t(c.nightly.enabled ? 'status.on' : 'status.off')} />
+        </li>
       </ul>
-      <Text variant="note">{`${t('cutover.settingsSource')} ${c.plex.env.join(', ')}`}</Text>
+      <Text variant="note">{`${t('cutover.settingsSource')} ${[...c.plex.env, c.nightly.env].join(', ')}`}</Text>
+      <Text variant="label">{t('cutover.playlog')}</Text>
+      <ul className="rows" aria-label={t('cutover.playlog')}>
+        <li><span>{t('cutover.lastfmUser')}</span><span>{c.lastfm.user ?? t('cutover.notSet')}</span></li>
+        <li><span>{t('cutover.lastfmKey')}</span><span>{t(c.lastfm.key_set ? 'cutover.set' : 'cutover.notSet')}</span></li>
+        <li>
+          <span>
+            {t('cutover.musicbrainz')}
+            <span className="sub">
+              {!c.musicbrainz.enabled ? t('cutover.mbOffWhy')
+                : c.musicbrainz.status ? tf('cutover.mbLeft', { n: c.musicbrainz.status.remaining.toLocaleString('en') })
+                  : t('cutover.mbNotOwned')}
+            </span>
+          </span>
+          <Status state={c.musicbrainz.enabled ? 'ready' : 'off'} label={t(c.musicbrainz.enabled ? 'status.on' : 'status.off')} />
+        </li>
+      </ul>
+      <Text variant="note">{`${t('cutover.playlogSource')} ${[...c.lastfm.env, c.musicbrainz.env].join(', ')}`}</Text>
       <Text variant="label">{t('cutover.runs')}</Text>
       {c.runs.length === 0 ? <Text>{t('cutover.runsNone')}</Text> : (
         <ul className="rows" aria-label={t('cutover.runs')}>
@@ -122,11 +151,14 @@ function SwitchOffPart({ s }: { s: SwitchOff }) {
   );
 }
 
+const JOBS = ['plex_sync', 'lastfm_import', 'plex_history', 'musicbrainz'];
+
 function RunRow({ r }: { r: Run }) {
+  const job = JOBS.includes(r.job) ? t(`cutover.job.${r.job}` as StringKey) : r.job;
   return (
     <li>
       <span>
-        <strong>{`${utc(r.started_at)} · ${tf('unit.sec', { n: r.seconds })}`}</strong>
+        <strong>{`${job} · ${utc(r.started_at)} · ${tf('unit.sec', { n: r.seconds })}`}</strong>
         <span className="sub">{r.note}</span>
         <span className="sub">{`${t('cutover.run.reason')}: ${r.reason} · ${t('cutover.run.undo')}: ${r.undo}`}</span>
       </span>

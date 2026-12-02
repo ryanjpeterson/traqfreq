@@ -12,6 +12,8 @@ watcher (vendor/watcher.py). This module is the only way in, and it adds traqfre
   TRAQFREQ_PLEX_PATH_MAP; if any comes out different, the sync refuses rather than rewrite them.
 - **Logged.** Every sync, refused, failed or done, is a row in ``runs`` with its reason, counts and note (when
   library.sqlite exists: a refusal never creates the file). A sync has nothing to undo: the next one reads Plex again.
+- **T31: what follows.** ``run_all`` is the sync with the play log and MusicBrainz after it (traqfreq.playlog), as
+  jimbo-dj runs them; the watcher, the nightly run (traqfreq.nightly) and ``traqfreq-cutover sync`` use it.
 """
 from __future__ import annotations
 
@@ -134,13 +136,34 @@ def run(settings: Settings, reason: str, transport=None, progress=None) -> dict:
         _lock.release()
 
 
+# --- T31: the sync and what follows it -------------------------------------------------------------------------
+def run_all(settings: Settings, reason: str, transport=None, musicbrainz: bool = True) -> dict:
+    """What jimbo-dj's ``_run_sync`` sets off: the sync, then the play log (Last.fm, then Plex's history), then the
+    MusicBrainz enricher. Each step is logged in ``runs`` on its own. A refused or failed sync stops here (nothing
+    to import against); a refused or failed import or lookup doesn't stop the next step."""
+    from . import playlog
+
+    out: dict = {"reason": reason}
+    try:
+        out["sync"] = run(settings, reason, transport)
+    except (SyncRefused, SyncFailed) as e:
+        out["sync"] = {"ok": False, "note": str(e)}
+        out["ok"] = False
+        return out
+    out["history"] = playlog.after_sync(settings, reason, transport)
+    if musicbrainz and playlog.musicbrainz.enabled():
+        try:
+            out["musicbrainz"] = playlog.enrich(settings, reason)
+        except (playlog.StepRefused, playlog.StepFailed) as e:
+            out["musicbrainz"] = {"ok": False, "note": str(e)}
+    out["ok"] = all(s.get("ok") for s in [out["sync"], *out["history"], out.get("musicbrainz", {"ok": True})])
+    return out
+
+
 # --- the watcher ----------------------------------------------------------------------------------------------
 def _on_change(settings: Settings, transport, why: str) -> bool:
-    try:
-        run(settings, f"Watcher: Plex changed ({why})", transport)
-        return True
-    except (SyncRefused, SyncFailed):
-        return False
+    """The watcher saw Plex change: sync, then the imports and lookups, as jimbo-dj's ``_watched_change`` does."""
+    return bool(run_all(settings, f"Watcher: Plex changed ({why})", transport)["sync"].get("ok"))
 
 
 def start_watcher(settings: Settings, transport=None, first_delay: float = 20) -> bool:

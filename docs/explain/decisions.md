@@ -2,6 +2,13 @@
 
 ## Log
 
+### 2026-12-01 — The play log and MusicBrainz stay jimbo-dj's code; the nightly run is on by default
+
+- **Decision:** jimbo-dj's history imports (`import_lastfm_api`, `import_plex`, `_insert`, `dedupe`, `rematch`, `_finish_import`) and its MusicBrainz enricher are vendored unchanged, with `requests` as a dependency rather than an edited copy. Only `PlexServer.history` (GET only), `statcache.forget`, MusicBrainz's User-Agent and on/off switch are stand-ins. `playlog.py` hands them only `db.connect` (library.sqlite, once `plex` is owned) and logs each import with the listen ids it added. The nightly run (02:00 in TZ) is on by default, because every step refuses until the copy; the watcher stays off until Ryan turns it on after the first sync.
+- **Why:** "Nothing counts twice" depends on jimbo-dj's exact dedupe and priority rules; the same code keeps the P1 numbers moving only by what's new. A default-on nightly run means the gate week starts the night after the copy without a second env change, and a missed night runs once, as jimbo-dj's scheduler does.
+- **Alternatives:** rewriting the imports on httpx (drift from jimbo-dj's rows); editing the vendored copies to use httpx (no longer unchanged); the nightly run off by default (one more deploy step, easy to forget before the gate week).
+- **Consequences:** tests block every real `requests` call and set `TRAQFREQ_MUSICBRAINZ=0`. The artist pages and name search (`mb_artist_pages`, `mb_artist_names` writes) stay P7's; with jimbo-dj's `MUSICBRAINZ=0` nobody writes `mb_artist_names` until then. An import's undo is written in its run; cut-over 2 builds the button.
+
 ### 2026-11-27 — The Plex sync stays jimbo-dj's code, behind traqfreq's checks
 
 - **Decision:** jimbo-dj's sync and watcher are vendored unchanged; only plexapi's `PlexServer` (a GET-only httpx stand-in with the same attributes) and the db and config modules are stand-ins. `db.connect` opens only `library.sqlite` and refuses until the `plex` cut-over is owned. `plexsync.run` adds the rest: Plex settings from traqfreq's env, one sync at a time, a check that `TRAQFREQ_PLEX_PATH_MAP` gives every stored track jimbo-dj's local path, and a `runs` row per sync. The watcher is off unless `TRAQFREQ_WATCH=on`. The switch-off check compares jimbo-dj's side with the copy's stamp and names new rows, never merging them.

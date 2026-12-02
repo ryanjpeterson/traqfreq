@@ -2,7 +2,7 @@
 
 ## Summary
 
-One required: jimbo-dj's database, read-only. Jellyfin and Navidrome are optional (P3, read-only: GET requests only, on a refresh from SETUP; Jellyfin's reader since T17, Navidrome's since T18). The Ask box (T28) uses jimbo-dj's CLAP text server and, only when set, a local Ollama; both turn words into numbers or values and read nothing. Nothing leaves the tailnet.
+One required: jimbo-dj's database, read-only. Jellyfin and Navidrome are optional (P3, read-only: GET requests only, on a refresh from SETUP; Jellyfin's reader since T17, Navidrome's since T18). The Ask box (T28) uses jimbo-dj's CLAP text server and, only when set, a local Ollama; both turn words into numbers or values and read nothing. From T31, once cut-over 1 is owned, Last.fm's API (new scrobbles, when set up) and MusicBrainz (lookups by the IDs Plex gave, one a second) are the only calls outside the tailnet, both free, as jimbo-dj makes them.
 
 ## Services
 
@@ -14,9 +14,11 @@ One required: jimbo-dj's database, read-only. Jellyfin and Navidrome are optiona
 | Navidrome | self-hosted | P3: map each song to its Navidrome song over Subsonic; ping, music folders, scan status, every album and song, the user's play counts (T18) | read | no | user and password (`TRAQFREQ_NAVIDROME_USER`, `TRAQFREQ_NAVIDROME_PASSWORD`), token auth; optional `TRAQFREQ_NAVIDROME_ROOTS`; Report Real Path for file matching |
 | jimbodj-text | jimbo | T28's Ask box: jimbo-dj's CLAP text server (native on the mini, :4491) turns words into a vector to compare with the tracks' CLAP vectors; `POST /embed`, which reads and changes nothing | read | no | none (`TRAQFREQ_TEXT_URL`) |
 | Ollama | self-hosted | T28's Ask box, optional and off by default: reads words into styles, moods and decades the library has; `POST /api/chat` with a JSON schema | read | no | none (`TRAQFREQ_OLLAMA_URL`, `TRAQFREQ_OLLAMA_MODEL`) |
+| Last.fm | service | T31: new scrobbles after each sync (`user.getrecenttracks` from the newest one there is), jimbo-dj's import vendored; and the gate's weekly count. Only once `plex` is owned | read | no (without it only Plex's plays are read) | API key (`TRAQFREQ_LASTFM_API_KEY`, never shown or logged), `TRAQFREQ_LASTFM_USER` |
+| MusicBrainz | service | T31: genres, origins, release dates and labels for the artists and albums Plex gave an ID, jimbo-dj's enricher vendored, one request a second, into `mb_artists`/`mb_releases`. Only once `plex` is owned | read | no (`TRAQFREQ_MUSICBRAINZ=0` turns it off) | none, a User-Agent naming traqfreq |
 | Tailscale | self-hosted | the only way in | read | yes | tailnet |
 
-Later phases add Last.fm, MusicBrainz, setlist.fm, the local language server and ntfy (planned in `.env.example`); all free.
+Later phases add ListenBrainz (cut-over 2), setlist.fm, the local language server and ntfy (planned in `.env.example`); all free.
 
 ## jimbo standards
 
@@ -26,7 +28,7 @@ Later phases add Last.fm, MusicBrainz, setlist.fm, the local language server and
 
 ## Secrets and config
 
-In `.env` next to `docker-compose.yml` on the Mac mini, never committed; `.env.example` lists every setting by phase. Secrets: `TRAQFREQ_JELLYFIN_KEY`, `TRAQFREQ_NAVIDROME_PASSWORD`, `TRAQFREQ_PLEX_TOKEN` (never shown on a page or logged). Other settings: `JIMBODJ_DATA_DIR`, `TRAQFREQ_DATA_DIR`, `TRAQFREQ_PORT`, `TRAQFREQ_MODULES`, `TZ`, `TRAQFREQ_PLEX_ROOTS`, `TRAQFREQ_JELLYFIN_URL`, `TRAQFREQ_JELLYFIN_USER`, `TRAQFREQ_NAVIDROME_URL`, `TRAQFREQ_NAVIDROME_USER`, `TRAQFREQ_TEXT_URL`, `TRAQFREQ_OLLAMA_URL`, `TRAQFREQ_OLLAMA_MODEL`, `TRAQFREQ_PLEX_URL`, `TRAQFREQ_PLEX_MUSIC_SECTION`, `TRAQFREQ_PLEX_PATH_MAP`, `TRAQFREQ_WATCH`, `TRAQFREQ_WATCH_INTERVAL`.
+In `.env` next to `docker-compose.yml` on the Mac mini, never committed; `.env.example` lists every setting by phase. Secrets: `TRAQFREQ_JELLYFIN_KEY`, `TRAQFREQ_NAVIDROME_PASSWORD`, `TRAQFREQ_PLEX_TOKEN`, `TRAQFREQ_LASTFM_API_KEY` (never shown on a page or logged). Other settings: `JIMBODJ_DATA_DIR`, `TRAQFREQ_DATA_DIR`, `TRAQFREQ_PORT`, `TRAQFREQ_MODULES`, `TZ`, `TRAQFREQ_PLEX_ROOTS`, `TRAQFREQ_JELLYFIN_URL`, `TRAQFREQ_JELLYFIN_USER`, `TRAQFREQ_NAVIDROME_URL`, `TRAQFREQ_NAVIDROME_USER`, `TRAQFREQ_TEXT_URL`, `TRAQFREQ_OLLAMA_URL`, `TRAQFREQ_OLLAMA_MODEL`, `TRAQFREQ_PLEX_URL`, `TRAQFREQ_PLEX_MUSIC_SECTION`, `TRAQFREQ_PLEX_PATH_MAP`, `TRAQFREQ_WATCH`, `TRAQFREQ_WATCH_INTERVAL`, `TRAQFREQ_LASTFM_USER`, `TRAQFREQ_MUSICBRAINZ`, `TRAQFREQ_NIGHTLY`.
 
 ## When one is down
 
@@ -34,4 +36,5 @@ In `.env` next to `docker-compose.yml` on the Mac mini, never committed; `.env.e
 - jimbo-dj stopped but its database there: traqfreq keeps showing the last synced data.
 - Jellyfin or Navidrome not set up or down: their column says so; every page works without them.
 - Plex down during traqfreq's sync (after cut-over 1): the run is logged as not done with the reason, and the next sync or watcher look reads Plex again.
+- Last.fm or MusicBrainz down (after cut-over 1): that step is logged as not done and the next step still runs; the next sync reads from the newest scrobble again, and failed lookups are retried after a day.
 - jimbodj-text or Ollama not set up or down: the Ask box says so and its typed parts still work.

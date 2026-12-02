@@ -58,6 +58,9 @@ every counting rule has a case that tells it apart from a raw row count:
   issue counts, the fixes and the suggestions), worked out by hand. The rows above already hold one proposal of
   each kind: a junk tag, a casing fix, two missing broad tags, niche tags, suggestions, and one ladder proposal of
   traqfreq's (Low Tide Radio carries Death-Doom Metal and Doom Metal but not Death Metal, its other parent).
+- T31: mb_releases gets jimbo-dj's added column group_mbid (db.ADDED_COLUMNS), set on the one cached release, so the
+  vendored MusicBrainz enricher reads the fixture as it reads jimbo-dj's file; and meta plex_history_version "2", as
+  jimbo-dj's file has it (its import_plex reads every Plex play again when it differs). No count above changes.
 - With --checks: T7's invented bursts, loop, steady rhythm and windows (CHECK_LISTENS), on top of the above.
 
 Usage: python scripts/make_fixture.py [--checks] [out_path]   (default tests/fixtures/legacy.sqlite)
@@ -100,7 +103,7 @@ CREATE TABLE albums (
 );
 CREATE TABLE mb_releases (
     mbid TEXT PRIMARY KEY, fetched_at INTEGER NOT NULL, status TEXT NOT NULL, title TEXT, date TEXT, country TEXT,
-    labels TEXT, first_release TEXT, primary_type TEXT, secondary_types TEXT, genres TEXT
+    labels TEXT, first_release TEXT, primary_type TEXT, secondary_types TEXT, genres TEXT, group_mbid TEXT
 );
 CREATE TABLE artists (
     artist_key INTEGER PRIMARY KEY, title TEXT, countries TEXT, genres TEXT, mbid TEXT, seen_at INTEGER
@@ -396,7 +399,7 @@ CLUSTER_MEMBERS = [(1, 1, 103, 0.9), (1, 1, 105, 0.8), (1, 2, 104, 0.7)]
 BANS = [(1, "artist", "formerband", "Former Band", SYNC + 300)]
 
 META = [("last_sync", str(SYNC)), ("history_version", "1793847900.5"), ("match_version", "3"),
-        ("server", json.dumps(SERVER)), ("cluster_run", "1")]
+        ("server", json.dumps(SERVER)), ("cluster_run", "1"), ("plex_history_version", "2")]
 # Shape of jimbo-dj's history_imports (history.py); times are Unix seconds.
 IMPORTS = [
     (1, "lastfm", 1793840400, 120, 4, None),
@@ -500,8 +503,8 @@ def build(out: Path, checks: bool = False) -> Path:
         conn.executemany("UPDATE albums SET released = ?, studio = ?, mbid = ? WHERE album_key = ?",
                          [(*v, ak) for ak, v in ALBUM_INFO.items()])
         conn.executemany(
-            "INSERT INTO mb_releases VALUES (?, ?, 'ok', ?, ?, ?, ?, ?, ?, ?, '{}')",
-            [(m, SYNC, title, date, c, json.dumps(labels), first, kind, json.dumps(sec))
+            "INSERT INTO mb_releases VALUES (?, ?, 'ok', ?, ?, ?, ?, ?, ?, ?, '{}', ?)",
+            [(m, SYNC, title, date, c, json.dumps(labels), first, kind, json.dumps(sec), m.replace("-8000-", "-9000-"))
              for m, title, date, c, labels, first, kind, sec in MB_RELEASES])
         conn.executemany("UPDATE features SET key = ?, scale = ?, moods = ? WHERE rating_key = ?",
                          [(k, sc, json.dumps(m), rk) for rk, (k, sc, m) in KEYS.items()])
