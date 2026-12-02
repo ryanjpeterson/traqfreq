@@ -81,7 +81,7 @@ Berlin · Gelb becomes jimbo-ui pieces, each through a jimbo-ui PR (generic name
    - The Style guide panel and the showcase show the section colours and `SectionMark`.
    - **`SectionMark`** (kit): see the component map.
 2. **PR 2 — the accent top bar** (T31c): `AppShell bar="accent"`; the bar's links and actions in the accent's foreground, the current tab underlined in it. Off by default.
-3. **PR 3 — `TrackRow`** (T31f), if no existing row fits.
+3. **PR 3 — `TrackRow`** (T31f), if no existing row fits. *Opened in T31d as jimbo-ui#13, with `KeyValue hint`.*
 
 The square badges (L1 H2 T3 D4 M5 F6 S0) are `SectionMark`s; the motif (`ThemeDots`, the favicon) is squares. traqfreq's default theme is the Berlin template; like every jimbo-ui app, someone can pick another look on `/jimbo-ui` (the theme is app-wide; traqfreq has no auth, so `auth: "none"`).
 
@@ -120,3 +120,10 @@ The square badges (L1 H2 T3 D4 M5 F6 S0) are `SectionMark`s; the motif (`ThemeDo
 
 ## jimbo-ui 0.18.2 (2026-12-02, between T31c and T31d)
 jimbo-ui#11 and #12 merged and released as 0.18.2 (a feature release, drop-in). traqfreq updated from 0.18.1: the four changed foundation files copied in (`jimbo.ts`, `theme.ts`, `themes.ts`, `globals.css`; `scripts/jimbo-foundation.json` rewritten with `--write-foundation`), the reference kit and Style guide panel copied verbatim, and the four J5 pending copies deleted. `SectionMark`/`SectionId` come from `@/components/ui/kit`; the section mapping from `globals.css`; `AppShell` is the released reference at `web/src/app/AppShell.tsx` and `HeaderTitle` at `web/src/components/HeaderTitle.tsx` (both byte-identical to the release, so no override). `brand.config.ts` keeps `sections` (L H T D M F; S0 = section 0, the text colour) and now names the Berlin look's Fira Sans; an `#font-fira-sans` marker in `index.html` keeps it self-hosted. `tokens.css`: `tokens.mjs '#F0D722' '#FF3341' '#111111' '#4DA3DD' --headings=fira-sans --body=fira-sans --sections=#E60012,#0079C2,#00843A,#7354C2,#B0006E,#6D4C2F`. `components.pending` is empty. Found: the config page's Type tab loads every `FONTS` face from Google Fonts for its previews (jimbo-ui's `ThemePanel`, unchanged since T31c); only on `/jimbo-ui`.
+
+## Built in T31d (2026-12-02)
+- **SETUP and LIBRARY on jimbo-ui**, each page whole: SETUP (the database, the `/jimbo-ui` link, servers, modules, cut-overs with the switch-off check, the gates P1–P5 and cut-over 1's runs, scan, jobs), SERVERS and its rows pages, and LIBRARY (numbers, rows, albums, artists, an album, an artist, a track, its listens, compare, F12). The playlist sub-routes stay on the old kit until T31f.
+- **The component map in practice:** `Band` → `ModuleHead` (`PageHeader` with `back`, `lede`, `actions`); `Card` → `Section` (`flush` around rows); `StationRow` → `TrackRow` (pending, jimbo-ui#13); key–value lines → `KeyValue` with `hint` for a rule (pending, #13); `Status` → `StatusBadge` (ready `default`, needs `highlight`, off `secondary`, the word always shown, F4); `NavItem` filters → `PillTabs`; bars → `BarChart` (a table for screen readers); headline numbers → `StatTile` with `to`, the rules as notes under the grid (a tile clips its `sub`, and F1 needs the whole rule).
+- **jimbo-ui#13** (open): `TrackRow` and `KeyValue hint`, generic, with the catalogue entry, Style guide blocks, guide §8 and CHANGELOG Unreleased (feature, Apps must: nothing).
+- **Gate cards:** P1/P2 as `GateCard` and P4 as a jimbo-ui `TagsGateCard` (`src/pages/gates.tsx`) for SETUP; HISTORY's and TAGS' own pages keep their old-kit cards until T31e/T31f.
+- **Checked:** Vitest 242 with every page assertion kept, pytest 331, brand checks, build, `docker build .`; the dev data at 375 px and 1024 px in Berlin light, mid and dark, no side-scroll.

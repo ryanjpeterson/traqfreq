@@ -3,7 +3,11 @@
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions are CalVer (`YYYY.MM.N`).
 
 ## [Unreleased]
+### Added
+- T31d: SETUP and every LIBRARY page on jimbo-ui: SETUP (database, servers, modules, cut-overs and the switch-off check, every gate card, scan, jobs), SERVERS and its rows, LIBRARY's numbers, rows, albums, artists, an album, an artist, a track, its listens and compare. `ModuleHead` page heads, `StatTile`s with their rules in full, `List` rows, `Pager`, `PillTabs`, `BarChart`; status words as `Badge` tones (`StatusBadge`), the word always shown; secrets only as Set.
+- T31d: jimbo-ui#13 proposes `TrackRow` (a numbered row whose detail opens in place) and `KeyValue hint`; both are pending in `web/src/components/jimbo-pending/` until it's released.
 ### Changed
+- T31d: page tests find blocks by heading, named groups and the charts' screen-reader tables instead of old-kit classes; no assertion dropped.
 - Updated to jimbo-ui 0.18.2 (feature, drop-in): the foundation files (section colours in the theme engine and `globals.css`, Fira Sans in `FONTS`, the Berlin look), the reference kit (`SectionMark`, `SECTION_FILL`/`SECTION_MARK`, `Part`, `Lede`, `Heatmap`, `CodeBlock`, `FeatureCarousel`, `StatTile to`) and the Style guide panel (its new Section colours block). jimbo-ui#11 and #12 are released, so the four pending copies are gone: `SectionMark` comes from the kit, the section mapping from `globals.css`, and `AppShell` (`bar="accent"`) and `HeaderTitle` (`onAccent`) are the released reference at `web/src/app/AppShell.tsx` and `web/src/components/HeaderTitle.tsx`. `jimbo-ui.json` 0.18.2, nothing pending.
 - jimbo-ui pages now use Fira Sans (the Berlin look's type, in `BRAND.defaultTheme`), still self-hosted: an `#font-fira-sans` marker in `index.html` keeps jimbo-ui from loading it from Google Fonts. `tokens.css` regenerated with jimbo-ui's `tokens.mjs` (`--headings/--body=fira-sans --sections=…`). The look is otherwise unchanged: the yellow top bar, the lines' colours, old-kit pages under `.oldkit`.
 ### Fixed
