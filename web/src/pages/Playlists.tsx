@@ -355,7 +355,8 @@ function JunctionView({ l, src }: { l: Lines; src: Source }) {
         ))}
         <Pad>
           <ProgressBar label={t('junction.cap')} value={l.per_artist} max={MAX_PER_ARTIST}
-            format={(v) => tf('junction.capDetail', { n: v, max: MAX_PER_ARTIST })} />
+            format={(v) => tf('junction.capOf', { n: v, max: MAX_PER_ARTIST })} />
+          <Note>{tf('junction.capDetail', { n: l.per_artist, max: MAX_PER_ARTIST })}</Note>
           <Note>{l.shuffle ? tf('junction.shuffleOn', { n: l.shuffle }) : t('junction.shuffleOff')}</Note>
           <Note>{t('junction.leversNote')}</Note>
         </Pad>

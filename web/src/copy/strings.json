@@ -1399,6 +1399,7 @@
   "junction.available": "Could choose from",
   "junction.banned": "Left out: never in mixes",
   "junction.cap": "At most per artist",
+  "junction.capOf": "{n} of {max}",
   "junction.capDetail": "No more than {n} tracks by one artist, of jimbo-dj's {max} at most.",
   "junction.shuffleOn": "Shuffle {n}: each line's pool is mixed with a jitter seeded by the tree, so the same tree picks the same way.",
   "junction.shuffleOff": "Shuffle off: each line takes its most played tracks first.",
