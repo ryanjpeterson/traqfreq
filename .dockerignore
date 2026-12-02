@@ -2,7 +2,7 @@
 .github
 **/node_modules
 web/dist
-web/src/styles/tokens.css
+web/src/styles/berlin.css
 **/*.tsbuildinfo
 **/__pycache__
 **/*.egg-info

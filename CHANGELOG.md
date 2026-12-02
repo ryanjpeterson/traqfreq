@@ -2,7 +2,8 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions are CalVer (`YYYY.MM.N`).
 
-## [Unreleased]
+## [Unreleased]### Fixed
+- The Docker build failed after T31c: the web stage didn't copy `jimbo-ui.json` (read by `vite.config.ts`), and `.dockerignore` still left out `web/src/styles/tokens.css`, now jimbo-ui's tracked tokens (the generated Berlin file is `berlin.css`).
 ### Added
 - T31c: the shell on jimbo-ui. jimbo-ui's `AppShell` with the yellow accent top bar (`bar="accent"`, pending on jimbo-ui#12) and the dock: LIBRARY, up to two switched-on modules, Map, SETUP (off modules leave no trace); a ☰ with every line when more are on than the dock holds; search in the bar. `BrowserRouter` and React Query.
 - T31c: the map home, Search, Not found and the DISCOVER/MIXES/FETCH pages on jimbo-ui: `LineMap` (section marks, tracks in the section colours, off lines dashed, the screen-reader summary and list view kept) and `ModuleHead` (a `PageHeader` with the line's `SectionMark`).
