@@ -13,8 +13,8 @@ unchanged (vendor/playlog.py: ``import_lastfm_api``, ``import_plex``, ``_insert`
   rules decide what counts, unchanged.
 - **Logged with an undo.** Every import, refused, failed or done, is a row in ``runs`` (when library.sqlite exists)
   and every done import a ``history_imports`` row, as in jimbo-dj. An import's listens are the ids between the
-  highest before and after it (one writer, so nothing else lands between); the undo names them. Cut-over 2 builds
-  the button.
+  highest before and after it (one writer, so nothing else lands between); T32 records them in ``listens_import``
+  and ``traqfreq-cutover undo <import>`` takes exactly them out again (traqfreq.imports).
 - **Secrets stay secret.** The Last.fm key and the Plex token are never shown, returned or logged.
 """
 from __future__ import annotations
@@ -84,31 +84,39 @@ def _import(settings: Settings, job: str, source: str, reason: str, work) -> dic
     if not _history_lock.acquire(blocking=False):
         _refuse(settings, job, t0, reason, "an import is already running")
     try:
+        from . import imports  # T32: undo per import (imports imports this module)
+
+        own.connect(settings.data_dir).close()  # traqfreq's own tables (listens_import, import_aside) are there
         con = db.connect(own.path(settings.data_dir))
         try:
+            imports.backfill(con, settings.data_dir)
             before = _max_id(con)
+            snap = imports.snapshot(con)
             try:
                 r = work(con)
             except Exception as e:  # noqa: BLE001 - logged; history is extra, a sync never fails over it
                 why = _clean(f"{type(e).__name__}: {e}", settings)
                 after = _max_id(con)
-                undo = (f"Listens {_ids(before + 1, after)} were added before the error: delete them, then dedupe and "
-                        f"rematch (cut-over 2 builds the button)." if after > before else NOTHING)
+                undo = (f"Listens {_ids(before + 1, after)} were added before the error, with no import row, so no "
+                        f"undo by import: importing the same files again adds nothing for them." if after > before
+                        else NOTHING)
                 own.log_run(settings.data_dir, job, t0, False, {"first_id": before + 1, "last_id": after},
                             f"Failed: {why}", reason, undo)
                 raise StepFailed(why) from None
             after = _max_id(con)
             import_id = con.execute("SELECT MAX(id) FROM history_imports WHERE source = ?", (source,)).fetchone()[0]
+            took = imports.record(con, import_id, before, snap)["removed"]
         finally:
             con.close()
         counts = {**r, "import_id": import_id, "first_id": before + 1 if after > before else None,
-                  "last_id": after if after > before else None}
+                  "last_id": after if after > before else None, "taken_out": took}
         note = (f"{r.get('added', 0):,} new listens of {r.get('rows', 0):,} read"
                 + (f" ({r['duplicates']:,} listens in all are another play's duplicate)" if r.get("duplicates") else "")
                 + f"; {r.get('matched', 0):,} of {r.get('songs', 0):,} songs are in the library")
-        undo = (f"Import {import_id} (history_imports) added listens {_ids(before + 1, after)}: delete them and that "
-                f"history_imports row, then dedupe and rematch (cut-over 2 builds the button)."
-                if after > before else f"Import {import_id} added no listens: nothing to undo.")
+        undo = (f"Import {import_id} added listens {_ids(before + 1, after)}: traqfreq-cutover undo {import_id} "
+                f"--reason … sets them aside" + (f" and puts back the {took:,} it took out" if took else "")
+                + ", then dedupes and rematches." if after > before or took
+                else f"Import {import_id} added no listens: nothing to undo.")
         run_id = own.log_run(settings.data_dir, job, t0, True, counts, note, reason, undo)
         return {"ok": True, "job": job, "run": run_id, "note": note, **counts}
     finally:

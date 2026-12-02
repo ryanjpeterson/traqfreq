@@ -78,9 +78,23 @@ describe('the cut-overs card on SETUP', () => {
     expect(runs.getByText(/^5 tracks read from Plex, 1 no longer there/)).toBeTruthy();
     expect(runs.getAllByText(/^Why: Nightly \(02:00\) · Undo: Nothing to undo: a sync only mirrors Plex/)).toHaveLength(1);
     expect(runs.getByText(/^2 new listens of 4 read/)).toBeTruthy();
-    expect(runs.getByText(/Undo: Import 5 \(history_imports\) added listens ids 11–12: delete them/)).toBeTruthy();
+    expect(runs.getByText(/Undo: Import 5 added listens ids 11–12: traqfreq-cutover undo 5 --reason … sets them aside/)).toBeTruthy();
     expect(runs.getByText('1 found, 0 not on MusicBrainz, 0 failed')).toBeTruthy();
     expect(within(c.getByRole('group', { name: 'Play log' })).getByText('0 left to look up')).toBeTruthy();
+  });
+
+  it('T32: names uploads, undos and redos in the runs', async () => {
+    const run = (id: number, job: string, note: string) => ({ ...A.clean.runs[0], id, job, note });
+    api({ ...A.clean, runs: [run(9, 'import_redo', 'Import 6 (Spotify) redone: 2 listens back'),
+      run(8, 'import_undo', 'Import 6 (Spotify) undone: 2 listens set aside'),
+      run(7, 'applemusic_upload', '2 new listens of 2 read'), run(6, 'lastfm_upload', '1 new listens of 1 read'),
+      run(5, 'spotify_upload', '2 new listens of 3 read'), ...A.clean.runs] });
+    open();
+    const c = await card();
+    const runs = within(await c.findByRole('list', { name: 'Runs' }));
+    expect(runs.getAllByRole('listitem').map((li) => li.dataset.check?.split(' · ')[0]).slice(0, 5))
+      .toEqual(['Import redone', 'Import undone', 'Apple Music upload', 'Last.fm upload', 'Spotify upload']);
+    expect(runs.getByText('Import 6 (Spotify) undone: 2 listens set aside')).toBeTruthy();
   });
 
   it('after jimbo-dj wrote: names the new rows and the moved marks', async () => {

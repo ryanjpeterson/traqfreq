@@ -536,11 +536,12 @@
           "rows": 4,
           "songs": 7,
           "source": "plex",
+          "taken_out": 0,
           "versions": 0
         },
         "note": "2 new listens of 4 read (2 listens in all are another play's duplicate); 5 of 7 songs are in the library",
         "reason": "Nightly (02:00)",
-        "undo": "Import 5 (history_imports) added listens ids 11–12: delete them and that history_imports row, then dedupe and rematch (cut-over 2 builds the button)."
+        "undo": "Import 5 added listens ids 11–12: traqfreq-cutover undo 5 --reason … sets them aside, then dedupes and rematches."
       },
       {
         "id": 2,
@@ -558,11 +559,12 @@
           "rows": 1,
           "songs": 6,
           "source": "lastfm",
+          "taken_out": 0,
           "versions": 0
         },
         "note": "1 new listens of 1 read (2 listens in all are another play's duplicate); 4 of 6 songs are in the library",
         "reason": "Nightly (02:00)",
-        "undo": "Import 4 (history_imports) added listens id 10: delete them and that history_imports row, then dedupe and rematch (cut-over 2 builds the button)."
+        "undo": "Import 4 added listens id 10: traqfreq-cutover undo 4 --reason … sets them aside, then dedupes and rematches."
       },
       {
         "id": 1,
@@ -1103,11 +1105,12 @@
           "rows": 4,
           "songs": 7,
           "source": "plex",
+          "taken_out": 0,
           "versions": 0
         },
         "note": "2 new listens of 4 read (2 listens in all are another play's duplicate); 5 of 7 songs are in the library",
         "reason": "Nightly (02:00)",
-        "undo": "Import 5 (history_imports) added listens ids 11–12: delete them and that history_imports row, then dedupe and rematch (cut-over 2 builds the button)."
+        "undo": "Import 5 added listens ids 11–12: traqfreq-cutover undo 5 --reason … sets them aside, then dedupes and rematches."
       },
       {
         "id": 2,
@@ -1125,11 +1128,12 @@
           "rows": 1,
           "songs": 6,
           "source": "lastfm",
+          "taken_out": 0,
           "versions": 0
         },
         "note": "1 new listens of 1 read (2 listens in all are another play's duplicate); 4 of 6 songs are in the library",
         "reason": "Nightly (02:00)",
-        "undo": "Import 4 (history_imports) added listens id 10: delete them and that history_imports row, then dedupe and rematch (cut-over 2 builds the button)."
+        "undo": "Import 4 added listens id 10: traqfreq-cutover undo 4 --reason … sets them aside, then dedupes and rematches."
       },
       {
         "id": 1,
