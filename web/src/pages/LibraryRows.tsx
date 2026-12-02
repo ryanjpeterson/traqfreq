@@ -1,15 +1,18 @@
-import { Band, Button, Card, NavItem, Status, StationRow, Text } from '../components/kit';
-import { t, tf, type StringKey } from '../copy/t';
-import { useGet } from '../app/api';
-import { MODULE_PATH } from '../app/route';
-import { albumHref, artistHref, trackHref } from '../app/entities';
-import { dayLabel, duration, fmt, sourceName } from '../app/history';
+import { Link, useNavigate } from 'react-router-dom';
+import { Button } from '@/components/ui/button';
+import { List, Page, Pager, PillTabs, SectionMark } from '@/components/ui/kit';
+import { TrackRow as Row } from '@/components/jimbo-pending/TrackRow';
+import { ModuleHead } from '@/components/ModuleHead';
+import { t, tf, type StringKey } from '@/copy/t';
+import { useGet } from '@/app/api';
+import { MODULE_SECTION, badge } from '@/app/modules';
+import { albumHref, artistHref, trackHref } from '@/app/entities';
+import { dayLabel, duration, fmt, sourceName } from '@/app/history';
 import {
   SORTS, count, fmt1, parseTrackFilter, trackQuery, tracksHref, valueLabel,
-  type TrackFilter, type TrackRow, type Tracks,
-} from '../app/library';
-
-type Props = { query: string; navigate: (href: string) => void };
+  type TrackFilter, type TrackRow, type TrackSort, type Tracks,
+} from '@/app/library';
+import { Note, Problem, Waiting } from './blocks';
 
 const yesNo = (v: boolean | undefined, yes: StringKey, no: StringKey) => (v === true ? t(yes) : v === false ? t(no) : false);
 
@@ -58,79 +61,64 @@ export function trackWhy(r: TrackRow): string {
   return parts.join(' · ');
 }
 
-/** The tracks behind a LIBRARY number, 50 a page, with the rule that selected them (W3). */
-export function LibraryRows({ query, navigate }: Props) {
+/** The tracks behind a LIBRARY number, 50 a page, with the rule that selected them (W3). On jimbo-ui from T31d. */
+export function LibraryRows({ query }: { query: string }) {
   const f = parseTrackFilter(query);
   const qs = trackQuery({ ...f, name: undefined });
   const api = qs ? `/api/library/tracks?${qs}` : '/api/library/tracks';
   const load = useGet<Tracks>(api);
-  const go = (href: string) => () => navigate(href);
+  const navigate = useNavigate();
   return (
-    <>
-      <Band module="L">{t('library.rows.sub')}</Band>
-      <div className="page stack">
-        <div><Button variant="quiet" href={MODULE_PATH.L} onClick={go(MODULE_PATH.L)}>{t('library.rows.back')}</Button></div>
-        <Text variant="heading">{filterTitle(f)}</Text>
-        {(f.artist_key != null || f.album_key != null) && (
-          <div className="hist-actions">
-            {f.artist_key != null && <Button variant="quiet" href={artistHref(f.artist_key)} onClick={go(artistHref(f.artist_key))}>{t('entity.rows.artist')}</Button>}
-            {f.album_key != null && <Button variant="quiet" href={albumHref(f.album_key)} onClick={go(albumHref(f.album_key))}>{t('entity.rows.album')}</Button>}
-          </div>
-        )}
-        <nav className="hist-choices" aria-label={t('library.rows.sort')}>
-          {SORTS.map((s) => {
-            const href = tracksHref(trackQuery({ ...f, sort: s, offset: undefined }));
-            return <NavItem key={s} label={t(`library.rows.sort.${s}` as StringKey)} href={href} current={(f.sort ?? 'artist') === s} onNavigate={navigate} />;
-          })}
-        </nav>
-        {load.state === 'loading' && <Text>{t('rows.loading')}</Text>}
-        {load.state === 'failed' && (
-          <Card>
-            <div className="stack">
-              <Status state="needs" label={t('library.failed')} />
-              <Text>{t('library.rows.failed')}</Text>
-            </div>
-          </Card>
-        )}
-        {load.state === 'ok' && <RowsBody l={load.data} f={f} go={go} navigate={navigate} />}
-      </div>
-    </>
+    <Page>
+      <ModuleHead module="L" screen={filterTitle(f)} back />
+      {(f.artist_key != null || f.album_key != null) && (
+        <div className="controls">
+          {f.artist_key != null && <Button asChild variant="secondary" size="sm"><Link to={artistHref(f.artist_key)}>{t('entity.rows.artist')}</Link></Button>}
+          {f.album_key != null && <Button asChild variant="secondary" size="sm"><Link to={albumHref(f.album_key)}>{t('entity.rows.album')}</Link></Button>}
+        </div>
+      )}
+      <nav aria-label={t('library.rows.sort')}>
+        <PillTabs<TrackSort> value={f.sort ?? 'artist'} onChange={(s) => navigate(tracksHref(trackQuery({ ...f, sort: s, offset: undefined })))}
+          options={SORTS.map((s) => ({ value: s, label: t(`library.rows.sort.${s}` as StringKey) }))} />
+      </nav>
+      {load.state === 'loading' && <Waiting text={t('rows.loading')} />}
+      {load.state === 'failed' && <Problem title={t('library.failed')} body={t('library.rows.failed')} />}
+      {load.state === 'ok' && <RowsBody l={load.data} f={f} />}
+    </Page>
   );
 }
 
-function RowsBody({ l, f, go, navigate }: { l: Tracks; f: TrackFilter; go: (href: string) => () => void; navigate: (href: string) => void }) {
+/** A LIBRARY track as a numbered row: its line, title, artist · album, key and BPM, and why it's here (B3). */
+export function LibraryTrackRow({ position, title, subtitle, musicalKey, bpm, why, to }: {
+  position: number; title: string; subtitle: string; musicalKey?: string | null; bpm?: number | null; why: string; to?: string;
+}) {
+  const facts = [musicalKey, bpm != null ? `${Math.round(bpm)} ${t('kit.bpm')}` : null].filter(Boolean).join(' · ');
+  return (
+    <Row position={position} title={title} to={to} subtitle={subtitle} facts={facts || undefined} detail={why}
+      mark={<SectionMark section={MODULE_SECTION.L} code={badge('L')} size="sm" />}
+      showLabel={t('kit.why.show')} hideLabel={t('kit.why.hide')} />
+  );
+}
+
+function RowsBody({ l, f }: { l: Tracks; f: TrackFilter }) {
+  const navigate = useNavigate();
   const a = l.total ? l.offset + 1 : 0;
   const b = l.offset + l.rows.length;
-  const prev = l.offset > 0 ? tracksHref(trackQuery({ ...f, offset: Math.max(0, l.offset - l.limit) })) : null;
-  const next = b < l.total ? tracksHref(trackQuery({ ...f, offset: l.offset + l.limit })) : null;
   return (
     <>
-      <Text>{tf('library.rows.total', { n: count(l.total, 'track'), a: fmt(a), b: fmt(b), order: t(`library.rows.order.${l.sort}` as StringKey) })}</Text>
-      <Text variant="note">{`${t('rows.rule')}: ${l.rule}${l.params.length ? ` [${l.params.join(', ')}]` : ''}. ${t('library.rows.plays')}: ${l.plays_rule}. ${t('library.rows.code')}`}</Text>
-      {l.rows.length === 0 ? <Text>{t('library.rows.none')}</Text> : (
-        <ol className="hist-rows">
+      <p className="text-15">{tf('library.rows.total', { n: count(l.total, 'track'), a: fmt(a), b: fmt(b), order: t(`library.rows.order.${l.sort}` as StringKey) })}</p>
+      <Note>{`${t('rows.rule')}: ${l.rule}${l.params.length ? ` [${l.params.join(', ')}]` : ''}. ${t('library.rows.plays')}: ${l.plays_rule}. ${t('library.rows.code')}`}</Note>
+      {l.rows.length === 0 ? <p>{t('library.rows.none')}</p> : (
+        <List>
           {l.rows.map((r, i) => (
-            <StationRow
-              key={r.rating_key}
-              position={l.offset + i + 1}
-              module="L"
-              title={r.title || t('rows.untitled')}
-              artist={[r.track_artist || r.artist || t('rows.unknown'), r.album].filter(Boolean).join(' · ')}
-              musicalKey={r.camelot ?? undefined}
-              bpm={r.bpm != null ? Math.round(r.bpm) : undefined}
-              why={trackWhy(r)}
-              href={trackHref(r.rating_key)}
-              onNavigate={navigate}
-            />
+            <LibraryTrackRow key={r.rating_key} position={l.offset + i + 1} title={r.title || t('rows.untitled')}
+              subtitle={[r.track_artist || r.artist || t('rows.unknown'), r.album].filter(Boolean).join(' · ')}
+              musicalKey={r.camelot} bpm={r.bpm} why={trackWhy(r)} to={trackHref(r.rating_key)} />
           ))}
-        </ol>
+        </List>
       )}
-      {(prev || next) && (
-        <div className="hist-actions">
-          <Button disabled={!prev} href={prev ?? undefined} onClick={prev ? go(prev) : undefined}>{t('library.rows.prev')}</Button>
-          <Button disabled={!next} href={next ?? undefined} onClick={next ? go(next) : undefined}>{t('library.rows.next')}</Button>
-        </div>
-      )}
+      <Pager page={Math.floor(l.offset / l.limit) + 1} totalPages={Math.ceil(l.total / l.limit)} total={l.total} pageSize={l.limit}
+        onPage={(p) => navigate(tracksHref(trackQuery({ ...f, offset: (p - 1) * l.limit || undefined })))} />
     </>
   );
 }

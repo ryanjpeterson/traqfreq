@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router-dom';
 import { Shell } from '../App';
 import { CORE_ONLY } from '../app/api';
 import { GATE_API } from '../app/servers';
@@ -26,7 +27,7 @@ afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 describe('the P3 gate card', () => {
   it('says why it did not pass: Navidrome hides paths', async () => {
     api({ [GATE_API]: A[GATE_API] });
-    render(<ServersGateCard navigate={() => {}} />);
+    render(<MemoryRouter><ServersGateCard /></MemoryRouter>);
     expect((await screen.findAllByText('Not passed')).length).toBe(3);  // the gate, checks 1 and 3
     expect(screen.getByText('5 live Plex copies, matched from the stored snapshots.')).toBeTruthy();
     const checks = within(screen.getByRole('list', { name: "The gate's three checks" }));
@@ -40,7 +41,7 @@ describe('the P3 gate card', () => {
 
   it('opens the spot check sample, each answer said', async () => {
     api({ [GATE_API]: A[GATE_API] });
-    render(<ServersGateCard navigate={() => {}} />);
+    render(<MemoryRouter><ServersGateCard /></MemoryRouter>);
     const n = A[GATE_API].checks[2].rows.length;
     await userEvent.click(await screen.findByRole('button', { name: `Show the sample (${n})` }));
     const rows = within(screen.getByRole('list', { name: "The spot check's sample" }));
@@ -52,14 +53,14 @@ describe('the P3 gate card', () => {
 
   it('says passed when every check passes', async () => {
     api({ [GATE_API]: A[`real:${GATE_API}`] });
-    render(<ServersGateCard navigate={() => {}} />);
+    render(<MemoryRouter><ServersGateCard /></MemoryRouter>);
     expect(await screen.findAllByText('Passed')).toHaveLength(4);  // the gate and its three checks
     expect(screen.queryByText('Not passed')).toBeNull();
   });
 
   it('says when it cannot run', async () => {
     api({});
-    render(<ServersGateCard navigate={() => {}} />);
+    render(<MemoryRouter><ServersGateCard /></MemoryRouter>);
     expect(await screen.findByText("Can't run the gate. Open the servers page to check them, then reload.")).toBeTruthy();
   });
 

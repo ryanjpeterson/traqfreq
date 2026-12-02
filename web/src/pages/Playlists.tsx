@@ -188,20 +188,6 @@ function ListRow({ r, navigate }: { r: PlaylistRow } & Nav) {
   );
 }
 
-/** The card on LIBRARY's overview. */
-export function PlaylistsCard({ navigate }: Nav) {
-  const load = useGet<PlaylistList>('/api/playlists');
-  if (load.state !== 'ok') return null;
-  return (
-    <Card label={t('playlists.card')}>
-      <div className="stack">
-        <Text>{tf('playlists.cardBody', { n: count(load.data.count, 'playlist'), m: load.data.with_lines })}</Text>
-        <div><Button variant="secondary" href={PLAYLISTS_PATH} onClick={() => navigate(PLAYLISTS_PATH)}>{t('playlists.open')}</Button></div>
-      </div>
-    </Card>
-  );
-}
-
 // --- one playlist -------------------------------------------------------------------------------------------
 
 export function Playlist({ slug, navigate }: { slug: string } & Nav) {

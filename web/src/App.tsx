@@ -110,13 +110,14 @@ function Frame({ config = false }: { config?: boolean }) {
 
   const r = route;
   const query = path.replace(/^[^?]*/, '');
+  // T31d: SETUP and LIBRARY are on jimbo-ui too, except LIBRARY's PLAYLISTS pages (old kit until T31f).
+  const libraryJimbo = r.page === 'module' && r.module === 'L' && !PLAYLIST_SUBS.includes(r.sub ?? '');
   const onJimbo = config || r.page === 'map' || r.page === 'search' || r.page === 'notFound'
-    || (r.page === 'module' && ['D', 'M', 'F'].includes(r.module));
+    || (r.page === 'module' && ['D', 'M', 'F', 'S'].includes(r.module)) || libraryJimbo;
   const oldKit = (
     <div className={r.page === 'module' ? 'oldkit is-banded' : 'oldkit'} aria-busy={waiting || undefined}>
-      {r.page === 'module' && r.module === 'S' && <SetupPage sub={r.sub} modules={modules} query={query} navigate={navigate} />}
       {r.page === 'module' && r.module === 'H' && !waiting && <HistoryPage sub={r.sub} query={query} navigate={navigate} />}
-      {r.page === 'module' && r.module === 'L' && <LibraryPage sub={r.sub} entityKey={r.key} playlistRef={r.ref} query={query} navigate={navigate} />}
+      {r.page === 'module' && r.module === 'L' && <PlaylistsPage sub={r.sub} playlistRef={r.ref} query={query} navigate={navigate} />}
       {r.page === 'module' && r.module === 'T' && !waiting && <TagsPage sub={r.sub} entityKey={r.key} tag={r.tag} query={query} navigate={navigate} />}
     </div>
   );
@@ -130,18 +131,20 @@ function Frame({ config = false }: { config?: boolean }) {
       {!config && r.page === 'map' && <MapHome modules={modules} />}
       {!config && r.page === 'search' && <Search />}
       {!config && r.page === 'module' && ['D', 'M', 'F'].includes(r.module) && !waiting && <ModulePage module={r.module as 'D' | 'M' | 'F'} />}
+      {!config && r.page === 'module' && r.module === 'S' && <SetupPage sub={r.sub} modules={modules} query={query} />}
+      {!config && libraryJimbo && <LibraryPage sub={r.sub} entityKey={r.key} query={query} />}
       {!config && r.page === 'notFound' && <NotFound />}
       {!onJimbo && oldKit}
     </AppShell>
   );
 }
 
-/** SETUP's pages: the overview, and SERVERS with the rows behind its counts (T15). */
-function SetupPage({ sub, modules, query, navigate }: { sub?: string; modules: ModuleSwitch[]; query: string; navigate: (href: string) => void }) {
-  if (sub === 'servers') return <SetupServers query={query} navigate={navigate} />;
-  if (sub === 'serverCopies') return <ServerCopies query={query} navigate={navigate} />;
-  if (sub === 'serverMatches') return <ServerMatches query={query} navigate={navigate} />;
-  return <Setup modules={modules} navigate={navigate} />;
+/** SETUP's pages (jimbo-ui from T31d): the overview, and SERVERS with the rows behind its counts (T15). */
+function SetupPage({ sub, modules, query }: { sub?: string; modules: ModuleSwitch[]; query: string }) {
+  if (sub === 'servers') return <SetupServers query={query} />;
+  if (sub === 'serverCopies') return <ServerCopies query={query} />;
+  if (sub === 'serverMatches') return <ServerMatches query={query} />;
+  return <Setup modules={modules} />;
 }
 
 /** TAGS' pages (T20): the ladder, the albums and artists behind a tag's numbers, the tags behind a summary number;
@@ -171,10 +174,11 @@ function HistoryPage({ sub, query, navigate }: { sub?: string; query: string; na
   return <History navigate={navigate} />;
 }
 
-/** LIBRARY's pages: the overview, the rows behind a number, the album and artist lists, an album, an artist, a
- *  track, and the listens behind their history numbers (T11), the P2 comparison (T12), PLAYLISTS (T24) and the
- *  Junction (T25), rooted to roaming (T26), the Ask box's nearest tracks (T28). */
-function LibraryPage({ sub, entityKey, playlistRef, query, navigate }: { sub?: string; entityKey?: number; playlistRef?: string; query: string; navigate: (href: string) => void }) {
+/** LIBRARY's PLAYLISTS pages (old kit until T31f): PLAYLISTS (T24), the Junction (T25), rooted to roaming (T26),
+ *  the Ask box's nearest tracks (T28). */
+const PLAYLIST_SUBS = ['playlists', 'playlist', 'playlistRows', 'junctionRows', 'playlistCopies', 'junction', 'reachRows', 'askRows'];
+
+function PlaylistsPage({ sub, playlistRef, query, navigate }: { sub?: string; playlistRef?: string; query: string; navigate: (href: string) => void }) {
   if (sub === 'playlists') return <Playlists navigate={navigate} />;
   if (sub === 'playlist' && playlistRef) return <Playlist key={playlistRef} slug={playlistRef} navigate={navigate} />;
   if (sub === 'playlistRows' || sub === 'junctionRows') return <PlaylistRows query={query} navigate={navigate} />;
@@ -182,12 +186,18 @@ function LibraryPage({ sub, entityKey, playlistRef, query, navigate }: { sub?: s
   if (sub === 'junction') return <Junction query={query} navigate={navigate} />;
   if (sub === 'reachRows') return <ReachRows query={query} navigate={navigate} />;
   if (sub === 'askRows') return <AskRows query={query} navigate={navigate} />;
-  if (sub === 'tracks') return <LibraryRows query={query} navigate={navigate} />;
-  if (sub === 'albums' || sub === 'artists') return <LibraryList kind={sub} query={query} navigate={navigate} />;
-  if (sub === 'plays') return <LibraryPlays query={query} navigate={navigate} />;
-  if (sub === 'album' && entityKey != null) return <LibraryAlbum entityKey={entityKey} navigate={navigate} />;
-  if (sub === 'artist' && entityKey != null) return <LibraryArtist entityKey={entityKey} navigate={navigate} />;
-  if (sub === 'track' && entityKey != null) return <LibraryTrack entityKey={entityKey} navigate={navigate} />;
-  if (sub === 'compare') return <LibraryCompare navigate={navigate} />;
-  return <Library navigate={navigate} />;
+  return null;
+}
+
+/** LIBRARY's pages on jimbo-ui (T31d): the overview, the rows behind a number, the album and artist lists, an album,
+ *  an artist, a track, and the listens behind their history numbers (T11), the P2 comparison (T12). */
+function LibraryPage({ sub, entityKey, query }: { sub?: string; entityKey?: number; query: string }) {
+  if (sub === 'tracks') return <LibraryRows query={query} />;
+  if (sub === 'albums' || sub === 'artists') return <LibraryList kind={sub} query={query} />;
+  if (sub === 'plays') return <LibraryPlays query={query} />;
+  if (sub === 'album' && entityKey != null) return <LibraryAlbum entityKey={entityKey} />;
+  if (sub === 'artist' && entityKey != null) return <LibraryArtist entityKey={entityKey} />;
+  if (sub === 'track' && entityKey != null) return <LibraryTrack entityKey={entityKey} />;
+  if (sub === 'compare') return <LibraryCompare />;
+  return <Library />;
 }

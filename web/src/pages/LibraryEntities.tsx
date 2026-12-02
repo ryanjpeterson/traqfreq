@@ -1,107 +1,74 @@
 import type { ReactNode } from 'react';
-import { Band, Button, Card, NavItem, Status, StationRow, Text } from '../components/kit';
-import { t, tf, type StringKey } from '../copy/t';
-import { useGet, useModules } from '../app/api';
-import { tagAlbumHref, tagTrackHref } from '../app/tags';
-import { MODULE_PATH } from '../app/route';
-import { dayLabel, duration, fmt, localTime, sourceName } from '../app/history';
-import { count, fmt1, tracksHref } from '../app/library';
+import { Link, useNavigate } from 'react-router-dom';
+import { Button } from '@/components/ui/button';
+import { BarChart, Columns, List, Page, Pager, PillTabs, Section, StatTile } from '@/components/ui/kit';
+import { KeyValue } from '@/components/jimbo-pending/KeyValue';
+import { ModuleHead } from '@/components/ModuleHead';
+import { NumLink } from '@/components/NumLink';
+import { StatusBadge } from '@/components/StatusBadge';
+import { t, tf, type StringKey } from '@/copy/t';
+import { useGet, useModules, type Load } from '@/app/api';
+import { tagAlbumHref, tagTrackHref } from '@/app/tags';
+import { MODULE_PATH } from '@/app/route';
+import { dayLabel, duration, fmt, localTime, sourceName } from '@/app/history';
+import { count, fmt1 } from '@/app/library';
 import {
   LIST_SORTS, albumHref, artistHref, kindLabel, listHref, parseListQuery, playsHref, trackHref,
-  type Album, type Artist, type EntityList, type ListKind, type PageTrack, type Plays, type Summary, type Track,
-} from '../app/entities';
+  type Album, type Artist, type EntityList, type ListKind, type ListSort, type PageTrack, type Plays, type Summary, type Track,
+} from '@/app/entities';
 import { TracksLink } from './Library';
+import { LibraryTrackRow } from './LibraryRows';
 import { OnServers } from './Servers';
+import { Note, Pad, Problem, Waiting } from './blocks';
 
-type Nav = { navigate: (href: string) => void };
+/** LIBRARY's albums, artists, an album, an artist, a track and the listens behind their numbers (T11). On jimbo-ui
+ *  from T31d. */
 
 const day = (iso: string | null | undefined) => (iso ? dayLabel(iso.slice(0, 10)) : '');
 /** A UTC instant's day in the listening time zone (a listen at 05:30 UTC on 1 Jan is 31 Dec in Denver). */
 const dayIn = (iso: string, tz?: string) => dayLabel((tz ? localTime(iso, tz) : iso).slice(0, 10));
 const rule = (text: string | undefined) => `${t('library.rule')}: ${text ?? ''}`;
 const len = (ms: number | null | undefined) => (ms != null ? duration(Math.round(ms / 1000)) : t('entity.none'));
-
-/** A link that looks like quiet text: a name that opens its page. */
-function PageLink({ href, children, navigate }: { href: string; children: ReactNode } & Nav) {
-  return <Button variant="quiet" href={href} onClick={() => navigate(href)}>{children}</Button>;
-}
+/** BackButton says "Back to …" itself: the page's name from a "Back to the track" string. */
+const backTo = (key: StringKey) => t(key).replace(/^Back to /, '');
 
 /** A number of listens that opens them (W3): /library/plays?… */
-function PlaysLink({ n, query, extra, navigate }: { n: number; query: string; extra?: Record<string, string | number | undefined> } & Nav) {
-  if (n === 0) return <span className="hist-num">{count(n, 'play')}</span>;
-  const href = playsHref(query, extra);
-  return (
-    <Button variant="quiet" href={href} onClick={() => navigate(href)}>
-      {count(n, 'play')}
-      <span className="visually-hidden">{`, ${t('entity.plays.show')}`}</span>
-    </Button>
-  );
+function PlaysLink({ n, query, extra }: { n: number; query: string; extra?: Record<string, string | number | undefined> }) {
+  return <NumLink text={count(n, 'play')} to={n === 0 ? null : playsHref(query, extra)} of={t('entity.plays.show')} />;
 }
 
-/** One fact: a label, an optional line under it, and its value (or a link). */
-function Fact({ label, sub, children, mono = false }: { label: string; sub?: string; children: ReactNode; mono?: boolean }) {
-  return (
-    <li>
-      <span><strong>{label}</strong>{sub && <span className="sub">{sub}</span>}</span>
-      <span className={mono ? 'mono lib-fact' : 'hist-num'}>{children}</span>
-    </li>
-  );
-}
-
-function Loading({ load, notFound, children }: {
-  load: { state: 'loading' } | { state: 'ok' } | { state: 'failed'; status?: number }; notFound: StringKey; children: () => ReactNode;
-}) {
-  if (load.state === 'loading') return <Text>{t('library.loading')}</Text>;
+function Loaded<T>({ load, notFound, children }: { load: Load<T>; notFound: StringKey; children: (data: T) => ReactNode }) {
+  if (load.state === 'loading') return <Waiting text={t('library.loading')} />;
   if (load.state === 'failed') {
-    return (
-      <Card>
-        <div className="stack">
-          <Status state="needs" label={t(load.status === 404 ? 'entity.notFound' : 'library.failed')} />
-          <Text>{t(load.status === 404 ? notFound : 'entity.failed')}</Text>
-        </div>
-      </Card>
-    );
+    return <Problem title={t(load.status === 404 ? 'entity.notFound' : 'library.failed')} body={t(load.status === 404 ? notFound : 'entity.failed')} />;
   }
-  return <>{children()}</>;
+  return <>{children(load.data)}</>;
 }
 
-function Back({ navigate }: Nav) {
-  return <div><Button variant="quiet" href={MODULE_PATH.L} onClick={() => navigate(MODULE_PATH.L)}>{t('library.rows.back')}</Button></div>;
-}
-
-/** Shares as bars (aria-hidden) in a list, with a one-line summary (L6). */
-function ShareList({ label, items, summary, navigate }: {
+/** Shares as bars with a one-line summary (L6); bars with a query open their listens. */
+function ShareBars({ label, items, summary }: {
   label: string; summary: string; items: { key: string; name: string; n: number; query?: string; extra?: Record<string, string | number> }[];
-} & Nav) {
-  const most = Math.max(1, ...items.map((i) => i.n));
+}) {
   return (
-    <div className="stack">
-      <Text>{summary}</Text>
-      <ul className="rows hist-top" aria-label={label}>
-        {items.map((i) => (
-          <li key={i.key}>
-            <span className="hist-top-text">
-              <strong>{i.name}</strong>
-              <span className="hist-bar lib-bar" aria-hidden="true"><span style={{ width: `${(100 * i.n) / most}%` }} /></span>
-            </span>
-            {i.query != null ? <PlaysLink n={i.n} query={i.query} extra={i.extra} navigate={navigate} /> : <span className="hist-num">{count(i.n, 'play')}</span>}
-          </li>
-        ))}
-      </ul>
+    <div className="space-y-2">
+      <p className="eyebrow">{label}</p>
+      <p className="text-15">{summary}</p>
+      <BarChart title={label} format={(n) => n.toLocaleString('en')}
+        items={items.map((i) => ({ id: i.key, label: i.name, value: i.n, to: i.query != null && i.n ? playsHref(i.query, i.extra) : undefined }))} />
     </div>
   );
 }
 
 /** jimbo-dj's summarise for some tracks: plays by source and year, first and last, the newest listens. */
-function Listens({ h, query, label, rules, navigate }: { h: Summary; query: string; label: string; rules: Record<string, string> } & Nav) {
+function Listens({ h, query, label, rules }: { h: Summary; query: string; label: string; rules: Record<string, string> }) {
   if (!h.plays) {
     return (
-      <Card label={label}>
-        <div className="stack">
-          <Text>{t('entity.hist.none')}</Text>
-          <Text variant="note">{rule(rules.history ?? rules.song_history)}</Text>
+      <Section title={label}>
+        <div className="space-y-2">
+          <p>{t('entity.hist.none')}</p>
+          <Note>{rule(rules.history ?? rules.song_history)}</Note>
         </div>
-      </Card>
+      </Section>
     );
   }
   const sources = h.sources ?? [];
@@ -109,40 +76,36 @@ function Listens({ h, query, label, rules, navigate }: { h: Summary; query: stri
   const topSource = [...sources].sort((a, b) => b.plays - a.plays)[0];
   const topYear = [...years].sort((a, b) => b.plays - a.plays)[0];
   return (
-    <Card label={label}>
-      <div className="stack">
-        <ul className="rows" aria-label={label}>
-          <Fact label={t('entity.hist.plays')} sub={h.first && h.last ? tf('entity.hist.span', { first: dayIn(h.first, h.timezone), last: dayIn(h.last, h.timezone) }) : undefined}>
-            <PlaysLink n={h.plays} query={query} navigate={navigate} />
-          </Fact>
-        </ul>
-        <Text variant="label">{t('entity.hist.sources')}</Text>
-        <ShareList
+    <Section title={label} flush>
+      <List bare>
+        <KeyValue label={t('entity.hist.plays')} hint={h.first && h.last ? tf('entity.hist.span', { first: dayIn(h.first, h.timezone), last: dayIn(h.last, h.timezone) }) : undefined}>
+          <PlaysLink n={h.plays} query={query} />
+        </KeyValue>
+      </List>
+      <Pad>
+        <ShareBars
           label={t('entity.hist.sources')}
           summary={topSource ? tf('entity.hist.sourcesSummary', { n: count(sources.length, 'source'), top: sourceName(topSource.source), m: count(topSource.plays, 'play') }) : ''}
           items={sources.map((s) => ({ key: s.source, name: sourceName(s.source), n: s.plays, query, extra: { source: s.source } }))}
-          navigate={navigate}
         />
-        <Text variant="label">{t('entity.hist.years')}</Text>
-        <ShareList
+        <ShareBars
           label={t('entity.hist.years')}
           summary={topYear ? tf('entity.hist.yearsSummary', { n: count(years.length, 'year'), top: String(topYear.year), m: count(topYear.plays, 'play') }) : ''}
           items={years.map((y) => ({ key: String(y.year), name: String(y.year), n: y.plays }))}
-          navigate={navigate}
         />
         {h.recent && h.recent.length > 0 && (
           <>
-            <Text variant="label">{t('entity.hist.recent')}</Text>
-            <ul className="rows" aria-label={t('entity.hist.recent')}>
+            <p className="eyebrow">{t('entity.hist.recent')}</p>
+            <ul className="space-y-1" aria-label={t('entity.hist.recent')}>
               {h.recent.slice(0, 5).map((r, i) => (
-                <li key={`${r.at}-${r.source}-${i}`}><span className="mono">{r.local}</span><span className="hist-num">{sourceName(r.source)}</span></li>
+                <li key={`${r.at}-${r.source}-${i}`} className="flex justify-between gap-3"><code>{r.local}</code><span className="meta">{sourceName(r.source)}</span></li>
               ))}
             </ul>
           </>
         )}
-        <Text variant="note">{`${rule(rules.history ?? rules.song_history)}. ${tf('entity.hist.zone', { tz: h.timezone ?? '' })}`}</Text>
-      </div>
-    </Card>
+        <Note>{`${rule(rules.history ?? rules.song_history)}. ${tf('entity.hist.zone', { tz: h.timezone ?? '' })}`}</Note>
+      </Pad>
+    </Section>
   );
 }
 
@@ -161,268 +124,214 @@ export function pageTrackWhy(tr: PageTrack, top = false): string {
 // --- Lists ---------------------------------------------------------------------------------------------
 
 /** jimbo-dj's Library → Albums or Artists: tracks, plays, added and year, in four orders. */
-export function LibraryList({ kind, query, navigate }: { kind: ListKind; query: string } & Nav) {
+export function LibraryList({ kind, query }: { kind: ListKind; query: string }) {
   const { sort, offset } = parseListQuery(query);
   const api = `/api/library/${kind}?sort=${sort}${offset ? `&offset=${offset}` : ''}`;
   const load = useGet<EntityList>(api);
+  const navigate = useNavigate();
   return (
-    <>
-      <Band module="L">{t(`entity.${kind}.sub` as StringKey)}</Band>
-      <div className="page stack">
-        <Back navigate={navigate} />
-        <Text variant="heading">{t(`library.${kind}` as StringKey)}</Text>
-        <nav className="hist-choices" aria-label={t('entity.list.sort')}>
-          {LIST_SORTS.map((s) => (
-            <NavItem key={s} label={t(`entity.list.sort.${s}` as StringKey)} href={listHref(kind, s)} current={sort === s} onNavigate={navigate} />
-          ))}
-        </nav>
-        <Loading load={load} notFound="empty.L">{() => load.state === 'ok' && <ListBody l={load.data} navigate={navigate} />}</Loading>
-      </div>
-    </>
+    <Page>
+      <ModuleHead module="L" screen={t(`library.${kind}` as StringKey)} back />
+      <nav aria-label={t('entity.list.sort')}>
+        <PillTabs<ListSort> value={sort} onChange={(s) => navigate(listHref(kind, s))}
+          options={LIST_SORTS.map((s) => ({ value: s, label: t(`entity.list.sort.${s}` as StringKey) }))} />
+      </nav>
+      <Loaded load={load} notFound="empty.L">{(l) => <ListBody l={l} />}</Loaded>
+    </Page>
   );
 }
 
-function ListBody({ l, navigate }: { l: EntityList } & Nav) {
+function ListBody({ l }: { l: EntityList }) {
+  const navigate = useNavigate();
   const a = l.total ? l.offset + 1 : 0;
   const b = l.offset + l.items.length;
-  const prev = l.offset > 0 ? listHref(l.kind, l.sort, Math.max(0, l.offset - l.limit)) : null;
-  const next = b < l.total ? listHref(l.kind, l.sort, l.offset + l.limit) : null;
   const unit = l.kind === 'albums' ? 'album' : 'artist';
   return (
     <>
-      <Text>{tf('library.rows.total', { n: count(l.total, unit), a: fmt(a), b: fmt(b), order: t(`entity.list.order.${l.sort}` as StringKey) })}</Text>
-      {l.items.length === 0 ? <Text>{t('entity.list.none')}</Text> : (
-        <ol className="rows lib-list" aria-label={t(`library.${l.kind}` as StringKey)}>
-          {l.items.map((i, n) => {
-            const href = l.kind === 'albums' ? albumHref(i.key) : artistHref(i.key);
-            const sub = [l.kind === 'albums' && i.artist, i.year ? String(i.year) : t('entity.noYear'), i.added && tf('entity.list.added', { d: day(i.added) })]
-              .filter(Boolean).join(' · ');
-            return (
-              <li key={i.key}>
-                <span className="hist-top-name">
-                  <span className="hist-rank">{l.offset + n + 1}</span>
-                  <span className="lib-name">
-                    <PageLink href={href} navigate={navigate}>{i.name || t('rows.untitled')}</PageLink>
-                    <span className="sub">{sub}</span>
+      <p className="text-15">{tf('library.rows.total', { n: count(l.total, unit), a: fmt(a), b: fmt(b), order: t(`entity.list.order.${l.sort}` as StringKey) })}</p>
+      {l.items.length === 0 ? <p>{t('entity.list.none')}</p> : (
+        <Section title={t(`library.${l.kind}` as StringKey)} flush>
+          <List bare>
+            {l.items.map((i, n) => {
+              const href = l.kind === 'albums' ? albumHref(i.key) : artistHref(i.key);
+              const sub = [l.kind === 'albums' && i.artist, i.year ? String(i.year) : t('entity.noYear'), i.added && tf('entity.list.added', { d: day(i.added) })]
+                .filter(Boolean).join(' · ');
+              return (
+                <KeyValue key={i.key} hint={sub} label={<>{`${l.offset + n + 1}. `}<Link className="link-action" to={href}>{i.name || t('rows.untitled')}</Link></>}>
+                  <span className="inline-flex gap-3">
+                    <TracksLink text={count(i.tracks, 'track')} n={i.tracks} query={i.rows} />
+                    <TracksLink text={count(i.plays, 'play')} n={i.plays} query={`${i.rows}&sort=plex_plays`} />
                   </span>
-                </span>
-                <span className="lib-nums">
-                  <TracksLink text={count(i.tracks, 'track')} n={i.tracks} query={i.rows} navigate={navigate} />
-                  <TracksLink text={count(i.plays, 'play')} n={i.plays} query={`${i.rows}&sort=plex_plays`} navigate={navigate} />
-                </span>
-              </li>
-            );
-          })}
-        </ol>
+                </KeyValue>
+              );
+            })}
+          </List>
+        </Section>
       )}
-      {(prev || next) && (
-        <div className="hist-actions">
-          <Button disabled={!prev} href={prev ?? undefined} onClick={prev ? () => navigate(prev) : undefined}>{t('library.rows.prev')}</Button>
-          <Button disabled={!next} href={next ?? undefined} onClick={next ? () => navigate(next) : undefined}>{t('library.rows.next')}</Button>
-        </div>
-      )}
-      <ul className="rows" aria-label={t('entity.rules')}>
-        {(['total', 'tracks', 'plays', 'added', 'year', `sort.${l.sort}`] as const).map((k) => (
-          <li key={k}><span><strong>{t(`entity.rule.${k.startsWith('sort.') ? 'order' : k}` as StringKey)}</strong><span className="sub">{l.rules[k]}</span></span></li>
-        ))}
-      </ul>
+      <Pager page={Math.floor(l.offset / l.limit) + 1} totalPages={Math.ceil(l.total / l.limit)} total={l.total} pageSize={l.limit}
+        onPage={(p) => navigate(listHref(l.kind, l.sort, (p - 1) * l.limit || undefined))} />
+      <Section title={t('entity.rules')} flush>
+        <List bare>
+          {(['total', 'tracks', 'plays', 'added', 'year', `sort.${l.sort}`] as const).map((k) => (
+            <KeyValue key={k} layout="stacked" label={t(`entity.rule.${k.startsWith('sort.') ? 'order' : k}` as StringKey)}>{l.rules[k]}</KeyValue>
+          ))}
+        </List>
+      </Section>
     </>
   );
 }
 
 // --- Album ---------------------------------------------------------------------------------------------
 
-export function LibraryAlbum({ entityKey, navigate }: { entityKey: number } & Nav) {
+export function LibraryAlbum({ entityKey }: { entityKey: number }) {
   const load = useGet<Album>('/api/library/album/' + entityKey);
   return (
-    <>
-      <Band module="L">{t('entity.album.sub')}</Band>
-      <div className="page stack history">
-        <Back navigate={navigate} />
-        <Loading load={load} notFound="entity.album.notFound">{() => load.state === 'ok' && <AlbumBody a={load.data} navigate={navigate} />}</Loading>
-      </div>
-    </>
+    <Page>
+      {load.state !== 'ok' && <ModuleHead module="L" screen={t('entity.album.sub')} back />}
+      <Loaded load={load} notFound="entity.album.notFound">{(a) => <AlbumBody a={a} />}</Loaded>
+    </Page>
   );
 }
 
-function AlbumBody({ a, navigate }: { a: Album } & Nav) {
+function AlbumBody({ a }: { a: Album }) {
   const info = a.album;
   const mb = info.musicbrainz;
   const discs = new Set(a.tracks.map((x) => x.disc ?? 1)).size;
   return (
     <>
-      <section className="hist-head" aria-labelledby="e-title">
-        <Text variant="label">{t('entity.album.sub')}</Text>
-        <Text variant="title" id="e-title">{info.title || t('rows.untitled')}</Text>
-        {info.artist_key != null && (
-          <div><PageLink href={artistHref(info.artist_key)} navigate={navigate}>{info.artist || t('rows.unknown')}</PageLink></div>
-        )}
-      </section>
-      <div className="hist-grid">
-        <Card label={t('entity.album.facts')}>
-          <div className="stack">
-            <ul className="rows" aria-label={t('entity.album.facts')}>
-              <Fact label={t('entity.tracks')} sub={rule(a.rules.tracks)}>
-                <TracksLink text={count(a.tracks.length, 'track')} n={a.tracks.length} query={a.rows.tracks} navigate={navigate} />
-              </Fact>
-              <Fact label={t('entity.plays')} sub={rule(a.rules.plays)}>
-                <TracksLink text={count(a.plays, 'play')} n={a.plays} query={`${a.rows.tracks}&sort=plex_plays`} navigate={navigate} />
-              </Fact>
-              <Fact label={t('entity.album.year')} sub={rule(a.rules.year)}>{info.year ?? t('entity.none')}</Fact>
-              <Fact label={t('entity.album.length')} sub={rule(a.rules.minutes)}>{tf('unit.min', { n: fmt(a.minutes) })}</Fact>
-              {info.plex_year != null && <Fact label={t('entity.album.plexYear')}>{info.plex_year}</Fact>}
-              {info.released && <Fact label={t('entity.album.released')}>{day(info.released)}</Fact>}
-              {info.label && <Fact label={t('entity.album.label')}>{info.label}</Fact>}
-            </ul>
-          </div>
-        </Card>
-        <Card label={t('entity.mb')}>
-          <div className="stack">
-            {mb ? (
-              <ul className="rows" aria-label={t('entity.mb')}>
-                {mb.first_release && <Fact label={t('entity.mb.first')}>{day(mb.first_release)}</Fact>}
-                {mb.date && <Fact label={t('entity.mb.date')}>{day(mb.date)}</Fact>}
-                {mb.type && <Fact label={t('entity.mb.type')}>{[mb.type, ...mb.secondary].join(', ')}</Fact>}
-                {mb.country && <Fact label={t('entity.mb.country')}>{mb.country}</Fact>}
-                {mb.labels.length > 0 && <Fact label={t('entity.mb.labels')}>{mb.labels.join(', ')}</Fact>}
-              </ul>
-            ) : <Text>{t('entity.mb.none')}</Text>}
-            <Text variant="note">{t('entity.mb.note')}</Text>
-          </div>
-        </Card>
-      </div>
-      <section aria-labelledby="e-tracks">
-        <Text variant="label" id="e-tracks">{t('entity.tracks')}</Text>
-        <TagsLink href={tagAlbumHref(info.album_key)} label={t('entity.tagsAlbum')} navigate={navigate} />
-        <ol className="hist-rows">
+      <ModuleHead module="L" screen={info.title || t('rows.untitled')} back
+        lede={t('entity.album.sub')}
+        actions={info.artist_key != null
+          ? <Button asChild variant="secondary" size="sm"><Link to={artistHref(info.artist_key)}>{info.artist || t('rows.unknown')}</Link></Button>
+          : undefined} />
+      <Columns>
+        <Section title={t('entity.album.facts')} flush>
+          <List bare>
+            <KeyValue label={t('entity.tracks')} hint={rule(a.rules.tracks)}>
+              <TracksLink text={count(a.tracks.length, 'track')} n={a.tracks.length} query={a.rows.tracks} />
+            </KeyValue>
+            <KeyValue label={t('entity.plays')} hint={rule(a.rules.plays)}>
+              <TracksLink text={count(a.plays, 'play')} n={a.plays} query={`${a.rows.tracks}&sort=plex_plays`} />
+            </KeyValue>
+            <KeyValue label={t('entity.album.year')} hint={rule(a.rules.year)}>{info.year ?? t('entity.none')}</KeyValue>
+            <KeyValue label={t('entity.album.length')} hint={rule(a.rules.minutes)}>{tf('unit.min', { n: fmt(a.minutes) })}</KeyValue>
+            {info.plex_year != null && <KeyValue label={t('entity.album.plexYear')}>{info.plex_year}</KeyValue>}
+            {info.released && <KeyValue label={t('entity.album.released')}>{day(info.released)}</KeyValue>}
+            {info.label && <KeyValue label={t('entity.album.label')}>{info.label}</KeyValue>}
+          </List>
+        </Section>
+        <Section title={t('entity.mb')} flush>
+          {mb ? (
+            <List bare>
+              {mb.first_release && <KeyValue label={t('entity.mb.first')}>{day(mb.first_release)}</KeyValue>}
+              {mb.date && <KeyValue label={t('entity.mb.date')}>{day(mb.date)}</KeyValue>}
+              {mb.type && <KeyValue label={t('entity.mb.type')}>{[mb.type, ...mb.secondary].join(', ')}</KeyValue>}
+              {mb.country && <KeyValue label={t('entity.mb.country')}>{mb.country}</KeyValue>}
+              {mb.labels.length > 0 && <KeyValue label={t('entity.mb.labels')}>{mb.labels.join(', ')}</KeyValue>}
+            </List>
+          ) : <Pad><p>{t('entity.mb.none')}</p></Pad>}
+          <Pad><Note>{t('entity.mb.note')}</Note></Pad>
+        </Section>
+      </Columns>
+      <Section title={t('entity.tracks')} action={<TagsLink href={tagAlbumHref(info.album_key)} label={t('entity.tagsAlbum')} />} flush>
+        <List bare>
           {a.tracks.map((tr, i) => (
-            <StationRow
-              key={tr.rating_key}
-              position={tr.track_no ?? i + 1}
-              module="L"
-              title={tr.title || t('rows.untitled')}
-              artist={[discs > 1 && tf('entity.disc', { n: tr.disc ?? 1 }), tr.track_artist && tr.track_artist !== tr.artist ? tr.track_artist : null]
+            <LibraryTrackRow key={tr.rating_key} position={tr.track_no ?? i + 1} title={tr.title || t('rows.untitled')}
+              subtitle={[discs > 1 && tf('entity.disc', { n: tr.disc ?? 1 }), tr.track_artist && tr.track_artist !== tr.artist ? tr.track_artist : null]
                 .filter(Boolean).join(' · ') || (tr.artist ?? t('rows.unknown'))}
-              musicalKey={tr.camelot ?? undefined}
-              bpm={tr.bpm != null ? Math.round(tr.bpm) : undefined}
-              why={pageTrackWhy(tr)}
-              href={trackHref(tr.rating_key)}
-              onNavigate={navigate}
-            />
+              musicalKey={tr.camelot} bpm={tr.bpm} why={pageTrackWhy(tr)} to={trackHref(tr.rating_key)} />
           ))}
-        </ol>
-        <Text variant="note">{`${rule(a.rules.tracks)}. ${t('library.rows.plays')}: ${a.rules.plays}. ${tf('entity.versionsRule', { r: a.rules.versions })}`}</Text>
-      </section>
-      <Listens h={a.history} query={a.rows.plays} label={t('entity.hist')} rules={a.rules} navigate={navigate} />
-      <Text variant="note">{t('entity.notHere')}</Text>
+        </List>
+        <Pad><Note>{`${rule(a.rules.tracks)}. ${t('library.rows.plays')}: ${a.rules.plays}. ${tf('entity.versionsRule', { r: a.rules.versions })}`}</Note></Pad>
+      </Section>
+      <Listens h={a.history} query={a.rows.plays} label={t('entity.hist')} rules={a.rules} />
+      <Note>{t('entity.notHere')}</Note>
     </>
   );
 }
 
 /** T21: a link to TAGS' view of this album or track, only while TAGS is on (an off module leaves no trace, L2). */
-function TagsLink({ href, label, navigate }: { href: string; label: string } & Nav) {
+function TagsLink({ href, label }: { href: string; label: string }) {
   const [modules] = useModules();
   if (!modules.find((m) => m.id === 'T')?.on) return null;
-  return <div><Button variant="quiet" href={href} onClick={() => navigate(href)}>{label}</Button></div>;
+  return <Button asChild variant="secondary" size="sm"><Link to={href}>{label}</Link></Button>;
 }
 
 // --- Artist --------------------------------------------------------------------------------------------
 
-export function LibraryArtist({ entityKey, navigate }: { entityKey: number } & Nav) {
+export function LibraryArtist({ entityKey }: { entityKey: number }) {
   const load = useGet<Artist>('/api/library/artist/' + entityKey);
   return (
-    <>
-      <Band module="L">{t('entity.artist.sub')}</Band>
-      <div className="page stack history">
-        <Back navigate={navigate} />
-        <Loading load={load} notFound="entity.artist.notFound">{() => load.state === 'ok' && <ArtistBody a={load.data} navigate={navigate} />}</Loading>
-      </div>
-    </>
+    <Page>
+      {load.state !== 'ok' && <ModuleHead module="L" screen={t('entity.artist.sub')} back />}
+      <Loaded load={load} notFound="entity.artist.notFound">{(a) => <ArtistBody a={a} />}</Loaded>
+    </Page>
   );
 }
 
-function ArtistBody({ a, navigate }: { a: Artist } & Nav) {
+function ArtistBody({ a }: { a: Artist }) {
   const own = a.albums.filter((x) => !x.appears_on).length;
   return (
     <>
-      <section className="hist-head" aria-labelledby="e-title">
-        <Text variant="label">{t('entity.artist.sub')}</Text>
-        <Text variant="title" id="e-title">{a.artist.name || t('rows.unknown')}</Text>
-        <ul className="rows" aria-label={t('entity.artist.facts')}>
-          <Fact label={t('entity.tracks')} sub={rule(a.rules.tracks)}>
-            <TracksLink text={count(a.tracks, 'track')} n={a.tracks} query={a.rows.tracks} navigate={navigate} />
-          </Fact>
-          <Fact label={t('entity.plays')} sub={rule(a.rules.plays)}>
-            <TracksLink text={count(a.plays, 'play')} n={a.plays} query={`${a.rows.tracks}&sort=plex_plays`} navigate={navigate} />
-          </Fact>
-        </ul>
-      </section>
-      <section aria-labelledby="e-albums">
-        <Text variant="label" id="e-albums">{t('library.albums')}</Text>
-        <Text>{tf('entity.artist.albumsSummary', { n: count(own, 'album'), on: fmt(a.albums.length - own) })}</Text>
-        <ol className="rows lib-list" aria-label={t('library.albums')}>
+      <ModuleHead module="L" screen={a.artist.name || t('rows.unknown')} back lede={t('entity.artist.sub')} />
+      <Section title={t('entity.artist.facts')} flush>
+        <List bare>
+          <KeyValue label={t('entity.tracks')} hint={rule(a.rules.tracks)}>
+            <TracksLink text={count(a.tracks, 'track')} n={a.tracks} query={a.rows.tracks} />
+          </KeyValue>
+          <KeyValue label={t('entity.plays')} hint={rule(a.rules.plays)}>
+            <TracksLink text={count(a.plays, 'play')} n={a.plays} query={`${a.rows.tracks}&sort=plex_plays`} />
+          </KeyValue>
+        </List>
+      </Section>
+      <Section title={t('library.albums')} flush>
+        <Pad><p>{tf('entity.artist.albumsSummary', { n: count(own, 'album'), on: fmt(a.albums.length - own) })}</p></Pad>
+        <List bare>
           {a.albums.map((x) => (
-            <li key={x.album_key}>
-              <span className="lib-name">
-                <PageLink href={albumHref(x.album_key)} navigate={navigate}>{x.title || t('rows.untitled')}</PageLink>
-                <span className="sub">{[x.year ?? t('entity.noYear'), x.appears_on && tf('entity.artist.appearsOn', { artist: x.artist ?? '' })].filter(Boolean).join(' · ')}</span>
+            <KeyValue key={x.album_key} label={<Link className="link-action" to={albumHref(x.album_key)}>{x.title || t('rows.untitled')}</Link>}
+              hint={[x.year ?? t('entity.noYear'), x.appears_on && tf('entity.artist.appearsOn', { artist: x.artist ?? '' })].filter(Boolean).join(' · ')}>
+              <span className="inline-flex gap-3">
+                <TracksLink text={count(x.tracks, 'track')} n={x.tracks} query={x.rows} />
+                <span>{count(x.plays, 'play')}</span>
               </span>
-              <span className="lib-nums">
-                <TracksLink text={count(x.tracks, 'track')} n={x.tracks} query={x.rows} navigate={navigate} />
-                <span className="hist-num">{count(x.plays, 'play')}</span>
-              </span>
-            </li>
+            </KeyValue>
           ))}
-        </ol>
-        <Text variant="note">{rule(a.rules.albums)}</Text>
-      </section>
-      <section aria-labelledby="e-top">
-        <Text variant="label" id="e-top">{t('entity.artist.top')}</Text>
-        {a.top_tracks.length === 0 ? <Text>{t('entity.artist.topNone')}</Text> : (
-          <ol className="hist-rows">
+        </List>
+        <Pad><Note>{rule(a.rules.albums)}</Note></Pad>
+      </Section>
+      <Section title={t('entity.artist.top')} flush>
+        {a.top_tracks.length === 0 ? <Pad><p>{t('entity.artist.topNone')}</p></Pad> : (
+          <List bare>
             {a.top_tracks.map((tr, i) => (
-              <StationRow
-                key={tr.rating_key}
-                position={i + 1}
-                module="L"
-                title={tr.title || t('rows.untitled')}
-                artist={tr.album ?? ''}
-                musicalKey={tr.camelot ?? undefined}
-                bpm={tr.bpm != null ? Math.round(tr.bpm) : undefined}
-                why={pageTrackWhy(tr, true)}
-                href={trackHref(tr.rating_key)}
-                onNavigate={navigate}
-              />
+              <LibraryTrackRow key={tr.rating_key} position={i + 1} title={tr.title || t('rows.untitled')} subtitle={tr.album ?? ''}
+                musicalKey={tr.camelot} bpm={tr.bpm} why={pageTrackWhy(tr, true)} to={trackHref(tr.rating_key)} />
             ))}
-          </ol>
+          </List>
         )}
-        <Text variant="note">{rule(a.rules.top)}</Text>
-      </section>
-      <Listens h={a.history} query={a.rows.plays} label={t('entity.hist')} rules={a.rules} navigate={navigate} />
-      <Text variant="note">{t('entity.artist.notHere')}</Text>
+        <Pad><Note>{rule(a.rules.top)}</Note></Pad>
+      </Section>
+      <Listens h={a.history} query={a.rows.plays} label={t('entity.hist')} rules={a.rules} />
+      <Note>{t('entity.artist.notHere')}</Note>
     </>
   );
 }
 
 // --- Track ---------------------------------------------------------------------------------------------
 
-export function LibraryTrack({ entityKey, navigate }: { entityKey: number } & Nav) {
+export function LibraryTrack({ entityKey }: { entityKey: number }) {
   const load = useGet<Track>('/api/library/track/' + entityKey);
   return (
-    <>
-      <Band module="L">{t('entity.track.sub')}</Band>
-      <div className="page stack history">
-        <Back navigate={navigate} />
-        <Loading load={load} notFound="entity.track.notFound">{() => load.state === 'ok' && <TrackBody d={load.data} navigate={navigate} />}</Loading>
-      </div>
-    </>
+    <Page>
+      {load.state !== 'ok' && <ModuleHead module="L" screen={t('entity.track.sub')} back />}
+      <Loaded load={load} notFound="entity.track.notFound">{(d) => <TrackBody d={d} />}</Loaded>
+    </Page>
   );
 }
 
 const num = (v: unknown) => (typeof v === 'number' ? v : null);
 const str = (v: unknown) => (typeof v === 'string' ? v : null);
 
-function TrackBody({ d, navigate }: { d: Track } & Nav) {
+function TrackBody({ d }: { d: Track }) {
   const tr = d.track;
   const f = d.features;
   const an = d.analysis;
@@ -439,101 +348,91 @@ function TrackBody({ d, navigate }: { d: Track } & Nav) {
         : tf('entity.analysis.older', { s: an.status, v: an.version, cur: d.analyzer_version });
   return (
     <>
-      <section className="hist-head" aria-labelledby="e-title">
-        <Text variant="label">{d.song.copies > 1 && kind ? `${t('entity.track.sub')} · ${kind}` : t('entity.track.sub')}</Text>
-        <Text variant="title" id="e-title">{tr.title || t('rows.untitled')}</Text>
-        <div className="hist-actions">
-          {tr.artist_key != null && <PageLink href={artistHref(tr.artist_key)} navigate={navigate}>{tr.track_artist || tr.artist || t('rows.unknown')}</PageLink>}
-          {tr.album_key != null && d.live && <PageLink href={albumHref(tr.album_key)} navigate={navigate}>{tr.album || t('rows.untitled')}</PageLink>}
-        </div>
-        {!d.live && <Status state="off" label={tf('entity.track.removed', { d: day(tr.removed_at) })} />}
-        {d.live && <TagsLink href={tagTrackHref(tr.rating_key)} label={t('entity.tagsTrack')} navigate={navigate} />}
-      </section>
-      <div className="hist-grid">
-        <Card label={t('entity.plays')}>
-          <div className="stack">
-            <p className="hist-big">{count(p.plays, 'play')}</p>
-            <Text variant="note">{rule(d.rules.plays)}</Text>
-            <ul className="rows" aria-label={t('entity.plays')}>
-              <Fact label={t('entity.track.plex')} sub={t('entity.track.plexWhat')}>{count(p.plex, 'play')}</Fact>
-              <Fact label={t('entity.track.history')} sub={rule(d.rules.history)}>
-                <PlaysLink n={p.history} query={d.rows.plays} navigate={navigate} />
-              </Fact>
-              <Fact label={t('entity.track.last')}>{p.last_played ? day(p.last_played) : t('entity.never')}</Fact>
-            </ul>
-          </div>
-        </Card>
-        <Listens h={d.history} query={d.rows.plays} label={d.song.copies > 1 ? t('entity.hist.copy') : t('entity.hist')} rules={d.rules} navigate={navigate} />
+      <ModuleHead module="L" screen={tr.title || t('rows.untitled')} back
+        lede={d.song.copies > 1 && kind ? `${t('entity.track.sub')} · ${kind}` : t('entity.track.sub')}
+        actions={<>
+          {tr.artist_key != null && <Button asChild variant="secondary" size="sm"><Link to={artistHref(tr.artist_key)}>{tr.track_artist || tr.artist || t('rows.unknown')}</Link></Button>}
+          {tr.album_key != null && d.live && <Button asChild variant="secondary" size="sm"><Link to={albumHref(tr.album_key)}>{tr.album || t('rows.untitled')}</Link></Button>}
+          {d.live && <TagsLink href={tagTrackHref(tr.rating_key)} label={t('entity.tagsTrack')} />}
+        </>} />
+      {!d.live && <div><StatusBadge state="off" label={tf('entity.track.removed', { d: day(tr.removed_at) })} /></div>}
+      <Columns>
+        <Section title={t('entity.plays')} flush>
+          <Pad><StatTile label={t('entity.plays')} value={count(p.plays, 'play')} accent="accent" sub={rule(d.rules.plays)} /></Pad>
+          <List bare>
+            <KeyValue label={t('entity.track.plex')} hint={t('entity.track.plexWhat')}>{count(p.plex, 'play')}</KeyValue>
+            <KeyValue label={t('entity.track.history')} hint={rule(d.rules.history)}>
+              <PlaysLink n={p.history} query={d.rows.plays} />
+            </KeyValue>
+            <KeyValue label={t('entity.track.last')}>{p.last_played ? day(p.last_played) : t('entity.never')}</KeyValue>
+          </List>
+        </Section>
+        <Listens h={d.history} query={d.rows.plays} label={d.song.copies > 1 ? t('entity.hist.copy') : t('entity.hist')} rules={d.rules} />
         {d.song.copies > 1 && (
-          <Card label={t('entity.song')}>
-            <div className="stack">
-              <Text>{tf('entity.song.what', { title: d.song.title, artist: d.song.artist, n: fmt(d.song.copies) })}</Text>
-              <ul className="rows" aria-label={t('entity.song')}>
-                {d.song.versions.map((v) => (
-                  <li key={v.rating_key}>
-                    <span className="lib-name">
-                      <PageLink href={trackHref(v.rating_key)} navigate={navigate}>{v.title || t('rows.untitled')}</PageLink>
-                      <span className="sub">{[v.album, v.year, kindLabel(v.kind)].filter(Boolean).join(' · ')}</span>
-                    </span>
-                    <span className="hist-num">{count(v.plays, 'play')}</span>
-                  </li>
-                ))}
-                {d.song.history && (
-                  <Fact label={t('entity.song.plays')} sub={rule(d.rules.song_history)}>
-                    <PlaysLink n={d.song.history.plays} query={d.rows.song ?? d.rows.plays} navigate={navigate} />
-                  </Fact>
-                )}
-              </ul>
-              <Text variant="note">{rule(d.rules.versions)}</Text>
-            </div>
-          </Card>
+          <Section title={t('entity.song')} flush>
+            <Pad><p>{tf('entity.song.what', { title: d.song.title, artist: d.song.artist, n: fmt(d.song.copies) })}</p></Pad>
+            <List bare>
+              {d.song.versions.map((v) => (
+                <KeyValue key={v.rating_key} label={<Link className="link-action" to={trackHref(v.rating_key)}>{v.title || t('rows.untitled')}</Link>}
+                  hint={[v.album, v.year, kindLabel(v.kind)].filter(Boolean).join(' · ')}>
+                  {count(v.plays, 'play')}
+                </KeyValue>
+              ))}
+              {d.song.history && (
+                <KeyValue label={t('entity.song.plays')} hint={rule(d.rules.song_history)}>
+                  <PlaysLink n={d.song.history.plays} query={d.rows.song ?? d.rows.plays} />
+                </KeyValue>
+              )}
+            </List>
+            <Pad><Note>{rule(d.rules.versions)}</Note></Pad>
+          </Section>
         )}
-        {d.live && <OnServers rk={tr.rating_key} plexPlays={p.plex} navigate={navigate} />}
-        <Card label={t('entity.file')}>
-          <ul className="rows lib-paths" aria-label={t('entity.file')}>
-            <Fact label={t('entity.file.codec')}>{[str(tr.codec) ?? t('library.none'), str(tr.container) && tr.container !== tr.codec ? tf('library.why.in', { c: String(tr.container) }) : ''].filter(Boolean).join(' ')}</Fact>
-            <Fact label={t('entity.file.bitrate')}>{bitrate != null ? tf('unit.kbps', { n: fmt(bitrate) }) : t('library.why.noBitrate')}</Fact>
-            {depth != null && <Fact label={t('entity.file.depth')}>{tf('unit.bit', { n: depth })}</Fact>}
-            {rate != null && <Fact label={t('entity.file.rate')}>{tf('unit.khz', { n: fmt1(rate / 1000) })}</Fact>}
-            {num(tr.channels) != null && <Fact label={t('entity.file.channels')}>{fmt(num(tr.channels)!)}</Fact>}
-            <Fact label={t('entity.file.size')}>{size != null ? tf('unit.mb', { n: fmt1(size / 1e6) }) : t('entity.none')}</Fact>
-            <Fact label={t('entity.file.length')}>{len(num(tr.duration_ms))}</Fact>
-            <Fact label={t('entity.file.parts')}>{fmt(parts ?? 1)}</Fact>
-            <Fact label={t('entity.file.plexPath')} mono>{str(tr.plex_path) ?? t('entity.none')}</Fact>
-            <Fact label={t('entity.file.localPath')} mono>{str(tr.local_path) ?? t('entity.file.unmapped')}</Fact>
-            <Fact label={t('entity.file.sonic')}>{tr.sonic_version != null ? t('entity.yes') : t('entity.no')}</Fact>
-            {num(tr.user_rating) != null && <Fact label={t('entity.file.rating')}>{fmt(num(tr.user_rating)!)}</Fact>}
-            {str(tr.added_at) && <Fact label={t('entity.file.added')}>{day(str(tr.added_at))}</Fact>}
-            {str(tr.updated_at) && <Fact label={t('entity.file.updated')}>{day(str(tr.updated_at))}</Fact>}
-          </ul>
-        </Card>
-        <Card label={t('entity.analysis')}>
-          <div className="stack">
-            <Text>{analysisLine}</Text>
-            {(f || an?.analyzed_at) && (
-              <ul className="rows" aria-label={t('entity.analysis')}>
-                {an?.analyzed_at && <Fact label={t('entity.analysis.at')}>{day(an.analyzed_at)}</Fact>}
-                {f?.key && <Fact label={t('entity.feat.key')}>{`${f.key} ${f.scale ?? ''}`.trim()}</Fact>}
-                {f?.camelot && <Fact label={t('entity.feat.camelot')}>{String(f.camelot)}</Fact>}
-                {num(f?.bpm) != null && <Fact label={t('entity.feat.bpm')}>{fmt1(num(f?.bpm)!)}</Fact>}
-                {num(f?.loudness_lufs) != null && <Fact label={t('entity.feat.loudness')}>{tf('unit.lufs', { n: fmt1(num(f?.loudness_lufs)!) })}</Fact>}
-                {num(f?.danceability) != null && <Fact label={t('entity.feat.dance')}>{fmt1(num(f?.danceability)!)}</Fact>}
-                {f && f.moods.length > 0 && <Fact label={t('entity.feat.moods')}>{f.moods.join(', ')}</Fact>}
-              </ul>
-            )}
-            {f && an && !an.current && <Text variant="note">{tf('entity.feat.older', { v: an.version })}</Text>}
-            <Text variant="note">{rule(d.rules.analysis)}</Text>
-          </div>
-        </Card>
-      </div>
-      <Text variant="note">{t('entity.track.notHere')}</Text>
+        {d.live && <OnServers rk={tr.rating_key} plexPlays={p.plex} />}
+        <Section title={t('entity.file')} flush>
+          <List bare>
+            <KeyValue label={t('entity.file.codec')}>{[str(tr.codec) ?? t('library.none'), str(tr.container) && tr.container !== tr.codec ? tf('library.why.in', { c: String(tr.container) }) : ''].filter(Boolean).join(' ')}</KeyValue>
+            <KeyValue label={t('entity.file.bitrate')}>{bitrate != null ? tf('unit.kbps', { n: fmt(bitrate) }) : t('library.why.noBitrate')}</KeyValue>
+            {depth != null && <KeyValue label={t('entity.file.depth')}>{tf('unit.bit', { n: depth })}</KeyValue>}
+            {rate != null && <KeyValue label={t('entity.file.rate')}>{tf('unit.khz', { n: fmt1(rate / 1000) })}</KeyValue>}
+            {num(tr.channels) != null && <KeyValue label={t('entity.file.channels')}>{fmt(num(tr.channels)!)}</KeyValue>}
+            <KeyValue label={t('entity.file.size')}>{size != null ? tf('unit.mb', { n: fmt1(size / 1e6) }) : t('entity.none')}</KeyValue>
+            <KeyValue label={t('entity.file.length')}>{len(num(tr.duration_ms))}</KeyValue>
+            <KeyValue label={t('entity.file.parts')}>{fmt(parts ?? 1)}</KeyValue>
+            <KeyValue layout="stacked" label={t('entity.file.plexPath')}><code className="break-all">{str(tr.plex_path) ?? t('entity.none')}</code></KeyValue>
+            <KeyValue layout="stacked" label={t('entity.file.localPath')}><code className="break-all">{str(tr.local_path) ?? t('entity.file.unmapped')}</code></KeyValue>
+            <KeyValue label={t('entity.file.sonic')}>{tr.sonic_version != null ? t('entity.yes') : t('entity.no')}</KeyValue>
+            {num(tr.user_rating) != null && <KeyValue label={t('entity.file.rating')}>{fmt(num(tr.user_rating)!)}</KeyValue>}
+            {str(tr.added_at) && <KeyValue label={t('entity.file.added')}>{day(str(tr.added_at))}</KeyValue>}
+            {str(tr.updated_at) && <KeyValue label={t('entity.file.updated')}>{day(str(tr.updated_at))}</KeyValue>}
+          </List>
+        </Section>
+        <Section title={t('entity.analysis')} flush>
+          <Pad><p>{analysisLine}</p></Pad>
+          {(f || an?.analyzed_at) && (
+            <List bare>
+              {an?.analyzed_at && <KeyValue label={t('entity.analysis.at')}>{day(an.analyzed_at)}</KeyValue>}
+              {f?.key && <KeyValue label={t('entity.feat.key')}>{`${f.key} ${f.scale ?? ''}`.trim()}</KeyValue>}
+              {f?.camelot && <KeyValue label={t('entity.feat.camelot')}>{String(f.camelot)}</KeyValue>}
+              {num(f?.bpm) != null && <KeyValue label={t('entity.feat.bpm')}>{fmt1(num(f?.bpm)!)}</KeyValue>}
+              {num(f?.loudness_lufs) != null && <KeyValue label={t('entity.feat.loudness')}>{tf('unit.lufs', { n: fmt1(num(f?.loudness_lufs)!) })}</KeyValue>}
+              {num(f?.danceability) != null && <KeyValue label={t('entity.feat.dance')}>{fmt1(num(f?.danceability)!)}</KeyValue>}
+              {f && f.moods.length > 0 && <KeyValue label={t('entity.feat.moods')}>{f.moods.join(', ')}</KeyValue>}
+            </List>
+          )}
+          <Pad>
+            {f && an && !an.current && <Note>{tf('entity.feat.older', { v: an.version })}</Note>}
+            <Note>{rule(d.rules.analysis)}</Note>
+          </Pad>
+        </Section>
+      </Columns>
+      <Note>{t('entity.track.notHere')}</Note>
     </>
   );
 }
 
 // --- The listens behind a page's history numbers ------------------------------------------------------------
 
-export function LibraryPlays({ query, navigate }: { query: string } & Nav) {
+export function LibraryPlays({ query }: { query: string }) {
   const q = new URLSearchParams(query);
   const pick = (k: string) => (q.get(k) && /^\d+$/.test(q.get(k)!) ? Number(q.get(k)) : undefined);
   const track = pick('track');
@@ -552,66 +451,48 @@ export function LibraryPlays({ query, navigate }: { query: string } & Nav) {
   const load = useGet<Plays>(api);
   const back = track != null ? trackHref(track) : album != null ? albumHref(album) : artist != null ? artistHref(artist) : MODULE_PATH.L;
   const what = track != null ? (song ? 'song' : 'track') : album != null ? 'album' : 'artist';
+  const title = [
+    what === 'artist' ? tf('entity.plays.title.artist', { name: load.state === 'ok' ? load.data.name ?? '' : '' }) : t(`entity.plays.title.${what}` as StringKey),
+    source && sourceName(source),
+  ].filter(Boolean).join(' · ');
   return (
-    <>
-      <Band module="L">{t('entity.plays.sub')}</Band>
-      <div className="page stack">
-        <div><Button variant="quiet" href={back} onClick={() => navigate(back)}>{t(`entity.plays.back.${what === 'song' ? 'track' : what}` as StringKey)}</Button></div>
-        <Text variant="heading">{[
-          what === 'artist' ? tf('entity.plays.title.artist', { name: load.state === 'ok' ? load.data.name ?? '' : '' }) : t(`entity.plays.title.${what}` as StringKey),
-          source && sourceName(source),
-        ].filter(Boolean).join(' · ')}</Text>
-        <Loading load={load} notFound="entity.plays.notFound">{() => load.state === 'ok' && (
-          <PlaysBody l={load.data} baseQ={baseQ} source={source} navigate={navigate} />
-        )}</Loading>
-      </div>
-    </>
+    <Page>
+      <ModuleHead module="L" screen={title} back={{ to: back, label: backTo(`entity.plays.back.${what === 'song' ? 'track' : what}` as StringKey) }} />
+      <Loaded load={load} notFound="entity.plays.notFound">{(l) => <PlaysBody l={l} baseQ={baseQ} source={source} />}</Loaded>
+    </Page>
   );
 }
 
-function PlaysBody({ l, baseQ, source, navigate }: { l: Plays; baseQ: string; source?: string } & Nav) {
+function PlaysBody({ l, baseQ, source }: { l: Plays; baseQ: string; source?: string }) {
+  const navigate = useNavigate();
   const a = l.total ? l.offset + 1 : 0;
   const b = l.offset + l.rows.length;
-  const newer = l.offset > 0 ? playsHref(baseQ, { source, offset: Math.max(0, l.offset - l.limit) }) : null;
-  const older = b < l.total ? playsHref(baseQ, { source, offset: l.offset + l.limit }) : null;
   return (
     <>
       {l.sources.length > 1 && (
-        <nav className="hist-choices" aria-label={t('entity.plays.sources')}>
-          <NavItem label={t('entity.plays.all')} href={playsHref(baseQ)} current={!source} onNavigate={navigate} />
-          {l.sources.map((s) => (
-            <NavItem key={s} label={sourceName(s)} href={playsHref(baseQ, { source: s })} current={source === s} onNavigate={navigate} />
-          ))}
+        <nav aria-label={t('entity.plays.sources')}>
+          <PillTabs<string> value={source ?? ''} onChange={(s) => navigate(s ? playsHref(baseQ, { source: s }) : playsHref(baseQ))}
+            options={[{ value: '', label: t('entity.plays.all') }, ...l.sources.map((s) => ({ value: s, label: sourceName(s) }))]} />
         </nav>
       )}
-      <Text>{tf('rows.total', { n: count(l.total, 'play'), a: fmt(a), b: fmt(b) })}</Text>
-      <Text variant="note">{`${t('rows.rule')}: ${l.rule}. ${tf('entity.hist.zone', { tz: l.timezone })}`}</Text>
-      {l.rows.length === 0 ? <Text>{t('rows.none')}</Text> : (
-        <ol className="hist-rows">
+      <p className="text-15">{tf('rows.total', { n: count(l.total, 'play'), a: fmt(a), b: fmt(b) })}</p>
+      <Note>{`${t('rows.rule')}: ${l.rule}. ${tf('entity.hist.zone', { tz: l.timezone })}`}</Note>
+      {l.rows.length === 0 ? <p>{t('rows.none')}</p> : (
+        <List>
           {l.rows.map((r, i) => (
-            <StationRow
-              key={`${r.started_at}-${r.source}-${i}`}
-              position={l.offset + i + 1}
-              module="L"
-              title={r.title || t('rows.untitled')}
-              artist={[r.artist || t('rows.unknown'), r.album].filter(Boolean).join(' · ')}
+            <LibraryTrackRow key={`${r.started_at}-${r.source}-${i}`} position={l.offset + i + 1} title={r.title || t('rows.untitled')}
+              subtitle={[r.artist || t('rows.unknown'), r.album].filter(Boolean).join(' · ')}
               why={[
                 r.started_at ? localTime(r.started_at, l.timezone) : '',
                 sourceName(r.source),
                 r.rating_key != null ? tf('rows.why.track', { rk: r.rating_key }) : t('rows.why.noTrack'),
               ].filter(Boolean).join(' · ')}
-              href={r.rating_key != null ? trackHref(r.rating_key) : undefined}
-              onNavigate={navigate}
-            />
+              to={r.rating_key != null ? trackHref(r.rating_key) : undefined} />
           ))}
-        </ol>
+        </List>
       )}
-      {(newer || older) && (
-        <div className="hist-actions">
-          <Button disabled={!newer} href={newer ?? undefined} onClick={newer ? () => navigate(newer) : undefined}>{t('rows.later')}</Button>
-          <Button disabled={!older} href={older ?? undefined} onClick={older ? () => navigate(older) : undefined}>{t('rows.earlier')}</Button>
-        </div>
-      )}
+      <Pager page={Math.floor(l.offset / l.limit) + 1} totalPages={Math.ceil(l.total / l.limit)} total={l.total} pageSize={l.limit}
+        onPage={(p) => navigate(playsHref(baseQ, { source, offset: (p - 1) * l.limit || undefined }))} />
     </>
   );
 }

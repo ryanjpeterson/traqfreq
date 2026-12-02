@@ -3,6 +3,7 @@ import { t, tf } from '../copy/t';
 import { useGet, type Load } from '../app/api';
 import { HISTORY_COMPARE, MODULE_PATH } from '../app/route';
 import { count, fmt } from '../app/history';
+import { summary, type GateSummary } from '../app/gates';
 import { periodName, wrappedHref, type Compare, type CompareField, type CompareRow } from '../app/periods';
 import { CacheNote, Failed } from './HistoryWrapped';
 
@@ -13,11 +14,7 @@ const short = (v: unknown) => {
   return s && s.length > 120 ? `${s.slice(0, 117)}...` : String(s);
 };
 
-/** What a gate card needs: the P1 gate (HISTORY) and the P2 gate (LIBRARY, T12) answer alike. */
-export type GateSummary = Pick<Compare, 'stored' | 'matching' | 'fields' | 'matching_fields' | 'differ' | 'explained' | 'passed'>;
-
-/** A gate in one card, for SETUP and its module's page: how many stored numbers match jimbo-dj's. HISTORY's by
- *  default; LIBRARY's passes its own label and compare page. */
+/** A gate in one card, for HISTORY's page (old kit until T31e; SETUP's is GateCard in gates.tsx). */
 export function CompareCard({ load, navigate, label = t('compare.card'), href = HISTORY_COMPARE }:
   { load: Load<GateSummary>; label?: string; href?: string } & Nav) {
   return (
@@ -35,13 +32,6 @@ export function CompareCard({ load, navigate, label = t('compare.card'), href = 
       )}
     </Card>
   );
-}
-
-export function summary(c: GateSummary): string {
-  return tf('compare.summary', {
-    rows: count(c.stored, 'row'), matching: fmt(c.matching), fields: count(c.fields, 'field'), mf: fmt(c.matching_fields),
-    stale: c.differ ? tf('compare.staleNote', { differ: fmt(c.differ), explained: fmt(c.explained) }) : '',
-  });
 }
 
 /** Every number jimbo-dj stored for HISTORY next to traqfreq's (P1 gate, T8). */
