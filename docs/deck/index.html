@@ -116,7 +116,7 @@ addEventListener('resize', fit); fit();
 <div class="frame"><section id="status">
 <div class="bar"></div>
 <p class="barlabel">Status</p>
-<div class="barcode"><p>33 / 49</p></div>
+<div class="barcode"><p>34 / 49</p></div>
 <h2 class="head">Where the build stands</h2>
 <table class="tbl">
 <tr class="hd"><th style="width:8%">Phase</th><th style="width:30%">What</th><th style="width:12%">Sessions</th><th style="width:10%">Done</th><th style="width:14%">Status</th><th style="width:26%">Gate</th></tr>
@@ -127,11 +127,11 @@ addEventListener('resize', fit); fit();
 <tr><td>P4</td><td>TAGS, read-only</td><td>4</td><td>4</td><td>Done</td><td>Ladder and per-track tags right</td></tr>
 <tr><td>P5</td><td>PLAYLISTS: Junction preview</td><td>5</td><td>5</td><td>Done</td><td>Same tracks as jimbo-dj</td></tr>
 <tr><td>P6</td><td>Cut-overs, one writer at a time</td><td>16</td><td>3</td><td>Cut-over 1 built</td><td>Each off in jimbo-dj a week, nothing missed</td></tr>
-<tr class="now"><td>PU</td><td>traqfreq on jimbo-ui, before cut-over 2</td><td>5</td><td>2</td><td>In progress</td><td>Same app, jimbo-ui look, nothing lost</td></tr>
+<tr class="now"><td>PU</td><td>traqfreq on jimbo-ui, before cut-over 2</td><td>5</td><td>3</td><td>In progress</td><td>Same app, jimbo-ui look, nothing lost</td></tr>
 <tr><td>P7</td><td>DISCOVER, MIXES, FETCH, language loop</td><td>~30</td><td>0</td><td>Not started</td><td>Per module</td></tr>
 <tr><td>P8</td><td>Retire jimbo-dj; skins</td><td>~5</td><td>0</td><td>Not started</td><td>jimbo-dj off for a week</td></tr>
 </table>
-<p class="small">P0–P5 (28 sessions) are done: a full read-only traqfreq beside jimbo-dj, every gate passed on live data. P6 is under way (T29: the spec and traqfreq’s own library database; T30: the Plex sync, the watcher and the switch-off check; T31: the play log, MusicBrainz, the nightly run and the gate). Cut-over 1 is built and waits on Ryan’s deploy. PU (T31b–T31f) moves traqfreq onto jimbo-ui before cut-over 2, keeping its name and subway theme; T31b wrote its spec, a local run on a sample of real data and the jimbo-ui foundation; T31c put the shell on jimbo-ui (the yellow top bar, the dock, the map home, the config page). Each session is one 5-hour usage window ending in a pull request.</p>
+<p class="small">P0–P5 (28 sessions) are done: a full read-only traqfreq beside jimbo-dj, every gate passed on live data. P6 is under way (T29: the spec and traqfreq’s own library database; T30: the Plex sync, the watcher and the switch-off check; T31: the play log, MusicBrainz, the nightly run and the gate). Cut-over 1 is built and waits on Ryan’s deploy. PU (T31b–T31f) moves traqfreq onto jimbo-ui before cut-over 2, keeping its name and subway theme; T31b wrote its spec, a local run on a sample of real data and the jimbo-ui foundation; T31c put the shell on jimbo-ui (the yellow top bar, the dock, the map home, the config page); T31d moved SETUP and every LIBRARY page. Each session is one 5-hour usage window ending in a pull request.</p>
 <div class="foot"><p class="label">traqfreq · build phases</p><p class="pg"></p></div>
 <aside>This is the slide that changes most: after each session, its phase’s Done count goes up and the status moves from Not started to In progress to Done. The counter in the yellow bar is sessions done out of the 49 through P6, the end of the cut-overs (44, plus PU’s five).</aside>
 </section></div>
@@ -358,7 +358,8 @@ addEventListener('resize', fit); fit();
 <h2 class="head">What happened, newest first</h2>
 <table class="tbl">
 <tr class="hd"><th style="width:16%">Date</th><th style="width:16%">Session</th><th style="width:68%">What</th></tr>
-<tr class="now"><td>Next</td><td>T31d, deploy</td><td>T31d: SETUP and LIBRARY on jimbo-ui. Cut-over 1’s deploy (Ryan) whenever ready; T32 after PU’s gate</td></tr>
+<tr class="now"><td>Next</td><td>T31e, deploy</td><td>T31e: HISTORY on jimbo-ui, then T31f (TAGS, PLAYLISTS, the old kit removed, PU’s gate). Cut-over 1’s deploy (Ryan) whenever ready; T32 after PU’s gate</td></tr>
+<tr><td>2026-12-02</td><td>T31d</td><td>PR #42 on branch claude/t31d-setup-library-bb28ee: SETUP (servers, cut-overs, every gate card) and every LIBRARY page on jimbo-ui; each number with its whole rule, status words as badge tones; jimbo-ui PR #13 (TrackRow, KeyValue hint), pending copies meanwhile; every page test kept; checked on the dev data at phone and desktop width in light, mid and dark; 331 API and 242 web tests</td></tr>
 <tr><td>2026-12-02</td><td>T31c</td><td>PR #39 on branch claude/t31c-jimbo-ui-shell: the shell on jimbo-ui (yellow accent top bar, jimbo-ui PR #12; the dock), the map home as a line map with section colours, the /jimbo-ui config page in place of /kit; old pages kept as they were; check.mjs tells old and new pages apart; 331 API and 242 web tests</td></tr>
 <tr><td>2026-12-01</td><td>T31b</td><td>PR #38 on branch claude/t31b-jimbo-ui-foundation: PU spec (T31b–T31f, gate, component map, the subway theme as jimbo-ui pieces); local dev on a sample of jimbo-dj’s own backup (scripts/dev.py); jimbo-ui 0.18.1 foundation beside the old kit, the Berlin look, section colours; jimbo-ui PR #11; check.mjs J; 327 API and 240 web tests</td></tr>
 <tr><td>2026-12-01</td><td>T31</td><td>PR #37 on branch claude/t31-play-log-musicbrainz: jimbo-dj’s Last.fm and Plex history imports, dedupe, rematch and MusicBrainz enricher vendored (writing library.sqlite only once plex is owned, each import logged with its undo); the nightly sync and imports; the cut-over 1 gate (c1_gate.py); deploy steps in HANDOFF; on the fixture, nothing live; 324 API and 240 web tests</td></tr>
