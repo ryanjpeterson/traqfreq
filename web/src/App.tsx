@@ -33,7 +33,6 @@ import { TagAlbum, TagTrack } from './pages/TagsTracks';
 import { ProposalAlbums, Proposals } from './pages/TagsProposals';
 import { GenreMap, TagPage, TagTrackRows } from './pages/TagsGenre';
 import { ServerCopies, ServerMatches, SetupServers } from './pages/Servers';
-import './app/app.css';
 
 // The jimbo-ui config page (themes, every look, the Style guide) is most of the bundle: loaded when opened.
 const JimboConfig = lazy(() => import('./pages/JimboConfig').then((m) => ({ default: m.JimboConfig })));
@@ -91,10 +90,10 @@ function LinesMenu({ modules, route }: { modules: ModuleSwitch[]; route: Route }
   );
 }
 
-/** The frame: jimbo-ui's AppShell with the accent (yellow) top bar and the dock; old-kit pages sit in `.oldkit`. */
+/** The frame: jimbo-ui's AppShell with the accent (yellow) top bar and the dock; every page is on jimbo-ui (T31f). */
 function Frame({ config = false }: { config?: boolean }) {
   useApplyBrand();
-  const [path, navigate] = usePath();
+  const [path] = usePath();
   const [modules, known] = useModules();
   let route = parseRoute(path);
   // An off module leaves no trace (L2): its page doesn't exist. Wait for the switches before saying so.
@@ -110,16 +109,7 @@ function Frame({ config = false }: { config?: boolean }) {
 
   const r = route;
   const query = path.replace(/^[^?]*/, '');
-  // T31d: SETUP and LIBRARY are on jimbo-ui too (T31e: HISTORY), except LIBRARY's PLAYLISTS pages (old kit until T31f).
-  const libraryJimbo = r.page === 'module' && r.module === 'L' && !PLAYLIST_SUBS.includes(r.sub ?? '');
-  const onJimbo = config || r.page === 'map' || r.page === 'search' || r.page === 'notFound'
-    || (r.page === 'module' && ['D', 'M', 'F', 'S', 'H'].includes(r.module)) || libraryJimbo;
-  const oldKit = (
-    <div className={r.page === 'module' ? 'oldkit is-banded' : 'oldkit'} aria-busy={waiting || undefined}>
-      {r.page === 'module' && r.module === 'L' && <PlaylistsPage sub={r.sub} playlistRef={r.ref} query={query} navigate={navigate} />}
-      {r.page === 'module' && r.module === 'T' && !waiting && <TagsPage sub={r.sub} entityKey={r.key} tag={r.tag} query={query} navigate={navigate} />}
-    </div>
-  );
+  const playlists = r.page === 'module' && r.module === 'L' && PLAYLIST_SUBS.includes(r.sub ?? '');
   return (
     <AppShell tabs={shellTabs(modules)} bar="accent"
       actions={<>
@@ -131,10 +121,11 @@ function Frame({ config = false }: { config?: boolean }) {
       {!config && r.page === 'search' && <Search />}
       {!config && r.page === 'module' && ['D', 'M', 'F'].includes(r.module) && !waiting && <ModulePage module={r.module as 'D' | 'M' | 'F'} />}
       {!config && r.page === 'module' && r.module === 'S' && <SetupPage sub={r.sub} modules={modules} query={query} />}
+      {!config && r.page === 'module' && r.module === 'T' && (waiting ? <div aria-busy="true" /> : <TagsPage sub={r.sub} entityKey={r.key} tag={r.tag} query={query} />)}
       {!config && r.page === 'module' && r.module === 'H' && (waiting ? <div aria-busy="true" /> : <HistoryPage sub={r.sub} query={query} />)}
-      {!config && libraryJimbo && <LibraryPage sub={r.sub} entityKey={r.key} query={query} />}
+      {!config && playlists && <PlaylistsPage sub={r.sub} playlistRef={r.ref} query={query} />}
+      {!config && r.page === 'module' && r.module === 'L' && !playlists && <LibraryPage sub={r.sub} entityKey={r.key} query={query} />}
       {!config && r.page === 'notFound' && <NotFound />}
-      {!onJimbo && oldKit}
     </AppShell>
   );
 }
@@ -149,18 +140,18 @@ function SetupPage({ sub, modules, query }: { sub?: string; modules: ModuleSwitc
 
 /** TAGS' pages (T20): the ladder, the albums and artists behind a tag's numbers, the tags behind a summary number;
  *  T21: an album tagged track by track, a track's tags by source; T22: the proposals inbox and its albums. */
-function TagsPage({ sub, entityKey, tag, query, navigate }: { sub?: string; entityKey?: number; tag?: string; query: string; navigate: (href: string) => void }) {
-  if (sub === 'tag' && tag != null) return <TagPage tagKey={tag} navigate={navigate} />;
-  if (sub === 'map') return <GenreMap navigate={navigate} />;
-  if (sub === 'tracks') return <TagTrackRows query={query} navigate={navigate} />;
-  if (sub === 'album' && entityKey != null) return <TagAlbum entityKey={entityKey} query={query} navigate={navigate} />;
-  if (sub === 'track' && entityKey != null) return <TagTrack entityKey={entityKey} navigate={navigate} />;
-  if (sub === 'albums') return <TagAlbumRows query={query} navigate={navigate} />;
-  if (sub === 'artists') return <TagArtistRows query={query} navigate={navigate} />;
-  if (sub === 'list') return <TagList query={query} navigate={navigate} />;
-  if (sub === 'proposals') return <Proposals navigate={navigate} />;
-  if (sub === 'proposalAlbums') return <ProposalAlbums query={query} navigate={navigate} />;
-  return <Tags navigate={navigate} />;
+function TagsPage({ sub, entityKey, tag, query }: { sub?: string; entityKey?: number; tag?: string; query: string }) {
+  if (sub === 'tag' && tag != null) return <TagPage tagKey={tag} />;
+  if (sub === 'map') return <GenreMap />;
+  if (sub === 'tracks') return <TagTrackRows query={query} />;
+  if (sub === 'album' && entityKey != null) return <TagAlbum entityKey={entityKey} query={query} />;
+  if (sub === 'track' && entityKey != null) return <TagTrack entityKey={entityKey} />;
+  if (sub === 'albums') return <TagAlbumRows query={query} />;
+  if (sub === 'artists') return <TagArtistRows query={query} />;
+  if (sub === 'list') return <TagList query={query} />;
+  if (sub === 'proposals') return <Proposals />;
+  if (sub === 'proposalAlbums') return <ProposalAlbums query={query} />;
+  return <Tags />;
 }
 
 /** HISTORY's pages (jimbo-ui from T31e): the overview and its subpages (rows, Counted once, Years, Wrapped, Top,
@@ -175,18 +166,18 @@ function HistoryPage({ sub, query }: { sub?: string; query: string }) {
   return <History />;
 }
 
-/** LIBRARY's PLAYLISTS pages (old kit until T31f): PLAYLISTS (T24), the Junction (T25), rooted to roaming (T26),
+/** LIBRARY's PLAYLISTS pages (jimbo-ui from T31f): PLAYLISTS (T24), the Junction (T25), rooted to roaming (T26),
  *  the Ask box's nearest tracks (T28). */
 const PLAYLIST_SUBS = ['playlists', 'playlist', 'playlistRows', 'junctionRows', 'playlistCopies', 'junction', 'reachRows', 'askRows'];
 
-function PlaylistsPage({ sub, playlistRef, query, navigate }: { sub?: string; playlistRef?: string; query: string; navigate: (href: string) => void }) {
-  if (sub === 'playlists') return <Playlists navigate={navigate} />;
-  if (sub === 'playlist' && playlistRef) return <Playlist key={playlistRef} slug={playlistRef} navigate={navigate} />;
-  if (sub === 'playlistRows' || sub === 'junctionRows') return <PlaylistRows query={query} navigate={navigate} />;
-  if (sub === 'playlistCopies') return <PlaylistCopies query={query} navigate={navigate} />;
-  if (sub === 'junction') return <Junction query={query} navigate={navigate} />;
-  if (sub === 'reachRows') return <ReachRows query={query} navigate={navigate} />;
-  if (sub === 'askRows') return <AskRows query={query} navigate={navigate} />;
+function PlaylistsPage({ sub, playlistRef, query }: { sub?: string; playlistRef?: string; query: string }) {
+  if (sub === 'playlists') return <Playlists />;
+  if (sub === 'playlist' && playlistRef) return <Playlist key={playlistRef} slug={playlistRef} />;
+  if (sub === 'playlistRows' || sub === 'junctionRows') return <PlaylistRows query={query} />;
+  if (sub === 'playlistCopies') return <PlaylistCopies query={query} />;
+  if (sub === 'junction') return <Junction query={query} />;
+  if (sub === 'reachRows') return <ReachRows query={query} />;
+  if (sub === 'askRows') return <AskRows query={query} />;
   return null;
 }
 

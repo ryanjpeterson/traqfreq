@@ -1,11 +1,9 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-// jimbo-ui (T31c): the foundation's Tailwind theme and token mapping, with the pending section colours (jimbo-ui#11).
+// jimbo-ui: the foundation's Tailwind theme and token mapping, with the section colours (L H T D M F).
 import './styles/jimbo.css';
-// The old Berlin kit (until T31f): its self-hosted font, tokens and base, scoped to .oldkit pages.
+// Fira Sans, the Berlin look's type, self-hosted (index.html's #font-fira-sans marker keeps jimbo-ui from fetching it).
 import './styles/fonts.css';
-import './styles/berlin.css';
-import './styles/base.css';
 import { App } from './App';
 
 createRoot(document.getElementById('root')!).render(

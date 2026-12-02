@@ -5,6 +5,7 @@ import { Shell } from '../App';
 import { parseRoute } from '../app/route';
 import { copiesApi, copiesHref, junctionApi, reachApi, reachRowsApi, reachRowsHref, rowsApi, rowsHref, sourceRowsHref, treeQuery } from '../app/playlists';
 import ANSWERS from './playlists.answers.json';
+import { trackRows } from '../test/find';
 
 // T24: traqfreq's own answers on the fixture (scripts/make_fixture.py SAVED, MIXES, CLUSTERS), generated from its API.
 // T25: with the invented Jellyfin and Navidrome snapshots loaded (P3's matches), and the Junction's answers.
@@ -13,7 +14,9 @@ const TREE = A._tree as string;
 /** T26: a line following Doom Metal (style:doom metal), in the web's URL form. */
 const DOOM = A._doom as string;
 /** A line's card (its conditions), not the Junction's lever of the same name. */
-const card = (name: string) => screen.getAllByText(name).map((x) => x.closest('.kit-card')).find(Boolean) as HTMLElement;
+const card = (name: string) => screen.getAllByText(name).map((x) => x.closest('[data-line-card]')).find(Boolean) as HTMLElement;
+/** A ConditionGroup row's chips (T31f: jimbo-ui's ConditionGroup, jimbo-ui#15), by the row's words. */
+const chipsIn = (el: HTMLElement, row: string) => [...within(el).getByRole('group', { name: row }).querySelectorAll(':scope > [data-slot="condition-chip"]')];
 const mods = (on: string[]) => ({ modules: ['L', 'H', 'T', 'D', 'M', 'F', 'S'].map((id) => ({ id, on: on.includes(id), core: id === 'L' || id === 'S' })) });
 
 function api(answers: Record<string, unknown>) {
@@ -55,11 +58,11 @@ describe('the saved playlists', () => {
     expect(head.getByText('4 playlists')).toBeTruthy();
     const link = screen.getByRole('link', { name: 'Night lines' });
     expect(link.getAttribute('href')).toBe('/library/playlists/night-lines');
-    const row = within(link.closest('li') as HTMLElement);
+    const row = within(link.closest('[role="listitem"]') as HTMLElement);
     expect(row.getByText('Plex: On')).toBeTruthy();
     expect(row.getByText('Jellyfin: Off, set from P6')).toBeTruthy();
     expect(row.getByText('Navidrome: Off, set from P6')).toBeTruthy();
-    const more = within(screen.getByRole('link', { name: 'More like Westkreuz' }).closest('li') as HTMLElement);
+    const more = within(screen.getByRole('link', { name: 'More like Westkreuz' }).closest('[role="listitem"]') as HTMLElement);
     expect(more.getByText('Plex: On, last push failed')).toBeTruthy();
     expect(screen.getByText(/Stale: no longer made/)).toBeTruthy();
     expect(f.mock.calls.every(([, init]) => !init?.method || init.method === 'GET')).toBe(true);
@@ -78,10 +81,10 @@ describe('a playlist\'s lines', () => {
     expect(screen.getByText(/3 lines meeting in one playlist of 20 tracks\. Between them they match 4 tracks of the library's 5 tracks\./)).toBeTruthy();
     const a = within(card('Line a · Ringbahn, not sad'));
     expect(a.getByRole('link', { name: '1 track, 2010s · not sad' }).getAttribute('href')).toBe('/library/playlists/rows?ref=night-lines&line=a');
-    expect(a.getByText('NOT')).toBeTruthy();
+    expect(chipsIn(card('Line a · Ringbahn, not sad'), 'NOT: none of these')).toHaveLength(1);
     expect(a.getByRole('link', { name: '1 track, sad' }).getAttribute('href')).toBe('/library/playlists/rows?ref=night-lines&line=a&path=not.0');
     const b = within(card('Line b'));
-    expect(b.getAllByText('OR')).toHaveLength(2);
+    expect(chipsIn(card('Line b'), 'OR: any one of these')).toHaveLength(2);
     // The line is one OR group, so the line's count and the group's are the same number, each opening its rows.
     expect(b.getAllByRole('link', { name: '2 tracks, (Ada Vey or played in 2025)' }).map((x) => x.getAttribute('href')))
       .toEqual(['/library/playlists/rows?ref=night-lines&line=b', '/library/playlists/rows?ref=night-lines&line=b&path=all.0']);
@@ -167,20 +170,20 @@ describe('T25 the Junction', () => {
     open('/library/playlists/night-lines');
     const picked = (await screen.findByText('Picked tracks · 4 tracks')).closest('section') as HTMLElement;
     expect(within(picked).getByText(/Ordered for flow, as jimbo-dj orders them/)).toBeTruthy();
-    const rows = within(picked).getAllByRole('listitem').filter((x) => x.classList.contains('kit-station'));
+    const rows = trackRows(picked);
     expect(rows).toHaveLength(4);
-    const chips = (row: HTMLElement) => [...row.querySelectorAll('.kit-chip')].map((c) => `${c.getAttribute('data-op')} ${c.querySelector('.kit-chip-text')?.textContent}`);
+    const chips = (row: HTMLElement) => [...row.querySelectorAll('[data-slot="condition-chip"]')].map((c) => `${c.querySelector('[data-slot="condition-meta"]')?.textContent} ${c.querySelector('[data-slot="condition-label"]')?.textContent}`);
     // Ostkreuz: Line a, from the 2010s and not sad; the first track.
-    expect(chips(rows[0])).toEqual(['true 2010s', 'false sad']);
+    expect(chips(rows[0])).toEqual(['met 2010s', 'not met sad']);
     expect(within(rows[0]).getByText('NOT: none of these')).toBeTruthy();
     expect(within(rows[0]).getByText('The first track: nothing comes before it.')).toBeTruthy();
     // Coil: by Ada Vey, not played in 2025; neither it nor Ostkreuz has a key or tempo in jimbo-dj's index.
-    expect(chips(rows[1])).toEqual(['true Group: (Ada Vey or played in 2025)', 'true Ada Vey', 'false played in 2025']);
+    expect(chips(rows[1])).toEqual(['met Group: (Ada Vey or played in 2025)', 'met Ada Vey', 'not met played in 2025']);
     expect(within(rows[1]).getByText('From the track before: no key to compare, no tempo to compare.')).toBeTruthy();
     // Harbour Lights: happy at 100-110 BPM, not 8A; four steps from Westkreuz's 8A, 23.1 % slower.
-    expect(chips(rows[3])).toEqual(['true happy', 'true Group: (100-110 BPM or 8A)', 'true 100-110 BPM', 'false 8A']);
+    expect(chips(rows[3])).toEqual(['met happy', 'met Group: (100-110 BPM or 8A)', 'met 100-110 BPM', 'not met 8A']);
     expect(within(rows[3]).getByText('From the track before: 4 steps round the Camelot wheel, tempo 23.1 % apart.')).toBeTruthy();
-    expect(rows[2].querySelector('.kit-station-code')?.textContent).toBe('Key 8A128 BPM'); // Westkreuz's key and tempo
+    expect(within(rows[2]).getAllByText('8A · 128 BPM')[0].textContent).toBe('Key 8A · 128 BPM'); // Westkreuz's key and tempo
     // Behind the toggle, as every StationRow's why is.
     const why = within(rows[3]).getByRole('button', { name: "Why it's here" });
     await user.click(why);

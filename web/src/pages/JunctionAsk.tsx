@@ -1,22 +1,28 @@
 import { useEffect, useState } from 'react';
-import { Band, Button, Card, LineLever, Status, Text } from '../components/kit';
-import { t, tf, type StringKey } from '../copy/t';
-import { useGet } from '../app/api';
-import { fmt } from '../app/history';
+import { Button } from '@/components/ui/button';
+import { Page, Section } from '@/components/ui/kit';
+import { TextField } from '@/components/ui/forms';
+import { ModuleHead } from '@/components/ModuleHead';
+import { NumLink } from '@/components/NumLink';
+import { StatusBadge } from '@/components/StatusBadge';
+import { t, tf, type StringKey } from '@/copy/t';
+import { useGet } from '@/app/api';
+import { fmt } from '@/app/history';
 import {
   JUNCTION_PATH, askApi, askRowsApi, askRowsHref, count, junctionHref,
   type AskAnswer, type AskLine, type AskRows as AskRowsData,
-} from '../app/playlists';
-import { Back, Failed, Num, TrackList, Tree } from './Playlists';
+} from '@/app/playlists';
+import { Failed, TrackList, Tree } from './Playlists';
+import { Line, Note, Onward, Rows, Waiting } from './blocks';
 
 /** T28: the Ask box. A few words become lines for the Junction: typed facet:value parts as they are, the other
  *  words by sound (jimbo-dj's CLAP text server against every analysed track) and, when it's on, by Ollama. Each line
- *  shows its conditions with their counts (W3) and opens in the Junction. Nothing is saved. */
+ *  shows its conditions with their counts (W3) and opens in the Junction. Nothing is saved. On jimbo-ui from T31f:
+ *  the lever's words field is the kit's TextField (a search field), the count beside it once there's an answer. */
 
-type Nav = { navigate: (href: string) => void };
 type Asked = { state: 'loading' } | { state: 'ok'; data: AskAnswer } | { state: 'failed'; status?: number };
 
-export function AskBox({ navigate }: Nav) {
+export function AskBox() {
   const [words, setWords] = useState('');
   const [asked, setAsked] = useState('');
   const [answer, setAnswer] = useState<Asked | null>(null);
@@ -33,110 +39,110 @@ export function AskBox({ navigate }: Nav) {
   const ask = () => setAsked(words.trim());
   const first = answer?.state === 'ok' ? answer.data.lines[0] : undefined;
   return (
-    <Card>
-      <div className="stack">
-        <LineLever module="L" title={t('ask.title')} detail={t('ask.detail')} share={0} count={first?.count}
-          field={{ value: words, onChange: setWords, onSubmit: ask, placeholder: t('ask.placeholder') }} />
-        <div><Button variant="secondary" onClick={ask} disabled={!words.trim()}>{t('ask.button')}</Button></div>
-        {answer?.state === 'loading' && <Text>{t('ask.loading')}</Text>}
+    <Section>
+      <div className="space-y-3">
+        <form role="search" className="flex flex-wrap items-end gap-3" onSubmit={(e) => { e.preventDefault(); ask(); }}>
+          <TextField className="min-w-0 flex-1 basis-60" type="search" label={t('ask.title')} hint={t('ask.detail')}
+            value={words} onChange={setWords} placeholder={t('ask.placeholder')}
+            suffix={first ? <span className="pr-3 text-sm tabular-nums">{count(first.count, 'track')}</span> : undefined} />
+          <Button type="submit" variant="secondary" disabled={!words.trim()}>{t('ask.button')}</Button>
+        </form>
+        {answer?.state === 'loading' && <Waiting text={t('ask.loading')} />}
         {answer?.state === 'failed' && (
-          <Status state="needs" label={t(answer.status === 400 ? 'ask.failed' : 'ask.failedOther')} />
+          <StatusBadge state="needs" label={t(answer.status === 400 ? 'ask.failed' : 'ask.failedOther')} />
         )}
-        {answer?.state === 'ok' && <AskAnswerView a={answer.data} navigate={navigate} />}
+        {answer?.state === 'ok' && <AskAnswerView a={answer.data} />}
       </div>
-    </Card>
+    </Section>
   );
 }
 
 const sourceName = (s: AskLine['source']) => t(`ask.source.${s}` as StringKey);
 
-function AskAnswerView({ a, navigate }: { a: AskAnswer } & Nav) {
+function AskAnswerView({ a }: { a: AskAnswer }) {
   return (
-    <section className="stack" aria-label={t('ask.lines')}>
-      {a.lines.length === 0 && <Text>{t('ask.none')}</Text>}
-      {a.lines.map((x) => <AskLineView key={x.source} x={x} navigate={navigate} />)}
-      {a.words && <SoundNote a={a} navigate={navigate} />}
+    <section className="space-y-4" aria-label={t('ask.lines')}>
+      {a.lines.length === 0 && <p>{t('ask.none')}</p>}
+      {a.lines.map((x) => <AskLineView key={x.source} x={x} />)}
+      {a.words && <SoundNote a={a} />}
       <OllamaNote a={a} />
-      <Text variant="note">{a.read_only}</Text>
+      <Note>{a.read_only}</Note>
     </section>
   );
 }
 
-function AskLineView({ x, navigate }: { x: AskLine } & Nav) {
-  const href = junctionHref(x.query);
+function AskLineView({ x }: { x: AskLine }) {
   return (
-    <div className="stack ask-line">
-      <Text variant="label">{`${sourceName(x.source)} · ${x.words} · ${count(x.count, 'track')}`}</Text>
-      <Tree node={x.match} src={{ tree: x.query }} line="a" navigate={navigate} />
-      <Text variant="note">{`${t('playlists.rule')}: ${x.rule}.`}</Text>
-      <div><Button variant="quiet" href={href} onClick={() => navigate(href)}>{t('ask.open')}<span className="visually-hidden">{`, ${sourceName(x.source)}`}</span></Button></div>
+    <div className="space-y-2" data-ask-line={x.source}>
+      <p className="eyebrow">{`${sourceName(x.source)} · ${x.words} · ${count(x.count, 'track')}`}</p>
+      <Tree node={x.match} src={{ tree: x.query }} line="a" />
+      <Note>{`${t('playlists.rule')}: ${x.rule}.`}</Note>
+      <Onward to={junctionHref(x.query)} label={t('ask.open')} of={sourceName(x.source)} />
     </div>
   );
 }
 
-function SoundNote({ a, navigate }: { a: AskAnswer } & Nav) {
+function SoundNote({ a }: { a: AskAnswer }) {
   const s = a.sound;
-  if (s.state === 'off') return <Text variant="note">{t('ask.sound.off')}</Text>;
-  if (s.state === 'unavailable') return <Text variant="note">{t('ask.sound.unavailable')}</Text>;
-  if (s.state === 'no_vectors') return <Text variant="note">{t('ask.sound.noVectors')}</Text>;
+  if (s.state === 'off') return <Note>{t('ask.sound.off')}</Note>;
+  if (s.state === 'unavailable') return <Note>{t('ask.sound.unavailable')}</Note>;
+  if (s.state === 'no_vectors') return <Note>{t('ask.sound.noVectors')}</Note>;
   if (s.state !== 'ok') return null;
   return (
-    <div className="stack">
-      <Text variant="label">{t('ask.sound')}</Text>
-      <ul className="rows">
-        <li>
-          <span>{t('ask.sound.nearOf')}<span className="sub">{s.rule}</span></span>
-          <Num href={askRowsHref(a.words)} label={tf('ask.sound.near', { n: fmt(s.near ?? 0) })} navigate={navigate} />
-        </li>
-        {(s.styles ?? []).map((x) => (
-          <li key={x.style}>
-            <span>{tf('ask.sound.style', { style: x.style })}</span>
-            <Num href={askRowsHref(a.words, x.style)} label={tf('ask.sound.onNear', { m: fmt(x.near), n: fmt(s.near ?? 0) })} of={x.style} navigate={navigate} />
-          </li>
-        ))}
-      </ul>
-      {!s.styles?.length && <Text variant="note">{t('ask.sound.noStyle')}</Text>}
+    <div className="space-y-2">
+      <p className="eyebrow">{t('ask.sound')}</p>
+      <div className="rounded-xl border border-border">
+        <Rows label={t('ask.sound')}>
+          <Line label={t('ask.sound.nearOf')} hint={s.rule}>
+            <NumLink to={askRowsHref(a.words)} text={tf('ask.sound.near', { n: fmt(s.near ?? 0) })} />
+          </Line>
+          {(s.styles ?? []).map((x) => (
+            <Line key={x.style} label={tf('ask.sound.style', { style: x.style })}>
+              <NumLink to={askRowsHref(a.words, x.style)} text={tf('ask.sound.onNear', { m: fmt(x.near), n: fmt(s.near ?? 0) })} of={x.style} />
+            </Line>
+          ))}
+        </Rows>
+      </div>
+      {!s.styles?.length && <Note>{t('ask.sound.noStyle')}</Note>}
     </div>
   );
 }
 
 function OllamaNote({ a }: { a: AskAnswer }) {
   const o = a.ollama;
-  if (o.state === 'off') return <Text variant="note">{t('ask.ollama.off')}</Text>;
-  if (o.state === 'unavailable') return <Text variant="note">{t('ask.ollama.unavailable')}</Text>;
+  if (o.state === 'off') return <Note>{t('ask.ollama.off')}</Note>;
+  if (o.state === 'unavailable') return <Note>{t('ask.ollama.unavailable')}</Note>;
   if (o.state !== 'ok') return null;
   const kept = Object.entries(o.kept ?? {}).flatMap(([f, v]) => v.map((x) => `${f}:${x}`));
   const dropped = (o.dropped ?? []).map((d) => `${d.f}:${d.v}`);
   return (
-    <div className="stack">
-      <Text variant="label">{t('ask.ollama')}</Text>
-      <Text variant="note">{kept.length ? tf('ask.ollama.kept', { list: kept.join(', ') }) : t('ask.ollama.nothing')}</Text>
-      {dropped.length > 0 && <Text variant="note">{tf('ask.ollama.dropped', { list: dropped.join(', ') })}</Text>}
+    <div className="space-y-1">
+      <p className="eyebrow">{t('ask.ollama')}</p>
+      <Note>{kept.length ? tf('ask.ollama.kept', { list: kept.join(', ') }) : t('ask.ollama.nothing')}</Note>
+      {dropped.length > 0 && <Note>{tf('ask.ollama.dropped', { list: dropped.join(', ') })}</Note>}
     </div>
   );
 }
 
 /** The rows behind the sound side's numbers: the tracks nearest the words, closest first, with their scores. */
-export function AskRows({ query, navigate }: { query: string } & Nav) {
+export function AskRows({ query }: { query: string }) {
   const load = useGet<AskRowsData>(askRowsApi(query));
   const style = new URLSearchParams(query).get('style');
   return (
-    <>
-      <Band module="L">{t('playlists.rows.sub')}</Band>
-      <div className="page stack history playlists">
-        <Back href={JUNCTION_PATH} label={t('ask.rows.back')} navigate={navigate} />
-        <Text variant="title">{style ? tf('ask.rows.titleStyle', { style }) : t('ask.rows.title')}</Text>
-        {load.state === 'loading' && <Text>{t('rows.loading')}</Text>}
-        {load.state === 'failed' && <Failed why={load.status === 503 ? 'ask.sound.unavailable' : undefined} />}
-        {load.state === 'ok' && (
-          <>
-            <Text>{`“${load.data.text}” · ${count(load.data.count, 'track')}`}</Text>
-            <Text variant="note">{`${t('playlists.rule')}: ${load.data.rule}.`}</Text>
-            <TrackList rows={load.data.rows}
-              why={(i) => tf('ask.rows.why', { n: fmt(load.data.rows[i].score), words: load.data.text })} navigate={navigate} />
-          </>
-        )}
-      </div>
-    </>
+    <Page>
+      <ModuleHead module="L" screen={style ? tf('ask.rows.titleStyle', { style }) : t('ask.rows.title')}
+        back={{ to: JUNCTION_PATH, label: t('junction.backLabel') }} />
+      {load.state === 'loading' && <Waiting text={t('rows.loading')} />}
+      {load.state === 'failed' && <Failed why={load.status === 503 ? t('ask.sound.unavailable') : undefined} />}
+      {load.state === 'ok' && (
+        <>
+          <div className="space-y-1">
+            <p className="text-15">{`“${load.data.text}” · ${count(load.data.count, 'track')}`}</p>
+            <Note>{`${t('playlists.rule')}: ${load.data.rule}.`}</Note>
+          </div>
+          <TrackList rows={load.data.rows} why={(i) => tf('ask.rows.why', { n: fmt(load.data.rows[i].score), words: load.data.text })} />
+        </>
+      )}
+    </Page>
   );
 }

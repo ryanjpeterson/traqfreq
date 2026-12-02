@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react';
+import { Link } from 'react-router-dom';
+import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/kit';
 import { StatusBadge, type StatusState } from '@/components/StatusBadge';
 
@@ -69,5 +71,29 @@ export function Line({ label, hint, children }: { label: ReactNode; hint?: React
       </div>
       {children && <div className="controls shrink-0">{children}</div>}
     </div>
+  );
+}
+
+/** T31f: a toggle that shows or hides more rows in place (a ladder's rungs, a check's rows); `of` names what it opens
+ *  for screen readers. */
+export function MoreToggle({ open, onToggle, label, of }: { open: boolean; onToggle: () => void; label: string; of?: string }) {
+  return (
+    <Button variant="ghost" size="sm" aria-expanded={open} onClick={onToggle}>
+      {label}{of && <span className="sr-only">{`, ${of}`}</span>}
+    </Button>
+  );
+}
+
+/** T31f: a line of links (a row's numbers, each opening its rows), wrapping on phones. */
+export function Links({ children }: { children: ReactNode }) {
+  return <p className="flex min-w-0 flex-wrap gap-x-4 gap-y-1 text-15">{children}</p>;
+}
+
+/** T31f: a block's one link onward (to a page of its own), as a secondary button. */
+export function Onward({ to, label, of }: { to: string; label: string; of?: string }) {
+  return (
+    <Button asChild variant="secondary" size="sm">
+      <Link to={to}>{label}{of && <span className="sr-only">{`, ${of}`}</span>}</Link>
+    </Button>
   );
 }

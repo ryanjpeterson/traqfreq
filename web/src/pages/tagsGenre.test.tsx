@@ -122,12 +122,12 @@ describe('the genre map', () => {
     open('/tags/map');
     expect(await screen.findByRole('heading', { level: 1, name: 'The genre map' })).toBeTruthy();
     await screen.findByRole('list', { name: 'Stations on Metal' });
-    const drawing = document.querySelector('.gm-drawing') as HTMLElement;
+    const drawing = document.querySelector('[data-drawing="genres"]') as HTMLElement; // T31f: LineMap
     expect(drawing.getAttribute('aria-hidden')).toBe('true');
-    expect(drawing.querySelectorAll('.map-line')).toHaveLength(MAP.lines.length);
-    expect(drawing.querySelectorAll('.map-line.is-off')).toHaveLength(MAP.lines.filter((l) => !l.under).length);
-    expect(drawing.querySelectorAll('.kit-bullet[data-module="T"]')).toHaveLength(MAP.lines.length);
-    expect(screen.getByText(/^5 lines, one per broad tag: Metal, 2 albums under it, 5 tags;/).className).toBe('visually-hidden');
+    expect(drawing.querySelectorAll('[data-line]')).toHaveLength(MAP.lines.length);
+    expect(drawing.querySelectorAll('[data-line][data-state="off"]')).toHaveLength(MAP.lines.filter((l) => !l.under).length);
+    expect([...drawing.querySelectorAll('[data-line]')].every((l) => l.firstElementChild?.textContent === 'T3')).toBe(true); // TAGS' mark
+    expect(screen.getByText(/^5 lines, one per broad tag: Metal, 2 albums under it, 5 tags;/).className).toBe('sr-only');
   });
 
   it('lists every station on its line, a shared tag on both branches', async () => {
@@ -145,9 +145,10 @@ describe('the genre map', () => {
     open('/tags/map');
     const metal = within(await screen.findByRole('list', { name: 'Stations on Metal' }));
     expect(metal.getAllByText(/in Doom and drone/).length).toBeGreaterThan(0);
-    expect(document.querySelector('.gm-station.is-interchange')).toBeTruthy();
+    expect(document.querySelector('[data-station][data-interchange]')).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Blackgaze' })).toBeTruthy();
-    expect(screen.getByRole('link', { name: '5 movements' }).getAttribute('href')).toBe('#gm-movements');
+    expect(screen.getByRole('link', { name: '5 movements' }).getAttribute('href')).toMatch(/#gm-movements$/);
+    expect(document.getElementById('gm-movements')).toBeTruthy();
     expect(screen.getByRole('link', { name: '1 tag with no broad tag' }).getAttribute('href')).toBe('/tags/list?show=alone');
   });
 

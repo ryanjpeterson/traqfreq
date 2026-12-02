@@ -24,7 +24,7 @@ jimbo-dj grew from a Plex playlist editor into the home of the whole listening h
 - No paid APIs. Audio files are read-only.
 - Never write to Plex, Jellyfin or Navidrome in P3: GET requests only.
 - Tests run only on the invented fixture (`scripts/make_fixture.py`), never on real data.
-- Design: Berlin · Gelb, only the eleven kit components, tokens only from `tokens/berlin.json`, all copy in `web/src/copy/strings.json` (`docs/specs/brand.md`).
+- Design: jimbo-ui (binding), the Berlin look as the default theme, the lines as section colours, all copy in `web/src/copy/strings.json` (`docs/brand.md`; the old Berlin rules are history in `docs/specs/brand-berlin.md`).
 
 ## Status
 
