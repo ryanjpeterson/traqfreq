@@ -1,5 +1,6 @@
 // jimbo-ui pending: https://github.com/ryanjpeterson/jimbo-ui/pull/14
-// RankedList with its counts grouped (1,234) and kept on one line; otherwise as released in 0.18.2. Removed by the update that brings the PR.
+// RankedList with its counts grouped (1,234) and kept on one line, and one column on phones that never grows past
+// its card; otherwise as released in 0.18.2. Removed by the update that brings the PR.
 import { Link } from "react-router-dom";
 import { cn } from "@/lib/cn";
 
@@ -19,7 +20,7 @@ export function RankedList({ items, unit = "item" }: { items: RankedItem[]; unit
   const rankColor = (rank: number) =>
     rank === 1 ? "text-primary" : rank === 2 ? "text-highlight" : rank === 3 ? "text-support" : "text-subtle-foreground";
   return (
-    <div className="grid sm:grid-cols-2 sm:divide-x sm:divide-border">
+    <div className="grid grid-cols-1 sm:grid-cols-2 sm:divide-x sm:divide-border">
       {[items.slice(0, Math.ceil(items.length / 2)), items.slice(Math.ceil(items.length / 2))].map((col, ci) => (
         <div key={ci} className={cn("divide-etched", ci === 1 && "border-t border-border sm:border-t-0")}>
           {col.map((item, i) => {
