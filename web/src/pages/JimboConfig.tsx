@@ -26,7 +26,7 @@ import { BRAND } from "@/lib/brand.config";
 import { JIMBO_APP, JIMBO_UI } from "@/lib/jimbo";
 import { useBrand } from "@/lib/useBrand";
 import { useUrlState } from "@/lib/useUrlState";
-import { HeaderTitle } from "@/components/HeaderTitle";
+import { HeaderTitle } from "@/components/jimbo-pending/HeaderTitle";
 import { Badge, LinkCard, PageHeader, PillTabs } from "@/components/ui/kit";
 import { BackdropPanel, ColoursPanel, GridColumnsPanel, LooksPanel, MotifPanel, ThemeSaveBar, TypePanel, useThemeDraft, type ThemeDraft } from "./config/ThemePanel";
 import { StyleGuidePanel } from "./config/StyleGuidePanel";

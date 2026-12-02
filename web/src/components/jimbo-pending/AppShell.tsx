@@ -1,6 +1,7 @@
 // jimbo-ui pending: https://github.com/ryanjpeterson/jimbo-ui/pull/12
 // AppShell.tsx exactly as that PR changes it (AppShell bar="accent", HeaderTitle onAccent, useShellBar). Delete this file in the
 // update that brings the release, and adapt the released reference AppShell.tsx into web/src/app instead.
+// One wiring change: HeaderTitle is imported from jimbo-pending (it is pending too).
 /**
  * The app shell: a sticky, solid top bar (the app's name, tabs as text links on
  * desktop, round action buttons), the page frame, pull to refresh, the
@@ -15,7 +16,7 @@
 import { createContext, useContext, type ComponentProps, type CSSProperties, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Link, NavLink, useLocation } from "react-router-dom";
-import { HeaderTitle } from "@/components/HeaderTitle";
+import { HeaderTitle } from "@/components/jimbo-pending/HeaderTitle";
 import { Toaster } from "@/components/ui/feedback";
 import { useRememberPages } from "@/components/ui/kit";
 import { usePullToRefresh } from "@/lib/gestures";

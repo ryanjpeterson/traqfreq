@@ -1,13 +1,13 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { BrowserRouter, Link, Route as RouterRoute, Routes } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { HistoryIcon, LibraryIcon, MapIcon, SettingsIcon, TagsIcon, type LucideIcon } from 'lucide-react';
+import { HistoryIcon, LibraryIcon, MapIcon, MenuIcon, SettingsIcon, TagsIcon, type LucideIcon } from 'lucide-react';
 import { AppShell, TopBarButton, type ShellTab } from '@/components/jimbo-pending/AppShell';
-import { SearchIcon } from '@/components/ui/overlays';
+import { JumpMenu, SearchIcon } from '@/components/ui/overlays';
 import { useApplyBrand } from '@/lib/useBrand';
 import { t, type StringKey } from './copy/t';
 import { useModules, type ModuleSwitch } from './app/api';
-import { phoneModules } from './app/nav';
+import { navModules, phoneModules } from './app/nav';
 import type { ModuleId } from './app/modules';
 import { MODULE_PATH, parseRoute, usePath, type Route } from './app/route';
 import { History } from './pages/History';
@@ -17,7 +17,6 @@ import { HistoryRows } from './pages/HistoryRows';
 import { HistoryTop } from './pages/HistoryTop';
 import { HistoryWrapped } from './pages/HistoryWrapped';
 import { HistoryYears } from './pages/HistoryYears';
-import { JimboConfig } from './pages/JimboConfig';
 import { Library } from './pages/Library';
 import { LibraryRows } from './pages/LibraryRows';
 import { LibraryCompare } from './pages/LibraryCompare';
@@ -35,6 +34,9 @@ import { ProposalAlbums, Proposals } from './pages/TagsProposals';
 import { GenreMap, TagPage, TagTrackRows } from './pages/TagsGenre';
 import { ServerCopies, ServerMatches, SetupServers } from './pages/Servers';
 import './app/app.css';
+
+// The jimbo-ui config page (themes, every look, the Style guide) is most of the bundle: loaded when opened.
+const JimboConfig = lazy(() => import('./pages/JimboConfig').then((m) => ({ default: m.JimboConfig })));
 
 export function App() {
   return <Shell />;
@@ -77,6 +79,18 @@ export function shellTabs(modules: ModuleSwitch[]): ShellTab[] {
   return [...ms.slice(0, -1).map(tab), { to: '/', label: t('nav.map'), icon: <MapIcon size={24} /> }, tab('S')];
 }
 
+/** N7 / F2: when more lines are on than the dock's five hold, a top-bar ☰ lists every switched-on line in nav order (L1). */
+function LinesMenu({ modules, route }: { modules: ModuleSwitch[]; route: Route }) {
+  const all = navModules(modules);
+  if (all.length <= phoneModules(modules).length) return null;
+  return (
+    <JumpMenu label={t('nav.label')} align="end"
+      items={[{ label: t('nav.map'), to: '/', current: route.page === 'map' },
+        ...all.map((m) => ({ label: t(`module.${m}` as StringKey), to: MODULE_PATH[m], current: route.page === 'module' && route.module === m }))]}
+      trigger={(p) => <TopBarButton label={t('nav.label')} {...p}><MenuIcon size={18} /></TopBarButton>} />
+  );
+}
+
 /** The frame: jimbo-ui's AppShell with the accent (yellow) top bar and the dock; old-kit pages sit in `.oldkit`. */
 function Frame({ config = false }: { config?: boolean }) {
   useApplyBrand();
@@ -108,8 +122,11 @@ function Frame({ config = false }: { config?: boolean }) {
   );
   return (
     <AppShell tabs={shellTabs(modules)} bar="accent"
-      actions={<TopBarButton label={t('nav.search')} asChild><Link to="/search"><SearchIcon /></Link></TopBarButton>}>
-      {config && <JimboConfig />}
+      actions={<>
+        <LinesMenu modules={modules} route={r} />
+        <TopBarButton label={t('nav.search')} asChild><Link to="/search"><SearchIcon /></Link></TopBarButton>
+      </>}>
+      {config && <Suspense><JimboConfig /></Suspense>}
       {!config && r.page === 'map' && <MapHome modules={modules} />}
       {!config && r.page === 'search' && <Search />}
       {!config && r.page === 'module' && ['D', 'M', 'F'].includes(r.module) && !waiting && <ModulePage module={r.module as 'D' | 'M' | 'F'} />}

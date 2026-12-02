@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
   checkContrast, checkJimbo, checkModules, contrast, jimboOwned, readManifest, lintCopy, lintJsxCopy, lintKitFolder, lintLineVars, lintNavRules, lintPageImports, lintStyleSource,
+  pageKind, lintJimboPage, readConfig,
 } from './check.mjs';
 import { buildCss } from './build-tokens.mjs';
 
@@ -91,10 +92,45 @@ test('C7 accepts the kit line indirection only when it points at module tokens',
 test('K1 catches non-kit imports, unknown kit names, UI packages and raw controls', () => {
   const ok = `import { useState } from 'react';\nimport { Button, Card, type ModuleId } from './components/kit';\nimport { t } from './copy/t';\nexport const A = () => <main><Button>{t('x')}</Button></main>;`;
   assert.deepEqual(lintPageImports(ok, 'App.tsx'), []);
-  assert.deepEqual(rules(lintPageImports(`import { Fancy } from './components/fancy/Fancy';`, 'a.tsx')), ['K1']);
   assert.deepEqual(rules(lintPageImports(`import { Button, Modal } from './components/kit';`, 'a.tsx')), ['K1']);
-  assert.deepEqual(rules(lintPageImports(`import { Dialog } from '@radix-ui/react-dialog';`, 'a.tsx')), ['K1']);
-  assert.deepEqual(rules(lintPageImports(`export const A = () => <div><button>{t('x')}</button><a href="/">{t('y')}</a></div>;`, 'a.tsx')), ['K1', 'K1']);
+  const kit = `import { Button } from './components/kit';\n`;
+  assert.deepEqual(rules(lintPageImports(`${kit}import { Fancy } from './components/fancy/Fancy';`, 'a.tsx')), ['K1']);
+  assert.deepEqual(rules(lintPageImports(`${kit}import { Dialog } from '@radix-ui/react-dialog';`, 'a.tsx')), ['K1']);
+  assert.deepEqual(rules(lintPageImports(`${kit}export const A = () => <div><button>{t('x')}</button><a href="/">{t('y')}</a></div>;`, 'a.tsx')), ['K1', 'K1']);
+  // T31c: an old-kit page may not reach for jimbo-ui (never a mix).
+  assert.deepEqual(rules(lintPageImports(`${kit}import { Badge } from '@/components/ui/kit';`, 'a.tsx')), ['K1']);
+});
+
+test('pageKind tells old-kit, jimbo-ui and mixed pages apart', () => {
+  assert.equal(pageKind(`import { Card } from '../components/kit';`), 'old');
+  assert.equal(pageKind(`import { Page } from '@/components/ui/kit';`), 'jimbo');
+  assert.equal(pageKind(`import { SectionMark } from '@/components/jimbo-pending/SectionMark';`), 'jimbo');
+  assert.equal(pageKind(`import { useState } from 'react';`), 'none');
+  assert.equal(pageKind(`import { Card } from '../components/kit';\nimport { Page } from '@/components/ui/kit';`), 'mixed');
+});
+
+test('J for jimbo-ui pages: never the old kit, jimbo-ui packages only, no raw controls, layout-only className (J3)', () => {
+  const ok = [
+    `import { Link } from 'react-router-dom';`,
+    `import { MapIcon } from 'lucide-react';`,
+    `import { Button } from '@/components/ui/button';`,
+    `import { Card } from '@/components/ui/card';`,
+    `import { Page, PageHeader } from '@/components/ui/kit';`,
+    `import { SectionMark } from '@/components/jimbo-pending/SectionMark';`,
+    `import { LineMap } from '@/components/LineMap';`,
+    `import { t } from '@/copy/t';`,
+    `export const A = () => <Page><Card className="w-full sm:col-span-2"><Button asChild><Link to="/">{t('x')}</Link></Button></Card><span className="bg-muted p-2" /></Page>;`,
+  ].join('\n');
+  assert.deepEqual(lintJimboPage(ok, 'a.tsx'), []);
+  assert.deepEqual(lintPageImports(ok, 'a.tsx'), []);
+  assert.deepEqual(rules(lintJimboPage(`import { Dialog } from 'radix-ui';`, 'a.tsx')), ['J']);
+  assert.deepEqual(rules(lintJimboPage(`import { Dialog } from '@mui/material';`, 'a.tsx')), ['J']);
+  assert.deepEqual(rules(lintJimboPage(`export const A = () => <div><button>{t('x')}</button><a href="/">{t('y')}</a><input /></div>;`, 'a.tsx')), ['J', 'J', 'J']);
+  const restyled = `import { Card } from '@/components/ui/card';\nimport { Badge } from '@/components/ui/kit';\nexport const A = () => <Card className="w-full bg-primary rounded-none p-8"><Badge tone="accent" className="text-lg">{t('x')}</Badge></Card>;`;
+  const msgs = lintJimboPage(restyled, 'a.tsx').map(([, m]) => m).join('\n');
+  assert.match(msgs, /<Card className> sets bg-primary rounded-none p-8/);
+  assert.match(msgs, /<Badge className> sets text-lg/);
+  assert.deepEqual(rules(lintPageImports(`import { Card } from '../components/kit';\nimport { Page } from '@/components/ui/kit';`, 'a.tsx')), ['K1']);
 });
 
 test('K1 allows only the eleven components in the kit folder', () => {
@@ -151,4 +187,11 @@ test('J: jimbo-ui files are skipped by C1 K1 W1, traqfreq files are not', () => 
   assert.ok(jimboOwned('web/src/styles/tokens.css', m));
   assert.ok(!jimboOwned('web/src/pages/Library.tsx', m));
   assert.ok(!jimboOwned('web/src/components/kit/Button.tsx', m));
+  // T31c: the app's copies of jimbo-ui's reference files (jimbo-ui.json `reference`) are jimbo-ui's too.
+  const cfg = readConfig(new URL('..', import.meta.url).pathname);
+  assert.ok(jimboOwned('web/src/components/ui/kit.tsx', m, cfg));
+  assert.ok(jimboOwned('web/src/pages/config/ThemePanel.tsx', m, cfg));
+  assert.ok(jimboOwned('web/src/components/jimbo-pending/AppShell.tsx', m, cfg));
+  assert.ok(!jimboOwned('web/src/pages/MapHome.tsx', m, cfg));
+  assert.ok(!jimboOwned('web/src/components/LineMap.tsx', m, cfg));
 });

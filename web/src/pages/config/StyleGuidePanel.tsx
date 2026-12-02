@@ -15,7 +15,7 @@
 import { createContext, useContext, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { HeaderTitle } from "@/components/HeaderTitle";
+import { HeaderTitle } from "@/components/jimbo-pending/HeaderTitle";
 import { ColorPicker } from "@/components/ColorPicker";
 import {
   Autocomplete, Chevron, Columns, ColumnsPicker, FloatingBar, LinkChips, ToggleGrid, Badge, BarChart, DateBlock, KeyValue, LayoutSwitch, SwitchRow, EmptyState, EntityRow, EventRow, LinkCard, List, ListGroupLabel, Loading, MediaCard, MediaGrid, Page, PageHeader, Pager,

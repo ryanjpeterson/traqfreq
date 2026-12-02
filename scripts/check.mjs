@@ -4,12 +4,16 @@
 //   C2  exactly seven module colours, canonical values, never redefined per mode
 //   C4  contrast of every text and mark pair, light and dark
 //   T2 T3 W2  copy lint on every web/src/**/*strings.json
-//   K1  pages use only the eleven kit components: kit imports by name, no other UI imports, no raw controls
+//   K1  pages on the old kit use only its eleven components: kit imports by name, no other UI imports, no raw controls
+//       (PU, T31c: a page is on the old kit or on jimbo-ui, never both; jimbo-ui pages are checked by J)
 //   W1  no copy literals in JSX outside the strings files (text nodes and text attributes)
 //   J   jimbo-ui (PU, docs/specs/t31b-jimbo-ui.md; jimbo-ui rules J2 and J5): foundation files byte-identical to the
 //       release in jimbo-ui.json (scripts/jimbo-foundation.json), nothing else in components/ui, every pending file
 //       marked with its PR and listed in components.pending, no UI package but jimbo-ui's. jimbo-ui's own files
-//       (foundation, tokens.css, brand.config.ts, jimbo-pending/) are skipped by C1 K1 W1.
+//       (foundation, tokens.css, brand.config.ts, jimbo-pending/, and the reference copies jimbo-ui.json's
+//       `reference` map names) are skipped by C1 K1 W1. Pages on jimbo-ui (T31c): never the old kit, no Radix or
+//       other UI package, no raw <button> <a> <input> <select> <textarea>, layout-only className on jimbo-ui
+//       components (J3).
 //   Refresh the manifest after a jimbo-ui update: node scripts/check.mjs --write-foundation <exported release dir>
 // Usage: node scripts/check.mjs [--root <dir>]
 import { readFileSync, readdirSync, statSync, existsSync, writeFileSync } from 'node:fs';
@@ -129,8 +133,25 @@ const KIT_EXTRAS = ['MODULE_IDS', 'ModuleId', 'type ModuleId'];
 const ALLOWED_PACKAGES = /^(?:react|react\/jsx-runtime|react-dom|react-dom\/client|@fontsource\/[\w./-]+)$/;
 const RAW_CONTROLS = /<(button|input|select|textarea|a|img|svg|canvas)\b/g;
 
-/** K1 for a page or app file (anything under web/src outside components/kit and tests). */
+const IMPORTS = /^\s*import\s+(?:type\s+)?(?:([\s\S]*?)\s+from\s+)?['"]([^'"]+)['"]/gm;
+const OLD_KIT = (from) => from.startsWith('.') && /components\/kit$/.test(from);
+const JIMBO_UI = (from) => /^@\/components\//.test(from);
+
+/** T31c: which UI a file is drawn with: 'old' (the Berlin kit), 'jimbo' (jimbo-ui), 'mixed' (both: refused), or 'none'. */
+export function pageKind(text) {
+  let old = false, jimbo = false;
+  for (const m of text.matchAll(IMPORTS)) {
+    if (OLD_KIT(m[2])) old = true;
+    if (JIMBO_UI(m[2])) jimbo = true;
+  }
+  return old && jimbo ? 'mixed' : old ? 'old' : jimbo ? 'jimbo' : 'none';
+}
+
+/** K1 for an old-kit page, J for every other app file (anything under web/src outside components/kit and tests). */
 export function lintPageImports(text, file) {
+  const kind = pageKind(text);
+  if (kind === 'mixed') return [['K1', `${file} imports both the old kit and jimbo-ui; a page is on one, never both`]];
+  if (kind !== 'old') return lintJimboPage(text, file);
   const out = [];
   for (const m of text.matchAll(/^\s*import\s+(?:type\s+)?(?:([\s\S]*?)\s+from\s+)?['"]([^'"]+)['"]/gm)) {
     const [, what = '', from] = m;
@@ -148,6 +169,39 @@ export function lintPageImports(text, file) {
   if (file.endsWith('.tsx')) {
     text.split('\n').forEach((line, i) => {
       for (const m of line.matchAll(RAW_CONTROLS)) out.push(['K1', `${file}:${i + 1} raw <${m[1]}>; use a kit component`]);
+    });
+  }
+  return out;
+}
+
+/** Packages a jimbo-ui page (or any app file not on the old kit) may import: React, the router, icons, React Query. */
+const JIMBO_PAGE_PACKAGES = /^(?:react|react\/jsx-runtime|react-dom|react-dom\/client|react-router-dom|lucide-react|@tanstack\/react-query|@fontsource\/[\w./-]+)$/;
+const JIMBO_RAW = /<(button|input|select|textarea|a)\b/g;
+/** J3: what className may not set on a jimbo-ui component (colour, border, radius, shadow, padding, height, type size). */
+const RESTYLE = /(?:^|\s)(?:[\w-]+:)*(?:bg-|text-(?:xs|sm|base|lg|xl|\d|\[|foreground|muted|primary|secondary|accent|destructive|highlight|support|subtle|section|white|black)|border(?:-|$|\s)|rounded|shadow|p[xytrbl]?-|h-|min-h-|max-h-|ring|outline)/;
+
+/** J for a page on jimbo-ui: never the old kit, no other UI library or Radix, no raw controls, layout-only className (J3). */
+export function lintJimboPage(text, file) {
+  const out = [];
+  const jimboNames = new Set();
+  for (const m of text.matchAll(IMPORTS)) {
+    const [, what = '', from] = m;
+    if (OLD_KIT(from)) out.push(['J', `${file} imports the old kit; a page on jimbo-ui uses @/components/ui and jimbo-pending`]);
+    else if (JIMBO_UI(from)) {
+      const names = (what.match(/\{([^}]*)\}/)?.[1] ?? '').split(',').map((n) => n.trim().replace(/^type\s+/, '').split(/\s+as\s+/).pop()).filter(Boolean);
+      if (/^@\/components\/(?:ui|jimbo-pending)\//.test(from)) for (const n of names) if (/^[A-Z]/.test(n)) jimboNames.add(n);
+    } else if (!from.startsWith('.') && !from.startsWith('@/') && !JIMBO_PAGE_PACKAGES.test(from) && !from.endsWith('.css') && !from.endsWith('.json')) {
+      out.push(['J', `${file} imports the package "${from}"; UI comes from jimbo-ui only (J2)`]);
+    }
+  }
+  if (file.endsWith('.tsx')) {
+    text.split('\n').forEach((line, i) => {
+      for (const m of line.matchAll(JIMBO_RAW)) out.push(['J', `${file}:${i + 1} raw <${m[1]}>; use jimbo-ui's Button (asChild with a Link) or its fields`]);
+      for (const m of line.matchAll(/<([A-Z]\w*)\b[^>]*?className="([^"]*)"/g)) {
+        if (!jimboNames.has(m[1])) continue;
+        const bad = m[2].split(/\s+/).filter((c) => RESTYLE.test(` ${c}`));
+        if (bad.length) out.push(['J', `${file}:${i + 1} <${m[1]} className> sets ${bad.join(' ')}; layout only on jimbo-ui components (J3)`]);
+      }
     });
   }
   return out;
@@ -235,15 +289,25 @@ const WEB_SRC = join('web', 'src');
 /** jimbo-ui's packages (its foundation and kit) plus traqfreq's own (React, the self-hosted font). */
 export const JIMBO_PACKAGES = new Set([
   'react', 'react-dom', 'react-router-dom', 'radix-ui', 'class-variance-authority', 'clsx', 'tailwind-merge',
-  'lucide-react', 'cmdk', 'vaul', 'sonner', 'tw-animate-css',
+  'lucide-react', 'cmdk', 'vaul', 'sonner', 'tw-animate-css', '@tanstack/react-query',
 ]);
 const sha = (text) => createHash('sha256').update(text).digest('hex');
 
+/** The app's copies of jimbo-ui's reference files (jimbo-ui.json `reference` values), as repo paths. */
+export function referenceCopies(cfg) {
+  return new Set(Object.values(cfg?.reference ?? {}).map((v) => String(v).replace(/\s*\(.*\)\s*$/, '').trim()));
+}
+
 /** Files that are jimbo-ui's, not traqfreq's own code: skipped by C1, K1 and W1 (J checks them instead). */
-export function jimboOwned(rel, manifest) {
+export function jimboOwned(rel, manifest, cfg) {
   const p = rel.split('\\').join('/');
   return Boolean(manifest?.files?.[p]) || p === 'web/src/styles/tokens.css' || p === 'web/src/lib/brand.config.ts'
-    || p.startsWith('web/src/components/jimbo-pending/');
+    || p.startsWith('web/src/components/jimbo-pending/') || referenceCopies(cfg).has(p);
+}
+
+export function readConfig(root) {
+  const f = join(root, 'jimbo-ui.json');
+  return existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) : null;
 }
 
 export function readManifest(root) {
@@ -269,7 +333,7 @@ export function checkJimbo(root) {
   if (existsSync(uiDir)) {
     for (const n of readdirSync(uiDir)) {
       const p = `web/src/components/ui/${n}`;
-      if (!manifest.files[p]) out.push(['J', `${p} is not a jimbo-ui ${manifest.version} primitive (J2)`]);
+      if (!manifest.files[p] && !referenceCopies(cfg).has(p)) out.push(['J', `${p} is not a jimbo-ui ${manifest.version} primitive or reference kit file (J2)`]);
     }
   }
   const pending = (cfg.components?.pending ?? []).map((x) => x.path.replace(/^\.\//, ''));
@@ -325,7 +389,8 @@ export function runAll(root) {
     problems.push(...[...checkModules(tokens), ...checkContrast(tokens)].map(([r, m]) => [r, `${rel}: ${m}`]));
   }
   const manifest = readManifest(root);
-  const generated = (p) => p.endsWith(join('styles', 'berlin.css')) || jimboOwned(relative(root, p), manifest);
+  const cfg = readConfig(root);
+  const generated = (p) => p.endsWith(join('styles', 'berlin.css')) || jimboOwned(relative(root, p), manifest, cfg);
   const isTest = (p) => /\.test\.tsx?$/.test(p) || p.includes(`${join('src', 'test')}`);
   const kitDir = join(root, 'web', 'src', 'components', 'kit');
   for (const f of walk(join(root, 'web', 'src'), ['.css', '.ts', '.tsx'], generated)) {

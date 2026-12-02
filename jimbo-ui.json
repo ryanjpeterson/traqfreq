@@ -1,30 +1,113 @@
 {
-  "$comment": "traqfreq on jimbo-ui (PU, docs/specs/t31b-jimbo-ui.md). The only record of this app for jimbo-ui; keep it current. Until T31f the old Berlin kit (web/src/components/kit) runs beside jimbo-ui, page by page.",
+  "$comment": "traqfreq on jimbo-ui (PU, docs/specs/t31b-jimbo-ui.md). The only record of this app for jimbo-ui; keep it current. Until T31f the old Berlin kit (web/src/components/kit) runs beside jimbo-ui, page by page: from T31c the shell, the map home, Search, Not found, the D/M/F module pages and /jimbo-ui are on jimbo-ui.",
   "version": "0.18.1",
   "webRoot": "web",
   "auth": "none",
   "reference": {
-    "reference/web/src/components/ui/kit.tsx": "web/src/components/ui/kit.tsx (T31c)",
-    "reference/web/src/routes/AppShell.tsx": "web/src/app/AppShell.tsx (T31c)",
-    "reference/web/src/components/HeaderTitle.tsx": "web/src/components/HeaderTitle.tsx (T31c)",
-    "reference/web/src/routes/JimboConfigPage.tsx": "web/src/pages/JimboConfig.tsx (T31c)",
-    "reference/web/index.html": "web/index.html (T31c)"
+    "reference/web/src/components/ui/kit.tsx": "web/src/components/ui/kit.tsx",
+    "reference/web/src/components/ui/forms.tsx": "web/src/components/ui/forms.tsx",
+    "reference/web/src/components/ui/overlays.tsx": "web/src/components/ui/overlays.tsx",
+    "reference/web/src/components/ui/feedback.tsx": "web/src/components/ui/feedback.tsx",
+    "reference/web/src/components/ui/data.tsx": "web/src/components/ui/data.tsx",
+    "reference/web/src/routes/AppShell.tsx": "web/src/components/jimbo-pending/AppShell.tsx (pending, jimbo-ui#12; moves to web/src/app/AppShell.tsx with the release)",
+    "reference/web/src/components/HeaderTitle.tsx": "web/src/components/jimbo-pending/HeaderTitle.tsx (pending, jimbo-ui#12)",
+    "reference/web/src/routes/JimboConfigPage.tsx": "web/src/pages/JimboConfig.tsx",
+    "reference/web/src/routes/config/ThemePanel.tsx": "web/src/pages/config/ThemePanel.tsx",
+    "reference/web/src/routes/config/StyleGuidePanel.tsx": "web/src/pages/config/StyleGuidePanel.tsx",
+    "reference/web/src/routes/config/UpdatesPanel.tsx": "web/src/pages/config/UpdatesPanel.tsx",
+    "reference/web/src/lib/useBrand.ts": "web/src/lib/useBrand.ts",
+    "reference/web/src/lib/useUrlState.ts": "web/src/lib/useUrlState.ts",
+    "reference/web/index.html": "web/index.html"
   },
   "registry": {
     "registered": "2026-12-01",
     "audited": null
   },
   "components": {
-    "uses": [],
-    "local": [
-      { "name": "LineMap", "path": "src/pages/MapHome.tsx", "kind": "domain", "matches": null, "note": "the map home's drawing of the lines; becomes web/src/components/LineMap.tsx in T31c" },
-      { "name": "JunctionDrawing", "path": "src/pages/Playlists.tsx", "kind": "domain", "matches": null, "note": "lines joining into a playlist; its own component in T31f" },
-      { "name": "StationRow", "path": "src/components/kit/StationRow.tsx", "kind": "candidate", "matches": "entity-row", "note": "numbered row with a section mark, trailing facts and an expandable why; TrackRow PR or an EntityRow detail variant (T31f)" }
+    "uses": [
+      "app-shell",
+      "top-bar-button",
+      "dock-icon",
+      "header-title",
+      "jimbo-config",
+      "url-state",
+      "page",
+      "page-header",
+      "section",
+      "badge",
+      "empty-state",
+      "jump-menu",
+      "menu",
+      "button",
+      "card"
     ],
-    "overrides": [],
+    "local": [
+      {
+        "name": "LineMap",
+        "path": "src/components/LineMap.tsx",
+        "kind": "domain",
+        "matches": null,
+        "note": "the map home's drawing of the lines (section marks, tracks in section mark colours, off lines dashed); decorative, with the page's summary and list view (L6)"
+      },
+      {
+        "name": "ModuleHead",
+        "path": "src/components/ModuleHead.tsx",
+        "kind": "domain",
+        "matches": "page-header",
+        "note": "a module page's PageHeader: SectionMark and module name as the eyebrow, the screen as the title (replaces the old kit's Band)"
+      },
+      {
+        "name": "JunctionDrawing",
+        "path": "src/pages/Playlists.tsx",
+        "kind": "domain",
+        "matches": null,
+        "note": "lines joining into a playlist; its own component in T31f"
+      },
+      {
+        "name": "StationRow",
+        "path": "src/components/kit/StationRow.tsx",
+        "kind": "candidate",
+        "matches": "entity-row",
+        "note": "numbered row with a section mark, trailing facts and an expandable why; TrackRow PR or an EntityRow detail variant (T31f)"
+      }
+    ],
+    "overrides": [
+      {
+        "name": "JimboConfigPage",
+        "path": "src/pages/JimboConfig.tsx",
+        "why": "wiring only: passes traqfreq's domain components into the Style guide (styleGuide → StyleGuidePanel more); the look is saved on traqfreq's server (/api/theme)"
+      },
+      {
+        "name": "AppShell",
+        "path": "src/components/jimbo-pending/AppShell.tsx",
+        "why": "wiring only: imports HeaderTitle from jimbo-pending (both pending on jimbo-ui#12)"
+      }
+    ],
     "pending": [
-      { "name": "SectionMark", "path": "src/components/jimbo-pending/SectionMark.tsx", "pr": "https://github.com/ryanjpeterson/jimbo-ui/pull/11", "replaces": "LineBullet" },
-      { "name": "Section colours mapping", "path": "src/components/jimbo-pending/sections.css", "pr": "https://github.com/ryanjpeterson/jimbo-ui/pull/11", "replaces": "tokens/berlin.json modules" }
+      {
+        "name": "SectionMark",
+        "path": "src/components/jimbo-pending/SectionMark.tsx",
+        "pr": "https://github.com/ryanjpeterson/jimbo-ui/pull/11",
+        "replaces": "LineBullet"
+      },
+      {
+        "name": "Section colours mapping",
+        "path": "src/components/jimbo-pending/sections.css",
+        "pr": "https://github.com/ryanjpeterson/jimbo-ui/pull/11",
+        "replaces": "tokens/berlin.json modules"
+      },
+      {
+        "name": "AppShell bar=\"accent\"",
+        "path": "src/components/jimbo-pending/AppShell.tsx",
+        "pr": "https://github.com/ryanjpeterson/jimbo-ui/pull/12",
+        "replaces": "NavItem, the yellow top bar and the phone bottom bar"
+      },
+      {
+        "name": "HeaderTitle onAccent",
+        "path": "src/components/jimbo-pending/HeaderTitle.tsx",
+        "pr": "https://github.com/ryanjpeterson/jimbo-ui/pull/12",
+        "replaces": "NavItem wordmark"
+      }
     ]
   }
 }
