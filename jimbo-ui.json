@@ -1,6 +1,6 @@
 {
   "$comment": "traqfreq on jimbo-ui (PU, docs/specs/t31b-jimbo-ui.md). The only record of this app for jimbo-ui; keep it current. From T31f every page is on jimbo-ui alone: the old Berlin kit (web/src/components/kit), its tokens (tokens/berlin.json, scripts/build-tokens.mjs) and the .oldkit scope are gone. T31c moved the shell, the map home, Search, Not found, the D/M/F module pages and /jimbo-ui; T31d SETUP and LIBRARY; T31e HISTORY; T31f TAGS and PLAYLISTS.",
-  "version": "0.18.2",
+  "version": "0.18.3",
   "webRoot": "web",
   "auth": "none",
   "reference": {
@@ -58,7 +58,8 @@
       "progress-bar",
       "stepper",
       "text-field",
-      "condition-group"
+      "condition-group",
+      "track-row"
     ],
     "local": [
       {
@@ -118,42 +119,6 @@
         "why": "wiring only: passes traqfreq's domain components into the Style guide (styleGuide → StyleGuidePanel more); the look is saved on traqfreq's server (/api/theme)"
       }
     ],
-    "pending": [
-      {
-        "name": "KeyValue",
-        "path": "src/components/jimbo-pending/KeyValue.tsx",
-        "pr": "https://github.com/ryanjpeterson/jimbo-ui/pull/13",
-        "replaces": "key-value",
-        "note": "KeyValue with hint (a value's source or rule)"
-      },
-      {
-        "name": "TrackRow",
-        "path": "src/components/jimbo-pending/TrackRow.tsx",
-        "pr": "https://github.com/ryanjpeterson/jimbo-ui/pull/13",
-        "replaces": "track-row",
-        "note": "a numbered row with a mark, trailing facts and a detail that opens in place"
-      },
-      {
-        "name": "Heatmap",
-        "path": "src/components/jimbo-pending/Heatmap.tsx",
-        "pr": "https://github.com/ryanjpeterson/jimbo-ui/pull/14",
-        "replaces": "heatmap",
-        "note": "Heatmap with steps (fixed shade thresholds), keyLabels (each shade's meaning in the key) and data-level on each day"
-      },
-      {
-        "name": "RankedList",
-        "path": "src/components/jimbo-pending/RankedList.tsx",
-        "pr": "https://github.com/ryanjpeterson/jimbo-ui/pull/14",
-        "replaces": "ranked-list",
-        "note": "RankedList with its counts grouped (1,234)"
-      },
-      {
-        "name": "ConditionGroup",
-        "path": "src/components/jimbo-pending/ConditionGroup.tsx",
-        "pr": "https://github.com/ryanjpeterson/jimbo-ui/pull/15",
-        "replaces": "condition-group",
-        "note": "ConditionGroup read-only (no ×), meta after a chip's text (a count opening its rows, met or not met) and nested rows (groups inside groups)"
-      }
-    ]
+    "pending": []
   }
 }

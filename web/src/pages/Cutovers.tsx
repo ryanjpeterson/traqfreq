@@ -1,5 +1,5 @@
 import { List, Section } from '@/components/ui/kit';
-import { KeyValue } from '@/components/jimbo-pending/KeyValue';
+import { KeyValue } from '@/components/ui/kit';
 import { StatusBadge } from '@/components/StatusBadge';
 import { t, tf, type StringKey } from '@/copy/t';
 import { useGet } from '@/app/api';

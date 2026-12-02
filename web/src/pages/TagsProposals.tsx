@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { List, Page, Section } from '@/components/ui/kit';
-import { TrackRow } from '@/components/jimbo-pending/TrackRow';
+import { TrackRow } from '@/components/ui/kit';
 import { ModuleHead } from '@/components/ModuleHead';
 import { NumLink } from '@/components/NumLink';
 import { StatusBadge } from '@/components/StatusBadge';

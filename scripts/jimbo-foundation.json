@@ -1,6 +1,6 @@
 {
   "$comment": "jimbo-ui foundation files as released (check.mjs J). Regenerate with --write-foundation after an update.",
-  "version": "0.18.2",
+  "version": "0.18.3",
   "files": {
     "web/src/components/ColorPicker.tsx": "75724e6430fd2bba498e2ae03cbab781a92eaa019dca05b6c561b048f0b39521",
     "web/src/components/ui/accordion.tsx": "12fddf9708ab54deb9b2b83308d6197b393752f26f0838627407841d974e5f1b",
@@ -34,7 +34,7 @@
     "web/src/components/ui/tooltip.tsx": "76d8224e3b0488730c39d7a1392574be8cf8681e797d4017236c077409b7004d",
     "web/src/lib/cn.ts": "a45ee3ed60a9b24577e67e1188094839c174619290c60cbaf59fdc8c0f944a90",
     "web/src/lib/gestures.ts": "95d9decf95eb8fe6be972e8f88e98f5c62643a2eee2ce0b4a4b40f83915ad222",
-    "web/src/lib/jimbo.ts": "004d2823b217434fd70e53c3539b07c9185f6e30cb3d5064fe4d443a6593146c",
+    "web/src/lib/jimbo.ts": "dba745f8eff8f3a8ae48b0b4785a2d45b5e6a8bd04bdebbd4bf8ef5e6a542007",
     "web/src/lib/theme.ts": "f18c7096cbc98d618548127dfd19d2525a2d8ea61577a21d5c98cd3a0f86b134",
     "web/src/lib/themes.ts": "62f0a6d68df46382fb63233322c9913086b995eb258cf00806175b5b5b639308",
     "web/src/lib/viewport.ts": "7037e2d11d12db0b2b4c165477656e280f7043a69487593b7550fa51e073ab5b",

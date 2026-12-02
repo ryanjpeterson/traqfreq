@@ -8,7 +8,8 @@
  *   (the phone wheel on iOS, the calendar on Android and desktop).
  * - `FileDrop` — pick or drop files; checks type and size and lists them.
  * - `ConditionGroup` — a rule's conditions as rows of chips: "All of",
- *   "Any of", "Except"; a chip's text edits it, its × removes it.
+ *   "Any of", "Except"; a chip's text edits it, its × removes it. Read-only
+ *   (no ×), a fact after the text (`meta`), groups inside groups (`rows`).
  *
  * SearchField, SelectField, Autocomplete, RangeField and ColorPicker are in
  * the kit. All of them are 48 px tall on phones, 44 from `sm:` up.
@@ -19,7 +20,7 @@
  * jimbo-ui reference: copy into an app as is.
  */
 
-import { useId, useLayoutEffect, useRef, useState, type InputHTMLAttributes, type ReactNode } from "react";
+import { Fragment, useId, useLayoutEffect, useRef, useState, type InputHTMLAttributes, type ReactNode } from "react";
 import { CalendarIcon, CircleAlertIcon, ClockIcon, UploadIcon, XIcon } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { Badge } from "@/components/ui/badge";
@@ -277,9 +278,15 @@ export interface ConditionChip {
   label: ReactNode;
   /** Makes the chip's text a button that opens the condition to change it. */
   onEdit?: () => void;
-  onRemove: () => void;
+  /** Its × removes it. Leave out (with `removeLabel`) where the rule is only shown, not changed: no ×. */
+  onRemove?: () => void;
   /** The × button's name for screen readers ("Remove Size: large"). */
-  removeLabel: string;
+  removeLabel?: string;
+  /** A short fact after the text: how many things it matches (a link to them), or whether it holds ("met"). */
+  meta?: ReactNode;
+  /** A group of conditions inside the rule ("Any of: A, B" within "All of"): its own rows, drawn under this
+   *  chip's row, indented, to any depth. The chip's `label` names the group. */
+  rows?: ConditionRow[];
 }
 
 export interface ConditionRow {
@@ -296,6 +303,12 @@ export interface ConditionRow {
  * its colour. A chip's text edits it (`onEdit`), its × removes it. Rows with
  * no chips aren't drawn, and nothing is when every row is empty — show your
  * own empty line or the control that adds the first condition.
+ *
+ * Read-only (a rule shown, not changed — a preview, why something matched):
+ * leave out `onRemove` and there's no ×. `meta` puts a short fact after a
+ * chip's text (its count as a link to what it matches, "met" or "not met").
+ * A chip with `rows` is a group: its rows are drawn under the row it sits
+ * in, indented, so groups nest inside groups.
  *
  * Data-agnostic: the page says what each chip is and does, and keeps the
  * rule (in the URL where it's a view, N1). Adding a condition is the
@@ -314,14 +327,20 @@ export function ConditionGroup({ rows, className }: { rows: ConditionRow[]; clas
               <span className={cn(CONDITION_DOT[r.kind], "size-2 shrink-0")} />{title}
             </p>
             {r.chips.map((c) => (
-              <Badge key={c.id} variant="secondary" className="max-w-full gap-0 py-0 pr-0 pl-1">
-                {c.onEdit
-                  ? <Button size="sm" variant="ghost" className="min-w-0 max-w-full px-2" onClick={c.onEdit}>
-                      <span className="min-w-0 truncate">{c.label}</span>
-                    </Button>
-                  : <span className="min-w-0 truncate px-2">{c.label}</span>}
-                <Button size="icon" variant="ghost" aria-label={c.removeLabel} onClick={c.onRemove}><XIcon /></Button>
-              </Badge>
+              <Fragment key={c.id}>
+                <Badge data-slot="condition-chip" variant="secondary" className={cn("max-w-full gap-0 py-0 pl-1", c.onRemove ? "pr-0" : "pr-1")}>
+                  {c.onEdit
+                    ? <Button size="sm" variant="ghost" className="min-w-0 max-w-full px-2" onClick={c.onEdit}>
+                        <span className="min-w-0 truncate">{c.label}</span>
+                      </Button>
+                    : <span data-slot="condition-label" className="min-w-0 truncate px-2">{c.label}</span>}
+                  {c.meta != null && <span data-slot="condition-meta" className="shrink-0 pr-2 font-normal text-subtle-foreground">{c.meta}</span>}
+                  {c.onRemove && <Button size="icon" variant="ghost" aria-label={c.removeLabel} onClick={c.onRemove}><XIcon /></Button>}
+                </Badge>
+                {c.rows && c.rows.some((x) => x.chips.length > 0) && (
+                  <ConditionGroup rows={c.rows} className="w-full border-l-2 border-border pl-3 sm:ml-[5.5rem]" />
+                )}
+              </Fragment>
             ))}
           </div>
         );

@@ -1263,17 +1263,29 @@ export function EventRow({ to, onOpen, date, title, subtitle, meta, imageUrl, st
 /**
  * A read-only label and its value: `inline` (label left, value right — settings, a job's details)
  * or `stacked` (a small label above — a detail page's facts). Put several in a `List` or `Section flush`.
+ * `hint`: a line or two, muted — where the value comes from, or the rule behind it (under the label inline,
+ * under the value stacked).
  */
-export function KeyValue({ label, children, layout = "inline" }: { label: ReactNode; children: ReactNode; layout?: "inline" | "stacked" }) {
+export function KeyValue({ label, hint, children, layout = "inline" }: {
+  label: ReactNode;
+  /** A line or two under the label (inline) or the value (stacked): the value's source or rule. */
+  hint?: ReactNode;
+  children: ReactNode;
+  layout?: "inline" | "stacked";
+}) {
   return layout === "inline" ? (
     <div className="flex min-h-[56px] items-center justify-between gap-4 px-4 py-3">
-      <span className="min-w-0 truncate text-15 font-semibold text-foreground">{label}</span>
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-15 font-semibold text-foreground">{label}</span>
+        {hint && <span className="line-clamp-2 block break-words text-sm text-muted-foreground">{hint}</span>}
+      </span>
       <span className="min-w-0 max-w-[65%] shrink-0 truncate whitespace-nowrap text-right text-sm text-muted-foreground">{children}</span>
     </div>
   ) : (
     <div className="px-4 py-3">
       <p className="truncate text-xs font-semibold text-subtle-foreground">{label}</p>
       <div className="mt-0.5 line-clamp-3 break-words text-15 text-foreground">{children}</div>
+      {hint && <p className="mt-0.5 line-clamp-2 break-words text-sm text-muted-foreground">{hint}</p>}
     </div>
   );
 }
@@ -1401,6 +1413,55 @@ export function EntityRow({ to, name, imageUrl, sub, meta, round = false, avatar
       {meta && <span className="max-w-[40%] shrink-0 truncate text-sm font-medium text-subtle-foreground">{meta}</span>}
       <Chevron className="text-subtle-foreground group-hover:text-primary" />
     </Link>
+  );
+}
+
+/**
+ * One item of a numbered list — a track in a playlist, a step, a ranked entry — as a row: its position, an
+ * optional `mark` (a `SectionMark`, a status dot), the title (a link with `to`) and a subtitle, short trailing
+ * `facts` (on phones they move under the subtitle), and a `detail` that opens and closes in place below the
+ * row (why it's here, its notes). Put several in a `List`.
+ */
+export function TrackRow({ position, mark, title, to, subtitle, facts, detail, showLabel = "Details", hideLabel = "Hide", defaultOpen = false }: {
+  position: number;
+  mark?: ReactNode;
+  title: string;
+  /** Makes the title a link. */
+  to?: string;
+  subtitle?: ReactNode;
+  /** A few short facts, after the title on wider screens and under the subtitle on phones. */
+  facts?: ReactNode;
+  /** What opens below the row. */
+  detail?: ReactNode;
+  showLabel?: string;
+  hideLabel?: string;
+  defaultOpen?: boolean;
+}) {
+  const [open, setOpen] = useState(defaultOpen);
+  const id = useId();
+  return (
+    <div data-slot="track-row" className="px-4 py-3">
+      <div className="flex min-h-[52px] items-center gap-3">
+        <span className="w-7 shrink-0 text-right font-display text-lg tabular-nums text-subtle-foreground">{position}</span>
+        {mark}
+        <div className="min-w-0 flex-1">
+          {to
+            ? <Link to={to} className="block truncate text-15 font-semibold text-foreground transition-colors hover:text-primary sm:text-base">{title}</Link>
+            : <p className="truncate text-15 font-semibold text-foreground sm:text-base">{title}</p>}
+          {subtitle && <p className="mt-0.5 truncate text-sm text-muted-foreground">{subtitle}</p>}
+          {facts && <p className="mt-0.5 truncate text-sm font-semibold tabular-nums text-muted-foreground sm:hidden">{facts}</p>}
+        </div>
+        {facts && <span className="hidden shrink-0 whitespace-nowrap text-sm font-semibold tabular-nums text-muted-foreground sm:block">{facts}</span>}
+        {detail != null && (
+          <Button variant="ghost" size="sm" aria-expanded={open} aria-controls={`${id}-detail`} onClick={() => setOpen((o) => !o)}>
+            {open ? hideLabel : showLabel}
+          </Button>
+        )}
+      </div>
+      {detail != null && (
+        <div id={`${id}-detail`} hidden={!open} className="mt-2 break-words pl-10 text-sm text-muted-foreground">{detail}</div>
+      )}
+    </div>
   );
 }
 
@@ -1890,7 +1951,7 @@ export function RankedList({ items, unit = "item" }: { items: RankedItem[]; unit
   const rankColor = (rank: number) =>
     rank === 1 ? "text-primary" : rank === 2 ? "text-highlight" : rank === 3 ? "text-support" : "text-subtle-foreground";
   return (
-    <div className="grid sm:grid-cols-2 sm:divide-x sm:divide-border">
+    <div className="grid grid-cols-1 sm:grid-cols-2 sm:divide-x sm:divide-border">
       {[items.slice(0, Math.ceil(items.length / 2)), items.slice(Math.ceil(items.length / 2))].map((col, ci) => (
         <div key={ci} className={cn("divide-etched", ci === 1 && "border-t border-border sm:border-t-0")}>
           {col.map((item, i) => {
@@ -1902,8 +1963,8 @@ export function RankedList({ items, unit = "item" }: { items: RankedItem[]; unit
                   <p className="truncate text-15 font-semibold text-foreground group-hover:text-primary">{item.name}</p>
                   {item.sub && <p className="truncate text-sm text-subtle-foreground">{item.sub}</p>}
                 </div>
-                <span className="shrink-0 text-sm font-semibold text-muted-foreground">
-                  {item.count}
+                <span className="shrink-0 whitespace-nowrap text-sm font-semibold text-muted-foreground">
+                  {item.count.toLocaleString()}
                   <span className="ml-1 font-normal text-subtle-foreground">{item.count === 1 ? unit : `${unit}s`}</span>
                 </span>
               </Link>
@@ -2027,8 +2088,11 @@ const heatShade = (x: number, s: number[]) => (!x ? 0 : x <= s[0]! ? 1 : x <= s[
  * its width and never scrolls sideways (L3): with `trim` a narrow screen
  * leaves off the earliest weeks; without it, weeks that don't fit wrap onto
  * more blocks of one width. A caption gives the totals and the key.
+ * `steps` fixes the shades' thresholds (the three upper bounds of shades 1–3,
+ * when they're decided elsewhere); `keyLabels` names what each of the five
+ * shades means, shown in the key instead of "Less … More".
  */
-export function Heatmap({ days: all, to, unit = "events", title, trim = true }: {
+export function Heatmap({ days: all, to, unit = "events", title, trim = true, steps, keyLabels }: {
   days: HeatDay[];
   /** Where a day with something in it goes; left out, days aren't links. */
   to?: (date: string) => string;
@@ -2038,12 +2102,16 @@ export function Heatmap({ days: all, to, unit = "events", title, trim = true }: 
   title?: string;
   /** On a narrow screen, show the latest weeks that fit (off: every week, wrapping). */
   trim?: boolean;
+  /** The upper bounds of shades 1, 2 and 3 (above the third: shade 4); left out, percentiles of the days. */
+  steps?: [number, number, number];
+  /** What each of the five shades means ("None", "1–2 a day", …), shown in the key. */
+  keyLabels?: [string, string, string, string, string];
 }) {
   const box = useRef<HTMLElement>(null);
   const [fit, setFit] = useState(60);
   useEffect(() => {
     const el = box.current;
-    if (!el) return;
+    if (!el || typeof ResizeObserver === "undefined") return;
     const ro = new ResizeObserver(([e]) => setFit(Math.max(8, Math.floor(((e?.contentRect.width ?? 600) - 28) / HEAT_MIN_CELL))));
     ro.observe(el);
     return () => ro.disconnect();
@@ -2052,7 +2120,7 @@ export function Heatmap({ days: all, to, unit = "events", title, trim = true }: 
   const keep = last ? heatWeekday(last.date) + 1 + (fit - 1) * 7 : 0;
   const days = trim && all.length > keep ? all.slice(all.length - keep) : all;
   if (!days.length) return null;
-  const s = heatSteps(all.map((d) => d.value));
+  const s = steps ?? heatSteps(all.map((d) => d.value));
   const cells: (HeatDay | null)[] = [...Array(heatWeekday(days[0]!.date)).fill(null), ...days];
   const weeks = Math.ceil(cells.length / 7);
   const months: { col: number; label: string }[] = [];
@@ -2083,9 +2151,20 @@ export function Heatmap({ days: all, to, unit = "events", title, trim = true }: 
       </div>
       <figcaption className="flex flex-wrap items-center justify-between gap-2 text-sm text-subtle-foreground">
         <span>{active.toLocaleString()} days with {unit} · {total.toLocaleString()} {unit}</span>
-        <span className="inline-flex items-center gap-1" aria-hidden="true">
-          Less {HEAT_SHADES.map((c) => <span key={c} className={cn("h-2.5 w-2.5 rounded-sm", c)} />)} More
-        </span>
+        {keyLabels ? (
+          <ul className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            {HEAT_SHADES.map((c, i) => (
+              <li key={c} className="inline-flex items-center gap-1.5 tabular-nums">
+                <span aria-hidden="true" className={cn("h-2.5 w-2.5 shrink-0 rounded-sm", c)} />
+                {keyLabels[i]}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <span className="inline-flex items-center gap-1" aria-hidden="true">
+            Less {HEAT_SHADES.map((c) => <span key={c} className={cn("h-2.5 w-2.5 rounded-sm", c)} />)} More
+          </span>
+        )}
       </figcaption>
     </figure>
   );
@@ -2102,10 +2181,11 @@ function HeatRow({ row, from, weeks, cols, cells, s, to, unit }: {
         const c = k < weeks ? cells[w * 7 + row] : null;
         if (!c) return <span key={w} />;
         const label = `${new Date(`${c.date}T12:00`).toLocaleDateString([], { weekday: "short", day: "numeric", month: "short", year: "numeric" })}: ${c.value.toLocaleString()} ${unit}`;
-        const cls = cn("block aspect-square w-full rounded-sm", HEAT_SHADES[heatShade(c.value, s)]);
+        const level = heatShade(c.value, s);
+        const cls = cn("block aspect-square w-full rounded-sm", HEAT_SHADES[level]);
         return c.value && to
-          ? <Link key={w} to={to(c.date)} title={label} aria-label={label} className={cn(cls, "transition-opacity hover:opacity-70 active:opacity-70")} />
-          : <span key={w} title={label} className={cls} />;
+          ? <Link key={w} to={to(c.date)} title={label} aria-label={label} data-level={level} className={cn(cls, "transition-opacity hover:opacity-70 active:opacity-70")} />
+          : <span key={w} title={label} data-level={level} className={cls} />;
       })}
     </>
   );

@@ -12,6 +12,7 @@
 | 2026-11-24 | P3 gate built (T19) and passed on the deployed app once Navidrome reported real paths: every pair one to one over 53,274 copies |
 | 2026-12-01 | PU planned and started (T31b): traqfreq onto jimbo-ui before cut-over 2, keeping its name and subway theme; local dev on jimbo-dj's backup; jimbo-ui#11 (section colours, SectionMark, the Berlin look) |
 | 2026-12-02 | T31c: the shell on jimbo-ui with the yellow accent top bar (jimbo-ui#12) and the dock; the map home as `LineMap`; `/jimbo-ui` replaces `/kit`; old-kit pages kept as they were under Tailwind's preflight |
+| 2026-12-02 | Updated to jimbo-ui 0.18.3: jimbo-ui#13–#15 released, so `TrackRow`, `KeyValue hint`, `Heatmap steps`/`keyLabels`, `RankedList` and the read-only `ConditionGroup` come from the release; all five pending copies gone |
 | 2026-12-02 | Updated to jimbo-ui 0.18.2: section colours, `SectionMark`, the Berlin look with Fira Sans (self-hosted) and the accent top bar now come from the release; all four pending copies gone |
 | 2026-12-02 | T31d: SETUP and every LIBRARY page on jimbo-ui; jimbo-ui#13 (`TrackRow`, `KeyValue hint`) opened, pending in traqfreq meanwhile |
 | 2026-12-02 | T31e: every HISTORY page on jimbo-ui; jimbo-ui#14 (`Heatmap steps`/`keyLabels`, `RankedList` counts) opened, pending in traqfreq meanwhile |
