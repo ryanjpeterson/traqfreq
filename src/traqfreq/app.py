@@ -57,13 +57,16 @@ def create_app(settings: Settings | None = None, server_transport=None, ask_tran
         traqfreq-cutover command at deploy. T30: each owned cut-over's switch-off check (jimbo-dj's side now
         against the copy's stamp, with the rows new on jimbo-dj's side), the newest runs, the watcher's state and
         the Plex settings (never the token). T31: the nightly run, the Last.fm settings (never the key) and
-        MusicBrainz (on or off; once owned, what's looked up and what's left)."""
+        MusicBrainz (on or off; once owned, what's looked up and what's left). T33: the ListenBrainz settings (never
+        the token)."""
         out = own.status(settings.data_dir, legacy_db=settings.legacy_db)
         out["watcher"] = plexsync.watch_state()
         out["plex"] = plexsync.settings_view(settings)
         out["nightly"] = nightly.state(settings)
         out["lastfm"] = {"user": settings.lastfm_user, "key_set": bool(settings.lastfm_api_key),
                          "env": ["TRAQFREQ_LASTFM_USER", "TRAQFREQ_LASTFM_API_KEY"]}
+        out["listenbrainz"] = {"user": settings.listenbrainz_user, "token_set": bool(settings.listenbrainz_token),
+                               "env": ["TRAQFREQ_LISTENBRAINZ_USER", "TRAQFREQ_LISTENBRAINZ_TOKEN"]}
         out["musicbrainz"] = playlog.mb_status(settings)
         return out
 

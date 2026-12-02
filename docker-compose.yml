@@ -39,6 +39,10 @@ services:
       # The Last.fm key is a secret (never shown or logged).
       TRAQFREQ_LASTFM_USER: ${TRAQFREQ_LASTFM_USER:-}
       TRAQFREQ_LASTFM_API_KEY: ${TRAQFREQ_LASTFM_API_KEY:-}
+      # T33: ListenBrainz's free API, right after Last.fm (counted once with it). The token is optional (private
+      # listens only), a secret: in a header only, never shown or logged.
+      TRAQFREQ_LISTENBRAINZ_USER: ${TRAQFREQ_LISTENBRAINZ_USER:-}
+      TRAQFREQ_LISTENBRAINZ_TOKEN: ${TRAQFREQ_LISTENBRAINZ_TOKEN:-}
       TRAQFREQ_MUSICBRAINZ: ${TRAQFREQ_MUSICBRAINZ:-1}
       TRAQFREQ_NIGHTLY: ${TRAQFREQ_NIGHTLY:-02:00}
     ports:

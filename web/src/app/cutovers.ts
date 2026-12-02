@@ -25,10 +25,12 @@ export type PlexSettings = { url: string | null; token_set: boolean; section: st
 /** T31: the nightly run, Last.fm (never the key) and MusicBrainz. */
 export type Nightly = { at: string | null; tz: string; enabled: boolean; next: number | null; last: number | null; env: string };
 export type Lastfm = { user: string | null; key_set: boolean; env: string[] };
+/** T33: ListenBrainz (never the token). */
+export type Listenbrainz = { user: string | null; token_set: boolean; env: string[] };
 export type MusicBrainz = { enabled: boolean; env: string; status: { remaining: number; last_fetched_at: number | null } | null };
 export type Cutovers = {
   file: string; cutovers: Cutover[]; runs: Run[]; watcher: Watcher; plex: PlexSettings;
-  nightly: Nightly; lastfm: Lastfm; musicbrainz: MusicBrainz;
+  nightly: Nightly; lastfm: Lastfm; listenbrainz: Listenbrainz; musicbrainz: MusicBrainz;
 };
 
 /** Unix seconds → "2026-11-05 02:00 UTC". */

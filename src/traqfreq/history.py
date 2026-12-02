@@ -23,7 +23,8 @@ from datetime import date, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 from . import counted, legacy
-from .vendor.jimbodj_history import PRIORITY, SOURCES, Names, norm_artist, norm_title
+from .sources import PRIORITY, SOURCES  # T33: jimbo-dj's, with ListenBrainz last
+from .vendor.jimbodj_history import Names, norm_artist, norm_title
 
 # Bump when the shape of what ``summary`` builds changes, so cached summaries are rebuilt (store.py).
 SUMMARY_VERSION = 1

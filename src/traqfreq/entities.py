@@ -24,7 +24,7 @@ from . import history, legacy, library
 from .vendor import jimbodj_library as jl
 from .vendor import jimbodj_pages as jp
 from .vendor import jimbodj_songs as songs
-from .vendor.jimbodj_history import SOURCES
+from .sources import SOURCES  # T33: jimbo-dj's, with ListenBrainz
 
 LIVE = legacy.LIVE
 LIST_SORTS = ("plays", "added", "name", "year")

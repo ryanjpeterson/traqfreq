@@ -76,6 +76,14 @@
         "TRAQFREQ_LASTFM_API_KEY"
       ]
     },
+    "listenbrainz": {
+      "user": "invented lb",
+      "token_set": true,
+      "env": [
+        "TRAQFREQ_LISTENBRAINZ_USER",
+        "TRAQFREQ_LISTENBRAINZ_TOKEN"
+      ]
+    },
     "musicbrainz": {
       "enabled": true,
       "env": "TRAQFREQ_MUSICBRAINZ",
@@ -503,7 +511,7 @@
     ],
     "runs": [
       {
-        "id": 4,
+        "id": 5,
         "job": "musicbrainz",
         "started_at": 1794200400.0,
         "seconds": 0.0,
@@ -521,17 +529,17 @@
         "undo": "Nothing to undo: these are MusicBrainz's answers kept as a cache (mb_artists, mb_releases); each is read again after 120 days."
       },
       {
-        "id": 3,
+        "id": 4,
         "job": "plex_history",
         "started_at": 1794200400.0,
         "seconds": 0.0,
         "ok": true,
         "counts": {
           "added": 2,
-          "duplicates": 2,
-          "first_id": 11,
-          "import_id": 5,
-          "last_id": 12,
+          "duplicates": 3,
+          "first_id": 12,
+          "import_id": 6,
+          "last_id": 13,
           "matched": 5,
           "rows": 4,
           "songs": 7,
@@ -539,9 +547,32 @@
           "taken_out": 0,
           "versions": 0
         },
-        "note": "2 new listens of 4 read (2 listens in all are another play's duplicate); 5 of 7 songs are in the library",
+        "note": "2 new listens of 4 read (3 listens in all are another play's duplicate); 5 of 7 songs are in the library",
         "reason": "Nightly (02:00)",
-        "undo": "Import 5 added listens ids 11–12: traqfreq-cutover undo 5 --reason … sets them aside, then dedupes and rematches."
+        "undo": "Import 6 added listens ids 12–13: traqfreq-cutover undo 6 --reason … sets them aside, then dedupes and rematches."
+      },
+      {
+        "id": 3,
+        "job": "listenbrainz_import",
+        "started_at": 1794200400.0,
+        "seconds": 0.0,
+        "ok": true,
+        "counts": {
+          "added": 1,
+          "duplicates": 3,
+          "first_id": 11,
+          "import_id": 5,
+          "last_id": 11,
+          "matched": 4,
+          "rows": 1,
+          "songs": 6,
+          "source": "listenbrainz",
+          "taken_out": 0,
+          "versions": 0
+        },
+        "note": "1 new listens of 1 read (3 listens in all are another play's duplicate); 4 of 6 songs are in the library",
+        "reason": "Nightly (02:00)",
+        "undo": "Import 5 added listens id 11: traqfreq-cutover undo 5 --reason … sets them aside, then dedupes and rematches."
       },
       {
         "id": 2,
@@ -621,6 +652,14 @@
       "env": [
         "TRAQFREQ_LASTFM_USER",
         "TRAQFREQ_LASTFM_API_KEY"
+      ]
+    },
+    "listenbrainz": {
+      "user": "invented lb",
+      "token_set": true,
+      "env": [
+        "TRAQFREQ_LISTENBRAINZ_USER",
+        "TRAQFREQ_LISTENBRAINZ_TOKEN"
       ]
     },
     "musicbrainz": {
@@ -1072,7 +1111,7 @@
     ],
     "runs": [
       {
-        "id": 4,
+        "id": 5,
         "job": "musicbrainz",
         "started_at": 1794200400.0,
         "seconds": 0.0,
@@ -1090,17 +1129,17 @@
         "undo": "Nothing to undo: these are MusicBrainz's answers kept as a cache (mb_artists, mb_releases); each is read again after 120 days."
       },
       {
-        "id": 3,
+        "id": 4,
         "job": "plex_history",
         "started_at": 1794200400.0,
         "seconds": 0.0,
         "ok": true,
         "counts": {
           "added": 2,
-          "duplicates": 2,
-          "first_id": 11,
-          "import_id": 5,
-          "last_id": 12,
+          "duplicates": 3,
+          "first_id": 12,
+          "import_id": 6,
+          "last_id": 13,
           "matched": 5,
           "rows": 4,
           "songs": 7,
@@ -1108,9 +1147,32 @@
           "taken_out": 0,
           "versions": 0
         },
-        "note": "2 new listens of 4 read (2 listens in all are another play's duplicate); 5 of 7 songs are in the library",
+        "note": "2 new listens of 4 read (3 listens in all are another play's duplicate); 5 of 7 songs are in the library",
         "reason": "Nightly (02:00)",
-        "undo": "Import 5 added listens ids 11–12: traqfreq-cutover undo 5 --reason … sets them aside, then dedupes and rematches."
+        "undo": "Import 6 added listens ids 12–13: traqfreq-cutover undo 6 --reason … sets them aside, then dedupes and rematches."
+      },
+      {
+        "id": 3,
+        "job": "listenbrainz_import",
+        "started_at": 1794200400.0,
+        "seconds": 0.0,
+        "ok": true,
+        "counts": {
+          "added": 1,
+          "duplicates": 3,
+          "first_id": 11,
+          "import_id": 5,
+          "last_id": 11,
+          "matched": 4,
+          "rows": 1,
+          "songs": 6,
+          "source": "listenbrainz",
+          "taken_out": 0,
+          "versions": 0
+        },
+        "note": "1 new listens of 1 read (3 listens in all are another play's duplicate); 4 of 6 songs are in the library",
+        "reason": "Nightly (02:00)",
+        "undo": "Import 5 added listens id 11: traqfreq-cutover undo 5 --reason … sets them aside, then dedupes and rematches."
       },
       {
         "id": 2,
@@ -1190,6 +1252,14 @@
       "env": [
         "TRAQFREQ_LASTFM_USER",
         "TRAQFREQ_LASTFM_API_KEY"
+      ]
+    },
+    "listenbrainz": {
+      "user": "invented lb",
+      "token_set": true,
+      "env": [
+        "TRAQFREQ_LISTENBRAINZ_USER",
+        "TRAQFREQ_LISTENBRAINZ_TOKEN"
       ]
     },
     "musicbrainz": {

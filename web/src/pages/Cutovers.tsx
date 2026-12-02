@@ -58,6 +58,8 @@ function Body({ c }: { c: Cutovers }) {
         <List bare>
           <KeyValue label={t('cutover.lastfmUser')}>{c.lastfm.user ?? t('cutover.notSet')}</KeyValue>
           <KeyValue label={t('cutover.lastfmKey')}>{t(c.lastfm.key_set ? 'cutover.set' : 'cutover.notSet')}</KeyValue>
+          <KeyValue label={t('cutover.listenbrainzUser')}>{c.listenbrainz.user ?? t('cutover.notSet')}</KeyValue>
+          <KeyValue label={t('cutover.listenbrainzToken')}>{t(c.listenbrainz.token_set ? 'cutover.set' : 'cutover.notSet')}</KeyValue>
           <KeyValue label={t('cutover.musicbrainz')}
             hint={!c.musicbrainz.enabled ? t('cutover.mbOffWhy')
               : c.musicbrainz.status ? tf('cutover.mbLeft', { n: c.musicbrainz.status.remaining.toLocaleString('en') })
@@ -65,7 +67,7 @@ function Body({ c }: { c: Cutovers }) {
             {onOff(c.musicbrainz.enabled)}
           </KeyValue>
         </List>
-        <Pad><Note>{`${t('cutover.playlogSource')} ${[...c.lastfm.env, c.musicbrainz.env].join(', ')}`}</Note></Pad>
+        <Pad><Note>{`${t('cutover.playlogSource')} ${[...c.lastfm.env, ...c.listenbrainz.env, c.musicbrainz.env].join(', ')}`}</Note></Pad>
       </div>
       <Pad>
         <p className="eyebrow">{t('cutover.runs')}</p>
@@ -139,7 +141,7 @@ function SwitchOffPart({ s }: { s: SwitchOff }) {
   );
 }
 
-const JOBS = ['plex_sync', 'lastfm_import', 'plex_history', 'musicbrainz', 'spotify_upload', 'applemusic_upload',
+const JOBS = ['plex_sync', 'lastfm_import', 'listenbrainz_import', 'plex_history', 'musicbrainz', 'spotify_upload', 'applemusic_upload',
   'lastfm_upload', 'import_undo', 'import_redo'];
 
 function RunRow({ r }: { r: Run }) {

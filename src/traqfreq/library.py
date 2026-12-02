@@ -22,7 +22,8 @@ from urllib.parse import urlencode
 
 from . import history, legacy
 from .vendor import jimbodj_library as jd
-from .vendor.jimbodj_history import PRIORITY, in_zone
+from .sources import PRIORITY  # T33: jimbo-dj's, with ListenBrainz last
+from .vendor.jimbodj_history import in_zone
 
 # Bump when the shape of what ``stats`` builds changes, so cached copies are rebuilt (store.py).
 LIBRARY_VERSION = 2  # 2: all-source play history (plays_all)
