@@ -19,7 +19,7 @@ Docker compose on the Mac mini (service `web`, port 4492), deployed with jimbo-d
 
 - jimbo-dj's SQLite (`jimbodj.sqlite`, about 600 MB, mostly embeddings): read-only.
 - `data/traqfreq.sqlite`: traqfreq's own `stats` table of built summaries (rebuildable at any time), server `snapshots` and the `refreshes` log.
-- `tokens/berlin.json`: the old kit's design tokens, generated into `web/src/styles/berlin.css` (until T31f). jimbo-ui's theme: `web/src/lib/brand.config.ts` and `web/src/styles/tokens.css` (from jimbo-ui's `scripts/tokens.mjs`).
+- The theme (the old kit's `tokens/berlin.json` went in T31f): jimbo-ui's `web/src/lib/brand.config.ts` and `web/src/styles/tokens.css` (from jimbo-ui's `scripts/tokens.mjs`).
 - `data/dev/`: local dev data (`scripts/dev.py`): jimbo-dj's backup and a sample of it, git-ignored, never in tests.
 
 ## Dependencies
@@ -53,7 +53,7 @@ Docker compose on the Mac mini (service `web`, port 4492), deployed with jimbo-d
 ## Tooling
 
 - `uv sync && uv run pytest` (API), `cd web && npm test` (Vitest), `node scripts/check.mjs` and `node --test scripts/check.test.mjs` (brand checks).
-- `cd web && npm ci && npm run build` (runs `scripts/build-tokens.mjs` first).
+- `cd web && npm ci && npm run build`.
 - `scripts/make_fixture.py`: the invented test database. `scripts/p1_gate.py`, `scripts/p2_gate.py`: the gates.
 - CI: GitHub Actions, pytest on 3.12 and the web job (checks, tests, build).
 

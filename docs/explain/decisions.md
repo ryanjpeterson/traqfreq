@@ -175,4 +175,4 @@
 - **Decision:** the Berlin · Gelb direction (yellow chrome, square module badges, Fira Sans), only eleven kit components, tokens and copy in one file each.
 - **Why:** chosen from ten directions; a small kit keeps pages consistent.
 - **Alternatives:** jimbo-ui; the nine other directions (to ship as skins in P8).
-- **Consequences:** traqfreq doesn't follow jimbo-ui; brand rules are checked in CI.
+- **Consequences:** traqfreq doesn't follow jimbo-ui; brand rules are checked in CI. *Superseded 2026-12-01 (PU): the kit and its rules went in T31f.*

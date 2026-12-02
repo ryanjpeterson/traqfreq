@@ -1,6 +1,6 @@
 # traqfreq explained
 
-traqfreq is Ryan's self-hosted music app: the redesign of jimbo-dj, in the Berlin · Gelb look. It runs beside jimbo-dj on the Mac mini, reads jimbo-dj's database read-only and takes over one module at a time. Today it shows the listening history and the library number for number as jimbo-dj counts them, and every number can show the rows behind it.
+traqfreq is Ryan's self-hosted music app: the redesign of jimbo-dj, on jimbo-ui in its Berlin look (the subway map: modules are lines). It runs beside jimbo-dj on the Mac mini, reads jimbo-dj's database read-only and takes over one module at a time. Today it shows the listening history and the library number for number as jimbo-dj counts them, and every number can show the rows behind it.
 
 ## At a glance
 

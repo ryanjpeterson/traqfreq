@@ -15,6 +15,7 @@
 | 2026-12-02 | Updated to jimbo-ui 0.18.2: section colours, `SectionMark`, the Berlin look with Fira Sans (self-hosted) and the accent top bar now come from the release; all four pending copies gone |
 | 2026-12-02 | T31d: SETUP and every LIBRARY page on jimbo-ui; jimbo-ui#13 (`TrackRow`, `KeyValue hint`) opened, pending in traqfreq meanwhile |
 | 2026-12-02 | T31e: every HISTORY page on jimbo-ui; jimbo-ui#14 (`Heatmap steps`/`keyLabels`, `RankedList` counts) opened, pending in traqfreq meanwhile |
+| 2026-12-02 | T31f: every TAGS and PLAYLISTS page on jimbo-ui; jimbo-ui#15 (read-only `ConditionGroup`) opened; the old Berlin kit, its tokens and checks removed; PU gates 1–3 pass, gate 4 waits for Ryan's deploy |
 
 ## Milestones
 

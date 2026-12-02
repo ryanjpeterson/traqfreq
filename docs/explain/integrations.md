@@ -24,7 +24,7 @@ Later phases add ListenBrainz (cut-over 2), setlist.fm, the local language serve
 
 - jimbo-deploy: `deploy.json` (port 4492, service `web`).
 - jimbo-explain 0.1.0: these docs, `jimbo-explain.json`.
-- Not jimbo-ui: traqfreq has its own design system, Berlin · Gelb (`docs/specs/brand.md`, `tokens/berlin.json`).
+- jimbo-ui is a standard, not an integration: traqfreq uses its components and theme engine (`jimbo-ui.json`, `docs/brand.md`); the old Berlin kit went in T31f.
 
 ## Secrets and config
 

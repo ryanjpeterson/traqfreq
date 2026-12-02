@@ -2,7 +2,7 @@
 
 ## Summary
 
-Read-only views of jimbo-dj's data in the Berlin · Gelb look, each number with its rule and its rows, and a gate page per module comparing traqfreq with what jimbo-dj stored. 37 features in 6 areas. Moving onto jimbo-ui (PU, T31b–T31f).
+Read-only views of jimbo-dj's data on jimbo-ui in its Berlin look, each number with its rule and its rows, and a gate page per module comparing traqfreq with what jimbo-dj stored. 37 features in 6 areas. On jimbo-ui since PU (T31b–T31f; every page from T31f).
 
 ## Features
 
@@ -17,7 +17,7 @@ Read-only views of jimbo-dj's data in the Berlin · Gelb look, each number with 
 | Search | Search page placeholder | `/search` | beta |
 | jimbo-ui config | Looks, colours, type, backdrop, brand, the Style guide (every jimbo-ui component, and traqfreq's line marks, line map and module heads) and About; the look saved app-wide on traqfreq's server; replaced the old `/kit` board (T31c) | `/jimbo-ui`, `web/src/pages/JimboConfig.tsx`, `src/traqfreq/brand.py` | new |
 | Local dev on realistic data | jimbo-dj's online backup over Tailscale, sampled into `data/dev/`, a read-only run on :4492 or with Vite | `scripts/dev.py` | new |
-| jimbo-ui foundation | jimbo-ui 0.18.2 beside the old kit; the Berlin look (Fira Sans, self-hosted) and the lines as section colours (`BRAND.sections`); `check.mjs` J | `jimbo-ui.json`, `web/src/components/ui`, `web/src/lib` | beta |
+| jimbo-ui foundation | jimbo-ui 0.18.2, the only UI kit from T31f (the old Berlin kit removed); the Berlin look (Fira Sans, self-hosted) and the lines as section colours (`BRAND.sections`); `check.mjs` J | `jimbo-ui.json`, `web/src/components/ui`, `web/src/lib` | beta |
 
 ### HISTORY (module H, switched on by `TRAQFREQ_MODULES`)
 
