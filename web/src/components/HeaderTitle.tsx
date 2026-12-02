@@ -1,6 +1,3 @@
-// jimbo-ui pending: https://github.com/ryanjpeterson/jimbo-ui/pull/12
-// HeaderTitle.tsx exactly as that PR changes it (AppShell bar="accent", HeaderTitle onAccent, useShellBar). Delete this file in the
-// update that brings the release, and adapt the released reference HeaderTitle.tsx into web/src/app instead.
 /**
  * The app's name as header text — the brand in the top bar and on the Brand
  * page, instead of a logo. Set in the display face in the text colour; any

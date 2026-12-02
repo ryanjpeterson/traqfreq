@@ -1,4 +1,4 @@
-import { SectionMark } from '@/components/jimbo-pending/SectionMark';
+import { SectionMark } from '@/components/ui/kit';
 import { LineMap } from '@/components/LineMap';
 import { ModuleHead } from '@/components/ModuleHead';
 import { badge, MODULE_IDS, MODULE_SECTION } from '@/app/modules';

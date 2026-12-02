@@ -101,6 +101,65 @@ export function Badge({ tone, children, dot = false, live = false, className }: 
   );
 }
 
+/** One of the app's section colours (`BRAND.sections`, C9): 1–8; 0 is a section with no colour of its own, drawn in the text colour. */
+export type SectionId = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
+/** A section's fill with its foreground (text on it ≥ 4.5:1). Static class names, so Tailwind sees them. */
+export const SECTION_FILL: Record<SectionId, string> = {
+  0: "bg-foreground text-background",
+  1: "bg-section-1 text-section-1-foreground",
+  2: "bg-section-2 text-section-2-foreground",
+  3: "bg-section-3 text-section-3-foreground",
+  4: "bg-section-4 text-section-4-foreground",
+  5: "bg-section-5 text-section-5-foreground",
+  6: "bg-section-6 text-section-6-foreground",
+  7: "bg-section-7 text-section-7-foreground",
+  8: "bg-section-8 text-section-8-foreground",
+};
+/** A section's mark colour for text-free marks (bars, lines, dots): ≥ 3:1 on the page in every tone. */
+export const SECTION_MARK: Record<SectionId, string> = {
+  0: "bg-foreground",
+  1: "bg-section-1-mark",
+  2: "bg-section-2-mark",
+  3: "bg-section-3-mark",
+  4: "bg-section-4-mark",
+  5: "bg-section-5-mark",
+  6: "bg-section-6-mark",
+  7: "bg-section-7-mark",
+  8: "bg-section-8-mark",
+};
+const SECTION_MARK_SIZE = {
+  sm: "h-5 min-w-5 px-1 text-10.5",
+  md: "h-6 min-w-6 px-1 text-11",
+  lg: "h-8 min-w-8 px-1.5 text-13",
+  xl: "h-11 min-w-11 px-2 text-17",
+} as const;
+
+/**
+ * A section's mark: a square in one of the app's section colours with a
+ * short code in it ("A1", "3"), for apps whose sections each carry a colour
+ * (a line, a department, a room). One flat fill, the kit's small radius, the
+ * code in the section's foreground (S1, C9). Decorative by default (the
+ * section's name is said next to it); pass `label` when it stands alone.
+ */
+export function SectionMark({ section, code, size = "md", label, className }: {
+  section: SectionId;
+  /** A short code, two or three characters. */
+  code: string;
+  size?: keyof typeof SECTION_MARK_SIZE;
+  /** What a screen reader says when the mark stands alone; leave out when its name is next to it. */
+  label?: string;
+  className?: string;
+}) {
+  return (
+    <span role={label ? "img" : undefined} aria-label={label} aria-hidden={label ? undefined : true}
+      // The fill's text colour and the size's text size are joined, not merged: tailwind-merge reads a theme size
+      // (text-13) as a colour and would drop the section's foreground.
+      className={`${SECTION_FILL[section]} ${SECTION_MARK_SIZE[size]} ${cn("inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-sm font-display font-bold leading-none tabular-nums", className)}`}>
+      {code}
+    </span>
+  );
+}
+
 /** A status on a row: a tone plus the words a screen reader and tooltip use; `live` pulses the dot (running now). */
 export type RowStatus = { tone: Tone; label: string; live?: boolean };
 
@@ -290,14 +349,14 @@ export interface HeroSlide {
  * same cell, so the hero is always as tall as its fullest slide and nothing
  * under it moves when it changes. Slides are facts, never buttons (L11). The
  * prev / next arrows, the pause button and "3 / 29" sit at the hero's top
- * left; it moves on by itself every `interval` (10 s), the time left drawn as
- * a thin bar the screen's full width along the hero's bottom edge, and stops
+ * left (or right, `controlsAt`); it moves on by itself every `interval` (10 s), the time left drawn as
+ * a thin bar the screen's full width along the hero's bottom edge (or its top, `timerAt`), and stops
  * while it's hovered or has focus, or for good with the pause button
  * (rulebook M2's one exception). Reduced
  * motion: slides swap without the fade. `index` / `onIndex` to control it
  * (a URL parameter); without them it keeps its own.
  */
-export function HeroCarousel({ slides, index, onIndex, interval = 10_000, label = "Highlights", pattern = "ripples", tone, size = "md", align = "left", pullUp = true }: {
+export function HeroCarousel({ slides, index, onIndex, interval = 10_000, label = "Highlights", pattern = "ripples", tone, size = "md", align = "left", pullUp = true, timerAt = "bottom", controlsAt = "left" }: {
   slides: HeroSlide[];
   index?: number;
   onIndex?: (i: number) => void;
@@ -310,6 +369,10 @@ export function HeroCarousel({ slides, index, onIndex, interval = 10_000, label 
   size?: "md" | "lg";
   align?: "left" | "center";
   pullUp?: boolean;
+  /** Where the timer bar runs: along the hero's bottom edge (the default) or its top, right under the top bar. */
+  timerAt?: "top" | "bottom";
+  /** Which side the arrows, pause and "3 / 29" sit on (ignored with align="center"). */
+  controlsAt?: "left" | "right";
 }) {
   const [own, setOwn] = useState(0);
   const n = slides.length;
@@ -342,9 +405,9 @@ export function HeroCarousel({ slides, index, onIndex, interval = 10_000, label 
 
   if (!n) return null;
   const arrow = "border border-border bg-card relative inline-flex h-control w-control items-center justify-center overflow-hidden rounded-control text-foreground transition-colors hover:border-primary active:scale-95";
-  // The timer: the screen's full width, along the hero's bottom edge. Only the fill shows, no track (L7).
+  // The timer: the screen's full width, along the hero's bottom (or top) edge. Only the fill shows, no track (L7).
   const timer = n > 1 && interval > 0 && (
-    <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-[3px]">
+    <span aria-hidden="true" className={cn("pointer-events-none absolute inset-x-0 h-[3px]", timerAt === "top" ? "top-0" : "bottom-0")}>
       <span ref={bar} className={cn("block h-full origin-left bg-primary", stopped && "opacity-50")} style={{ transform: "scaleX(0)" }} />
     </span>
   );
@@ -355,9 +418,10 @@ export function HeroCarousel({ slides, index, onIndex, interval = 10_000, label 
       onPointerLeave={() => setHeld((h) => ({ ...h, hover: false }))}
       onFocus={() => setHeld((h) => ({ ...h, focus: true }))}
       onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setHeld((h) => ({ ...h, focus: false })); }}>
-      {/* The controls, top left (centred with align="center"). */}
+      {/* The controls, top left or right (centred with align="center"); the count sits on the outer side. */}
       {n > 1 && (
-        <div className={cn("flex items-center gap-2", align === "center" && "justify-center")}>
+        <div className={cn("flex items-center gap-2", align === "center" ? "justify-center" : controlsAt === "right" && "justify-end")}>
+          {controlsAt === "right" && align !== "center" && <p className="mr-2 text-sm tabular-nums text-muted-foreground">{i + 1} / {n}</p>}
           <button type="button" className={arrow} onClick={() => go(i - 1)} aria-label="Previous"><Chevron dir="left" /></button>
           <button type="button" className={arrow} onClick={() => go(i + 1)} aria-label="Next"><Chevron /></button>
           {interval > 0 && (
@@ -368,14 +432,14 @@ export function HeroCarousel({ slides, index, onIndex, interval = 10_000, label 
               </svg>
             </button>
           )}
-          <p className="ml-2 text-sm tabular-nums text-muted-foreground">{i + 1} / {n}</p>
+          {(controlsAt === "left" || align === "center") && <p className="ml-2 text-sm tabular-nums text-muted-foreground">{i + 1} / {n}</p>}
         </div>
       )}
       {/* Every slide in one cell: the tallest decides the height. Only the current one shows or takes focus. */}
       <div className="mt-auto grid pt-6" aria-live={stopped ? "polite" : "off"}>
         {slides.map((s, k) => (
           <div key={s.id} role="group" aria-roledescription="slide" aria-label={`${k + 1} of ${n}`}
-            aria-hidden={k !== i} {...(k !== i ? { inert: "" } as object : {})}
+            aria-hidden={k !== i} inert={k !== i}
             className={cn("col-start-1 row-start-1 flex flex-col justify-end gap-3 motion-safe:transition-opacity motion-safe:duration-500",
               align === "center" && "items-center text-center", k === i ? "opacity-100" : "invisible opacity-0")}>
             <HeroText eyebrow={s.eyebrow} title={s.title} align={align}>{s.children}</HeroText>
@@ -383,6 +447,271 @@ export function HeroCarousel({ slides, index, onIndex, interval = 10_000, label 
         ))}
       </div>
     </HeroFrame>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// FeatureCarousel — opt-in: a home page's best items and headline facts
+// ─────────────────────────────────────────────────────────────────────────────
+
+export interface FeatureSlide {
+  /** Stable id. */
+  id: string;
+  eyebrow?: ReactNode;
+  title: ReactNode;
+  /** A line under the title. */
+  children?: ReactNode;
+  /** An item slide's picture: large beside the text (above on phones), and blurred behind the whole hero while it's on. `null` gives a tile in the slide's colour with the initials. */
+  image?: string | null;
+  imageAlt?: string;
+  /** Square picture (people, places) instead of a portrait one (posters, covers). */
+  square?: boolean;
+  /** Key figures in a row under an item slide's line (up to four). */
+  stats?: { label: string; value: ReactNode }[];
+  /** Facts too thin for a slide each, as small cards on this one slide (up to eight; six on phones). */
+  cards?: FeatureCard[];
+  /** The slide's brand colour: its wash, eyebrow, tile, button and the timer while it's on. */
+  tone?: HeroTone;
+  /** Where the slide goes: a button outlined in its colour ends it, and its picture and title link there too. */
+  to?: string;
+  /** The button's words, saying where it goes ("Go to event"); default "View more". */
+  linkLabel?: string;
+}
+
+export interface FeatureCard {
+  label: string;
+  value: ReactNode;
+  sub?: ReactNode;
+  to?: string;
+  /** Defaults to the slide's. */
+  tone?: HeroTone;
+}
+
+const FEATURE_TONE: Record<HeroTone, { text: string; fill: string; on: string; wash: string; button: string; card: string }> = {
+  accent:    { text: "text-primary",   fill: "bg-primary",   on: "text-primary-foreground",   wash: "from-primary-900/90",
+               button: "border-primary text-primary hover:bg-primary hover:text-primary-foreground", card: "hover:border-primary" },
+  highlight: { text: "text-highlight", fill: "bg-highlight", on: "text-highlight-foreground", wash: "from-highlight-900/90",
+               button: "border-highlight text-highlight hover:bg-highlight hover:text-highlight-foreground", card: "hover:border-highlight" },
+  support:   { text: "text-support",   fill: "bg-support",   on: "text-support-foreground",   wash: "from-support-900/90",
+               button: "border-support text-support hover:bg-support hover:text-support-foreground", card: "hover:border-support" },
+};
+
+/**
+ * Opt-in home opener (L11): a tab's home page leads with its best items and
+ * headline facts, one slide at a time. Two kinds of slide:
+ *
+ * - **Item slides** — a show, a record, a person: the `image` large beside the
+ *   text (above it on phones) and blurred behind the whole hero, the page
+ *   colour over it thinning towards the picture's side so its colours carry
+ *   (C8). No picture: a flat tile in the slide's colour with its initials, so
+ *   no slide is a lone line of text. `stats` adds a row of key figures.
+ * - **Cards slides** — facts too thin for a slide each (totals, a busiest
+ *   year, a favourite place) gathered as small cards under one title, each
+ *   linking where it says. Give a thing its own slide when it has a picture;
+ *   make it a card when it doesn't.
+ *
+ * Each slide has its `tone`, so slides read apart: its colour washes behind
+ * it and leads its eyebrow, tile, button and the timer. `to` ends a slide in
+ * a round button outlined in that colour, labelled with where it goes (S1,
+ * S2's exception for it). The time left is a thin bar along the top edge;
+ * round arrows, pause and "2 / 6" sit top right (S2). It moves on every
+ * `interval` and stops while hovered or focused, or for good with pause (M2).
+ * Every slide sits in one cell, so the hero is as tall as the fullest (L10).
+ * `HeroCarousel` stays the facts-only carousel; this is the one with pictures.
+ */
+export function FeatureCarousel({ slides, interval = 10_000, label = "Highlights", pattern = "ripples", pullUp = true }: {
+  slides: FeatureSlide[];
+  /** Milliseconds each slide stays; 0 never moves on by itself. */
+  interval?: number;
+  /** What the carousel is, for screen readers. */
+  label?: string;
+  /** The theme blur behind slides without a picture. */
+  pattern?: BackdropPattern;
+  pullUp?: boolean;
+}) {
+  const { theme } = useBrand();
+  const [own, setOwn] = useState(0);
+  const n = slides.length;
+  const i = n ? own % n : 0;
+  const go = (to: number) => setOwn(((to % n) + n) % n);
+  const goRef = useRef(go);
+  goRef.current = go;
+  const [paused, setPaused] = useState(false);
+  const [held, setHeld] = useState({ hover: false, focus: false });
+  const stopped = paused || held.hover || held.focus;
+  const bar = useRef<HTMLSpanElement>(null);
+  const run = useRef<Animation | null>(null);
+
+  // The timer is the bar's own animation: when it finishes, the next slide.
+  useEffect(() => {
+    const el = bar.current;
+    if (!el || n < 2 || !interval || typeof el.animate !== "function") return;
+    const a = el.animate([{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], { duration: interval, easing: "linear", fill: "forwards" });
+    a.onfinish = () => goRef.current(i + 1);
+    run.current = a;
+    return () => { a.onfinish = null; a.cancel(); run.current = null; };
+  }, [i, n, interval]);
+  useEffect(() => { if (stopped) run.current?.pause(); else run.current?.play(); }, [stopped, i]);
+  useEffect(() => {
+    const onVis = () => { if (document.hidden) run.current?.pause(); else if (!stopped) run.current?.play(); };
+    document.addEventListener("visibilitychange", onVis);
+    return () => document.removeEventListener("visibilitychange", onVis);
+  }, [stopped]);
+
+  if (!n) return null;
+  const look = backdropCss({ ...theme, backdrop: { pattern, base: "glow", intensity: 0.9, scale: 0.8 } });
+  const round = "border border-border bg-card inline-flex size-control shrink-0 items-center justify-center rounded-full text-foreground transition-colors hover:border-primary active:scale-95";
+  const current = slides[i]!;
+  const fade = "motion-safe:transition-opacity motion-safe:duration-700";
+
+  return (
+    <FullBleed pad={false} className={cn("isolate mb-2", pullUp && "-mt-6 sm:-mt-8")}>
+      <div role="region" aria-roledescription="carousel" aria-label={label}
+        onPointerEnter={(e) => e.pointerType === "mouse" && setHeld((h) => ({ ...h, hover: true }))}
+        onPointerLeave={() => setHeld((h) => ({ ...h, hover: false }))}
+        onFocus={() => setHeld((h) => ({ ...h, focus: true }))}
+        onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setHeld((h) => ({ ...h, focus: false })); }}>
+        {/* Backdrop: the theme blur; each slide's colour washed over it; a pictured slide's image blurred over that
+            under the page colour (C8), thinning towards the picture. All cross-fade, and fade into the page. */}
+        <div aria-hidden="true" className={cn("fade-out pointer-events-none absolute inset-0 -z-10 overflow-hidden", !pullUp && "fade-both")}>
+          <div className="absolute -inset-16 blur-3xl saturate-150"
+            style={{ backgroundImage: look.image, backgroundSize: look.size, backgroundPosition: look.position, backgroundRepeat: look.repeat }} />
+          {slides.map((s, k) => (
+            <div key={`w-${s.id}`} className={cn("absolute inset-0 bg-linear-to-br via-transparent to-transparent", FEATURE_TONE[s.tone ?? "accent"].wash, fade, k === i ? "opacity-100" : "opacity-0")} />
+          ))}
+          {slides.map((s, k) => s.image && (
+            <img key={s.id} src={s.image} alt="" className={cn("absolute inset-0 h-full w-full scale-150 object-cover blur-3xl saturate-150", fade, k === i ? "opacity-100" : "opacity-0")} />
+          ))}
+          <div className={cn("hero-scrim-image absolute inset-0 sm:[mask-image:linear-gradient(to_right,transparent,black_60%)]", fade, current.image ? "opacity-100" : "opacity-0")} />
+        </div>
+
+        {/* The timer: the screen's full width along the top edge, in the slide's colour. Only the fill shows. */}
+        {n > 1 && interval > 0 && (
+          <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[3px]">
+            <span ref={bar} className={cn("block h-full origin-left", FEATURE_TONE[current.tone ?? "accent"].fill, stopped && "opacity-50")} style={{ transform: "scaleX(0)" }} />
+          </span>
+        )}
+
+        <div className="flex min-h-[52dvh] flex-col pb-8 pt-5 sm:min-h-[56dvh] sm:pb-10 sm:pt-6">
+          {n > 1 && (
+            <div className="flex items-center justify-end gap-2">
+              <p className="mr-2 text-sm tabular-nums text-muted-foreground">{i + 1} / {n}</p>
+              <button type="button" className={round} onClick={() => go(i - 1)} aria-label="Previous"><Chevron dir="left" /></button>
+              <button type="button" className={round} onClick={() => go(i + 1)} aria-label="Next"><Chevron /></button>
+              {interval > 0 && (
+                <button type="button" className={cn(round, "text-muted-foreground")} onClick={() => setPaused((p) => !p)}
+                  aria-label={paused ? "Play" : "Pause"} aria-pressed={paused}>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    {paused ? <path d="M8 5.5v13l11-6.5z" /> : <><rect x="6.5" y="5" width="3.5" height="14" rx="1" /><rect x="14" y="5" width="3.5" height="14" rx="1" /></>}
+                  </svg>
+                </button>
+              )}
+            </div>
+          )}
+          {/* Every slide in one cell: the tallest decides the height. Only the current one shows or takes focus. */}
+          <div className="my-auto grid pt-5" aria-live={stopped ? "polite" : "off"}>
+            {slides.map((s, k) => (
+              <div key={s.id} role="group" aria-roledescription="slide" aria-label={`${k + 1} of ${n}`}
+                aria-hidden={k !== i} {...(k !== i ? { inert: true } as object : {})}
+                className={cn("col-start-1 row-start-1 flex flex-col justify-center motion-safe:transition-opacity motion-safe:duration-500",
+                  k === i ? "opacity-100" : "invisible opacity-0")}>
+                <FeatureSlideView slide={s} />
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </FullBleed>
+  );
+}
+
+function FeatureSlideView({ slide: s }: { slide: FeatureSlide }) {
+  const tone = FEATURE_TONE[s.tone ?? "accent"];
+  const button = s.to && (
+    // The slide's one way on: a round button outlined in its colour, filling with it on hover.
+    <Link to={s.to} className={cn("mt-2 inline-flex h-control w-fit items-center gap-1.5 rounded-full border-2 px-5 text-sm font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background", tone.button)}>
+      {s.linkLabel ?? "View more"}
+      <Chevron className="size-4" />
+    </Link>
+  );
+  if (s.cards?.length) return <FeatureCardsView slide={s} button={button} />;
+  const label = typeof s.title === "string" ? s.title : s.id;
+  const picture = <FeaturePicture slide={s} label={label} />;
+  return (
+    <div className="grid items-end gap-5 sm:grid-cols-[15rem_minmax(0,1fr)] sm:items-center sm:gap-10 lg:grid-cols-[17rem_minmax(0,1fr)]">
+      {s.to ? <Link to={s.to} tabIndex={-1} aria-hidden="true" className="group/pic block w-fit sm:w-full">{picture}</Link> : picture}
+      <div className="flex min-w-0 flex-col gap-3">
+        {s.eyebrow && <p className={cn("eyebrow", tone.text)}>{s.eyebrow}</p>}
+        <FeatureTitle slide={s} />
+        {s.children && <div className="max-w-xl text-17 text-muted-foreground">{s.children}</div>}
+        {s.stats && s.stats.length > 0 && (
+          <dl className="mt-1 flex flex-wrap gap-x-8 gap-y-3">
+            {s.stats.slice(0, 4).map((st) => (
+              <div key={st.label} className="min-w-0">
+                <dt className="eyebrow truncate text-subtle-foreground">{st.label}</dt>
+                <dd className="mt-1 truncate whitespace-nowrap font-display text-2xl leading-tight text-foreground">{st.value}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+        {button}
+      </div>
+    </div>
+  );
+}
+
+/** The title links too, for a tap; the button is the link keyboards and screen readers get. */
+function FeatureTitle({ slide: s }: { slide: FeatureSlide }) {
+  const h = <h2 className="line-clamp-3 break-words font-display text-40 leading-[1.02] text-foreground transition-colors group-hover/title:text-primary sm:text-5xl">{s.title}</h2>;
+  return s.to ? <Link to={s.to} tabIndex={-1} aria-hidden="true" className="group/title">{h}</Link> : h;
+}
+
+/** The item's picture, large; a flat tile in the slide's colour with its initials when there's none or it fails. */
+function FeaturePicture({ slide: s, label }: { slide: FeatureSlide; label: string }) {
+  const shown = useImageOrFallback(s.image);
+  const tone = FEATURE_TONE[s.tone ?? "accent"];
+  const box = cn("w-36 shrink-0 overflow-hidden rounded-xl sm:w-full", s.square ? "aspect-square" : "aspect-[3/4]");
+  return shown.src ? (
+    <div className={cn(box, "border border-border bg-muted")}>
+      <img src={shown.src} alt={s.imageAlt ?? ""} onError={shown.onError} className="h-full w-full object-cover transition-transform duration-500 group-hover/pic:scale-105" />
+    </div>
+  ) : (
+    <div className={cn(box, "flex items-center justify-center", tone.fill)}>
+      <span className={cn("font-display text-5xl leading-none sm:text-7xl", tone.on)}>{initials(label)}</span>
+    </div>
+  );
+}
+
+/** A cards slide: the title, then small cards — two across on phones (six of them), four wider (up to eight). */
+function FeatureCardsView({ slide: s, button }: { slide: FeatureSlide; button: ReactNode }) {
+  const tone = FEATURE_TONE[s.tone ?? "accent"];
+  return (
+    <div className="flex min-w-0 flex-col gap-3">
+      {s.eyebrow && <p className={cn("eyebrow", tone.text)}>{s.eyebrow}</p>}
+      <FeatureTitle slide={s} />
+      {s.children && <div className="max-w-xl text-17 text-muted-foreground">{s.children}</div>}
+      <ul className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {s.cards!.slice(0, 8).map((c, k) => {
+          const ct = FEATURE_TONE[c.tone ?? s.tone ?? "accent"];
+          const body = (
+            <>
+              <p className={cn("eyebrow truncate", ct.text)}>{c.label}</p>
+              <p className="mt-1.5 line-clamp-2 break-words font-display text-xl leading-tight text-foreground sm:truncate sm:text-28">{c.value}</p>
+              {c.sub && <p className="mt-0.5 truncate text-sm text-muted-foreground">{c.sub}</p>}
+            </>
+          );
+          const cls = "border border-border bg-card block h-full min-w-0 rounded-xl p-4";
+          return (
+            <li key={c.label} className={cn("min-w-0", k >= 6 && "max-sm:hidden")}>
+              {c.to
+                ? <Link to={c.to} className={cn(cls, "outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring", ct.card)}>{body}</Link>
+                : <div className={cls}>{body}</div>}
+            </li>
+          );
+        })}
+      </ul>
+      {button}
+    </div>
   );
 }
 
@@ -395,10 +724,11 @@ export function HeroCarousel({ slides, index, onIndex, interval = 10_000, label 
  * the theme's colours, a big title, the eyebrow, a count and the page's
  * controls — pulled up under the top bar. `pattern` picks the blur's layout
  * and `tone` the colour that leads it: give each kind of page its own pair,
- * so pages of different data look different (L12). `plain` is the old in-column header, for demos and headers inside a
- * card; never at the top of a page.
+ * so pages of different data look different (L12). `lede` is a line or two under the title saying what
+ * the page is for, and `updated` a freshness line ("Updated 12 min ago") for data worked out ahead of
+ * time. `plain` is the old in-column header, for demos and headers inside a card; never at the top of a page.
  */
-export function PageHeader({ eyebrow, title, count, actions, back, pattern = "ripples", tone, pullUp = true, plain = false, className }: {
+export function PageHeader({ eyebrow, title, count, actions, back, lede, updated, pattern = "ripples", tone, pullUp = true, plain = false, className }: {
   eyebrow?: ReactNode;
   title: ReactNode;
   count?: number;
@@ -406,6 +736,10 @@ export function PageHeader({ eyebrow, title, count, actions, back, pattern = "ri
   actions?: ReactNode;
   /** The page this one sits under (its path minus the last part). Every page below a dock tab's own page has one. */
   back?: { to: string; label: string };
+  /** What the page is for, in a sentence or two: a reading-width line under the title. */
+  lede?: ReactNode;
+  /** When the data shown was last worked out (a Date, or ms since the epoch), with an optional note after it. */
+  updated?: { at: Date | number; note?: ReactNode };
   /** The backdrop the hero's blur is made from. */
   pattern?: BackdropPattern;
   /** The brand colour that leads the blur. `pattern` and `tone` together tell kinds of page apart (L12). */
@@ -433,6 +767,8 @@ export function PageHeader({ eyebrow, title, count, actions, back, pattern = "ri
         {back && <div className="mb-2"><BackButton to={back.to} label={back.label} /></div>}
         {eyebrow && <p className="eyebrow mb-1 text-support">{eyebrow}</p>}
         {heading(false)}
+        {lede && <Lede className="mt-2">{lede}</Lede>}
+        {updated && <UpdatedLine at={updated.at} note={updated.note} className="mt-1" />}
       </header>
     );
   }
@@ -441,7 +777,41 @@ export function PageHeader({ eyebrow, title, count, actions, back, pattern = "ri
       {back && <div className="mb-auto"><BackButton to={back.to} label={back.label} /></div>}
       {eyebrow && <p className="eyebrow text-support">{eyebrow}</p>}
       {heading(true)}
+      {lede && <Lede>{lede}</Lede>}
+      {updated && <UpdatedLine at={updated.at} note={updated.note} />}
     </HeroFrame>
+  );
+}
+
+/**
+ * What a page or part is for, in a sentence or two: one reading width, muted.
+ * `PageHeader lede` and `Part lede` use it; on its own it goes straight
+ * under a header that has none. `className` is layout only (J3).
+ */
+export function Lede({ children, className }: { children: ReactNode; className?: string }) {
+  return <p className={cn("max-w-3xl px-0.5 text-15 leading-relaxed text-muted-foreground", className)}>{children}</p>;
+}
+
+/** "just now", "12 min ago", "3 h ago", "2 days ago", then the date. */
+export function timeAgo(at: Date | number, now = Date.now()): string {
+  const d = typeof at === "number" ? new Date(at) : at;
+  const min = Math.max(0, Math.round((now - d.getTime()) / 60_000));
+  if (min < 1) return "just now";
+  if (min < 60) return `${min} min ago`;
+  const h = Math.round(min / 60);
+  if (h < 24) return `${h} h ago`;
+  const days = Math.round(h / 24);
+  if (days < 30) return `${days} day${days === 1 ? "" : "s"} ago`;
+  return d.toLocaleDateString([], { day: "numeric", month: "short", year: "numeric" });
+}
+
+/** A freshness line for data worked out ahead of time: "Updated 12 min ago · note", the exact time on hover. */
+export function UpdatedLine({ at, note, className }: { at: Date | number; note?: ReactNode; className?: string }) {
+  const d = typeof at === "number" ? new Date(at) : at;
+  return (
+    <p className={cn("meta", className)} title={d.toLocaleString()}>
+      Updated {timeAgo(d)}{note && <> · {note}</>}
+    </p>
   );
 }
 
@@ -657,6 +1027,47 @@ export function Section({ title, count, action, children, flush = false, plain =
         </div>
       )}
       {plain ? children : <Card className={cn("flex-1 gap-0 py-0", flush ? "overflow-hidden" : "p-4 sm:p-5")}>{children}</Card>}
+    </section>
+  );
+}
+
+/**
+ * A part of a long page, bigger than a `Section`: a rule above (none on the
+ * page's first), an eyebrow with an 8 px dot in its tone, a big heading, at
+ * most one action on the right, an optional `lede`, then the sections in
+ * it. For pages that read as a few parts with sections inside them, rather
+ * than one long run of sections.
+ */
+export function Part({ id, eyebrow, title, lede, tone = "support", action, first = false, children }: {
+  /** For aria-labelledby; one is made up when left out. */
+  id?: string;
+  eyebrow: ReactNode;
+  title: ReactNode;
+  lede?: ReactNode;
+  tone?: "accent" | "highlight" | "support";
+  /** One action at most (a Button, a `Menu`). */
+  action?: ReactNode;
+  /** The page's first part: no rule above it. */
+  first?: boolean;
+  children: ReactNode;
+}) {
+  const auto = useId();
+  const hid = id ?? `part-${auto}`;
+  const text = { accent: "text-primary", highlight: "text-highlight", support: "text-support" }[tone];
+  return (
+    <section aria-labelledby={hid} className={cn("min-w-0 space-y-6", !first && "border-t border-border pt-6")}>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div className="min-w-0">
+          <p className={cn("eyebrow flex min-w-0 items-center gap-2", text)}>
+            <span aria-hidden="true" className={cn(DOT[tone], "h-2 w-2 shrink-0")} />
+            <span className="min-w-0 truncate">{eyebrow}</span>
+          </p>
+          <h2 id={hid} className="line-clamp-2 break-words font-display text-3xl leading-tight text-foreground sm:text-4xl">{title}</h2>
+        </div>
+        {action && <div className="controls ml-auto max-w-full shrink-0 justify-end">{action}</div>}
+      </div>
+      {lede && <Lede className="-mt-3">{lede}</Lede>}
+      {children}
     </section>
   );
 }
@@ -1148,17 +1559,20 @@ export function LinkCard({ to, eyebrow, title, sub, accent = false, size = "md" 
 // Numbers
 // ─────────────────────────────────────────────────────────────────────────────
 
-export function StatTile({ label, value, sub, accent = "muted", trend }: {
+export function StatTile({ label, value, sub, accent = "muted", trend, to }: {
   label: string;
   value: string | number;
   sub?: ReactNode;
   accent?: "accent" | "highlight" | "support" | "muted";
   /** Recent values, oldest first: a sparkline under the number, its latest point in the tile's colour. */
   trend?: number[];
+  /** Where the stat goes: the whole tile is the one link, no arrow text (N4). */
+  to?: string;
 }) {
   const col = { accent: "text-primary", highlight: "text-highlight", support: "text-support", muted: "text-foreground" }[accent];
-  return (
-    <Card className="relative block gap-0 overflow-hidden p-4 sm:p-5">
+  const cls = "relative block gap-0 overflow-hidden p-4 sm:p-5";
+  const body = (
+    <>
       <p className="eyebrow mb-1 flex min-w-0 items-center gap-1.5">
         {accent !== "muted" && <span aria-hidden="true" className={cn(DOT[accent], "h-2 w-2 shrink-0")} />}
         <span className="min-w-0 truncate">{label}</span>
@@ -1168,8 +1582,11 @@ export function StatTile({ label, value, sub, accent = "muted", trend }: {
       </p>
       {trend && trend.length > 1 && <Sparkline values={trend} tone={accent === "muted" ? "accent" : accent} className="mt-3" />}
       {sub && <p className="mt-1.5 line-clamp-2 text-sm text-subtle-foreground">{sub}</p>}
-    </Card>
+    </>
   );
+  return to
+    ? <Card asChild className={cn(cls, "h-full transition-[border-color,transform] hover:border-primary/60 active:scale-[0.98]")}><Link to={to}>{body}</Link></Card>
+    : <Card className={cls}>{body}</Card>;
 }
 
 export function StatGrid({ children }: { children: ReactNode }) {
@@ -1517,6 +1934,8 @@ export interface TimelineItem {
   tone?: TimelineTone;
   /** At the end of the `when` line, e.g. a "Now" or "New" `Badge`. */
   badge?: ReactNode;
+  /** One small button under the card, outside its link (a card with `to` stays one tap target). */
+  action?: ReactNode;
 }
 
 export interface TimelineGroup {
@@ -1553,6 +1972,7 @@ function TimelineMilestone({ item }: { item: TimelineItem }) {
       ) : (
         <div className="rounded-xl border border-border bg-card px-4 py-3">{inner}</div>
       )}
+      {item.action && <div className="controls mt-2">{item.action}</div>}
     </li>
   );
 }
@@ -1579,6 +1999,157 @@ export function Timeline({ groups, className }: { groups: TimelineGroup[]; class
     </div>
   );
 }
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Heatmap — how much happened each day
+// ─────────────────────────────────────────────────────────────────────────────
+
+export interface HeatDay { date: string; value: number }
+
+const HEAT_SHADES = ["bg-muted", "bg-primary-900", "bg-primary-800", "bg-primary-700", "bg-primary"];
+const HEAT_DAYS = ["Mon", "", "Wed", "", "Fri", "", ""];
+const HEAT_MIN_CELL = 11;
+const heatWeekday = (iso: string) => (new Date(`${iso}T12:00`).getDay() + 6) % 7;
+
+/** Steps at the 50th, 75th and 90th percentile of the days with something, so one huge day doesn't flatten the rest. */
+function heatSteps(values: number[]): number[] {
+  const v = values.filter((x) => x > 0).sort((a, b) => a - b);
+  if (!v.length) return [1, 1, 1];
+  const q = (p: number) => v[Math.min(v.length - 1, Math.floor(p * v.length))]!;
+  return [q(0.5), q(0.75), q(0.9)];
+}
+const heatShade = (x: number, s: number[]) => (!x ? 0 : x <= s[0]! ? 1 : x <= s[1]! ? 2 : x <= s[2]! ? 3 : 4);
+
+/**
+ * A calendar heatmap: a square per day, a column per week (Monday at the
+ * top), in five solid steps of the accent's shades. Days in order, oldest
+ * first, one per day. Each day with something in it opens `to(date)`. Fills
+ * its width and never scrolls sideways (L3): with `trim` a narrow screen
+ * leaves off the earliest weeks; without it, weeks that don't fit wrap onto
+ * more blocks of one width. A caption gives the totals and the key.
+ */
+export function Heatmap({ days: all, to, unit = "events", title, trim = true }: {
+  days: HeatDay[];
+  /** Where a day with something in it goes; left out, days aren't links. */
+  to?: (date: string) => string;
+  /** What a day's value counts, for labels and the caption ("visits"). */
+  unit?: string;
+  /** Names the figure for screen readers. */
+  title?: string;
+  /** On a narrow screen, show the latest weeks that fit (off: every week, wrapping). */
+  trim?: boolean;
+}) {
+  const box = useRef<HTMLElement>(null);
+  const [fit, setFit] = useState(60);
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([e]) => setFit(Math.max(8, Math.floor(((e?.contentRect.width ?? 600) - 28) / HEAT_MIN_CELL))));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const last = all[all.length - 1];
+  const keep = last ? heatWeekday(last.date) + 1 + (fit - 1) * 7 : 0;
+  const days = trim && all.length > keep ? all.slice(all.length - keep) : all;
+  if (!days.length) return null;
+  const s = heatSteps(all.map((d) => d.value));
+  const cells: (HeatDay | null)[] = [...Array(heatWeekday(days[0]!.date)).fill(null), ...days];
+  const weeks = Math.ceil(cells.length / 7);
+  const months: { col: number; label: string }[] = [];
+  cells.forEach((c, i) => {
+    if (c && c.date.endsWith("-01")) months.push({ col: Math.floor(i / 7), label: new Date(`${c.date}T12:00`).toLocaleDateString([], { month: "short" }) });
+  });
+  const total = days.reduce((a, d) => a + d.value, 0);
+  const active = days.filter((d) => d.value).length;
+  const count = Math.max(1, Math.ceil(weeks / Math.max(fit, 1)));
+  const per = Math.ceil(weeks / count);
+  return (
+    <figure ref={box} className="space-y-2" aria-label={title ?? `${active} days with ${unit}`}>
+      <div className="space-y-3">
+        {Array.from({ length: count }, (_, b) => b * per).map((from) => {
+          const n = Math.min(per, weeks - from);
+          return (
+            <div key={from} className="grid gap-0.5 text-10 text-subtle-foreground" style={{ gridTemplateColumns: `1.75rem repeat(${per}, minmax(0, 1fr))` }}>
+              <span />
+              {Array.from({ length: per }, (_, k) => (
+                <span key={k} className="h-3 overflow-visible whitespace-nowrap leading-3">{k < n ? months.find((x) => x.col === from + k)?.label ?? "" : ""}</span>
+              ))}
+              {Array.from({ length: 7 }, (_, row) => (
+                <HeatRow key={row} row={row} from={from} weeks={n} cols={per} cells={cells} s={s} to={to} unit={unit} />
+              ))}
+            </div>
+          );
+        })}
+      </div>
+      <figcaption className="flex flex-wrap items-center justify-between gap-2 text-sm text-subtle-foreground">
+        <span>{active.toLocaleString()} days with {unit} · {total.toLocaleString()} {unit}</span>
+        <span className="inline-flex items-center gap-1" aria-hidden="true">
+          Less {HEAT_SHADES.map((c) => <span key={c} className={cn("h-2.5 w-2.5 rounded-sm", c)} />)} More
+        </span>
+      </figcaption>
+    </figure>
+  );
+}
+
+function HeatRow({ row, from, weeks, cols, cells, s, to, unit }: {
+  row: number; from: number; weeks: number; cols: number; cells: (HeatDay | null)[]; s: number[]; to?: (date: string) => string; unit: string;
+}) {
+  return (
+    <>
+      <span className="leading-none">{HEAT_DAYS[row]}</span>
+      {Array.from({ length: cols }, (_, k) => {
+        const w = from + k;
+        const c = k < weeks ? cells[w * 7 + row] : null;
+        if (!c) return <span key={w} />;
+        const label = `${new Date(`${c.date}T12:00`).toLocaleDateString([], { weekday: "short", day: "numeric", month: "short", year: "numeric" })}: ${c.value.toLocaleString()} ${unit}`;
+        const cls = cn("block aspect-square w-full rounded-sm", HEAT_SHADES[heatShade(c.value, s)]);
+        return c.value && to
+          ? <Link key={w} to={to(c.date)} title={label} aria-label={label} className={cn(cls, "transition-opacity hover:opacity-70 active:opacity-70")} />
+          : <span key={w} title={label} className={cls} />;
+      })}
+    </>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// CodeBlock — text to read or copy as it is
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * Raw text (a command, a config line, a log excerpt) in monospace, wrapped,
+ * on the field surface, with a Copy button beside it that says "Copied" for
+ * two seconds. `prominent` makes Copy the primary button, for the one thing
+ * on the page to do. `onCopy(ok)` lets the page say more (a toast), or say
+ * it couldn't (the clipboard can refuse).
+ */
+export function CodeBlock({ code, label = "Copy", prominent = false, onCopy, className }: {
+  code: string;
+  /** Names the Copy button for screen readers ("Copy the command"). */
+  label?: string;
+  prominent?: boolean;
+  onCopy?: (ok: boolean) => void;
+  /** Layout only (J3). */
+  className?: string;
+}) {
+  const [copied, setCopied] = useState(false);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+      onCopy?.(true);
+    } catch {
+      onCopy?.(false);
+    }
+  };
+  return (
+    <div className={cn("flex min-w-0 items-stretch gap-2", className)}>
+      <code className="min-w-0 flex-1 select-all whitespace-pre-wrap break-all rounded-lg border border-border bg-muted px-3 py-2 font-mono text-13 text-foreground">{code}</code>
+      <Button size="sm" variant={prominent ? "default" : "secondary"} onClick={() => void copy()} aria-label={label}>{copied ? "Copied" : "Copy"}</Button>
+    </div>
+  );
+}
+
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Controls

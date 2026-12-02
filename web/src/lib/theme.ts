@@ -99,6 +99,7 @@ export const FONTS: Record<string, FontDef> = {
   "plus-jakarta": { label: "Plus Jakarta", group: "Sans", css: "'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif", google: "family=Plus+Jakarta+Sans:wght@300..800", weights: [300, 800] },
   // Avenir Next / Avenir where the device has them (Apple), Nunito Sans (the nearest Google font) elsewhere.
   avenir:         { label: "Avenir", group: "Sans", css: "'Avenir Next', 'Avenir', 'Nunito Sans', ui-sans-serif, system-ui, sans-serif", google: "family=Nunito+Sans:wght@300..900", weights: [300, 900] },
+  "fira-sans":    { label: "Fira Sans", group: "Sans", css: "'Fira Sans', ui-sans-serif, system-ui, sans-serif", google: "family=Fira+Sans:wght@300;400;500;600;700;800", weights: [300, 800] },
   figtree:        { label: "Figtree", group: "Sans", css: "'Figtree', ui-sans-serif, system-ui, sans-serif", google: "family=Figtree:wght@300..900", weights: [300, 900] },
   newsreader:     { label: "Newsreader", group: "Serif", css: "'Newsreader', ui-serif, Georgia, serif", google: "family=Newsreader:opsz,wght@6..72,300..800", weights: [300, 800] },
   "source-serif": { label: "Source Serif", group: "Serif", css: "'Source Serif 4', ui-serif, Georgia, serif", google: "family=Source+Serif+4:opsz,wght@8..60,300..900", weights: [300, 900] },
@@ -360,6 +361,10 @@ export const OPTIONAL_KEYS = ["highlight", "support"] as const;
 export const THEME_KEYS = ["accent", "highlight", "support", "background"] as const;
 
 export const DEFAULT_THEME: Theme = BRAND.defaultTheme;
+/** The app's section colours (`BRAND.sections`, up to eight), checked; see `sectionColours`. */
+export const SECTION_LIMIT = 8;
+export const SECTIONS: string[] = ((BRAND as { sections?: readonly string[] }).sections ?? [])
+  .filter((v): v is string => typeof v === "string" && /^#[0-9a-f]{6}$/i.test(v)).slice(0, SECTION_LIMIT);
 
 export const THEME_STORAGE_KEY = `${BRAND.storagePrefix}.theme`;
 /** The computed CSS variables, cached for index.html to apply before first paint. */
@@ -655,7 +660,31 @@ export function deriveColors(input: Theme): Record<string, RGB> {
     ...family("accent", hexToRgb(theme.accent)),
     ...family("highlight", hexToRgb(theme.highlight)),
     ...family("support", hexToRgb(theme.support)),
+    ...sectionColours(SECTIONS, bg, text),
   };
+}
+
+/**
+ * Section colours: up to eight fixed colours an app gives its sections
+ * (`BRAND.sections`), the same in every look. Each comes with its foreground
+ * (white or the text colour, whichever reads better: always ≥ 4.5:1) and a
+ * mark colour for text-free marks (bars, lines, dots), which is the colour
+ * itself where it reaches 3:1 on the page and otherwise its own lighter shade
+ * (dark pages) or darker shade (light pages), stepped until it does (C9).
+ */
+export function sectionColours(sections: readonly string[], bg: RGB, text: RGB): Record<string, RGB> {
+  const out: Record<string, RGB> = {};
+  const toward = luminance(bg) > 0.4 ? BLACK : WHITE;
+  sections.slice(0, SECTION_LIMIT).forEach((hex, i) => {
+    const c = hexToRgb(hex);
+    const n = i + 1;
+    out[`section-${n}`] = c;
+    out[`on-section-${n}`] = contrast(c, WHITE) >= contrast(c, text) ? WHITE : text;
+    let mark = c;
+    for (let t = 0.05; contrast(mark, bg) < 3 && t <= 1; t += 0.05) mark = mix(c, toward, t);
+    out[`section-${n}-mark`] = mark;
+  });
+  return out;
 }
 
 /** The same colours as hex strings — for canvas, maps and other non-CSS uses. */

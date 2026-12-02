@@ -41,6 +41,13 @@ const t = (name: string, vibe: string, accent: string, highlight: string | null,
   opts: { kit?: Template["kit"]; infer?: Theme["infer"]; style?: TemplateStyle } = {}): Template =>
   ({ name, vibe, kit: opts.kit, ...(opts.style ? { style: opts.style } : {}), theme: { accent, background, ...(highlight ? { highlight } : {}), ...(support ? { support } : {}), ...(opts.infer ? { infer: opts.infer } : {}) } });
 
+/** Transit signage: one sans for everything, a plain page, square marks (the Berlin look, dark and light). */
+const BERLIN: TemplateStyle = {
+  fonts: { headings: "fira-sans", body: "fira-sans", headingsWeight: 700, bodyWeight: 400, headingsTracking: -0.01, bodyTracking: 0 },
+  backdrop: { pattern: "none", base: "solid" },
+  motif: "squares",
+};
+
 /** Each console look's menu feel: a heading font, a backdrop and a motif (kept generic: options anyone can pick). */
 const CONSOLE: Record<string, TemplateStyle> = {
   ps1:       { fonts: { headings: "space-grotesk", headingsWeight: 700 }, backdrop: { pattern: "grid", base: "gradient" }, motif: "dots" },
@@ -431,6 +438,7 @@ const SETS: TemplateSet[] = [
       t("Ember", "Gold, fire, ice", "#FFB23D", "#FF3D3D", "#17110D", "#7FD4FF"),
       t("Blackout", "White, red, blue", "#F2F2F2", "#FF3D3D", "#000000", "#4D94FF"),
       t("Two-tone", "Periwinkle; the rest inferred", "#9DB2FF", null, "#101418"),
+      t("Berlin", "Signal yellow, red, blue — transit signage", "#F0D722", "#FF3341", "#111111", "#4DA3DD", { style: BERLIN }),
     ] },
     { label: "Mid", templates: [
       t("Slate", "Frost, sand, heather", "#88C0D0", "#EBCB8B", "#2E3440", "#D3AECB"),
@@ -442,6 +450,7 @@ const SETS: TemplateSet[] = [
       t("Fog", "Navy, red, pine", "#1E3A8A", "#B91C1C", "#C8CDD4", "#14532D"),
       t("Sage", "Pine, wine, navy", "#1F3D2B", "#8B1E3F", "#B7C9B0", "#1E2F6B"),
       t("Clay", "Plum, teal, rust", "#3B1F5C", "#0F4C5C", "#D9B8A0", "#6B260B"),
+      t("Berlin", "Signal yellow, red, blue — transit signage", "#111111", "#B8000E", "#F0D722", "#004F80", { style: BERLIN }),
     ] },
     { label: "Light", templates: [
       t("Daylight", "Green, pink, violet", "#1F7A4D", "#D6336C", "#F6F4EF", "#5B3FD1"),

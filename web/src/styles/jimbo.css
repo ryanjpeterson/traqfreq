@@ -1,5 +1,3 @@
-/* jimbo-ui's CSS as one Tailwind root (T31c): the foundation's globals.css (never edited), then the pending section
-   colours' mapping (jimbo-ui#11), so its @theme names (bg-section-1 …) become utilities. When #11 is released,
-   sections.css goes and this file imports globals.css alone. */
+/* jimbo-ui's CSS as one Tailwind root: the foundation's globals.css (never edited). Since jimbo-ui 0.18.2 it maps the
+   section colours too (bg-section-1 …, C9), so traqfreq's pending sections.css is gone. */
 @import "./globals.css";
-@import "../components/jimbo-pending/sections.css";

@@ -24,6 +24,9 @@
      highlight       --highlight (+ foreground, shades), --chart-2
      support         --support (+ foreground, shades), --chart-3
      border          --border, --input
+     section-1…8     --section-n (+ --section-n-foreground, --section-n-mark):
+                     the app's fixed section colours (BRAND.sections), not
+                     the theme's; unset when an app has none (C9)
    Note the one trap: shadcn's --accent is the quiet hover surface, not the
    brand colour. jimbo's accent colour is --primary (bg-primary).
    ───────────────────────────────────────────────────────────────────────── */
@@ -48,6 +51,30 @@
     --border: rgb(var(--c-border));
     --input: rgb(var(--c-border));
     --ring: rgb(var(--c-accent));
+    --section-1: rgb(var(--c-section-1));
+    --section-1-foreground: rgb(var(--c-on-section-1));
+    --section-1-mark: rgb(var(--c-section-1-mark));
+    --section-2: rgb(var(--c-section-2));
+    --section-2-foreground: rgb(var(--c-on-section-2));
+    --section-2-mark: rgb(var(--c-section-2-mark));
+    --section-3: rgb(var(--c-section-3));
+    --section-3-foreground: rgb(var(--c-on-section-3));
+    --section-3-mark: rgb(var(--c-section-3-mark));
+    --section-4: rgb(var(--c-section-4));
+    --section-4-foreground: rgb(var(--c-on-section-4));
+    --section-4-mark: rgb(var(--c-section-4-mark));
+    --section-5: rgb(var(--c-section-5));
+    --section-5-foreground: rgb(var(--c-on-section-5));
+    --section-5-mark: rgb(var(--c-section-5-mark));
+    --section-6: rgb(var(--c-section-6));
+    --section-6-foreground: rgb(var(--c-on-section-6));
+    --section-6-mark: rgb(var(--c-section-6-mark));
+    --section-7: rgb(var(--c-section-7));
+    --section-7-foreground: rgb(var(--c-on-section-7));
+    --section-7-mark: rgb(var(--c-section-7-mark));
+    --section-8: rgb(var(--c-section-8));
+    --section-8-foreground: rgb(var(--c-on-section-8));
+    --section-8-mark: rgb(var(--c-section-8-mark));
     --primary: rgb(var(--c-accent));
     --primary-foreground: rgb(var(--c-on-accent));
     --primary-hover: rgb(var(--c-accent-hover));
@@ -161,6 +188,30 @@
   --color-support-900: var(--support-900);
   --color-support-800: var(--support-800);
   --color-support-700: var(--support-700);
+  --color-section-1: var(--section-1);
+  --color-section-1-foreground: var(--section-1-foreground);
+  --color-section-1-mark: var(--section-1-mark);
+  --color-section-2: var(--section-2);
+  --color-section-2-foreground: var(--section-2-foreground);
+  --color-section-2-mark: var(--section-2-mark);
+  --color-section-3: var(--section-3);
+  --color-section-3-foreground: var(--section-3-foreground);
+  --color-section-3-mark: var(--section-3-mark);
+  --color-section-4: var(--section-4);
+  --color-section-4-foreground: var(--section-4-foreground);
+  --color-section-4-mark: var(--section-4-mark);
+  --color-section-5: var(--section-5);
+  --color-section-5-foreground: var(--section-5-foreground);
+  --color-section-5-mark: var(--section-5-mark);
+  --color-section-6: var(--section-6);
+  --color-section-6-foreground: var(--section-6-foreground);
+  --color-section-6-mark: var(--section-6-mark);
+  --color-section-7: var(--section-7);
+  --color-section-7-foreground: var(--section-7-foreground);
+  --color-section-7-mark: var(--section-7-mark);
+  --color-section-8: var(--section-8);
+  --color-section-8-foreground: var(--section-8-foreground);
+  --color-section-8-mark: var(--section-8-mark);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
