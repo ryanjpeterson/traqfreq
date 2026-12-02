@@ -78,8 +78,9 @@ test('token build writes light, dark and outline variables', () => {
   assert.match(css, /--chrome: #F0D722;/);
   assert.match(css, /--mod-s: var\(--ink\);/);
   assert.match(css, /prefers-color-scheme: dark[\s\S]*--mark-outline-m: 1px solid #FFFFFF;/);
-  assert.match(css, /:root\[data-theme="dark"\][\s\S]*--mark-outline-f: 1px solid #FFFFFF;/);
-  assert.match(css, /:root \{[\s\S]*--mark-outline-m: none;/);
+  assert.match(css, /:root\[data-theme="dark"\] \.oldkit[\s\S]*--mark-outline-f: 1px solid #FFFFFF;/);
+  assert.match(css, /\.oldkit \{[\s\S]*--mark-outline-m: none;/);
+  assert.doesNotMatch(css, /^:root \{/m); // T31c: scoped to .oldkit, never the whole page
 });
 
 test('C7 accepts the kit line indirection only when it points at module tokens', () => {

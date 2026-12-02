@@ -55,8 +55,9 @@ export function SectionMark({ section, code, size = "md", label, className }: {
 }) {
   return (
     <span role={label ? "img" : undefined} aria-label={label} aria-hidden={label ? undefined : true}
-      className={cn("inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-sm font-display font-bold leading-none tabular-nums",
-        SECTION_FILL[section], SECTION_MARK_SIZE[size], className)}>
+      // The fill's text colour and the size's text size are joined, not merged: tailwind-merge reads a theme size
+      // (text-13) as a colour and would drop the section's foreground.
+      className={`${SECTION_FILL[section]} ${SECTION_MARK_SIZE[size]} ${cn("inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-sm font-display font-bold leading-none tabular-nums", className)}`}>
       {code}
     </span>
   );

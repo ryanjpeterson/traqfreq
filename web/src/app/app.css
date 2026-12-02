@@ -1,7 +1,7 @@
 /* The app shell, nav and pages. Token variables only (C1); nav uses chrome, chrome-ink or a module colour (C7). */
 
 .page { padding: var(--pad); max-width: 1040px; margin: 0 auto; }
-.stack { display: grid; gap: 12px; align-content: start; }
+.stack { display: grid; gap: 12px; align-content: start; grid-template-columns: minmax(0, 1fr); } /* T31c: one column the width of the page, never wider (375 px) */
 .stack > .kit-text.is-note { margin-top: 4px; }
 
 /* map tracks and stops, still drawn by TAGS' genre map (old kit) */

@@ -226,7 +226,7 @@ def run(vite: bool = False, build: bool = False, modules: str = "L,H,T,S") -> in
     api = subprocess.Popen([sys.executable, "-m", "traqfreq"], cwd=ROOT, env=env)
     try:
         if vite:
-            print("API on http://127.0.0.1:4492, Vite on http://localhost:5173 (with /kit)", flush=True)
+            print("API on http://127.0.0.1:4492, Vite on http://localhost:5173 (the Style guide is at /jimbo-ui)", flush=True)
             return subprocess.call(["npm", "run", "dev"], cwd=web)
         print("traqfreq on http://127.0.0.1:4492 (dev data, read-only)", flush=True)
         return api.wait()
@@ -246,7 +246,7 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--seed", type=int, default=7)
     s.add_argument("--full", action="store_true", help="the whole snapshot, no sampling")
     for p in (sub.add_parser("run", help="serve traqfreq on the dev data"), ap):
-        p.add_argument("--vite", action="store_true", help="Vite dev server (hot reload, /kit) beside the API")
+        p.add_argument("--vite", action="store_true", help="Vite dev server (hot reload) beside the API")
         p.add_argument("--build", action="store_true", help="rebuild web/dist first")
         p.add_argument("--modules", default="L,H,T,S")
     a = ap.parse_args(argv)

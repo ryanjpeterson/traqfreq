@@ -48,11 +48,13 @@ export function buildCss(tokens) {
       base.push(`  --heat-${i + 1}: ${pct >= 100 ? mod : `color-mix(in srgb, ${mod} ${pct}%, var(--paper))`};`);
     });
   }
+  // T31c: scoped to .oldkit (the pages still on the old kit), so names jimbo-ui also uses (--card, --radius) don't
+  // reach the jimbo-ui shell and pages; the light/dark switch still follows the system, as before.
   return [
     `/* Generated from tokens (${tokens.name} ${tokens.version}) by scripts/build-tokens.mjs. Do not edit. */`,
-    `:root {\n${base.join('\n')}\n${modeBlock(tokens, 'light')}\n  color-scheme: light;\n}`,
-    `@media (prefers-color-scheme: dark) {\n  :root:not([data-theme="light"]) {\n${modeBlock(tokens, 'dark').replace(/^/gm, '  ')}\n    color-scheme: dark;\n  }\n}`,
-    `:root[data-theme="dark"] {\n${modeBlock(tokens, 'dark')}\n  color-scheme: dark;\n}`,
+    `.oldkit {\n${base.join('\n')}\n${modeBlock(tokens, 'light')}\n  color-scheme: light;\n}`,
+    `@media (prefers-color-scheme: dark) {\n  :root:not([data-theme="light"]) .oldkit {\n${modeBlock(tokens, 'dark').replace(/^/gm, '  ')}\n    color-scheme: dark;\n  }\n}`,
+    `:root[data-theme="dark"] .oldkit {\n${modeBlock(tokens, 'dark')}\n  color-scheme: dark;\n}`,
     '',
   ].join('\n\n');
 }

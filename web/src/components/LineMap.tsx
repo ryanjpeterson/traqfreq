@@ -23,8 +23,8 @@ export function LineMap({ lines, summary }: { lines: MapLine[]; summary: string 
             <SectionMark section={MODULE_SECTION[l.id]} code={badge(l.id)} size="lg" />
             {l.on ? (
               <span className={cn('flex h-2 items-center justify-around rounded-sm', SECTION_MARK[MODULE_SECTION[l.id]])}>
-                <span className="size-3.5 rounded-sm border-[3px] border-foreground bg-background" />
-                <span className="size-3.5 rounded-sm border-[3px] border-foreground bg-background" />
+                <span className="size-3.5 rounded-xs border-[3px] border-foreground bg-background" />
+                <span className="size-3.5 rounded-xs border-[3px] border-foreground bg-background" />
               </span>
             ) : (
               <span className="h-0 border-t-[6px] border-dashed border-subtle-foreground" />
