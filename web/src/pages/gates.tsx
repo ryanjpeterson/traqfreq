@@ -104,7 +104,8 @@ function AuditLines({ c }: { c: GateAudit }) {
           {c.tags.differing.map((d) => (
             <li key={d.key} className="min-w-0 break-words">
               <Link className="link-action" to={tagHref(d.key)}>{d.name}</Link>
-              <span className="meta">{` · ${Object.entries(d.fields).map(([f, [a, b]]) =>
+              <span className="meta" aria-hidden="true">{' · '}</span>
+              <span className="meta">{`${Object.entries(d.fields).map(([f, [a, b]]) =>
                 (typeof a === 'number' && typeof b === 'number'
                   ? tf('p4gate.audit.field', { f: tMaybe(`p4gate.field.${f}`) ?? f, a: fmt(a), b: fmt(b) })
                   : tf('p4gate.audit.fieldOther', { f: tMaybe(`p4gate.field.${f}`) ?? f }))).join('; ')}`}</span>

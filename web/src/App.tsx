@@ -113,11 +113,10 @@ function Frame({ config = false }: { config?: boolean }) {
   // T31d: SETUP and LIBRARY are on jimbo-ui too (T31e: HISTORY), except LIBRARY's PLAYLISTS pages (old kit until T31f).
   const libraryJimbo = r.page === 'module' && r.module === 'L' && !PLAYLIST_SUBS.includes(r.sub ?? '');
   const onJimbo = config || r.page === 'map' || r.page === 'search' || r.page === 'notFound'
-    || (r.page === 'module' && ['D', 'M', 'F', 'S', 'H'].includes(r.module)) || libraryJimbo;
+    || (r.page === 'module' && ['D', 'M', 'F', 'S', 'H', 'T'].includes(r.module)) || libraryJimbo;
   const oldKit = (
     <div className={r.page === 'module' ? 'oldkit is-banded' : 'oldkit'} aria-busy={waiting || undefined}>
       {r.page === 'module' && r.module === 'L' && <PlaylistsPage sub={r.sub} playlistRef={r.ref} query={query} navigate={navigate} />}
-      {r.page === 'module' && r.module === 'T' && !waiting && <TagsPage sub={r.sub} entityKey={r.key} tag={r.tag} query={query} navigate={navigate} />}
     </div>
   );
   return (
@@ -131,6 +130,7 @@ function Frame({ config = false }: { config?: boolean }) {
       {!config && r.page === 'search' && <Search />}
       {!config && r.page === 'module' && ['D', 'M', 'F'].includes(r.module) && !waiting && <ModulePage module={r.module as 'D' | 'M' | 'F'} />}
       {!config && r.page === 'module' && r.module === 'S' && <SetupPage sub={r.sub} modules={modules} query={query} />}
+      {!config && r.page === 'module' && r.module === 'T' && (waiting ? <div aria-busy="true" /> : <TagsPage sub={r.sub} entityKey={r.key} tag={r.tag} query={query} />)}
       {!config && r.page === 'module' && r.module === 'H' && (waiting ? <div aria-busy="true" /> : <HistoryPage sub={r.sub} query={query} />)}
       {!config && libraryJimbo && <LibraryPage sub={r.sub} entityKey={r.key} query={query} />}
       {!config && r.page === 'notFound' && <NotFound />}
@@ -149,18 +149,18 @@ function SetupPage({ sub, modules, query }: { sub?: string; modules: ModuleSwitc
 
 /** TAGS' pages (T20): the ladder, the albums and artists behind a tag's numbers, the tags behind a summary number;
  *  T21: an album tagged track by track, a track's tags by source; T22: the proposals inbox and its albums. */
-function TagsPage({ sub, entityKey, tag, query, navigate }: { sub?: string; entityKey?: number; tag?: string; query: string; navigate: (href: string) => void }) {
-  if (sub === 'tag' && tag != null) return <TagPage tagKey={tag} navigate={navigate} />;
-  if (sub === 'map') return <GenreMap navigate={navigate} />;
-  if (sub === 'tracks') return <TagTrackRows query={query} navigate={navigate} />;
-  if (sub === 'album' && entityKey != null) return <TagAlbum entityKey={entityKey} query={query} navigate={navigate} />;
-  if (sub === 'track' && entityKey != null) return <TagTrack entityKey={entityKey} navigate={navigate} />;
-  if (sub === 'albums') return <TagAlbumRows query={query} navigate={navigate} />;
-  if (sub === 'artists') return <TagArtistRows query={query} navigate={navigate} />;
-  if (sub === 'list') return <TagList query={query} navigate={navigate} />;
-  if (sub === 'proposals') return <Proposals navigate={navigate} />;
-  if (sub === 'proposalAlbums') return <ProposalAlbums query={query} navigate={navigate} />;
-  return <Tags navigate={navigate} />;
+function TagsPage({ sub, entityKey, tag, query }: { sub?: string; entityKey?: number; tag?: string; query: string }) {
+  if (sub === 'tag' && tag != null) return <TagPage tagKey={tag} />;
+  if (sub === 'map') return <GenreMap />;
+  if (sub === 'tracks') return <TagTrackRows query={query} />;
+  if (sub === 'album' && entityKey != null) return <TagAlbum entityKey={entityKey} query={query} />;
+  if (sub === 'track' && entityKey != null) return <TagTrack entityKey={entityKey} />;
+  if (sub === 'albums') return <TagAlbumRows query={query} />;
+  if (sub === 'artists') return <TagArtistRows query={query} />;
+  if (sub === 'list') return <TagList query={query} />;
+  if (sub === 'proposals') return <Proposals />;
+  if (sub === 'proposalAlbums') return <ProposalAlbums query={query} />;
+  return <Tags />;
 }
 
 /** HISTORY's pages (jimbo-ui from T31e): the overview and its subpages (rows, Counted once, Years, Wrapped, Top,

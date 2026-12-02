@@ -1180,6 +1180,7 @@
   "tags.map.lines": "Lines and their stations",
   "tags.map.stationsOf": "Stations on {line}",
   "tags.map.noStations": "No tags below it yet.",
+  "tags.map.empty": "No albums yet",
   "tags.map.all": "Show all {n} stations",
   "tags.map.fewer": "Show fewer ({n} in all)",
   "tags.map.inMovement": "in {m}",
