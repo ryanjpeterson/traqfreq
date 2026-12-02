@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { List, Page, Section } from '@/components/ui/kit';
-import { KeyValue } from '@/components/jimbo-pending/KeyValue';
 import { ModuleHead } from '@/components/ModuleHead';
 import { StatusBadge } from '@/components/StatusBadge';
 import { t, tf, type StringKey } from '@/copy/t';
@@ -43,7 +42,7 @@ function GateBody({ g }: { g: LibraryGate }) {
       {g.rows.map((r) => <GateSection key={r.name} r={r} />)}
       <Section title={t('libcompare.rules')} flush>
         <List bare>
-          {Object.entries(g.chart_rules).map(([k, v]) => <KeyValue key={k} layout="stacked" label={<code>{k}</code>}>{v}</KeyValue>)}
+          {Object.entries(g.chart_rules).map(([k, v]) => <Pad key={k}><p className="eyebrow"><code>{k}</code></p><Note>{v}</Note></Pad>)}
         </List>
         <Pad><Note>{tf('libcompare.zone', { tz: g.timezone })}</Note></Pad>
       </Section>

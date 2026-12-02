@@ -57,13 +57,17 @@ function LibraryBody({ s }: { s: LibraryStats }) {
         action={<Button asChild variant="secondary" size="sm"><Link to={tracks}>{t('library.tracks.show')}</Link></Button>}>
         <div className="space-y-3">
           <StatGrid>
-            <StatTile label={t('library.tracks')} value={count(s.tracks, 'track')} accent="accent" to={tracks} sub={rule(s, 'tracks')} />
-            <StatTile label={t('library.albums')} value={count(s.albums, 'album')} to={s.albums ? listHref('albums') : undefined} sub={rule(s, 'albums')} />
-            <StatTile label={t('library.artists')} value={count(s.artists, 'artist')} to={s.artists ? listHref('artists') : undefined} sub={rule(s, 'artists')} />
-            <StatTile label={t('library.hours')} value={tf('unit.hour', { n: fmt1(s.hours) })} accent="support" to={s.tracks ? tracksHref(q(s, 'hours')) : undefined} sub={rule(s, 'hours')} />
-            <StatTile label={t('library.size')} value={tf('unit.gb', { n: fmt1(s.size_gb) })} accent="highlight" to={s.tracks ? tracksHref(q(s, 'size_gb')) : undefined} sub={rule(s, 'size_gb')} />
+            <StatTile label={t('library.tracks')} value={s.tracks} accent="accent" to={tracks} />
+            <StatTile label={t('library.albums')} value={s.albums} to={s.albums ? listHref('albums') : undefined} />
+            <StatTile label={t('library.artists')} value={s.artists} to={s.artists ? listHref('artists') : undefined} />
+            <StatTile label={t('library.hours')} value={tf('unit.hour', { n: fmt1(s.hours) })} accent="support" to={s.tracks ? tracksHref(q(s, 'hours')) : undefined} />
+            <StatTile label={t('library.size')} value={tf('unit.gb', { n: fmt1(s.size_gb) })} accent="highlight" to={s.tracks ? tracksHref(q(s, 'size_gb')) : undefined} />
           </StatGrid>
-          <Note>{`${rule(s, 'tracks')}. ${stored}`}</Note>
+          <div className="space-y-1">
+            {([['library.tracks', 'tracks'], ['library.albums', 'albums'], ['library.artists', 'artists'], ['library.hours', 'hours'], ['library.size', 'size_gb']] as const)
+              .map(([label, k]) => <Note key={k}>{`${t(label)} · ${rule(s, k)}`}</Note>)}
+            <Note>{stored}</Note>
+          </div>
         </div>
       </Section>
 

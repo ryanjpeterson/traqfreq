@@ -107,13 +107,14 @@ describe('LIBRARY page', () => {
     api(answers);
     open('/library');
     const head = await findSection('The library in numbers');
-    expect(within(head).getByText('5 tracks')).toBeTruthy();
-    expect(screen.getByText(/COUNT\(\*\) WHERE removed_at IS NULL\. jimbo-dj's stored copy is from the same sync\./)).toBeTruthy();
+    expect(within(head).getAllByText('5').find((e) => e.closest('a')?.getAttribute('href') === '/library/tracks')).toBeTruthy();  // Tracks: 5
+    expect(screen.getByText(/^Tracks · Rule: COUNT\(\*\) WHERE removed_at IS NULL$/)).toBeTruthy();
+    expect(screen.getByText(/^jimbo-dj's stored copy is from the same sync\./)).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Show the tracks' }).getAttribute('href')).toBe('/library/tracks');
     expect(within(head).getByText(/COUNT\(DISTINCT album_key\)/)).toBeTruthy();
     const links = within(head).getAllByRole('link').filter((a) => a.textContent !== 'Show the tracks');
     // T11: albums and artists open their lists; tracks, hours and size open the tracks.
-    expect(links.map((a) => a.querySelector('p:nth-child(2)')!.textContent)).toEqual(['5 tracks', '3 albums', '3 artists', '0.4 h', '0.1 GB']);
+    expect(links.map((a) => a.querySelector('p:nth-child(2)')!.textContent)).toEqual(['5', '3', '3', '0.4 h', '0.1 GB']);  // each tile's label names what it counts
     expect(links.map((a) => a.getAttribute('href'))).toEqual(['/library/tracks', '/library/albums', '/library/artists', '/library/tracks', '/library/tracks']);
   });
 
