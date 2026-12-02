@@ -1,13 +1,17 @@
-import { Band, Button, Card, Status, StationRow, Text } from '../components/kit';
-import { t, tf, type StringKey } from '../copy/t';
-import { useGet } from '../app/api';
-import { MODULE_PATH } from '../app/route';
+import { useNavigate } from 'react-router-dom';
+import { List, Page, Pager, SectionMark } from '@/components/ui/kit';
+import { TrackRow } from '@/components/jimbo-pending/TrackRow';
+import { ModuleHead } from '@/components/ModuleHead';
+import { t, tf, type StringKey } from '@/copy/t';
+import { useGet } from '@/app/api';
+import { MODULE_SECTION, badge } from '@/app/modules';
 import {
   count, dayLabel, duration, fmt, localTime, monthLabel, rowsHref, sourceName,
   type ListenRow, type ListenStatus, type Listens, type RowsFilter,
-} from '../app/history';
+} from '@/app/history';
+import { Note, Problem, Waiting } from './blocks';
 
-type Props = { query: string; navigate: (href: string) => void };
+type Props = { query: string };
 
 const STATUSES: ListenStatus[] = ['play', 'too_short', 'repeat', 'duplicate'];
 
@@ -75,12 +79,12 @@ function why(r: ListenRow, tz: string): string {
   return parts.join(' · ');
 }
 
-/** The listens behind a HISTORY number, newest first, 50 a page, with the rule that selected them (W3). */
-export function HistoryRows({ query, navigate }: Props) {
+/** The listens behind a HISTORY number, newest first, 50 a page, with the rule that selected them (W3, F7).
+ *  On jimbo-ui from T31e. */
+export function HistoryRows({ query }: Props) {
   const f = parseFilter(query);
   const api = `/api/history/listens${rowsHref({ ...f, name: undefined }).replace(/^[^?]*/, '')}`;
   const load = useGet<Listens>(api);
-  const go = (href: string) => () => navigate(href);
   const title = [
     t(`rows.title.${f.status}` as StringKey),
     f.source && sourceName(f.source),
@@ -96,55 +100,38 @@ export function HistoryRows({ query, navigate }: Props) {
     f.start != null && f.end != null && tf('rows.title.span', { a: spanTime(f.start), b: spanTime(f.end) }),
   ].filter(Boolean).join(' · ');
   return (
-    <>
-      <Band module="H">{t('rows.sub')}</Band>
-      <div className="page stack">
-        <div><Button variant="quiet" href={MODULE_PATH.H} onClick={go(MODULE_PATH.H)}>{t('rows.back')}</Button></div>
-        <Text variant="heading">{title}</Text>
-        {load.state === 'loading' && <Text>{t('rows.loading')}</Text>}
-        {load.state === 'failed' && (
-          <Card>
-            <div className="stack">
-              <Status state="needs" label={t('history.failed')} />
-              <Text>{t('rows.failed')}</Text>
-            </div>
-          </Card>
-        )}
-        {load.state === 'ok' && <RowsBody l={load.data} f={f} go={go} />}
-      </div>
-    </>
+    <Page>
+      <ModuleHead module="H" screen={title} back />
+      {load.state === 'loading' && <Waiting text={t('rows.loading')} />}
+      {load.state === 'failed' && <Problem title={t('history.failed')} body={t('rows.failed')} />}
+      {load.state === 'ok' && <RowsBody l={load.data} f={f} />}
+    </Page>
   );
 }
 
-function RowsBody({ l, f, go }: { l: Listens; f: RowsFilter; go: (href: string) => () => void }) {
+function RowsBody({ l, f }: { l: Listens; f: RowsFilter }) {
+  const navigate = useNavigate();
   const a = l.total ? l.offset + 1 : 0;
   const b = l.offset + l.rows.length;
-  const newer = l.offset > 0 ? rowsHref({ ...f, offset: Math.max(0, l.offset - l.limit) }) : null;
-  const older = b < l.total ? rowsHref({ ...f, offset: l.offset + l.limit }) : null;
   return (
     <>
-      <Text>{tf('rows.total', { n: count(l.total, 'listen'), a: fmt(a), b: fmt(b) })}</Text>
-      <Text variant="note">{`${t('rows.rule')}: ${l.rule}${l.params.length ? ` [${l.params.join(', ')}]` : ''}`}</Text>
-      {l.rows.length === 0 ? <Text>{t('rows.none')}</Text> : (
-        <ol className="hist-rows">
+      <div className="space-y-1">
+        <p className="text-15">{tf('rows.total', { n: count(l.total, 'listen'), a: fmt(a), b: fmt(b) })}</p>
+        <Note>{`${t('rows.rule')}: ${l.rule}${l.params.length ? ` [${l.params.join(', ')}]` : ''}`}</Note>
+      </div>
+      {l.rows.length === 0 ? <p>{t('rows.none')}</p> : (
+        <List>
           {l.rows.map((r, i) => (
-            <StationRow
-              key={r.id}
-              position={l.offset + i + 1}
-              module="H"
+            <TrackRow key={r.id} position={l.offset + i + 1}
+              mark={<SectionMark section={MODULE_SECTION.H} code={badge('H')} size="sm" />}
               title={r.title || t('rows.untitled')}
-              artist={[r.artist || t('rows.unknown'), r.album].filter(Boolean).join(' · ')}
-              why={why(r, l.timezone)}
-            />
+              subtitle={[r.artist || t('rows.unknown'), r.album].filter(Boolean).join(' · ')}
+              detail={why(r, l.timezone)} showLabel={t('kit.why.show')} hideLabel={t('kit.why.hide')} />
           ))}
-        </ol>
+        </List>
       )}
-      {(newer || older) && (
-        <div className="hist-actions">
-          <Button disabled={!newer} href={newer ?? undefined} onClick={newer ? go(newer) : undefined}>{t('rows.later')}</Button>
-          <Button disabled={!older} href={older ?? undefined} onClick={older ? go(older) : undefined}>{t('rows.earlier')}</Button>
-        </div>
-      )}
+      <Pager page={Math.floor(l.offset / l.limit) + 1} totalPages={Math.ceil(l.total / l.limit)} total={l.total} pageSize={l.limit}
+        onPage={(p) => navigate(rowsHref({ ...f, offset: (p - 1) * l.limit }))} />
     </>
   );
 }

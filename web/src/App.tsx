@@ -110,13 +110,12 @@ function Frame({ config = false }: { config?: boolean }) {
 
   const r = route;
   const query = path.replace(/^[^?]*/, '');
-  // T31d: SETUP and LIBRARY are on jimbo-ui too, except LIBRARY's PLAYLISTS pages (old kit until T31f).
+  // T31d: SETUP and LIBRARY are on jimbo-ui too (T31e: HISTORY), except LIBRARY's PLAYLISTS pages (old kit until T31f).
   const libraryJimbo = r.page === 'module' && r.module === 'L' && !PLAYLIST_SUBS.includes(r.sub ?? '');
   const onJimbo = config || r.page === 'map' || r.page === 'search' || r.page === 'notFound'
-    || (r.page === 'module' && ['D', 'M', 'F', 'S'].includes(r.module)) || libraryJimbo;
+    || (r.page === 'module' && ['D', 'M', 'F', 'S', 'H'].includes(r.module)) || libraryJimbo;
   const oldKit = (
     <div className={r.page === 'module' ? 'oldkit is-banded' : 'oldkit'} aria-busy={waiting || undefined}>
-      {r.page === 'module' && r.module === 'H' && !waiting && <HistoryPage sub={r.sub} query={query} navigate={navigate} />}
       {r.page === 'module' && r.module === 'L' && <PlaylistsPage sub={r.sub} playlistRef={r.ref} query={query} navigate={navigate} />}
       {r.page === 'module' && r.module === 'T' && !waiting && <TagsPage sub={r.sub} entityKey={r.key} tag={r.tag} query={query} navigate={navigate} />}
     </div>
@@ -132,6 +131,7 @@ function Frame({ config = false }: { config?: boolean }) {
       {!config && r.page === 'search' && <Search />}
       {!config && r.page === 'module' && ['D', 'M', 'F'].includes(r.module) && !waiting && <ModulePage module={r.module as 'D' | 'M' | 'F'} />}
       {!config && r.page === 'module' && r.module === 'S' && <SetupPage sub={r.sub} modules={modules} query={query} />}
+      {!config && r.page === 'module' && r.module === 'H' && (waiting ? <div aria-busy="true" /> : <HistoryPage sub={r.sub} query={query} />)}
       {!config && libraryJimbo && <LibraryPage sub={r.sub} entityKey={r.key} query={query} />}
       {!config && r.page === 'notFound' && <NotFound />}
       {!onJimbo && oldKit}
@@ -163,15 +163,16 @@ function TagsPage({ sub, entityKey, tag, query, navigate }: { sub?: string; enti
   return <Tags navigate={navigate} />;
 }
 
-/** HISTORY's pages: the overview and its subpages (rows, Counted once, Years, Wrapped, Top, the P1 comparison). */
-function HistoryPage({ sub, query, navigate }: { sub?: string; query: string; navigate: (href: string) => void }) {
-  if (sub === 'listens') return <HistoryRows query={query} navigate={navigate} />;
-  if (sub === 'counted') return <HistoryCounted navigate={navigate} />;
-  if (sub === 'years') return <HistoryYears navigate={navigate} />;
-  if (sub === 'wrapped') return <HistoryWrapped query={query} navigate={navigate} />;
-  if (sub === 'top') return <HistoryTop query={query} navigate={navigate} />;
-  if (sub === 'compare') return <HistoryCompare navigate={navigate} />;
-  return <History navigate={navigate} />;
+/** HISTORY's pages (jimbo-ui from T31e): the overview and its subpages (rows, Counted once, Years, Wrapped, Top,
+ *  the P1 comparison). */
+function HistoryPage({ sub, query }: { sub?: string; query: string }) {
+  if (sub === 'listens') return <HistoryRows query={query} />;
+  if (sub === 'counted') return <HistoryCounted />;
+  if (sub === 'years') return <HistoryYears />;
+  if (sub === 'wrapped') return <HistoryWrapped query={query} />;
+  if (sub === 'top') return <HistoryTop query={query} />;
+  if (sub === 'compare') return <HistoryCompare />;
+  return <History />;
 }
 
 /** LIBRARY's PLAYLISTS pages (old kit until T31f): PLAYLISTS (T24), the Junction (T25), rooted to roaming (T26),

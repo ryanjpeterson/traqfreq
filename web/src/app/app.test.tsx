@@ -119,7 +119,9 @@ describe('navigation', () => {
     await user.click(await within(topNav()).findByRole('link', { name: 'HISTORY' }));
     expect(window.location.pathname).toBe('/history');
     expect(within(topNav()).getByRole('link', { name: 'HISTORY' }).getAttribute('aria-current')).toBe('page');
-    expect(await screen.findByRole('heading', { level: 2, name: /^HISTORY/ })).toBeTruthy();
+    // T31e: HISTORY's head is a ModuleHead (the line's mark and HISTORY above the screen's title).
+    const head = await screen.findByRole('heading', { level: 1, name: 'Overview' });
+    expect(head.closest('header, section, div:has(> p)')!.textContent).toMatch(/HISTORY/);
     expect(document.title).toBe('HISTORY · traqfreq');
     // No listens table: the empty state points to SETUP (D1).
     await user.click(await screen.findByRole('link', { name: 'Open SETUP' }));

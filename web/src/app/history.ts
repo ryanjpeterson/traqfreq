@@ -25,7 +25,7 @@ export type HeatCell = { date: string; plays: number; level: number };
 export type Heatmap = {
   year: number | null; first: string | null; last: string | null; timezone: string; plays: number; days: number;
   days_played: number; busiest: { date: string; plays: number } | null;
-  levels: { level: number; min: number; max: number }[]; cuts?: number[]; cells: HeatCell[];
+  levels: { level: number; min: number; max: number }[]; cells: HeatCell[];
   months: { month: string; plays: number; days: number; days_played: number; busiest: { date: string; plays: number } | null }[];
   years: number[]; rules: Record<string, string>;
 };

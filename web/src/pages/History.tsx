@@ -157,12 +157,14 @@ function OverviewBody({ o }: { o: Overview }) {
         </Pad>
       </Section>
 
-      <div className="space-y-3">
-        <Columns>
-          {o.sources.map((s) => <SourceCard key={s.source} s={s} />)}
-        </Columns>
-        <Note>{t('history.sources.rule')}</Note>
-      </div>
+      <Section plain title={t('history.sources')}>
+        <div className="space-y-3">
+          <Columns>
+            {o.sources.map((s) => <SourceCard key={s.source} s={s} />)}
+          </Columns>
+          <Note>{t('history.sources.rule')}</Note>
+        </div>
+      </Section>
 
       <Section title={t('history.years')} flush>
         <Rows label={t('history.years')}>
@@ -190,7 +192,7 @@ function OverviewBody({ o }: { o: Overview }) {
 function SourceCard({ s }: { s: SourceRow }) {
   const dups = Object.entries(s.duplicate_of);
   return (
-    <Section title={`${t('history.sources')} · ${s.name}`} flush>
+    <Section title={s.name} flush>
       {s.first && s.last && <Pad><Note>{tf('history.sources.span', { first: dayLabel(s.first.slice(0, 10)), last: dayLabel(s.last.slice(0, 10)) })}</Note></Pad>}
       <Group label={s.name}>
         <List bare>
@@ -254,7 +256,8 @@ function HeatBody({ h }: { h: HeatData }) {
     from: dayLabel(h.first), to: dayLabel(h.last), plays: fmt(h.plays), lit: fmt(h.days_played), days: fmt(h.days),
     busiest: h.busiest ? tf('history.heat.busiest', { date: dayLabel(h.busiest.date), n: fmt(h.busiest.plays) }) : t('history.heat.none'),
   }) : t('history.heat.none');
-  const cut = (i: number) => h.cuts?.[i] ?? 0;
+  // Levels 1-3 end at the server's three cut points (history.py _levels), so the shades match its levels.
+  const cut = (i: number) => h.levels[i + 1]?.max ?? 0;
   const labels = h.levels.map(levelLabel);
   return (
     <>
