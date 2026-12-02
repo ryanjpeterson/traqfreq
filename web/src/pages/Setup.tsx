@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Columns, List, Page, Section, SectionMark } from '@/components/ui/kit';
-import { KeyValue } from '@/components/jimbo-pending/KeyValue';
+import { KeyValue } from '@/components/ui/kit';
 import { ModuleHead } from '@/components/ModuleHead';
 import { StatusBadge } from '@/components/StatusBadge';
 import { t, tMaybe, type StringKey } from '@/copy/t';

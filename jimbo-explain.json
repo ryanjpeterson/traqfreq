@@ -1,7 +1,7 @@
 {
   "version": "0.1.0",
   "docs": "docs/explain",
-  "synced": { "commit": "e03c2ce", "date": "2026-12-02" },
+  "synced": { "commit": "7d7122d", "date": "2026-12-02" },
   "facts": {
     "name": "traqfreq",
     "tagline": "jimbo-dj's successor, built beside it: listening history, library, servers, tags and playlists, every number showing its rows",
@@ -22,7 +22,7 @@
       { "name": "Tailscale", "kind": "self-hosted", "direction": "read", "required": true, "what": "the only way in" }
     ],
     "standards": ["jimbo-deploy", "jimbo-explain", "jimbo-ui"],
-    "now": ["PU, traqfreq onto jimbo-ui before cut-over 2 (T31b–T31f) done 2026-12-02: every page on jimbo-ui 0.18.2, the old Berlin kit removed, gates 1–3 pass; jimbo-ui#13–#15 open with pending copies meanwhile; gate 4 waits for Ryan's deploy and look", "P6 cut-overs: cut-over 1 built on the fixture (T29–T31); its deploy is Ryan's (jimbo-dj's sync off, traqfreq-cutover copy plex, the first sync, the watcher, a gate week)", "P5 PLAYLISTS passed its gate on live data (2026-11-26); traqfreq shows everything jimbo-dj shows, read-only"]
+    "now": ["PU, traqfreq onto jimbo-ui before cut-over 2 (T31b–T31f) done 2026-12-02: every page on jimbo-ui 0.18.3 (nothing pending), the old Berlin kit removed, gates 1–3 pass; gate 4 waits for Ryan's deploy and look", "P6 cut-overs: cut-over 1 built on the fixture (T29–T31); its deploy is Ryan's (jimbo-dj's sync off, traqfreq-cutover copy plex, the first sync, the watcher, a gate week)", "P5 PLAYLISTS passed its gate on live data (2026-11-26); traqfreq shows everything jimbo-dj shows, read-only"]
   },
   "files": {}
 }

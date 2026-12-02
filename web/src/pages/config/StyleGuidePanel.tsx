@@ -20,7 +20,7 @@ import { ColorPicker } from "@/components/ColorPicker";
 import {
   Autocomplete, Chevron, Columns, ColumnsPicker, FloatingBar, LinkChips, ToggleGrid, Badge, BarChart, DateBlock, KeyValue, LayoutSwitch, SwitchRow, EmptyState, EntityRow, EventRow, FeatureCarousel,
   LinkCard, List, ListGroupLabel, Loading, MediaCard, MediaGrid, Page, PageHeader, Pager, PillTabs, RankedList, SearchField, Section, SelectField, ShareSliders, Sheet, Sparkline, StatGrid, StatTile,
-  Tabs, ThemeDots, Timeline, TrendChart, useGridColumns, useListLayout, ViewSwitch, SectionMark, SECTION_MARK, CodeBlock, Heatmap, Lede, Part, type SectionId as SectionColour, type Tone,
+  Tabs, ThemeDots, Timeline, TrackRow, TrendChart, useGridColumns, useListLayout, ViewSwitch, SectionMark, SECTION_MARK, CodeBlock, Heatmap, Lede, Part, type SectionId as SectionColour, type Tone,
 } from "@/components/ui/kit";
 import { ConditionGroup, DateField, FileDrop, TextArea, TextField, type ConditionKind } from "@/components/ui/forms";
 import { DropdownButton, JumpMenu, Menu, Popover, SearchTrigger, Tooltip } from "@/components/ui/overlays";
@@ -300,9 +300,10 @@ export function StyleGuidePanel({ more = [] }: { more?: { value: string; label: 
         </div>
       </Block>
 
-      <Block section="controls" title="Settings rows" note="KeyValue for read-only facts (inline, or stacked on detail pages); SwitchRow for on/off settings.">
+      <Block section="controls" title="Settings rows" note="KeyValue for read-only facts (inline, or stacked on detail pages), with an optional hint for the value's source or rule; SwitchRow for on/off settings.">
         <div className="rounded-xl border border-border bg-card divide-etched overflow-hidden">
           <KeyValue label="KeyValue">Inline — label left, value right</KeyValue>
+          <KeyValue label="With a hint" hint="Where the value comes from, or its rule">1,234</KeyValue>
           <KeyValue label="Stacked" layout="stacked">A small label above the value</KeyValue>
           <SwitchRow label="SwitchRow" hint="The whole row is the switch" checked={on} onChange={setOn} />
         </div>
@@ -379,6 +380,12 @@ export function StyleGuidePanel({ more = [] }: { more?: { value: string; label: 
           <EntityRow to="/jimbo-ui?tab=style" name="EntityRow — a person or place" sub="4 items" round />
           <EntityRow to="/jimbo-ui?tab=style" name="EntityRow with avatarText" sub="The avatar shows a code or number instead of initials" avatarText="12" />
         </List>
+        <List>
+          <TrackRow position={1} mark={<SectionMark section={1} code="A" size="sm" />} title="TrackRow — one item of a numbered list" to="/jimbo-ui?tab=style"
+            subtitle="A subtitle" facts="3 min · 2 parts" detail="Why it's here: what put it in the list, in a line or two." showLabel="Why" hideLabel="Hide" />
+          <TrackRow position={2} title="TrackRow with no link or mark" subtitle="Facts move under the subtitle on phones" facts="12 kB"
+            detail="The detail opens and closes in place, below the row." />
+        </List>
         <Section title="List · maxHeight" count={24} plain>
           <List maxHeight={260}>
             {Array.from({ length: 24 }, (_, i) => (
@@ -450,9 +457,12 @@ export function StyleGuidePanel({ more = [] }: { more?: { value: string; label: 
         </Part>
       </Block>
 
-      <Block section="numbers" title="Heatmap" note="A square per day, a column per week, five solid steps of the accent's shades. Days with something in them link to their page. On phones the earliest weeks are left off, or wrap onto more blocks with trim off.">
+      <Block section="numbers" title="Heatmap" note="A square per day, a column per week, five solid steps of the accent's shades. Days with something in them link to their page. On phones the earliest weeks are left off, or wrap onto more blocks with trim off. steps fixes the shades' thresholds; keyLabels names each shade in the key.">
         <Heatmap unit="entries" to={() => "/jimbo-ui?tab=style"}
           days={Array.from({ length: 182 }, (_, k) => { const d = new Date(Date.UTC(2026, 4, 1) + k * 86_400_000); return { date: d.toISOString().slice(0, 10), value: (k * 7919) % 11 < 4 ? 0 : (k * 31) % 9 }; })} />
+        <p className="meta mt-4">With fixed steps (decided elsewhere, e.g. by a server) and a labelled key:</p>
+        <Heatmap unit="entries" trim={false} steps={[2, 4, 6]} keyLabels={["None", "1–2 a day", "3–4 a day", "5–6 a day", "7 or more"]}
+          days={Array.from({ length: 91 }, (_, k) => { const d = new Date(Date.UTC(2026, 6, 1) + k * 86_400_000); return { date: d.toISOString().slice(0, 10), value: (k * 7919) % 11 < 4 ? 0 : (k * 31) % 9 }; })} />
       </Block>
 
       <Block section="data" title="CodeBlock" note="Text to copy as it is (a command, a config line), in monospace and wrapped, with Copy beside it. prominent when copying it is the thing to do here.">
@@ -573,6 +583,19 @@ function FormBlocks() {
           {conditions.length < CONDITIONS.length && (
             <Button size="sm" variant="secondary" onClick={() => setConditions(CONDITIONS)}>Put them back</Button>
           )}
+        </div>
+      </Block>
+      <Block section="forms" title="ConditionGroup, read-only" note="A rule shown, not changed: no ×. Each chip's count after its text opens what it matches; a group's own rows sit under it, indented.">
+        <div className="rounded-xl border border-border bg-card p-5">
+          <ConditionGroup rows={[
+            { kind: "all", chips: [
+              { id: "new", label: "Made after 2020", meta: "128" },
+              { id: "group", label: "Group: (red or large)", meta: "41", rows: [{ kind: "any", chips: [
+                { id: "red", label: "Colour: red", meta: "17" }, { id: "large", label: "Size: large", meta: "30" },
+              ] }] },
+            ] },
+            { kind: "not", chips: [{ id: "sold", label: "Sold out", meta: "9" }] },
+          ]} />
         </div>
       </Block>
     </>

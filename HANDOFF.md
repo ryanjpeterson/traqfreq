@@ -620,6 +620,10 @@ Second session of PU. Spec findings: [docs/specs/t31b-jimbo-ui.md](docs/specs/t3
 3. **Checks green: pass.** pytest 331, `node scripts/check.mjs` (new form), `node --test scripts/check.test.mjs` (8), Vitest 184, build, `docker build .`, jimbo-ui's `contrast.mjs --check` (exit 0; Berlin light, mid and dark meet every target).
 4. **Deployed on the mini from `main` and looked at by Ryan: pending.**
 
+## Updated to jimbo-ui 0.18.3 (2026-12-02, `claude/jimbo-ui-0183`, from `main` b6ea9d6)
+- Ryan released jimbo-ui 0.18.3 (#13, #14, #15 merged). The reference kit, forms, Style guide panel and `jimbo.ts` copied from the release (the app's copies matched 0.18.2 exactly); `scripts/jimbo-foundation.json` rewritten; every `jimbo-pending` import now points at `@/components/ui/kit` or `forms`, and `web/src/components/jimbo-pending/` is gone. `jimbo-ui.json` 0.18.3, `pending: []`, `track-row` in `uses`.
+- Checks: pytest 331, Vitest 184, `check.mjs`, `check.test.mjs` 8, build.
+
 ## Next: Ryan deploys (cut-over 1 and PU), then T32
 - **Ryan:** release jimbo-ui#13, #14 and #15 when ready (then a session updates traqfreq and drops the five pending copies); deploy `main` (cut-over 1's steps below, unchanged) and look at the app for PU gate 4.
 - **T32 (cut-over 2: uploads and undo per import)** starts after PU gate 4; its imports page is built on jimbo-ui from the start.

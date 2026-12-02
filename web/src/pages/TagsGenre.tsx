@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Columns, List, Page, Section, SectionMark, ViewSwitch } from '@/components/ui/kit';
-import { TrackRow } from '@/components/jimbo-pending/TrackRow';
+import { TrackRow } from '@/components/ui/kit';
 import { LineMap } from '@/components/LineMap';
 import { ModuleHead } from '@/components/ModuleHead';
 import { NumLink } from '@/components/NumLink';

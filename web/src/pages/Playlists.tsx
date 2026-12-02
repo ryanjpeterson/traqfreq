@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 import { Columns, List, Page, Section, SectionMark } from '@/components/ui/kit';
 import { ProgressBar, Stepper } from '@/components/ui/feedback';
-import { ConditionGroup, type ConditionChip, type ConditionRow } from '@/components/jimbo-pending/ConditionGroup';
-import { TrackRow } from '@/components/jimbo-pending/TrackRow';
+import { ConditionGroup, type ConditionChip, type ConditionRow } from '@/components/ui/forms';
+import { TrackRow } from '@/components/ui/kit';
 import { JunctionDrawing } from '@/components/JunctionDrawing';
 import { ModuleHead } from '@/components/ModuleHead';
 import { NumLink } from '@/components/NumLink';

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { List, Page, Pager, Section, SectionMark, ViewSwitch } from '@/components/ui/kit';
-import { TrackRow } from '@/components/jimbo-pending/TrackRow';
+import { TrackRow } from '@/components/ui/kit';
 import { ModuleHead } from '@/components/ModuleHead';
 import { NumLink } from '@/components/NumLink';
 import { StatusBadge } from '@/components/StatusBadge';

@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { BarChart, Columns, List, Page, Part, Section, StatGrid, StatTile } from '@/components/ui/kit';
-import { KeyValue } from '@/components/jimbo-pending/KeyValue';
+import { KeyValue } from '@/components/ui/kit';
 import { ModuleHead } from '@/components/ModuleHead';
 import { NumLink } from '@/components/NumLink';
 import { StatusBadge } from '@/components/StatusBadge';

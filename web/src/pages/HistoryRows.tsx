@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { List, Page, Pager, SectionMark } from '@/components/ui/kit';
-import { TrackRow } from '@/components/jimbo-pending/TrackRow';
+import { TrackRow } from '@/components/ui/kit';
 import { ModuleHead } from '@/components/ModuleHead';
 import { t, tf, type StringKey } from '@/copy/t';
 import { useGet } from '@/app/api';

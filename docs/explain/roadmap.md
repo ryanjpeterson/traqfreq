@@ -11,6 +11,7 @@ The phases and sessions are planned in [docs/specs/README.md](../specs/README.md
   - T31d done: SETUP (servers, cut-overs, every gate card) and every LIBRARY page on jimbo-ui; jimbo-ui#13 (`TrackRow`, `KeyValue hint`) open, pending copies meanwhile.
   - T31e done: every HISTORY page on jimbo-ui (overview, heatmap, counted once, years, Wrapped, Top, compare, rows); jimbo-ui#14 (`Heatmap steps`/`keyLabels`, `RankedList` counts) open, pending copies meanwhile; the `--heat-*` tokens gone.
   - T31f done: every TAGS and PLAYLISTS page on jimbo-ui; jimbo-ui#15 (read-only `ConditionGroup`) open, pending copy meanwhile; the old kit, its tokens and its checks removed; PU gates 1–3 pass.
+  - Updated to jimbo-ui 0.18.3 (2026-12-02): jimbo-ui#13–#15 released; nothing pending.
   - Next: gate 4, Ryan deploys `main` and looks at it.
 - **P6 cut-overs, one writer at a time, T29–T44** ([spec](../specs/t29-cutovers.md)). Order (Ryan, 2026-11-27): Plex scan and play log, history imports, analyzer, playlists, Fix in Plex, jobs and log, backups. Each: switched off in jimbo-dj, copied once into traqfreq's `library.sqlite` and checked by count, then read and written there; gate a week with jimbo-dj's switch off and nothing missed.
   - T29 done: the spec; `library.sqlite`, the cut-over registry, the reading connection (traqfreq's copy in front of jimbo-dj's database, every reader unchanged), the one-time copy with its count check, rollback, `traqfreq-cutover`, `GET /api/cutovers`. On the fixture; nothing copied live yet.
