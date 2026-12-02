@@ -4,10 +4,11 @@
 // that brings the release and import them from @/components/ui/kit instead.
 import { cn } from "@/lib/cn";
 
-/** One of the app's section colours (`BRAND.sections`, C9): 1–8. */
-export type SectionId = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
+/** One of the app's section colours (`BRAND.sections`, C9): 1–8; 0 is a section with no colour of its own, drawn in the text colour. */
+export type SectionId = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
 /** A section's fill with its foreground (text on it ≥ 4.5:1). Static class names, so Tailwind sees them. */
 export const SECTION_FILL: Record<SectionId, string> = {
+  0: "bg-foreground text-background",
   1: "bg-section-1 text-section-1-foreground",
   2: "bg-section-2 text-section-2-foreground",
   3: "bg-section-3 text-section-3-foreground",
@@ -19,6 +20,7 @@ export const SECTION_FILL: Record<SectionId, string> = {
 };
 /** A section's mark colour for text-free marks (bars, lines, dots): ≥ 3:1 on the page in every tone. */
 export const SECTION_MARK: Record<SectionId, string> = {
+  0: "bg-foreground",
   1: "bg-section-1-mark",
   2: "bg-section-2-mark",
   3: "bg-section-3-mark",
@@ -53,8 +55,9 @@ export function SectionMark({ section, code, size = "md", label, className }: {
 }) {
   return (
     <span role={label ? "img" : undefined} aria-label={label} aria-hidden={label ? undefined : true}
-      className={cn("inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-sm font-display font-bold leading-none tabular-nums",
-        SECTION_FILL[section], SECTION_MARK_SIZE[size], className)}>
+      // The fill's text colour and the size's text size are joined, not merged: tailwind-merge reads a theme size
+      // (text-13) as a colour and would drop the section's foreground.
+      className={`${SECTION_FILL[section]} ${SECTION_MARK_SIZE[size]} ${cn("inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-sm font-display font-bold leading-none tabular-nums", className)}`}>
       {code}
     </span>
   );

@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Shell } from '../App';
-import { navModules, phoneModules } from './Nav';
+import { navModules, phoneModules } from './nav';
 import { parseRoute } from './route';
 import { formatUtc } from './time';
 import { CORE_ONLY, type ModuleSwitch } from './api';
@@ -44,7 +44,7 @@ function open(path: string) {
 }
 
 const topNav = () => within(screen.getByRole('banner')).getByRole('navigation');
-const bottomNav = () => screen.getAllByRole('navigation').find((n) => n.classList.contains('bottombar'))!;
+const bottomNav = () => screen.getByRole('navigation', { name: 'Main' }); // jimbo-ui's dock (T31c)
 const names = (nav: HTMLElement) => within(nav).getAllByRole('link').map((a) => a.textContent);
 
 beforeEach(() => { window.scrollTo = vi.fn() as unknown as typeof window.scrollTo; });
@@ -76,7 +76,7 @@ describe('nav order (L1, L2, L3)', () => {
     api({ '/api/modules': { modules: switches('T', 'H') } });
     open('/');
     await within(topNav()).findByRole('link', { name: 'HISTORY' });
-    expect(names(topNav())).toEqual(['L1LIBRARY', 'H2HISTORY', 'T3TAGS', 'S0SETUP']);
+    expect(names(topNav())).toEqual(['LIBRARY', 'HISTORY', 'TAGS', 'SETUP']); // T31c: the mark is the dock's icon, not link text
     const banner = within(screen.getByRole('banner'));
     expect(banner.getByRole('link', { name: 'Search' }).getAttribute('href')).toBe('/search');
     expect(banner.queryByText('MIXES')).toBeNull();
@@ -84,14 +84,28 @@ describe('nav order (L1, L2, L3)', () => {
   it('bottom bar holds five at most', async () => {
     api({ '/api/modules': { modules: switches('H', 'T', 'D', 'M', 'F') } });
     open('/');
-    await screen.findAllByRole('link', { name: 'FETCH' });
-    expect(names(bottomNav())).toEqual(['L1LIBRARY', 'H2HISTORY', 'T3TAGS', 'Map', 'S0SETUP']);
+    await within(bottomNav()).findByRole('link', { name: 'HISTORY' });
+    expect(names(bottomNav())).toEqual(['LIBRARY', 'HISTORY', 'TAGS', 'Map', 'SETUP']);
+  });
+  it('with more lines on than the dock holds, a top-bar menu lists every one (N7, F2)', async () => {
+    api({ '/api/modules': { modules: switches('H', 'T', 'D', 'M', 'F') } });
+    open('/');
+    const user = userEvent.setup();
+    await user.click(await within(screen.getByRole('banner')).findByRole('button', { name: 'Lines' }));
+    const items = await screen.findAllByRole('menuitem');
+    expect(items.map((i) => i.textContent)).toEqual(['Map', 'LIBRARY', 'HISTORY', 'TAGS', 'DISCOVER', 'MIXES', 'FETCH', 'SETUP']);
+  });
+  it('with five or fewer, no lines menu', async () => {
+    api({ '/api/modules': { modules: switches('H', 'T') } });
+    open('/');
+    await within(bottomNav()).findByRole('link', { name: 'HISTORY' });
+    expect(within(screen.getByRole('banner')).queryByRole('button', { name: 'Lines' })).toBeNull();
   });
   it('without an answer from /api/modules, only the core modules show', async () => {
     api({});
     open('/');
     await screen.findByText('Map', { selector: 'h1' });
-    expect(names(topNav())).toEqual(['L1LIBRARY', 'S0SETUP']);
+    expect(names(topNav())).toEqual(['LIBRARY', 'SETUP']);
   });
 });
 
@@ -129,7 +143,7 @@ describe('navigation', () => {
     api({ '/api/modules': { modules: switches('M') } });
     open('/mixes');
     expect(screen.queryByRole('heading', { name: 'No such page' })).toBeNull();
-    expect(await screen.findByRole('heading', { level: 2, name: 'MIXES' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { level: 1, name: 'MIXES' })).toBeTruthy(); // T31c: jimbo-ui's page head
   });
   it('unknown paths show not-found with a way to the map', async () => {
     api({ '/api/modules': { modules: switches() } });
@@ -145,10 +159,10 @@ describe('map home (L6)', () => {
     api({ '/api/modules': { modules: switches('H') } });
     const { container } = open('/');
     await within(topNav()).findByRole('link', { name: 'HISTORY' });
-    const drawing = container.querySelector('.map-drawing')!;
+    const drawing = container.querySelector('[data-drawing="lines"]')!; // T31c: LineMap
     expect(drawing.getAttribute('aria-hidden')).toBe('true');
-    expect(drawing.querySelectorAll('.map-line')).toHaveLength(7);
-    expect(drawing.querySelectorAll('.map-line.is-off')).toHaveLength(4); // off lines dashed
+    expect(drawing.querySelectorAll('[data-line]')).toHaveLength(7);
+    expect(drawing.querySelectorAll('[data-line][data-state="off"]')).toHaveLength(4); // off lines dashed
     expect(screen.getByText('The map shows 7 lines. On: LIBRARY, HISTORY, SETUP. Off: TAGS, DISCOVER, MIXES, FETCH.')).toBeTruthy();
     const list = within(screen.getByRole('region', { name: 'Lines' }));
     expect(list.getAllByRole('listitem')).toHaveLength(7);

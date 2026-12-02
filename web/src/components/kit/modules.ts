@@ -1,12 +1,10 @@
 import { t, type StringKey } from '../../copy/t';
 
-/** The seven modules: letter, badge number, CSS class. Colours live in the tokens (C2). */
-export type ModuleId = 'L' | 'H' | 'T' | 'D' | 'M' | 'F' | 'S';
+import type { ModuleId } from '../../app/modules';
 
-export const MODULE_IDS: ModuleId[] = ['L', 'H', 'T', 'D', 'M', 'F', 'S'];
-const NUMBERS: Record<ModuleId, number> = { L: 1, H: 2, T: 3, D: 4, M: 5, F: 6, S: 0 };
-
-export const badge = (m: ModuleId) => `${m}${NUMBERS[m]}`;
+/** The seven modules: letter, badge number, CSS class. Colours live in the tokens (C2). The ids and codes are
+ *  app/modules.ts's (shared with jimbo-ui pages during PU). */
+export { MODULE_IDS, badge, type ModuleId } from '../../app/modules';
 export const moduleName = (m: ModuleId) => t(`module.${m}` as StringKey);
 /** Sets --line, --line-ink and --line-outline for the module (kit.css). */
 export const lineClass = (m: ModuleId) => `line-${m.toLowerCase()}`;

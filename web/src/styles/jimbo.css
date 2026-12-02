@@ -1,0 +1,5 @@
+/* jimbo-ui's CSS as one Tailwind root (T31c): the foundation's globals.css (never edited), then the pending section
+   colours' mapping (jimbo-ui#11), so its @theme names (bg-section-1 …) become utilities. When #11 is released,
+   sections.css goes and this file imports globals.css alone. */
+@import "./globals.css";
+@import "../components/jimbo-pending/sections.css";

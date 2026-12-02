@@ -10,7 +10,7 @@ import {
   NOT_PLAYS, count, dayLabel, fmt, monthLabel, rowsHref, sourceName,
   type Heatmap, type Overview, type RowsFilter, type SourceRow,
 } from '../app/history';
-import { EmptyState } from './ModulePage';
+import { EmptyState } from './EmptyState';
 
 type Nav = { navigate: (href: string) => void };
 type Unit = Parameters<typeof count>[1];

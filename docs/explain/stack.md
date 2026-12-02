@@ -13,7 +13,7 @@ Docker compose on the Mac mini (service `web`, port 4492), deployed with jimbo-d
 - Python 3.12 (CI and image; the laptop runs tests on 3.14): FastAPI for the API.
 - TypeScript 5.9, React 19, Vite 8: the web app (`web/`).
 - Node 22: the build, the token generator and brand checks.
-- From T31b (PU): jimbo-ui 0.18.1 — Tailwind CSS 4 (`@tailwindcss/vite`), shadcn/ui primitives on Radix (`radix-ui`), `class-variance-authority`, `clsx`, `tailwind-merge`, `lucide-react`, `cmdk`, `vaul`, `sonner`, `tw-animate-css`, `react-router-dom`; pinned in `web/package.json`, foundation files in `web/src/components/ui`, `web/src/lib`, `web/src/styles/globals.css`. Not imported by the running app until T31c.
+- From T31b (PU): jimbo-ui 0.18.1 — Tailwind CSS 4 (`@tailwindcss/vite`), shadcn/ui primitives on Radix (`radix-ui`), `class-variance-authority`, `clsx`, `tailwind-merge`, `lucide-react`, `cmdk`, `vaul`, `sonner`, `tw-animate-css`, `react-router-dom`; pinned in `web/package.json`, foundation files in `web/src/components/ui`, `web/src/lib`, `web/src/styles/globals.css`. Imported by the app from T31c (`web/src/styles/jimbo.css`), with `@tanstack/react-query` for the config page's theme; the reference kit and config panels in `web/src/components/ui/{kit,forms,overlays,feedback,data}.tsx` and `web/src/pages/config/`.
 
 ## Data and storage
 

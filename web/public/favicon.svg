@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- Shown until the theme loads; then applyFavicon draws the same thing from
+       the theme (motifFavicon): one motif shape in the accent on the page colour.
+       Match these to the app's default theme (background, accent). -->
+  <rect width="32" height="32" rx="7" fill="#0B0B0C"/>
+  <circle cx="16" cy="16" r="10" fill="#A8FF3E"/>
+</svg>
