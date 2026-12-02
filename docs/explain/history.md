@@ -14,6 +14,7 @@
 | 2026-12-02 | T31c: the shell on jimbo-ui with the yellow accent top bar (jimbo-ui#12) and the dock; the map home as `LineMap`; `/jimbo-ui` replaces `/kit`; old-kit pages kept as they were under Tailwind's preflight |
 | 2026-12-02 | Updated to jimbo-ui 0.18.2: section colours, `SectionMark`, the Berlin look with Fira Sans (self-hosted) and the accent top bar now come from the release; all four pending copies gone |
 | 2026-12-02 | T31d: SETUP and every LIBRARY page on jimbo-ui; jimbo-ui#13 (`TrackRow`, `KeyValue hint`) opened, pending in traqfreq meanwhile |
+| 2026-12-02 | T31e: every HISTORY page on jimbo-ui; jimbo-ui#14 (`Heatmap steps`/`keyLabels`, `RankedList` counts) opened, pending in traqfreq meanwhile |
 
 ## Milestones
 
