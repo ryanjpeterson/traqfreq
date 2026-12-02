@@ -68,6 +68,8 @@
   --c-section-6: 109 76 47;
   --c-on-section-6: 255 255 255;
   --c-section-6-mark: 124 94 68;
+  --font-display: 'Fira Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-body: 'Fira Sans', ui-sans-serif, system-ui, sans-serif;
   --hero-scrim-image: 0.82;
   --hero-scrim-blur: 0.72;
   color-scheme: dark;

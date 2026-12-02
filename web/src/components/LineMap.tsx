@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { SECTION_MARK, SectionMark } from '@/components/jimbo-pending/SectionMark';
+import { SECTION_MARK, SectionMark } from '@/components/ui/kit';
 import { cn } from '@/lib/cn';
 import { badge, MODULE_SECTION, type ModuleId } from '@/app/modules';
 

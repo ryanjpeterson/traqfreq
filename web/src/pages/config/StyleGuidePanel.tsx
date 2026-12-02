@@ -15,17 +15,18 @@
 import { createContext, useContext, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { HeaderTitle } from "@/components/jimbo-pending/HeaderTitle";
+import { HeaderTitle } from "@/components/HeaderTitle";
 import { ColorPicker } from "@/components/ColorPicker";
 import {
-  Autocomplete, Chevron, Columns, ColumnsPicker, FloatingBar, LinkChips, ToggleGrid, Badge, BarChart, DateBlock, KeyValue, LayoutSwitch, SwitchRow, EmptyState, EntityRow, EventRow, LinkCard, List, ListGroupLabel, Loading, MediaCard, MediaGrid, Page, PageHeader, Pager,
-  PillTabs, RankedList, SearchField, Section, SelectField, ShareSliders, Sheet, Sparkline, StatGrid, StatTile, Tabs, ThemeDots, Timeline, TrendChart, useGridColumns, useListLayout, ViewSwitch, type Tone,
+  Autocomplete, Chevron, Columns, ColumnsPicker, FloatingBar, LinkChips, ToggleGrid, Badge, BarChart, DateBlock, KeyValue, LayoutSwitch, SwitchRow, EmptyState, EntityRow, EventRow, FeatureCarousel,
+  LinkCard, List, ListGroupLabel, Loading, MediaCard, MediaGrid, Page, PageHeader, Pager, PillTabs, RankedList, SearchField, Section, SelectField, ShareSliders, Sheet, Sparkline, StatGrid, StatTile,
+  Tabs, ThemeDots, Timeline, TrendChart, useGridColumns, useListLayout, ViewSwitch, SectionMark, SECTION_MARK, CodeBlock, Heatmap, Lede, Part, type SectionId as SectionColour, type Tone,
 } from "@/components/ui/kit";
 import { ConditionGroup, DateField, FileDrop, TextArea, TextField, type ConditionKind } from "@/components/ui/forms";
 import { DropdownButton, JumpMenu, Menu, Popover, SearchTrigger, Tooltip } from "@/components/ui/overlays";
 import { JobTile, OfflineBanner, ProgressBar, Stepper, toast, UpdateBanner, useConfirm } from "@/components/ui/feedback";
 import { Accordion, DataTable, type Column, type TableSort } from "@/components/ui/data";
-import { FONTS, MOTIFS, THEME_KEYS, themeHex } from "@/lib/theme";
+import { FONTS, MOTIFS, SECTIONS as SECTION_COLOURS, THEME_KEYS, themeHex } from "@/lib/theme";
 import { useBrand } from "@/lib/useBrand";
 import { useUrlState } from "@/lib/useUrlState";
 
@@ -127,9 +128,10 @@ export function StyleGuidePanel({ more = [] }: { more?: { value: string; label: 
         <PillTabs value={showing} onChange={setShowing} options={[...SECTIONS, ...more.map(({ value, label }) => ({ value, label }))]} />
       </div>
 
-      <Block section="brand" title="Brand" note="The app's name as header text (a dot takes the accent) and its colours as flat circles — two to four; a faded one is inferred.">
+      <Block section="brand" title="Brand" note="The app's name as header text (a dot takes the accent; on an accent top bar the name and dot are in the accent's foreground) and its colours as flat circles — two to four; a faded one is inferred.">
         <div className="rounded-xl border border-border bg-card flex flex-wrap items-center gap-6 p-5">
           <HeaderTitle size="lg" />
+          <div className="rounded-lg bg-primary px-4 py-3"><HeaderTitle size="md" onAccent /></div>
           <div className="flex flex-wrap gap-3">
             {THEME_KEYS.map((k) => (
               <div key={k} className="text-center">
@@ -187,6 +189,25 @@ export function StyleGuidePanel({ more = [] }: { more?: { value: string; label: 
         </div>
       </Block>
 
+      {SECTION_COLOURS.length > 0 && (
+        <Block section="brand" title="Section colours" note="This app's sections each carry a fixed colour (BRAND.sections, up to eight), the same in every look (C9). Only to mark sections — never a status, a link or the accent's job. SectionMark puts a section's code on its fill (text in its foreground, 4.5:1 or more); bars, lines and dots use its mark colour (bg-section-n-mark, 3:1 or more on the page in every tone).">
+          <div className="rounded-xl border border-border bg-card flex flex-col gap-4 p-5">
+            <div className="flex flex-wrap items-center gap-2">
+              {SECTION_COLOURS.map((_, i) => <SectionMark key={i} section={(i + 1) as SectionColour} code={`S${i + 1}`} size="lg" label={`Section ${i + 1}`} />)}
+              <SectionMark section={0} code="S0" size="lg" label="A section with no colour of its own" />
+            </div>
+            <div className="flex flex-wrap items-end gap-3">
+              {(["sm", "md", "lg", "xl"] as const).map((size) => (
+                <span key={size} className="flex items-center gap-2 text-sm"><SectionMark section={1} code="S1" size={size} /> {size}</span>
+              ))}
+            </div>
+            <div className="flex flex-col gap-1.5" aria-hidden="true">
+              {SECTION_COLOURS.map((_, i) => <span key={i} className={`h-1.5 rounded-sm ${SECTION_MARK[(i + 1) as SectionColour]}`} style={{ width: `${90 - i * 9}%` }} />)}
+            </div>
+          </div>
+        </Block>
+      )}
+
       <Block section="brand" title="Colour tokens" note="shadcn's variable names, each mapped once from a jimbo colour in globals.css. Use these classes, never raw hex (bg-card, text-muted-foreground, bg-primary/15 …). shadcn's accent is the hover surface; the theme's accent colour is primary.">
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
           {TOKENS.map((t) => (
@@ -224,9 +245,11 @@ export function StyleGuidePanel({ more = [] }: { more?: { value: string; label: 
         </div>
       </Block>
 
-      <Block section="controls" title="PageHeader and Back" note="On a page, PageHeader is a compact hero: the theme's colours blurred the full width, a big title, pulled up under the top bar (L11). Give each kind of page its own pattern (L12). Shown here plain, as it is inside a card. Every page below a dock tab's own page has Back to its parent — the path minus its last part (/library/import → /library) — above its eyebrow. Back lands on the parent as it was left (its tabs and filters), and the path says how far in you are. Actions are one .controls row.">
+      <Block section="controls" title="PageHeader and Back" note="On a page, PageHeader is a compact hero: the theme's colours blurred the full width, a big title, pulled up under the top bar (L11). Give each kind of page its own pattern (L12). Shown here plain, as it is inside a card. Every page below a dock tab's own page has Back to its parent — the path minus its last part (/library/import → /library) — above its eyebrow. Back lands on the parent as it was left (its tabs and filters), and the path says how far in you are. Actions are one .controls row. lede says what the page is for; updated is a freshness line for data worked out ahead of time.">
         <div className="rounded-xl border border-border bg-card p-5">
           <PageHeader plain className="mb-0" back={{ to: "/jimbo-ui", label: "jimbo-ui config" }} eyebrow="Library" title="Import"
+            lede="Bring in entries from a file. Nothing is saved until you check them."
+            updated={{ at: Date.now() - 12 * 60_000, note: "worked out every hour" }}
             actions={<><Button variant="secondary" size="sm">Cancel</Button><Button>Import</Button></>} />
         </div>
       </Block>
@@ -299,12 +322,12 @@ export function StyleGuidePanel({ more = [] }: { more?: { value: string; label: 
         </div>
       </Block>
 
-      <Block section="numbers" title="Numbers">
+      <Block section="numbers" title="Numbers" note="A StatTile with to is one link, the whole tile (N4).">
         <StatGrid>
           <StatTile label="StatTile · accent" value={128} accent="accent" />
           <StatTile label="StatTile · highlight" value={42} accent="highlight" />
           <StatTile label="StatTile · support" value={17} accent="support" />
-          <StatTile label="StatTile · muted" value={6} sub="with a sub line" />
+          <StatTile label="StatTile · muted" value={6} sub="with a sub line" to="/jimbo-ui?tab=style" />
         </StatGrid>
       </Block>
 
@@ -392,17 +415,48 @@ export function StyleGuidePanel({ more = [] }: { more?: { value: string; label: 
         </div>
       </Block>
 
-      <Block section="lists" title="Timeline" note="Milestones in order along a line, in groups. The 10 px dot sits on the line, outside the card; its colour is the kind of milestone, and the when line names it too. A milestone with a link is one tap target.">
+      <Block section="lists" title="FeatureCarousel (opt-in)" note="A home page's best items and headline facts, one at a time. Item slides show their picture large (blurred behind the hero), or a tile in the slide's colour with the initials; facts too thin for a slide each are cards on one slide. Each slide has its own colour. A round button outlined in that colour goes to the item. Timer along the top; round controls top right.">
+        <FeatureCarousel pullUp={false} interval={0} label="Feature demo" slides={[
+          { id: "a", tone: "highlight", eyebrow: "A year ago today", title: "The featured item", image: null, to: "/jimbo-ui?tab=style", linkLabel: "Go to item", children: "Main hall · Oct 23, 2025", stats: [{ label: "Years ago", value: 1 }, { label: "Weekday", value: "Thursday" }] },
+          { id: "b", tone: "accent", eyebrow: "So far", title: "128 items", children: "Since May 2, 2019", cards: [
+            { label: "Places", value: 9, sub: "Across 3 cities" },
+            { label: "Years", value: 6, sub: "21 a year" },
+            { label: "Busiest year", value: "2024", sub: "34 items", to: "/jimbo-ui?tab=style", tone: "support" },
+            { label: "Favourite place", value: "Main hall", sub: "31 items", to: "/jimbo-ui?tab=style", tone: "support" },
+          ] },
+        ]} />
+      </Block>
+
+      <Block section="lists" title="Timeline" note="Milestones in order along a line, in groups. The 10 px dot sits on the line, outside the card; its colour is the kind of milestone, and the when line names it too. A milestone with a link is one tap target; its action sits under the card, outside the link.">
         <Timeline groups={[
           { label: "2026", items: [
             { id: "c", when: "Oct 2026 · Release", title: "Version two goes out", body: "The rebuild ships to everyone, with the old data carried over.", tone: "highlight", badge: <Badge tone="accent">Now</Badge>, to: "/jimbo-ui?tab=style" },
-            { id: "b", when: "Mar 2026 · Milestone", title: "A thousand entries", meta: "Took 14 months", to: "/jimbo-ui?tab=style" },
+            { id: "b", when: "Mar 2026 · Milestone", title: "A thousand entries", meta: "Took 14 months", to: "/jimbo-ui?tab=style",
+              action: <Button size="sm" variant="secondary">Save as a list</Button> },
           ] },
           { label: "2025", items: [
             { id: "a", when: "Jan 2025 · Started", title: "The first entry, and a title long enough to show the two-line trim at phone width before it gives up", tone: "support" },
-            { id: "z", when: "Jan 2025 · Note", title: "No link: a plain rounded-xl border border-border bg-card", tone: "muted" },
+            { id: "z", when: "Jan 2025 · Note", title: "No link: a plain card", tone: "muted" },
           ] },
         ]} />
+      </Block>
+
+      <Block section="lists" title="Part and Lede" note="A part of a long page, bigger than a Section: a rule above (none on the first), an eyebrow with a dot in its tone, a big heading, one action, a lede, then its sections. Lede on its own goes under a header that has none.">
+        <Part first eyebrow="This year" title="Activity" tone="highlight" lede="What happened, and when." action={<Button variant="secondary">Export</Button>}>
+          <StatGrid><StatTile label="Entries" value={312} accent="highlight" /><StatTile label="Days" value={88} /></StatGrid>
+        </Part>
+        <Part eyebrow="All time" title="Totals">
+          <Lede>A part with no lede of its own, and a Lede under it.</Lede>
+        </Part>
+      </Block>
+
+      <Block section="numbers" title="Heatmap" note="A square per day, a column per week, five solid steps of the accent's shades. Days with something in them link to their page. On phones the earliest weeks are left off, or wrap onto more blocks with trim off.">
+        <Heatmap unit="entries" to={() => "/jimbo-ui?tab=style"}
+          days={Array.from({ length: 182 }, (_, k) => { const d = new Date(Date.UTC(2026, 4, 1) + k * 86_400_000); return { date: d.toISOString().slice(0, 10), value: (k * 7919) % 11 < 4 ? 0 : (k * 31) % 9 }; })} />
+      </Block>
+
+      <Block section="data" title="CodeBlock" note="Text to copy as it is (a command, a config line), in monospace and wrapped, with Copy beside it. prominent when copying it is the thing to do here.">
+        <CodeBlock code="npx example-cli init --dir ./data" label="Copy the command" prominent onCopy={(ok) => toast(ok ? "Copied" : { title: "The clipboard said no", tone: "error" })} />
       </Block>
 
       <Block section="controls" title="Picks, related links and the floating bar" note="ToggleGrid for several picks from a small set; LinkChips for related things to go to; FloatingBar for a status and its actions above the dock.">

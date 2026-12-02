@@ -1,7 +1,7 @@
 // node --test scripts/  — proves the brand checks catch what they should.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { cpSync, mkdtempSync, readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
+import { cpSync, mkdtempSync, readFileSync, writeFileSync, mkdirSync, rmSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
@@ -160,8 +160,10 @@ test('J: foundation as released, pending marked and listed, jimbo-ui packages on
   const tmp = mkdtempSync(join(tmpdir(), 'traqfreq-j-'));
   try {
     for (const p of ['jimbo-ui.json', 'scripts/jimbo-foundation.json', 'web/package.json', 'web/src/components/ui', 'web/src/components/jimbo-pending', 'web/src/lib', 'web/src/styles', 'web/src/components/ColorPicker.tsx']) {
-      cpSync(join(root, p), join(tmp, p), { recursive: true });
+      // jimbo-pending is empty (and absent) when nothing is pending, as after jimbo-ui 0.18.2.
+      if (existsSync(join(root, p))) cpSync(join(root, p), join(tmp, p), { recursive: true });
     }
+    mkdirSync(join(tmp, 'web/src/components/jimbo-pending'), { recursive: true });
     assert.deepEqual(checkJimbo(tmp), []);
     // An edited primitive, an extra one, an unmarked and unlisted pending file, a foreign UI package.
     writeFileSync(join(tmp, 'web/src/components/ui/button.tsx'), readFileSync(join(tmp, 'web/src/components/ui/button.tsx'), 'utf8') + '\n// tweak\n');
@@ -192,7 +194,8 @@ test('J: jimbo-ui files are skipped by C1 K1 W1, traqfreq files are not', () => 
   const cfg = readConfig(new URL('..', import.meta.url).pathname);
   assert.ok(jimboOwned('web/src/components/ui/kit.tsx', m, cfg));
   assert.ok(jimboOwned('web/src/pages/config/ThemePanel.tsx', m, cfg));
-  assert.ok(jimboOwned('web/src/components/jimbo-pending/AppShell.tsx', m, cfg));
+  assert.ok(jimboOwned('web/src/app/AppShell.tsx', m, cfg));
+  assert.ok(jimboOwned('web/src/components/HeaderTitle.tsx', m, cfg));
   assert.ok(!jimboOwned('web/src/pages/MapHome.tsx', m, cfg));
   assert.ok(!jimboOwned('web/src/components/LineMap.tsx', m, cfg));
 });

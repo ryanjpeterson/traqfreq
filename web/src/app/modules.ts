@@ -1,4 +1,4 @@
-import type { SectionId } from '@/components/jimbo-pending/SectionMark';
+import type { SectionId } from '@/components/ui/kit';
 
 /** The seven modules (lines): letter and badge number. Shared by the old kit and jimbo-ui pages (PU). */
 export type ModuleId = 'L' | 'H' | 'T' | 'D' | 'M' | 'F' | 'S';

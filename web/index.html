@@ -26,8 +26,10 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="traqfreq" />
-    <!-- No web fonts from a CDN at runtime (self-hosted): Fira Sans is bundled (@fontsource, src/styles/fonts.css);
-         jimbo-ui's default faces fall back to the system sans until the Berlin look (jimbo-ui#11) names Fira Sans. -->
+    <!-- No web fonts from a CDN at runtime (self-hosted): Fira Sans is bundled (@fontsource, src/styles/fonts.css).
+         The Berlin look names Fira Sans (jimbo-ui 0.18.2); jimbo-ui's loadFonts skips a font whose #font-<key> element
+         exists, so this marker keeps it from fetching Fira Sans from Google Fonts. -->
+    <meta id="font-fira-sans" name="jimbo-font" content="self-hosted" />
     <title>traqfreq</title>
   </head>
   <body class="bg-background text-foreground font-body antialiased">

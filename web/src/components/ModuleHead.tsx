@@ -1,5 +1,5 @@
 import { PageHeader } from '@/components/ui/kit';
-import { SectionMark } from '@/components/jimbo-pending/SectionMark';
+import { SectionMark } from '@/components/ui/kit';
 import { badge, MODULE_SECTION, type ModuleId } from '@/app/modules';
 import { t, type StringKey } from '@/copy/t';
 

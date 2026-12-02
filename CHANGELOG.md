@@ -3,6 +3,9 @@
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions are CalVer (`YYYY.MM.N`).
 
 ## [Unreleased]
+### Changed
+- Updated to jimbo-ui 0.18.2 (feature, drop-in): the foundation files (section colours in the theme engine and `globals.css`, Fira Sans in `FONTS`, the Berlin look), the reference kit (`SectionMark`, `SECTION_FILL`/`SECTION_MARK`, `Part`, `Lede`, `Heatmap`, `CodeBlock`, `FeatureCarousel`, `StatTile to`) and the Style guide panel (its new Section colours block). jimbo-ui#11 and #12 are released, so the four pending copies are gone: `SectionMark` comes from the kit, the section mapping from `globals.css`, and `AppShell` (`bar="accent"`) and `HeaderTitle` (`onAccent`) are the released reference at `web/src/app/AppShell.tsx` and `web/src/components/HeaderTitle.tsx`. `jimbo-ui.json` 0.18.2, nothing pending.
+- jimbo-ui pages now use Fira Sans (the Berlin look's type, in `BRAND.defaultTheme`), still self-hosted: an `#font-fira-sans` marker in `index.html` keeps jimbo-ui from loading it from Google Fonts. `tokens.css` regenerated with jimbo-ui's `tokens.mjs` (`--headings/--body=fira-sans --sections=…`). The look is otherwise unchanged: the yellow top bar, the lines' colours, old-kit pages under `.oldkit`.
 ### Fixed
 - The Docker build failed after T31c: the web stage didn't copy `jimbo-ui.json` (read by `vite.config.ts`), and `.dockerignore` still left out `web/src/styles/tokens.css`, now jimbo-ui's tracked tokens (the generated Berlin file is `berlin.css`).
 ### Added

@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Badge, Page, PageHeader, Section } from '@/components/ui/kit';
-import { SectionMark } from '@/components/jimbo-pending/SectionMark';
+import { SectionMark } from '@/components/ui/kit';
 import { LineMap } from '@/components/LineMap';
 import { badge, MODULE_SECTION, type ModuleId } from '@/app/modules';
 import { MODULE_PATH } from '@/app/route';

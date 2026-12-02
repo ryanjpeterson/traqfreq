@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useState } from 'react';
 import { BrowserRouter, Link, Route as RouterRoute, Routes } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { HistoryIcon, LibraryIcon, MapIcon, MenuIcon, SettingsIcon, TagsIcon, type LucideIcon } from 'lucide-react';
-import { AppShell, TopBarButton, type ShellTab } from '@/components/jimbo-pending/AppShell';
+import { AppShell, TopBarButton, type ShellTab } from '@/app/AppShell';
 import { JumpMenu, SearchIcon } from '@/components/ui/overlays';
 import { useApplyBrand } from '@/lib/useBrand';
 import { t, type StringKey } from './copy/t';

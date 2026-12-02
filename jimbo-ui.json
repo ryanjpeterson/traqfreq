@@ -1,6 +1,6 @@
 {
   "$comment": "traqfreq on jimbo-ui (PU, docs/specs/t31b-jimbo-ui.md). The only record of this app for jimbo-ui; keep it current. Until T31f the old Berlin kit (web/src/components/kit) runs beside jimbo-ui, page by page: from T31c the shell, the map home, Search, Not found, the D/M/F module pages and /jimbo-ui are on jimbo-ui.",
-  "version": "0.18.1",
+  "version": "0.18.2",
   "webRoot": "web",
   "auth": "none",
   "reference": {
@@ -9,8 +9,8 @@
     "reference/web/src/components/ui/overlays.tsx": "web/src/components/ui/overlays.tsx",
     "reference/web/src/components/ui/feedback.tsx": "web/src/components/ui/feedback.tsx",
     "reference/web/src/components/ui/data.tsx": "web/src/components/ui/data.tsx",
-    "reference/web/src/routes/AppShell.tsx": "web/src/components/jimbo-pending/AppShell.tsx (pending, jimbo-ui#12; moves to web/src/app/AppShell.tsx with the release)",
-    "reference/web/src/components/HeaderTitle.tsx": "web/src/components/jimbo-pending/HeaderTitle.tsx (pending, jimbo-ui#12)",
+    "reference/web/src/routes/AppShell.tsx": "web/src/app/AppShell.tsx",
+    "reference/web/src/components/HeaderTitle.tsx": "web/src/components/HeaderTitle.tsx",
     "reference/web/src/routes/JimboConfigPage.tsx": "web/src/pages/JimboConfig.tsx",
     "reference/web/src/routes/config/ThemePanel.tsx": "web/src/pages/config/ThemePanel.tsx",
     "reference/web/src/routes/config/StyleGuidePanel.tsx": "web/src/pages/config/StyleGuidePanel.tsx",
@@ -39,7 +39,8 @@
       "jump-menu",
       "menu",
       "button",
-      "card"
+      "card",
+      "section-mark"
     ],
     "local": [
       {
@@ -76,38 +77,8 @@
         "name": "JimboConfigPage",
         "path": "src/pages/JimboConfig.tsx",
         "why": "wiring only: passes traqfreq's domain components into the Style guide (styleGuide → StyleGuidePanel more); the look is saved on traqfreq's server (/api/theme)"
-      },
-      {
-        "name": "AppShell",
-        "path": "src/components/jimbo-pending/AppShell.tsx",
-        "why": "wiring only: imports HeaderTitle from jimbo-pending (both pending on jimbo-ui#12)"
       }
     ],
-    "pending": [
-      {
-        "name": "SectionMark",
-        "path": "src/components/jimbo-pending/SectionMark.tsx",
-        "pr": "https://github.com/ryanjpeterson/jimbo-ui/pull/11",
-        "replaces": "LineBullet"
-      },
-      {
-        "name": "Section colours mapping",
-        "path": "src/components/jimbo-pending/sections.css",
-        "pr": "https://github.com/ryanjpeterson/jimbo-ui/pull/11",
-        "replaces": "tokens/berlin.json modules"
-      },
-      {
-        "name": "AppShell bar=\"accent\"",
-        "path": "src/components/jimbo-pending/AppShell.tsx",
-        "pr": "https://github.com/ryanjpeterson/jimbo-ui/pull/12",
-        "replaces": "NavItem, the yellow top bar and the phone bottom bar"
-      },
-      {
-        "name": "HeaderTitle onAccent",
-        "path": "src/components/jimbo-pending/HeaderTitle.tsx",
-        "pr": "https://github.com/ryanjpeterson/jimbo-ui/pull/12",
-        "replaces": "NavItem wordmark"
-      }
-    ]
+    "pending": []
   }
 }
