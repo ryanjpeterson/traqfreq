@@ -125,11 +125,11 @@ function FieldLine({ f }: { f: GateField }) {
         <ul className="space-y-1.5" aria-label={tf('libcompare.barsOf', { field: f.field })}>
           {list.map((b) => (
             <li key={b.label} className="flex min-w-0 flex-wrap items-center justify-between gap-2">
-              <span className="min-w-0 break-words">
+              <span className="flex min-w-0 flex-wrap items-baseline gap-x-2 break-words">
                 {b.rows != null
                   ? <Link className="link-action" to={tracksHref(b.rows)}>{valueLabel(b.label)}</Link>
                   : <strong>{valueLabel(b.label)}</strong>}
-                <span className="meta">{` · ${tf('libcompare.bar', { jd: short(b.jd), tq: short(b.tq) })}`}</span>
+                <span className="meta">{tf('libcompare.bar', { jd: short(b.jd), tq: short(b.tq) })}</span>
               </span>
               {JSON.stringify(b.jd) !== JSON.stringify(b.tq) && <StatusBadge state="needs" label={t('compare.differs')} />}
             </li>

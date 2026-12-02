@@ -30,39 +30,43 @@ function Body({ c }: { c: Cutovers }) {
       <Rows label={t('cutover.parts')}>
         {c.cutovers.map((x) => <CutoverPart key={x.name} x={x} />)}
       </Rows>
-      <Pad><p className="eyebrow" id="cut-sync">{t('cutover.sync')}</p></Pad>
-      <List bare>
-        <KeyValue label={t('cutover.plexUrl')}><code>{c.plex.url ?? t('cutover.notSet')}</code></KeyValue>
-        <KeyValue label={t('cutover.plexToken')}>{t(c.plex.token_set ? 'cutover.set' : 'cutover.notSet')}</KeyValue>
-        <KeyValue label={t('cutover.plexSection')}>{c.plex.section ?? t('cutover.onlyLibrary')}</KeyValue>
-        <KeyValue label={t('cutover.pathMap')}><code>{c.plex.path_map ?? t('cutover.notSet')}</code></KeyValue>
-        <KeyValue label={t('cutover.watcher')}
-          hint={c.watcher.enabled ? [tf('cutover.watcherEvery', { n: c.watcher.interval }),
-            c.watcher.checked_at && tf('cutover.watcherChecked', { at: utc(c.watcher.checked_at) }),
-            c.watcher.scanning && t('cutover.watcherScanning'), c.watcher.error].filter(Boolean).join(' · ')
-            : t('cutover.watcherOffWhy')}>
-          {onOff(c.watcher.enabled)}
-        </KeyValue>
-        <KeyValue label={t('cutover.nightly')}
-          hint={c.nightly.enabled ? [tf('cutover.nightlyAt', { at: c.nightly.at ?? '', tz: c.nightly.tz }),
-            c.nightly.next && tf('cutover.nightlyNext', { at: utc(c.nightly.next) })].filter(Boolean).join(' · ')
-            : t('cutover.nightlyOffWhy')}>
-          {onOff(c.nightly.enabled)}
-        </KeyValue>
-      </List>
-      <Pad><Note>{`${t('cutover.settingsSource')} ${[...c.plex.env, c.nightly.env].join(', ')}`}</Note></Pad>
-      <Pad><p className="eyebrow">{t('cutover.playlog')}</p></Pad>
-      <List bare>
-        <KeyValue label={t('cutover.lastfmUser')}>{c.lastfm.user ?? t('cutover.notSet')}</KeyValue>
-        <KeyValue label={t('cutover.lastfmKey')}>{t(c.lastfm.key_set ? 'cutover.set' : 'cutover.notSet')}</KeyValue>
-        <KeyValue label={t('cutover.musicbrainz')}
-          hint={!c.musicbrainz.enabled ? t('cutover.mbOffWhy')
-            : c.musicbrainz.status ? tf('cutover.mbLeft', { n: c.musicbrainz.status.remaining.toLocaleString('en') })
-              : t('cutover.mbNotOwned')}>
-          {onOff(c.musicbrainz.enabled)}
-        </KeyValue>
-      </List>
-      <Pad><Note>{`${t('cutover.playlogSource')} ${[...c.lastfm.env, c.musicbrainz.env].join(', ')}`}</Note></Pad>
+      <div role="group" aria-labelledby="cut-sync">
+        <Pad><p className="eyebrow" id="cut-sync">{t('cutover.sync')}</p></Pad>
+        <List bare>
+          <KeyValue label={t('cutover.plexUrl')}><code>{c.plex.url ?? t('cutover.notSet')}</code></KeyValue>
+          <KeyValue label={t('cutover.plexToken')}>{t(c.plex.token_set ? 'cutover.set' : 'cutover.notSet')}</KeyValue>
+          <KeyValue label={t('cutover.plexSection')}>{c.plex.section ?? t('cutover.onlyLibrary')}</KeyValue>
+          <KeyValue label={t('cutover.pathMap')}><code>{c.plex.path_map ?? t('cutover.notSet')}</code></KeyValue>
+          <KeyValue label={t('cutover.watcher')}
+            hint={c.watcher.enabled ? [tf('cutover.watcherEvery', { n: c.watcher.interval }),
+              c.watcher.checked_at && tf('cutover.watcherChecked', { at: utc(c.watcher.checked_at) }),
+              c.watcher.scanning && t('cutover.watcherScanning'), c.watcher.error].filter(Boolean).join(' · ')
+              : t('cutover.watcherOffWhy')}>
+            {onOff(c.watcher.enabled)}
+          </KeyValue>
+          <KeyValue label={t('cutover.nightly')}
+            hint={c.nightly.enabled ? [tf('cutover.nightlyAt', { at: c.nightly.at ?? '', tz: c.nightly.tz }),
+              c.nightly.next && tf('cutover.nightlyNext', { at: utc(c.nightly.next) })].filter(Boolean).join(' · ')
+              : t('cutover.nightlyOffWhy')}>
+            {onOff(c.nightly.enabled)}
+          </KeyValue>
+        </List>
+        <Pad><Note>{`${t('cutover.settingsSource')} ${[...c.plex.env, c.nightly.env].join(', ')}`}</Note></Pad>
+      </div>
+      <div role="group" aria-labelledby="cut-log">
+        <Pad><p className="eyebrow" id="cut-log">{t('cutover.playlog')}</p></Pad>
+        <List bare>
+          <KeyValue label={t('cutover.lastfmUser')}>{c.lastfm.user ?? t('cutover.notSet')}</KeyValue>
+          <KeyValue label={t('cutover.lastfmKey')}>{t(c.lastfm.key_set ? 'cutover.set' : 'cutover.notSet')}</KeyValue>
+          <KeyValue label={t('cutover.musicbrainz')}
+            hint={!c.musicbrainz.enabled ? t('cutover.mbOffWhy')
+              : c.musicbrainz.status ? tf('cutover.mbLeft', { n: c.musicbrainz.status.remaining.toLocaleString('en') })
+                : t('cutover.mbNotOwned')}>
+            {onOff(c.musicbrainz.enabled)}
+          </KeyValue>
+        </List>
+        <Pad><Note>{`${t('cutover.playlogSource')} ${[...c.lastfm.env, c.musicbrainz.env].join(', ')}`}</Note></Pad>
+      </div>
       <Pad>
         <p className="eyebrow">{t('cutover.runs')}</p>
         {c.runs.length === 0 && <p>{t('cutover.runsNone')}</p>}

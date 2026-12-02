@@ -6,6 +6,7 @@ import { navModules, phoneModules } from './nav';
 import { parseRoute } from './route';
 import { formatUtc } from './time';
 import { CORE_ONLY, type ModuleSwitch } from './api';
+import { listRows, rowLabel } from '../test/find';
 
 function switches(...on: string[]): ModuleSwitch[] {
   return CORE_ONLY.map((m) => ({ ...m, on: m.core || on.includes(m.id) }));
@@ -178,22 +179,22 @@ describe('SETUP, read-only', () => {
     api({ '/api/modules': { modules: switches('T') }, '/api/legacy/summary': SUMMARY, '/api/legacy/activity': ACTIVITY });
     open('/setup');
     expect(await screen.findByText('Readable')).toBeTruthy();
-    const db = within(screen.getByRole('list', { name: 'Legacy database' }));
+    const db = within(screen.getByRole('group', { name: 'Legacy database' }));
     expect(db.getByText('1,234 rows')).toBeTruthy();
     expect(screen.getByText('Tables not found: features')).toBeTruthy();
-    const counted = within(screen.getByRole('list', { name: 'Counted the way jimbo-dj counts' }));
-    expect(counted.getAllByRole('listitem').map((r) => r.querySelector('strong')?.textContent)).toEqual(['Tracks', 'Albums', 'Plays']);
+    const countedEl = screen.getByRole('group', { name: 'Counted the way jimbo-dj counts' });
+    const counted = within(countedEl);
+    expect(listRows(countedEl).map(rowLabel)).toEqual(['Tracks', 'Albums', 'Plays']);
     expect(counted.getByText('Tracks the last Plex sync still saw (removed_at is empty). Same as jimbo-dj\'s stored count.')).toBeTruthy();
     expect(counted.getByText('Distinct album keys of those tracks. jimbo-dj\'s stored count: 4')).toBeTruthy();
     expect(counted.getByText('1,200')).toBeTruthy();
     expect(counted.getByText(/jimbo-dj has no stored count to compare/)).toBeTruthy();
     expect(screen.getByText('Rows per table')).toBeTruthy();
     expect(await screen.findByText('2026-11-05 02:00 UTC')).toBeTruthy();
-    const jobs = within(screen.getByRole('list', { name: 'Jobs' }));
+    const jobs = within(screen.getByRole('group', { name: 'Jobs' }));
     expect(jobs.getByText('Spotify import')).toBeTruthy();
     expect(jobs.getByText('2026-11-05 01:00 UTC · 120 rows read · 4 added')).toBeTruthy();
-    const mods = within(screen.getByRole('list', { name: 'Modules' }));
-    const rows = mods.getAllByRole('listitem');
+    const rows = listRows(screen.getByRole('group', { name: 'Modules' }));
     expect(rows.map((r) => r.textContent)).toEqual(
       ['L1LIBRARYOn', 'H2HISTORYOff', 'T3TAGSOn', 'D4DISCOVEROff', 'M5MIXESOff', 'F6FETCHOff', 'S0SETUPOn'],
     );
@@ -211,7 +212,7 @@ describe('SETUP, read-only', () => {
       '/api/legacy/activity': ACTIVITY });
     open('/setup');
     expect(await screen.findByText('6 rows')).toBeTruthy();
-    expect(screen.queryByRole('list', { name: 'Counted the way jimbo-dj counts' })).toBeNull();
+    expect(screen.queryByRole('group', { name: 'Counted the way jimbo-dj counts' })).toBeNull();
   });
   it('empty activity says so', async () => {
     api({ '/api/modules': { modules: switches() }, '/api/legacy/summary': SUMMARY,

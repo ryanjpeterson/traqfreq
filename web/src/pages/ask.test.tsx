@@ -85,7 +85,7 @@ describe('the P5 gate card', () => {
       expect(trees.getAllByRole('listitem')).toHaveLength(10);
       const night = trees.getByRole('link', { name: 'Night lines' });
       expect(night.getAttribute('href')).toBe('/library/playlists/night-lines');
-      const row = within(night.closest('li') as HTMLElement);
+      const row = within(night.closest('[role="listitem"]') as HTMLElement);
       expect(row.getByText('Saved playlist · 3 lines')).toBeTruthy();
       expect(row.getByRole('link', { name: '4 tracks matched, Night lines' }).getAttribute('href')).toContain('/library/junction/rows?');
       expect(row.getByRole('link', { name: '4 tracks picked, Night lines' }).getAttribute('href')).toContain('which=picked');

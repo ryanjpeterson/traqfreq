@@ -53,3 +53,8 @@ export function Check({ name, state, label, rule, children }: {
     </div>
   );
 }
+
+/** Rows (a kit `List`, settings, a log) named for screen readers, so each can be found by its name. */
+export function Group({ label, children }: { label: string; children: ReactNode }) {
+  return <div role="group" aria-label={label}>{children}</div>;
+}

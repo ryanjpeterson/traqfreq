@@ -16,7 +16,7 @@ import { ServersCard } from './Servers';
 import { ServersGateCard } from './ServersGate';
 import { PlaylistsGateCard } from './PlaylistsGate';
 import { CutoversCard } from './Cutovers';
-import { Note, Pad, Waiting } from './blocks';
+import { Group, Note, Pad, Waiting } from './blocks';
 
 /** SETUP, read-only: what traqfreq can read from jimbo-dj's database, the cut-overs, the servers, every gate, and
  *  which modules are on. On jimbo-ui from T31d. */
@@ -38,16 +38,16 @@ export function Setup({ modules }: { modules: ModuleSwitch[] }) {
           {summary.state === 'ok' && (
             <>
               {(summary.data.measures ?? []).length > 0 && (
-                <List bare>
+                <Group label={t('setup.measures')}><List bare>
                   {(summary.data.measures ?? []).map((m) => <MeasureRow key={m.id} m={m} />)}
-                </List>
+                </List></Group>
               )}
               <Pad><p className="eyebrow">{t('setup.db.raw')}</p></Pad>
-              <List bare>
+              <Group label={t('setup.db')}><List bare>
                 {Object.entries(summary.data.counts).map(([table, n]) => (
                   <KeyValue key={table} label={<code>{table}</code>}>{`${n.toLocaleString('en')} ${t('setup.db.rows')}`}</KeyValue>
                 ))}
-              </List>
+              </List></Group>
               <Pad>
                 {summary.data.missing_tables.length > 0 && <p>{`${t('setup.db.missing')}: ${summary.data.missing_tables.join(', ')}`}</p>}
                 <Note>{t('setup.db.source')}</Note>
@@ -65,13 +65,13 @@ export function Setup({ modules }: { modules: ModuleSwitch[] }) {
           </Section>
           <ServersCard />
           <Section title={t('setup.modules')} flush>
-            <List bare>
+            <Group label={t('setup.modules')}><List bare>
               {modules.map((m) => (
                 <KeyValue key={m.id} label={<span className="inline-flex items-center gap-2"><SectionMark section={MODULE_SECTION[m.id]} code={badge(m.id)} size="sm" />{t(`module.${m.id}` as StringKey)}</span>}>
                   <StatusBadge state={m.on ? 'ready' : 'off'} label={t(m.on ? 'status.on' : 'status.off')} />
                 </KeyValue>
               ))}
-            </List>
+            </List></Group>
             <Pad><Note>{t('setup.modules.source')}</Note></Pad>
           </Section>
         </div>
@@ -108,7 +108,7 @@ export function Setup({ modules }: { modules: ModuleSwitch[] }) {
           {activity.state === 'ok' && (
             <>
               {activity.data.jobs.length === 0 ? <Pad><p>{t('setup.jobs.none')}</p></Pad> : (
-                <List bare>
+                <Group label={t('setup.jobs')}><List bare>
                   {activity.data.jobs.map((j) => (
                     <KeyValue key={j.id} label={`${tMaybe(`source.${j.source}`) ?? j.source} ${t('setup.jobs.import')}`}
                       hint={[j.at && formatUtc(j.at), j.rows != null && `${j.rows.toLocaleString('en')} ${t('setup.jobs.rows')}`,
@@ -117,7 +117,7 @@ export function Setup({ modules }: { modules: ModuleSwitch[] }) {
                       {null}
                     </KeyValue>
                   ))}
-                </List>
+                </List></Group>
               )}
               <Pad><Note>{t('setup.jobs.source')}</Note></Pad>
             </>
