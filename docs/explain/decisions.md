@@ -2,6 +2,11 @@
 
 ## Log
 
+### 2026-12-02 — undo per import is a table beside `listens`, not a column in it
+- **Context:** cut-over 2 needs an undo per import (spec: each listen carries its import id). `listens` is jimbo-dj's table, copied with its own schema so every vendored reader and the copy's row-by-row checks work unchanged.
+- **Decision (T32):** traqfreq tables beside it in `library.sqlite`: `listens_import (listen_id, import_id)`, `import_aside` (an undone import's listens, and what an import took out) and `import_state`. Undo sets the listens aside instead of dropping them, so redo is exact; the `history_imports` row stays as jimbo-dj wrote it.
+- **Consequences:** imports jimbo-dj made before the copy have no record and can't be undone exactly (they say so). Undoing an older import doesn't bring back plays a later import skipped because the older one had them; uploading the file again does.
+
 ### 2026-12-01 — traqfreq moves onto jimbo-ui before cut-over 2; local dev from jimbo-dj's own backup
 
 - **Decision (Ryan):** move traqfreq onto jimbo-ui now (phase PU, T31b–T31f), before T32, keeping its name and subway theme; anything new goes into jimbo-ui by PR. The yellow stays as the Berlin look's accent plus a jimbo-ui option that fills the top bar with it; the seven line colours become jimbo-ui section colours (a new generic token set, C9) with square `SectionMark`s. For local dev, jimbo-dj's own `GET /api/backup` over Tailscale, sampled on the laptop (`scripts/dev.py`).

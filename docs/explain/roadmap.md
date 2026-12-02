@@ -12,22 +12,23 @@ The phases and sessions are planned in [docs/specs/README.md](../specs/README.md
   - T31e done: every HISTORY page on jimbo-ui (overview, heatmap, counted once, years, Wrapped, Top, compare, rows); jimbo-ui#14 (`Heatmap steps`/`keyLabels`, `RankedList` counts) open, pending copies meanwhile; the `--heat-*` tokens gone.
   - T31f done: every TAGS and PLAYLISTS page on jimbo-ui; jimbo-ui#15 (read-only `ConditionGroup`) open, pending copy meanwhile; the old kit, its tokens and its checks removed; PU gates 1–3 pass.
   - Updated to jimbo-ui 0.18.3 (2026-12-02): jimbo-ui#13–#15 released; nothing pending.
-  - Next: gate 4, Ryan deploys `main` and looks at it.
+  - Deployed on the mini 2026-12-02 (Ryan); gate 4 waits for Ryan's look.
 - **P6 cut-overs, one writer at a time, T29–T44** ([spec](../specs/t29-cutovers.md)). Order (Ryan, 2026-11-27): Plex scan and play log, history imports, analyzer, playlists, Fix in Plex, jobs and log, backups. Each: switched off in jimbo-dj, copied once into traqfreq's `library.sqlite` and checked by count, then read and written there; gate a week with jimbo-dj's switch off and nothing missed.
   - T29 done: the spec; `library.sqlite`, the cut-over registry, the reading connection (traqfreq's copy in front of jimbo-dj's database, every reader unchanged), the one-time copy with its count check, rollback, `traqfreq-cutover`, `GET /api/cutovers`. On the fixture; nothing copied live yet.
   - T30 done: the Plex sync and the watcher (jimbo-dj's, vendored; GET only; writing only once `plex` is owned), the `runs` log, the switch-off check and the Cut-overs card on SETUP. On the fixture with a Plex stand-in; nothing copied or switched off live.
   - T31 done: the play log (Last.fm API, Plex history, dedupe, rematch) and MusicBrainz (jimbo-dj's, vendored), the nightly sync and imports, the gate script, and Ryan's deploy steps in HANDOFF. On the fixture with stand-ins; nothing copied or switched off live.
+  - T32 done (cut-over 2 begins): Spotify, Apple Music and Last.fm uploads (jimbo-dj's readers, vendored) into `library.sqlite`, and undo and redo per import (each import's listens recorded in traqfreq tables beside jimbo-dj's). API and `traqfreq-cutover upload | undo | redo`; the imports page is T34's. On the fixture.
 - **P5 PLAYLISTS, the Junction preview, T24–T28** ([spec](../specs/t24-playlists.md)): done, gate passed on live data 2026-11-26. With P5, traqfreq shows everything jimbo-dj shows, read-only.
 
 ## Next
 
 1. **Cut-over 1's deploy** (Ryan, steps in HANDOFF): `TRAQFREQ_PLEX_*` and `TRAQFREQ_LASTFM_*` in the mini's `.env`, jimbo-dj's sync off, `traqfreq-cutover copy plex`, the first sync, `TRAQFREQ_WATCH=on`, then the gate week (`scripts/c1_gate.py`).
-2. **T32**: cut-over 2, uploads and undo per import.
+2. **T33**: ListenBrainz (its free API, a place in the priority order, counted once with Last.fm). Then T34: the imports page on HISTORY and SETUP, the listening time zone, cut-over 2's gate.
 3. Later, as phases of their own (Ryan, 2026-12-01): traqfreq onto jimbo-ui, keeping its name and subway theme.
 
 ## Later
 
-- **P6, cut-overs 2–7** (T32–T44): history uploads and ListenBrainz, analyzer, playlists (three switches pushing), Fix in Plex, jobs and log, backups.
+- **P6, cut-overs 2–7** (T33–T44): ListenBrainz and the imports page, analyzer, playlists (three switches pushing), Fix in Plex, jobs and log, backups.
 - **P7 new modules** (~30): DISCOVER, MIXES, FETCH, the language loop.
 - **P8** retire jimbo-dj; the other nine design directions ship as skins.
 
