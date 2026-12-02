@@ -2,7 +2,7 @@
 
 ## Summary
 
-Read-only views of jimbo-dj's data in the Berlin · Gelb look, each number with its rule and its rows, and a gate page per module comparing traqfreq with what jimbo-dj stored. 35 features in 6 areas.
+Read-only views of jimbo-dj's data in the Berlin · Gelb look, each number with its rule and its rows, and a gate page per module comparing traqfreq with what jimbo-dj stored. 37 features in 6 areas. Moving onto jimbo-ui (PU, T31b–T31f).
 
 ## Features
 
@@ -15,7 +15,9 @@ Read-only views of jimbo-dj's data in the Berlin · Gelb look, each number with 
 | Map home | The modules as a line map, which are on | `web/src/pages/MapHome.tsx` | stable |
 | SETUP | Last scan, history imports, modules switched on (`TRAQFREQ_MODULES`), counts as jimbo-dj counts them, the gate cards | `/setup`, `web/src/pages/Setup.tsx` | stable |
 | Search | Search page placeholder | `/search` | beta |
-| Kit board | Every state of the eleven kit components (dev only) | `/kit`, `web/src/components/kit` | stable |
+| Kit board | Every state of the eleven kit components (dev only); replaced by `/jimbo-ui`'s Style guide in T31c | `/kit`, `web/src/components/kit` | deprecated |
+| Local dev on realistic data | jimbo-dj's online backup over Tailscale, sampled into `data/dev/`, a read-only run on :4492 or with Vite | `scripts/dev.py` | new |
+| jimbo-ui foundation | jimbo-ui 0.18.1 beside the old kit; the Berlin look and section colours (pending jimbo-ui#11); `check.mjs` J | `jimbo-ui.json`, `web/src/components/ui`, `web/src/lib` | beta |
 
 ### HISTORY (module H, switched on by `TRAQFREQ_MODULES`)
 

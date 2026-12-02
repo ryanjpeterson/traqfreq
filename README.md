@@ -4,6 +4,16 @@ The redesign of jimbo-dj, run beside it on the Mac mini (jimbo-dj :4490, traqfre
 
 How and why it works: [docs/explain](docs/explain/README.md)
 
+## Local dev on realistic data
+
+Never open jimbo-dj's database over SMB. `scripts/dev.py` takes jimbo-dj's own online backup over Tailscale, samples it, and runs traqfreq read-only on it (everything lands in git-ignored `data/dev/`):
+
+```bash
+uv run python scripts/dev.py
+```
+
+That fetches the backup (`GET http://macmini:4490/api/backup`, about 800 MB) if `data/dev/` has none, samples 2,000 random tracks with every listen of their songs, builds the web app if needed and serves it on http://127.0.0.1:4492. Parts: `fetch`, `seed --tracks N [--seed S] [--full]`, `run [--vite] [--build] [--modules L,H,T,S]` (`--vite`: hot reload on :5173). Every writer and outside call is off in that run. Spec: `docs/specs/t31b-jimbo-ui.md`.
+
 ## Deploy
 
 Code is edited and committed on the laptop in `~/Development/traqfreq` and pushed with jimbo-deploy's `scripts/push.sh`, which pushes every branch to GitHub and Forgejo (`http://macmini:4470/ryanjpeterson/traqfreq`, a normal repo, not a mirror) at the same time. `origin` fetches from GitHub and pushes to both. The server checkout at `/Volumes/jimbos-sloppydrive/traqfreq` pulls from GitHub and runs compose; nothing is committed there. `ssh macmini` from the laptop is not set up, so run this as a Termius snippet on the mini, named `deploy traqfreq`:

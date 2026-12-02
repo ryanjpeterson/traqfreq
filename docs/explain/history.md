@@ -10,6 +10,7 @@
 | 2026-11-22 | P2 LIBRARY: numbers and rows (T9), the page (T10), albums, artists and tracks (T11), plays from every source |
 | 2026-11-23 | P2 gate built (T12) and passed on live data, 60 of 60 fields; P3 spec and track identity on the Plex side (T13); `.env.example`; jimbo-explain docs; matching on snapshots (T14); the SERVERS page and On servers (T15); the GET-only server client and refresh (T16); Jellyfin's reader (T17), checked live and from the deployed container; Navidrome's reader (T18), read live |
 | 2026-11-24 | P3 gate built (T19) and passed on the deployed app once Navidrome reported real paths: every pair one to one over 53,274 copies |
+| 2026-12-01 | PU planned and started (T31b): traqfreq onto jimbo-ui before cut-over 2, keeping its name and subway theme; local dev on jimbo-dj's backup; jimbo-ui#11 (section colours, SectionMark, the Berlin look) |
 
 ## Milestones
 
