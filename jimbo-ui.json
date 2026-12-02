@@ -53,7 +53,12 @@
       "part",
       "heatmap",
       "ranked-list",
-      "link-chips"
+      "link-chips",
+      "view-switch",
+      "progress-bar",
+      "stepper",
+      "text-field",
+      "condition-group"
     ],
     "local": [
       {
@@ -61,7 +66,7 @@
         "path": "src/components/LineMap.tsx",
         "kind": "domain",
         "matches": null,
-        "note": "the map home's drawing of the lines (section marks, tracks in section mark colours, off lines dashed); decorative, with the page's summary and list view (L6)"
+        "note": "the map home's drawing of the lines and TAGS' genre map (T31f: any line with a section and code, its stops, interchanges filled): section marks, tracks in section mark colours, off lines dashed; decorative, with the page's summary and list view (L6)"
       },
       {
         "name": "ModuleHead",
@@ -72,17 +77,10 @@
       },
       {
         "name": "JunctionDrawing",
-        "path": "src/pages/Playlists.tsx",
+        "path": "src/components/JunctionDrawing.tsx",
         "kind": "domain",
         "matches": null,
-        "note": "lines joining into a playlist; its own component in T31f"
-      },
-      {
-        "name": "StationRow",
-        "path": "src/components/kit/StationRow.tsx",
-        "kind": "candidate",
-        "matches": "track-row",
-        "note": "old kit only (TAGS, PLAYLISTS until T31f); jimbo-ui pages use TrackRow (jimbo-ui#13); removed with the old kit in T31f"
+        "note": "the Junction's drawing: each line a track filled in LIBRARY's section mark colour by what it brings, running into one meeting mark (the playlist); lines bringing nothing dashed; decorative, with the page's summary and list view (L6)"
       },
       {
         "name": "StatusBadge",
@@ -103,14 +101,14 @@
         "path": "src/pages/blocks.tsx",
         "kind": "domain",
         "matches": null,
-        "note": "a gate's check: its name, its state as a StatusBadge, its rule, then what it found; with Rows (a named list), Line (a row in it with its own links or buttons, T31e), Group (named rows), Pad, Note, Waiting and Problem, layout from tokens and type classes only"
+        "note": "a gate's check: its name, its state as a StatusBadge, its rule, then what it found; with Rows (a named list), Line (a row in it with its own links or buttons, T31e), MoreToggle (show or hide more rows in place), Links (a wrapping line of links) and Onward (a block's one link onward, T31f), Group (named rows), Pad, Note, Waiting and Problem, layout from tokens and type classes only"
       },
       {
         "name": "GateCard",
         "path": "src/pages/gates.tsx",
         "kind": "domain",
         "matches": "section",
-        "note": "a compare gate (P1, P2) or TAGS' P4 gate as a Section with its state; TAGS keeps its old-kit copy until T31f"
+        "note": "a compare gate (P1, P2) or TAGS' P4 gate as a Section with its state, on SETUP, HISTORY, LIBRARY and TAGS"
       }
     ],
     "overrides": [
@@ -148,6 +146,13 @@
         "pr": "https://github.com/ryanjpeterson/jimbo-ui/pull/14",
         "replaces": "ranked-list",
         "note": "RankedList with its counts grouped (1,234)"
+      },
+      {
+        "name": "ConditionGroup",
+        "path": "src/components/jimbo-pending/ConditionGroup.tsx",
+        "pr": "https://github.com/ryanjpeterson/jimbo-ui/pull/15",
+        "replaces": "condition-group",
+        "note": "ConditionGroup read-only (no ×), meta after a chip's text (a count opening its rows, met or not met) and nested rows (groups inside groups)"
       }
     ]
   }
