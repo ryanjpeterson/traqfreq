@@ -1,5 +1,5 @@
 {
-  "$comment": "traqfreq on jimbo-ui (PU, docs/specs/t31b-jimbo-ui.md). The only record of this app for jimbo-ui; keep it current. Until T31f the old Berlin kit (web/src/components/kit) runs beside jimbo-ui, page by page: from T31c the shell, the map home, Search, Not found, the D/M/F module pages and /jimbo-ui are on jimbo-ui; from T31d SETUP (servers, cut-overs, every gate) and LIBRARY (numbers, rows, albums, artists, a track, compare) too; from T31e HISTORY (overview, heatmap, counted once, years, Wrapped, Top, compare, rows).",
+  "$comment": "traqfreq on jimbo-ui (PU, docs/specs/t31b-jimbo-ui.md). The only record of this app for jimbo-ui; keep it current. From T31f every page is on jimbo-ui alone: the old Berlin kit (web/src/components/kit), its tokens (tokens/berlin.json, scripts/build-tokens.mjs) and the .oldkit scope are gone. T31c moved the shell, the map home, Search, Not found, the D/M/F module pages and /jimbo-ui; T31d SETUP and LIBRARY; T31e HISTORY; T31f TAGS and PLAYLISTS.",
   "version": "0.18.2",
   "webRoot": "web",
   "auth": "none",

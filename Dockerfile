@@ -1,12 +1,10 @@
 # traqfreq: the web app is built into the image, then served by FastAPI (uv run traqfreq) on :4492.
 
-# ---- web: Vite build (tokens → CSS, then bundle) ----
+# ---- web: Vite build ----
 FROM node:22-slim AS web
 WORKDIR /app
 COPY web/package.json web/package-lock.json web/
 RUN cd web && npm ci
-COPY tokens tokens
-COPY scripts/build-tokens.mjs scripts/
 # vite.config.ts reads ../jimbo-ui.json (app name and jimbo-ui version for the config page).
 COPY jimbo-ui.json ./
 COPY web web

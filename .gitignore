@@ -7,6 +7,5 @@ __pycache__/
 *.sqlite
 node_modules/
 web/dist/
-web/src/styles/berlin.css
 *.tsbuildinfo
 .env

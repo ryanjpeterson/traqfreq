@@ -1,19 +1,17 @@
-// Brand fast checks (docs/specs/brand.md). No dependencies; exits 1 on any failure.
-//   C1  no literal colours, fonts or radii outside tokens/
-//   C7  nav/top-bar rules use chrome, chrome-ink or a module colour only
-//   C2  exactly seven module colours, canonical values, never redefined per mode
-//   C4  contrast of every text and mark pair, light and dark
-//   T2 T3 W2  copy lint on every web/src/**/*strings.json
-//   K1  pages on the old kit use only its eleven components: kit imports by name, no other UI imports, no raw controls
-//       (PU, T31c: a page is on the old kit or on jimbo-ui, never both; jimbo-ui pages are checked by J)
+// Brand fast checks (jimbo-ui's rules for traqfreq, docs/specs/t31b-jimbo-ui.md; app rules in docs/brand.md). No
+// dependencies; exits 1 on any failure. From T31f (PU's end) every page is on jimbo-ui and the old Berlin kit is gone.
+//   C1  tokens only (jimbo-ui C1): no literal hex, colour functions, named colours, fonts or radii in web/src, no
+//       arbitrary colour (bg-[#…]) or Tailwind palette colour (text-red-500, bg-white) and no named font
+//       (font-['…']) in a class: colours come from the theme's tokens and section colours
+//   T2 T3 W2  copy lint on every web/src/**/*strings.json (module names in CAPITALS, sentence case, plain words)
 //   W1  no copy literals in JSX outside the strings files (text nodes and text attributes)
-//   J   jimbo-ui (PU, docs/specs/t31b-jimbo-ui.md; jimbo-ui rules J2 and J5): foundation files byte-identical to the
-//       release in jimbo-ui.json (scripts/jimbo-foundation.json), nothing else in components/ui, every pending file
-//       marked with its PR and listed in components.pending, no UI package but jimbo-ui's. jimbo-ui's own files
-//       (foundation, tokens.css, brand.config.ts, jimbo-pending/, and the reference copies jimbo-ui.json's
-//       `reference` map names) are skipped by C1 K1 W1. Pages on jimbo-ui (T31c): never the old kit, no Radix or
-//       other UI package, no raw <button> <a> <input> <select> <textarea>, layout-only className on jimbo-ui
-//       components (J3).
+//   J   jimbo-ui (rules J2, J3, J5): foundation files byte-identical to the release in jimbo-ui.json
+//       (scripts/jimbo-foundation.json), nothing else in components/ui, every pending file marked with its PR and
+//       listed in components.pending, no UI package but jimbo-ui's; every app file: no old kit (and no
+//       web/src/components/kit folder), no Radix or other UI package, no raw <button> <a> <input> <select>
+//       <textarea>, layout-only className on jimbo-ui components (J3). jimbo-ui's own files (foundation,
+//       tokens.css, brand.config.ts, jimbo-pending/, and the reference copies jimbo-ui.json's `reference` map
+//       names) are skipped by C1 and W1. Contrast (old C2 C4 C7) is jimbo-ui's contrast.mjs --check.
 //   Refresh the manifest after a jimbo-ui update: node scripts/check.mjs --write-foundation <exported release dir>
 // Usage: node scripts/check.mjs [--root <dir>]
 import { readFileSync, readdirSync, statSync, existsSync, writeFileSync } from 'node:fs';
@@ -21,74 +19,9 @@ import { createHash } from 'node:crypto';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export const CANONICAL_MODULES = {
-  L: '#E60012', H: '#0079C2', T: '#00843A', D: '#7354C2', M: '#B0006E', F: '#6D4C2F', S: 'ink',
-};
 export const MODULE_NAMES = ['LIBRARY', 'HISTORY', 'TAGS', 'DISCOVER', 'MIXES', 'FETCH', 'SETUP'];
-const MODE_KEYS = new Set(['paper', 'ink', 'ink2', 'rule', 'card', 'chrome', 'chromeInk', 'markOutline']);
 
-// ---------- colour maths (WCAG 2.x) ----------
-export function luminance(hex) {
-  let h = hex.replace('#', '');
-  if (h.length === 3) h = [...h].map((c) => c + c).join('');
-  const [r, g, b] = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255)
-    .map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-}
-export function contrast(a, b) {
-  const [x, y] = [luminance(a), luminance(b)].sort((p, q) => q - p);
-  return (x + 0.05) / (y + 0.05);
-}
-
-// ---------- C2 ----------
-export function checkModules(tokens) {
-  const out = [];
-  const keys = Object.keys(tokens.modules ?? {});
-  const want = Object.keys(CANONICAL_MODULES);
-  if (keys.length !== 7 || want.some((k) => !keys.includes(k))) {
-    out.push(['C2', `modules must be exactly ${want.join(' ')}; got ${keys.join(' ') || 'none'}`]);
-  }
-  for (const [k, v] of Object.entries(tokens.modules ?? {})) {
-    if (CANONICAL_MODULES[k] && String(v.color).toUpperCase() !== CANONICAL_MODULES[k].toUpperCase()) {
-      out.push(['C2', `module ${k} is ${v.color}, must be ${CANONICAL_MODULES[k]}`]);
-    }
-  }
-  for (const [mode, vals] of Object.entries(tokens.modes ?? {})) {
-    for (const k of Object.keys(vals)) {
-      if (!MODE_KEYS.has(k)) out.push(['C2', `mode ${mode} defines "${k}"; modes may not add or retune colours`]);
-    }
-  }
-  return out;
-}
-
-// ---------- C4 ----------
-export function checkContrast(tokens) {
-  const out = [];
-  const need = (mode, what, fg, bg, min) => {
-    const r = contrast(fg, bg);
-    if (r < min) out.push(['C4', `${mode}: ${what} ${fg} on ${bg} is ${r.toFixed(2)}:1, needs ${min}:1`]);
-  };
-  for (const [mode, m] of Object.entries(tokens.modes ?? {})) {
-    need(mode, 'ink', m.ink, m.paper, 7);
-    need(mode, 'ink on card', m.ink, m.card, 4.5);
-    need(mode, 'ink2', m.ink2, m.paper, 4.5);
-    need(mode, 'ink2 on card', m.ink2, m.card, 4.5);
-    need(mode, 'chromeInk', m.chromeInk, m.chrome, 4.5);
-    const outlined = new Set(m.markOutline?.modules ?? []);
-    for (const [k, mod] of Object.entries(tokens.modules ?? {})) {
-      const fill = mod.color === 'ink' ? m.ink : mod.color;
-      const text = mod.color === 'ink' ? m.paper : '#FFFFFF';
-      need(mode, `text on ${mod.name ?? k}`, text, fill, 4.5);
-      // Marks (bullets, bands, chart marks) are non-text: 3:1 against the ground.
-      if (contrast(fill, m.paper) >= 3) continue;
-      if (outlined.has(k)) need(mode, `${mod.name ?? k} mark outline`, m.markOutline.color, m.paper, 3);
-      else out.push(['C4', `${mode}: ${mod.name ?? k} mark ${fill} on ${m.paper} is ${contrast(fill, m.paper).toFixed(2)}:1 and has no outline`]);
-    }
-  }
-  return out;
-}
-
-// ---------- C1 / C7 ----------
+// ---------- C1 ----------
 const NAMED = 'aqua|black|blue|fuchsia|gray|grey|green|lime|maroon|navy|olive|orange|purple|red|silver|teal|white|yellow|pink|brown|gold';
 const COLOUR_PROPS = /(?:^|[\s;{])((?:background(?:-color)?|color|border(?:-[a-z]+)*|outline(?:-color)?|fill|stroke|box-shadow|text-decoration-color)\s*:\s*([^;}]+))/gi;
 
@@ -113,80 +46,43 @@ export function lintStyleSource(text, file) {
       }
     }
   });
-  if (isCss) out.push(...lintNavRules(text, file), ...lintLineVars(text, file));
+  if (!isCss) out.push(...lintClassColours(text, file));
   return out;
 }
 
-// --line / --line-ink / --line-outline are the kit's per-module indirection: they may only point at module tokens.
-export function lintLineVars(text, file) {
+/** C1 in class names: an arbitrary colour, a Tailwind palette colour or a named font steps outside the theme. */
+const PALETTE = 'slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose';
+const COLOUR_UTILS = 'bg|text|border(?:-[trblxy])?|fill|stroke|ring|outline|from|via|to|decoration|accent|caret|shadow|divide|placeholder';
+const CLASS_COLOUR = new RegExp(`(?:^|[\\s"'\`:])(?:${COLOUR_UTILS})-(?:(?:${PALETTE})-\\d{2,3}|white|black|\\[(?:#|rgb|hsl|oklch|color))`, 'g');
+export function lintClassColours(text, file) {
   const out = [];
-  for (const m of text.matchAll(/--line(-ink|-outline)?\s*:\s*([^;}]+)/g)) {
-    const want = m[1] === '-outline' ? /^var\(--mark-outline-[a-z]\)$/ : new RegExp(`^var\\(--mod-[a-z]${m[1] ?? ''}\\)$`);
-    if (!want.test(m[2].trim())) out.push(['C7', `${file} --line${m[1] ?? ''} is "${m[2].trim()}"; it must point at a module token`]);
-  }
+  text.split('\n').forEach((raw, i) => {
+    const line = raw.replace(/^\s*\/\/.*$/, '');
+    for (const m of line.matchAll(CLASS_COLOUR)) out.push(['C1', `${file}:${i + 1} "${m[0].trim().replace(/^["'`:]/, '')}" is not a theme colour; use a token`]);
+    if (/\bfont-\[/.test(line)) out.push(['C1', `${file}:${i + 1} named font in a class; fonts come from the theme`]);
+  });
   return out;
 }
 
-// ---------- K1 / W1 ----------
-export const KIT = ['LineBullet', 'NavItem', 'Status', 'Band', 'Button', 'ConditionChip', 'LineLever', 'StationRow', 'Text', 'Card', 'ArtTile'];
-const KIT_EXTRAS = ['MODULE_IDS', 'ModuleId', 'type ModuleId'];
-const ALLOWED_PACKAGES = /^(?:react|react\/jsx-runtime|react-dom|react-dom\/client|@fontsource\/[\w./-]+)$/;
-const RAW_CONTROLS = /<(button|input|select|textarea|a|img|svg|canvas)\b/g;
-
+// ---------- J (pages) / W1 ----------
 const IMPORTS = /^\s*import\s+(?:type\s+)?(?:([\s\S]*?)\s+from\s+)?['"]([^'"]+)['"]/gm;
-const OLD_KIT = (from) => from.startsWith('.') && /components\/kit$/.test(from);
+/** The old Berlin kit (gone from T31f): any import of a components/kit folder. */
+const OLD_KIT = (from) => /(?:^|\/)components\/kit$/.test(from);
 const JIMBO_UI = (from) => /^@\/components\//.test(from);
 
-/** T31c: which UI a file is drawn with: 'old' (the Berlin kit), 'jimbo' (jimbo-ui), 'mixed' (both: refused), or 'none'. */
-export function pageKind(text) {
-  let old = false, jimbo = false;
-  for (const m of text.matchAll(IMPORTS)) {
-    if (OLD_KIT(m[2])) old = true;
-    if (JIMBO_UI(m[2])) jimbo = true;
-  }
-  return old && jimbo ? 'mixed' : old ? 'old' : jimbo ? 'jimbo' : 'none';
-}
-
-/** K1 for an old-kit page, J for every other app file (anything under web/src outside components/kit and tests). */
-export function lintPageImports(text, file) {
-  const kind = pageKind(text);
-  if (kind === 'mixed') return [['K1', `${file} imports both the old kit and jimbo-ui; a page is on one, never both`]];
-  if (kind !== 'old') return lintJimboPage(text, file);
-  const out = [];
-  for (const m of text.matchAll(/^\s*import\s+(?:type\s+)?(?:([\s\S]*?)\s+from\s+)?['"]([^'"]+)['"]/gm)) {
-    const [, what = '', from] = m;
-    if (from.startsWith('.')) {
-      if (/(?:^|\/)components\//.test(from) && !/components\/kit$/.test(from)) {
-        out.push(['K1', `${file} imports "${from}"; import the kit from components/kit`]);
-      } else if (/components\/kit$/.test(from)) {
-        const names = (what.match(/\{([^}]*)\}/)?.[1] ?? '').split(',').map((n) => n.trim().split(/\s+as\s+/)[0]).filter(Boolean);
-        for (const n of names) if (!KIT.includes(n) && !KIT_EXTRAS.includes(n)) out.push(['K1', `${file} imports "${n}" from the kit; only the eleven components`]);
-      }
-    } else if (!ALLOWED_PACKAGES.test(from) && !from.endsWith('.css')) {
-      out.push(['K1', `${file} imports the package "${from}"; UI comes from the kit only`]);
-    }
-  }
-  if (file.endsWith('.tsx')) {
-    text.split('\n').forEach((line, i) => {
-      for (const m of line.matchAll(RAW_CONTROLS)) out.push(['K1', `${file}:${i + 1} raw <${m[1]}>; use a kit component`]);
-    });
-  }
-  return out;
-}
-
-/** Packages a jimbo-ui page (or any app file not on the old kit) may import: React, the router, icons, React Query. */
+/** Packages an app file may import: React, the router, icons, React Query, the self-hosted font. */
 const JIMBO_PAGE_PACKAGES = /^(?:react|react\/jsx-runtime|react-dom|react-dom\/client|react-router-dom|lucide-react|@tanstack\/react-query|@fontsource\/[\w./-]+)$/;
 const JIMBO_RAW = /<(button|input|select|textarea|a)\b/g;
 /** J3: what className may not set on a jimbo-ui component (colour, border, radius, shadow, padding, height, type size). */
 const RESTYLE = /(?:^|\s)(?:[\w-]+:)*(?:bg-|text-(?:xs|sm|base|lg|xl|\d|\[|foreground|muted|primary|secondary|accent|destructive|highlight|support|subtle|section|white|black)|border(?:-|$|\s)|rounded|shadow|p[xytrbl]?-|h-|min-h-|max-h-|ring|outline)/;
 
-/** J for a page on jimbo-ui: never the old kit, no other UI library or Radix, no raw controls, layout-only className (J3). */
+/** J for every app file: never the old kit, no other UI library or Radix, no raw controls, layout-only className (J3). */
 export function lintJimboPage(text, file) {
   const out = [];
   const jimboNames = new Set();
   for (const m of text.matchAll(IMPORTS)) {
     const [, what = '', from] = m;
-    if (OLD_KIT(from)) out.push(['J', `${file} imports the old kit; a page on jimbo-ui uses @/components/ui and jimbo-pending`]);
+    if (OLD_KIT(from)) out.push(['J', `${file} imports the old kit (gone from T31f); use @/components/ui and jimbo-pending`]);
     else if (JIMBO_UI(from)) {
       const names = (what.match(/\{([^}]*)\}/)?.[1] ?? '').split(',').map((n) => n.trim().replace(/^type\s+/, '').split(/\s+as\s+/).pop()).filter(Boolean);
       if (/^@\/components\/(?:ui|jimbo-pending)\//.test(from)) for (const n of names) if (/^[A-Z]/.test(n)) jimboNames.add(n);
@@ -207,14 +103,6 @@ export function lintJimboPage(text, file) {
   return out;
 }
 
-/** K1 for the kit folder itself: only the eleven components (plus their helpers and tests). */
-export function lintKitFolder(names) {
-  const helpers = new Set(['index.ts', 'modules.ts', 'kit.css']);
-  return names
-    .filter((n) => !helpers.has(n) && !/\.test\.tsx?$/.test(n) && !KIT.includes(n.replace(/\.tsx$/, '')))
-    .map((n) => ['K1', `web/src/components/kit/${n} is not one of the eleven kit components`]);
-}
-
 const TEXT_ATTRS = /\b(aria-label|title|alt|placeholder|label|detail|why|aria-description)=(["'])([^"']*\p{L}[^"']*)\2/gu;
 
 /** W1: copy in JSX comes from strings.json via t(), never a literal. */
@@ -231,22 +119,6 @@ export function lintJsxCopy(text, file) {
     }
     for (const m of line.matchAll(TEXT_ATTRS)) out.push(['W1', `${at} ${m[1]}="${m[3]}" is a copy literal; use t()`]);
   });
-  return out;
-}
-
-export function lintNavRules(text, file) {
-  const out = [];
-  for (const m of text.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
-    const selector = m[1].trim();
-    if (!/\b(?:nav|topbar|rail|bottombar|strip|dock)\b/i.test(selector.replace(/[.#]/g, ' '))) continue;
-    for (const d of m[2].matchAll(/(background(?:-color)?|color)\s*:\s*([^;]+)/gi)) {
-      for (const v of d[2].matchAll(/var\(--([\w-]+)\)/g)) {
-        if (!/^(?:chrome|chrome-ink|mod-[a-z](?:-ink)?|line|line-ink)$/.test(v[1])) {
-          out.push(['C7', `${file} "${selector}" uses --${v[1]} for ${d[1]}; nav uses chrome, chrome-ink or a module colour`]);
-        }
-      }
-    }
-  }
   return out;
 }
 
@@ -298,7 +170,7 @@ export function referenceCopies(cfg) {
   return new Set(Object.values(cfg?.reference ?? {}).map((v) => String(v).replace(/\s*\(.*\)\s*$/, '').trim()));
 }
 
-/** Files that are jimbo-ui's, not traqfreq's own code: skipped by C1, K1 and W1 (J checks them instead). */
+/** Files that are jimbo-ui's, not traqfreq's own code: skipped by C1, W1 and the page J (checkJimbo checks them). */
 export function jimboOwned(rel, manifest, cfg) {
   const p = rel.split('\\').join('/');
   return Boolean(manifest?.files?.[p]) || p === 'web/src/styles/tokens.css' || p === 'web/src/lib/brand.config.ts'
@@ -350,6 +222,7 @@ export function checkJimbo(root) {
     }
   }
   for (const p of pending) if (!existsSync(join(root, 'web', p))) out.push(['J', `jimbo-ui.json lists web/${p} as pending but it doesn't exist`]);
+  if (existsSync(join(root, WEB_SRC, 'components', 'kit'))) out.push(['J', 'web/src/components/kit exists; the old Berlin kit is gone from T31f (PU gate 2)']);
   const pkg = JSON.parse(readFileSync(join(root, 'web', 'package.json'), 'utf8'));
   for (const name of Object.keys(pkg.dependencies ?? {})) {
     if (!JIMBO_PACKAGES.has(name) && !name.startsWith('@fontsource/')) out.push(['J', `web/package.json depends on "${name}"; UI packages come from jimbo-ui only (J2)`]);
@@ -382,26 +255,18 @@ function walk(dir, exts, skip) {
 
 export function runAll(root) {
   const problems = [];
-  const tokenDir = join(root, 'tokens');
-  for (const f of walk(tokenDir, ['.json'], (p) => p.endsWith('.schema.json'))) {
-    const tokens = JSON.parse(readFileSync(f, 'utf8'));
-    const rel = relative(root, f);
-    problems.push(...[...checkModules(tokens), ...checkContrast(tokens)].map(([r, m]) => [r, `${rel}: ${m}`]));
-  }
   const manifest = readManifest(root);
   const cfg = readConfig(root);
-  const generated = (p) => p.endsWith(join('styles', 'berlin.css')) || jimboOwned(relative(root, p), manifest, cfg);
+  const owned = (p) => jimboOwned(relative(root, p), manifest, cfg);
   const isTest = (p) => /\.test\.tsx?$/.test(p) || p.includes(`${join('src', 'test')}`);
-  const kitDir = join(root, 'web', 'src', 'components', 'kit');
-  for (const f of walk(join(root, 'web', 'src'), ['.css', '.ts', '.tsx'], generated)) {
+  for (const f of walk(join(root, 'web', 'src'), ['.css', '.ts', '.tsx'], owned)) {
     const text = readFileSync(f, 'utf8');
     const rel = relative(root, f);
     problems.push(...lintStyleSource(text, rel));
     if (isTest(f) || f.endsWith('.css')) continue;
-    if (!f.startsWith(kitDir)) problems.push(...lintPageImports(text, rel));
+    problems.push(...lintJimboPage(text, rel));
     if (f.endsWith('.tsx')) problems.push(...lintJsxCopy(text, rel));
   }
-  if (existsSync(kitDir)) problems.push(...lintKitFolder(readdirSync(kitDir)));
   problems.push(...checkJimbo(root));
   for (const copy of walk(join(root, 'web', 'src'), ['strings.json'], () => false)) {
     problems.push(...lintCopy(JSON.parse(readFileSync(copy, 'utf8')), relative(root, copy)));
@@ -421,6 +286,6 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   }
   const problems = runAll(root);
   for (const [rule, msg] of problems) console.log(`${rule}  ${msg}`);
-  console.log(problems.length ? `\n${problems.length} brand problem(s).` : 'Brand checks: C1 C2 C4 C7 T2 T3 W1 W2 K1 J pass.');
+  console.log(problems.length ? `\n${problems.length} brand problem(s).` : 'Brand checks: C1 T2 T3 W1 W2 J pass.');
   process.exit(problems.length ? 1 : 0);
 }

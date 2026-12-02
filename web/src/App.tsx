@@ -33,7 +33,6 @@ import { TagAlbum, TagTrack } from './pages/TagsTracks';
 import { ProposalAlbums, Proposals } from './pages/TagsProposals';
 import { GenreMap, TagPage, TagTrackRows } from './pages/TagsGenre';
 import { ServerCopies, ServerMatches, SetupServers } from './pages/Servers';
-import './app/app.css';
 
 // The jimbo-ui config page (themes, every look, the Style guide) is most of the bundle: loaded when opened.
 const JimboConfig = lazy(() => import('./pages/JimboConfig').then((m) => ({ default: m.JimboConfig })));

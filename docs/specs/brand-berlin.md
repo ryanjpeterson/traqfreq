@@ -1,4 +1,6 @@
-# Brand (summary)
+# Brand: Berlin · Gelb (history)
+
+**History (T31f).** These were traqfreq's own brand rules until PU moved every page onto jimbo-ui. jimbo-ui's rulebook now governs everything visual, and `docs/brand.md` keeps the identity and the app rules jimbo-ui doesn't cover. Kept as the record of what the Berlin kit was.
 
 Short form of the Brand guidelines page in the build prompt doc (version 2026.11.16). That page is the full text and wins on conflict. The Product rules outrank the brand rules (B1–B3).
 
