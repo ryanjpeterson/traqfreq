@@ -1,361 +1,294 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { Band, Button, Card, Status, Text } from '../components/kit';
-import { t, tf, type StringKey } from '../copy/t';
-import { useGet } from '../app/api';
-import { formatUtc } from '../app/time';
-import { HISTORY_COUNTED, HISTORY_YEARS } from '../app/route';
-import { topHref, wrappedHref, type Compare } from '../app/periods';
-import { CompareCard } from './HistoryCompare';
+import { useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { Button } from '@/components/ui/button';
+import { Columns, List, Page, Section, StatGrid, StatTile } from '@/components/ui/kit';
+import { Heatmap } from '@/components/jimbo-pending/Heatmap';
+import { KeyValue } from '@/components/jimbo-pending/KeyValue';
+import { RankedList } from '@/components/jimbo-pending/RankedList';
+import { ModuleHead } from '@/components/ModuleHead';
+import { NumLink } from '@/components/NumLink';
+import { StatusBadge } from '@/components/StatusBadge';
+import { t, tf, type StringKey } from '@/copy/t';
+import { useGet } from '@/app/api';
+import { formatUtc } from '@/app/time';
+import { HISTORY_COUNTED, HISTORY_YEARS } from '@/app/route';
+import { topHref, wrappedHref, type Compare } from '@/app/periods';
 import {
   NOT_PLAYS, count, dayLabel, fmt, monthLabel, rowsHref, sourceName,
-  type Heatmap, type Overview, type RowsFilter, type SourceRow,
-} from '../app/history';
-import { EmptyState } from './EmptyState';
+  type Heatmap as HeatData, type Overview, type RowsFilter, type SourceRow,
+} from '@/app/history';
+import { SetupEmpty } from './SetupEmpty';
+import { GateCard } from './gates';
+import { Group, Line, Note, Pad, Problem, Rows, Waiting } from './blocks';
 
-type Nav = { navigate: (href: string) => void };
 type Unit = Parameters<typeof count>[1];
 
-/** A number that opens its rows (W3): "1,234 plays", a link to /history/listens with its filters. */
-export function RowsLink({ n, unit, filter, navigate }: { n: number; unit: Unit; filter: RowsFilter } & Nav) {
-  const href = rowsHref(filter);
-  if (n === 0) return <span className="hist-num">{count(n, unit)}</span>;  // no rows to show
-  return (
-    <Button variant="quiet" href={href} onClick={() => navigate(href)}>
-      {count(n, unit)}
-      <span className="visually-hidden">{`, ${t('history.rows')}`}</span>
-    </Button>
-  );
+/** A number that opens its rows (F1, W3): "1,234 plays", a link to /history/listens with its filters; plain at zero. */
+export function RowsLink({ n, unit, filter }: { n: number; unit: Unit; filter: RowsFilter }) {
+  return <NumLink text={count(n, unit)} to={n === 0 ? null : rowsHref(filter)} of={t('history.rows')} />;
 }
 
-/** HISTORY's overview, read-only: plays, every listen counted once, a year of days, top artists, sources, years. */
-export function History({ navigate }: Nav) {
+/** The cache line under a HISTORY page (W3: where the numbers come from). */
+export function CacheNote({ cache }: { cache?: { built_at: number; seconds: number } }) {
+  if (!cache) return null;
+  return <Note>{tf('history.cache', { at: formatUtc(new Date(cache.built_at * 1000).toISOString()), s: cache.seconds })}</Note>;
+}
+
+/** HISTORY's overview, read-only: plays, every listen counted once, a year of days, top artists, sources, years.
+ *  On jimbo-ui from T31e. */
+export function History() {
   const load = useGet<Overview>('/api/history/overview');
   return (
-    <>
-      <Band module="H">{t('history.sub')}</Band>
-      <div className="page stack history">
-        {load.state === 'loading' && <Text>{t('history.loading')}</Text>}
-        {/* A 404 means jimbo-dj's database has no listens table: an empty state pointing to SETUP (D1). */}
-        {load.state === 'failed' && (load.status === 404
-          ? <EmptyState body={t('empty.H')} navigate={navigate} />
-          : (
-            <Card>
-              <div className="stack">
-                <Status state="needs" label={t('history.failed')} />
-                <Text>{t('history.failedBody')}</Text>
-              </div>
-            </Card>
-          ))}
-        {load.state === 'ok' && <OverviewBody o={load.data} navigate={navigate} />}
-      </div>
-    </>
+    <Page>
+      <ModuleHead module="H" screen={t('history.sub')} />
+      {load.state === 'loading' && <Waiting text={t('history.loading')} />}
+      {/* A 404 means jimbo-dj's database has no listens table: an empty state pointing to SETUP (D1). */}
+      {load.state === 'failed' && (load.status === 404
+        ? <SetupEmpty body={t('empty.H')} />
+        : <Problem title={t('history.failed')} body={t('history.failedBody')} />)}
+      {load.state === 'ok' && <OverviewBody o={load.data} />}
+    </Page>
   );
 }
 
-function OverviewBody({ o, navigate }: { o: Overview } & Nav) {
+function OverviewBody({ o }: { o: Overview }) {
   const gate = useGet<Compare>('/api/history/compare');
   const thisYear = String(new Date().getFullYear());
   const [heatYear, setHeatYear] = useState<number | null>(null);
-  const heatRef = useRef<HTMLElement>(null);
+  const heatRef = useRef<HTMLDivElement>(null);
   const jd = o.jimbodj;
   const compare = jd == null ? t('history.unstored') : jd.matches ? t('history.same') : tf('history.differs', { n: fmt(jd.plays) });
+  const plays = rowsHref({ status: 'play' });
   return (
     <>
-      <section className="hist-head" aria-labelledby="h-plays">
-        <Text variant="label" id="h-plays">{t('history.plays')}</Text>
-        <p className="hist-big">{count(o.plays, 'play')}</p>
-        <Text variant="note">{`${t('history.plays.rule')} ${compare}`}</Text>
-        <div>
-          <Button variant="quiet" href={rowsHref({ status: 'play' })} onClick={() => navigate(rowsHref({ status: 'play' }))}>
-            {t('history.plays.show')}
-          </Button>
+      <Section plain title={t('history.head')}
+        action={<Button asChild variant="secondary" size="sm"><Link to={plays}>{t('history.plays.show')}</Link></Button>}>
+        <div className="space-y-3">
+          <StatGrid>
+            <StatTile label={t('history.plays')} value={o.plays} accent="accent" to={o.plays ? plays : undefined} />
+            <StatTile label={t('history.once.listens')} value={o.listens} />
+            <StatTile label={t('years.artistsHeard')} value={o.artists_heard} accent="support" to={o.artists_heard ? topHref({}) : undefined} />
+          </StatGrid>
+          <div className="space-y-1">
+            <Note>{`${t('history.plays')} · ${t('history.plays.rule')} ${compare}`}</Note>
+            <Note>{`${t('history.once.listens')} · ${t('history.once.listens.rule')}`}</Note>
+            <Note>{`${t('years.artistsHeard')} · ${tf('history.top.rule', { n: fmt(o.artists_heard) })}`}</Note>
+          </div>
         </div>
-      </section>
+      </Section>
 
-      <div className="hist-grid">
-        <Card label={t('history.once')}>
-          <div className="stack">
-            <ul className="rows" aria-label={t('history.once')}>
-              <li>
-                <span>
-                  <strong>{t('history.once.listens')}</strong>
-                  <span className="sub">{t('history.once.listens.rule')}</span>
-                </span>
-                <span className="hist-num">{count(o.listens, 'listen')}</span>
-              </li>
+      <Columns>
+        <Section title={t('history.once')} flush>
+          <Group label={t('history.once')}>
+            <List bare>
+              <KeyValue label={t('history.once.listens')} hint={t('history.once.listens.rule')}>{count(o.listens, 'listen')}</KeyValue>
               {(['play', ...NOT_PLAYS] as const).map((k) => (
-                <li key={k}>
-                  <span>
-                    <strong>{t(`history.once.${k}` as StringKey)}</strong>
-                    <span className="sub">{t(`history.once.${k}.rule` as StringKey)}</span>
-                  </span>
-                  <RowsLink n={k === 'play' ? o.plays : o.not_plays[k]} unit="listen" filter={{ status: k }} navigate={navigate} />
-                </li>
+                <KeyValue key={k} label={t(`history.once.${k}` as StringKey)} hint={t(`history.once.${k}.rule` as StringKey)}>
+                  <RowsLink n={k === 'play' ? o.plays : o.not_plays[k]} unit="listen" filter={{ status: k }} />
+                </KeyValue>
               ))}
-            </ul>
-            <div>
-              <Button variant="quiet" href={HISTORY_COUNTED} onClick={() => navigate(HISTORY_COUNTED)}>{t('history.once.why')}</Button>
-            </div>
-            {o.adds_up ? <Text variant="note">{t('history.addsUp')}</Text> : (
-              <div className="stack">
-                <Status state="needs" label={t('history.addsUpNot')} />
-                <Text>{t('history.addsUpNotBody')}</Text>
+            </List>
+          </Group>
+          <Pad>
+            <Button asChild variant="secondary" size="sm"><Link to={HISTORY_COUNTED}>{t('history.once.why')}</Link></Button>
+            {o.adds_up ? <Note>{t('history.addsUp')}</Note> : (
+              <div className="space-y-1">
+                <StatusBadge state="needs" label={t('history.addsUpNot')} />
+                <p>{t('history.addsUpNotBody')}</p>
               </div>
             )}
-          </div>
-        </Card>
+          </Pad>
+        </Section>
 
-        <Card label={t('history.matched')}>
-          <div className="stack">
-            <Text variant="heading">{tf('history.matched.value', { pct: o.matched.pct.toFixed(1) })}</Text>
-            <Text variant="note">{t('history.matched.rule')}</Text>
-            <ul className="rows" aria-label={t('history.matched')}>
-              <li>
-                <span><strong>{t('history.matched')}</strong></span>
-                <RowsLink n={o.matched.plays} unit="play" filter={{ status: 'play', matched: true }} navigate={navigate} />
-              </li>
-              <li>
-                <span><strong>{t('history.matched.unmatched')}</strong></span>
-                <RowsLink n={o.plays - o.matched.plays} unit="play" filter={{ status: 'play', matched: false }} navigate={navigate} />
-              </li>
-            </ul>
-            {o.songs.heard != null && (
-              <>
-                <Text>{tf('history.songs', { heard: fmt(o.songs.heard), matched: fmt(o.songs.matched ?? 0) })}</Text>
-                <Text variant="note">{t('history.songs.rule')}</Text>
-              </>
-            )}
-          </div>
-        </Card>
-      </div>
+        <Section title={t('history.matched')} flush>
+          <Pad>
+            <p className="h-section">{tf('history.matched.value', { pct: o.matched.pct.toFixed(1) })}</p>
+            <Note>{t('history.matched.rule')}</Note>
+          </Pad>
+          <Group label={t('history.matched')}>
+            <List bare>
+              <KeyValue label={t('history.matched')}>
+                <RowsLink n={o.matched.plays} unit="play" filter={{ status: 'play', matched: true }} />
+              </KeyValue>
+              <KeyValue label={t('history.matched.unmatched')}>
+                <RowsLink n={o.plays - o.matched.plays} unit="play" filter={{ status: 'play', matched: false }} />
+              </KeyValue>
+            </List>
+          </Group>
+          {o.songs.heard != null && (
+            <Pad>
+              <p>{tf('history.songs', { heard: fmt(o.songs.heard), matched: fmt(o.songs.matched ?? 0) })}</p>
+              <Note>{t('history.songs.rule')}</Note>
+            </Pad>
+          )}
+        </Section>
+      </Columns>
 
-      <div className="hist-grid">
-        <Card label={t('history.periods')}>
-          <div className="stack">
-            <Text>{t('history.periods.body')}</Text>
-            <div className="hist-actions">
-              <Button href={HISTORY_YEARS} onClick={() => navigate(HISTORY_YEARS)}>{t('history.periods.years')}</Button>
-              <Button href={wrappedHref(thisYear)} onClick={() => navigate(wrappedHref(thisYear))}>{tf('history.periods.wrapped', { year: thisYear })}</Button>
-              <Button href={topHref({})} onClick={() => navigate(topHref({}))}>{t('history.periods.top')}</Button>
+      <Columns>
+        <Section title={t('history.periods')}>
+          <div className="space-y-3">
+            <p>{t('history.periods.body')}</p>
+            <div className="controls">
+              <Button asChild variant="secondary" size="sm"><Link to={HISTORY_YEARS}>{t('history.periods.years')}</Link></Button>
+              <Button asChild variant="secondary" size="sm"><Link to={wrappedHref(thisYear)}>{tf('history.periods.wrapped', { year: thisYear })}</Link></Button>
+              <Button asChild variant="secondary" size="sm"><Link to={topHref({})}>{t('history.periods.top')}</Link></Button>
             </div>
           </div>
-        </Card>
-        <CompareCard load={gate} navigate={navigate} />
+        </Section>
+        <GateCard load={gate} />
+      </Columns>
+
+      <div ref={heatRef} tabIndex={-1} className="outline-hidden">
+        <HeatSection year={heatYear} setYear={setHeatYear} years={o.years.map((y) => y.year)} />
       </div>
 
-      <section className="hist-heat" aria-labelledby="h-heat" ref={heatRef} tabIndex={-1}>
-        <Text variant="label" id="h-heat">{t('history.heat')}</Text>
-        <HeatSection year={heatYear} setYear={setHeatYear} years={o.years.map((y) => y.year)} navigate={navigate} />
-      </section>
+      <Section title={t('history.top')} flush>
+        <Group label={t('history.top')}>
+          <RankedList unit={t('unit.play.one')} items={o.top_artists.map((a) => ({
+            id: a.key, name: a.name, count: a.plays, href: rowsHref({ status: 'play', artist: a.key, name: a.name }),
+          }))} />
+        </Group>
+        <Pad>
+          <Note>
+            {[tf('history.top.rule', { n: fmt(o.artists_heard) }),
+              jd?.top_artists_match === true ? t('history.top.matches') : jd?.top_artists_match === false ? t('history.top.differs') : '']
+              .filter(Boolean).join(' ')}
+          </Note>
+        </Pad>
+      </Section>
 
-      <section aria-labelledby="h-top">
-        <Text variant="label" id="h-top">{t('history.top')}</Text>
-        <TopArtists o={o} navigate={navigate} />
-      </section>
-
-      <section aria-labelledby="h-sources">
-        <Text variant="label" id="h-sources">{t('history.sources')}</Text>
-        <div className="hist-sources">
-          {o.sources.map((s) => <SourceCard key={s.source} s={s} navigate={navigate} />)}
+      <Section plain title={t('history.sources')}>
+        <div className="space-y-3">
+          <Columns>
+            {o.sources.map((s) => <SourceCard key={s.source} s={s} />)}
+          </Columns>
+          <Note>{t('history.sources.rule')}</Note>
         </div>
-        <Text variant="note">{t('history.sources.rule')}</Text>
-      </section>
+      </Section>
 
-      <section aria-labelledby="h-years">
-        <Text variant="label" id="h-years">{t('history.years')}</Text>
-        <ul className="rows" aria-labelledby="h-years">
+      <Section title={t('history.years')} flush>
+        <Rows label={t('history.years')}>
           {[...o.years].reverse().map((y) => (
-            <li key={y.year}>
-              <span>
-                <strong>{y.year}</strong>
-                <span className="sub">
-                  {Object.entries(y.by_source).map(([s, n]) => `${sourceName(s)} ${fmt(n)}`).join(' · ')}
-                </span>
-              </span>
-              <span className="hist-actions">
-                <Button variant="quiet" href={wrappedHref(String(y.year))} onClick={() => navigate(wrappedHref(String(y.year)))}>
-                  {t('history.years.wrapped')}
-                  <span className="visually-hidden">{` ${y.year}`}</span>
-                </Button>
-                <Button variant="quiet" onClick={() => { setHeatYear(y.year); heatRef.current?.focus(); heatRef.current?.scrollIntoView?.(); }}>
-                  {t('history.years.days')}
-                  <span className="visually-hidden">{` ${y.year}`}</span>
-                </Button>
-                <RowsLink n={y.plays} unit="play" filter={{ status: 'play', year: y.year }} navigate={navigate} />
-              </span>
-            </li>
+            <Line key={y.year} label={String(y.year)}
+              hint={Object.entries(y.by_source).map(([s, n]) => `${sourceName(s)} ${fmt(n)}`).join(' · ')}>
+              <Button asChild variant="ghost" size="sm">
+                <Link to={wrappedHref(String(y.year))}>{t('history.years.wrapped')}<span className="sr-only">{` ${y.year}`}</span></Link>
+              </Button>
+              <Button variant="ghost" size="sm" onClick={() => { setHeatYear(y.year); heatRef.current?.focus(); heatRef.current?.scrollIntoView?.(); }}>
+                {t('history.years.days')}<span className="sr-only">{` ${y.year}`}</span>
+              </Button>
+              <RowsLink n={y.plays} unit="play" filter={{ status: 'play', year: y.year }} />
+            </Line>
           ))}
-        </ul>
-        <Text variant="note">{tf('history.years.rule', { tz: o.timezone })}</Text>
-      </section>
+        </Rows>
+        <Pad><Note>{tf('history.years.rule', { tz: o.timezone })}</Note></Pad>
+      </Section>
 
-      {o.cache && (
-        <Text variant="note">
-          {tf('history.cache', { at: formatUtc(new Date(o.cache.built_at * 1000).toISOString()), s: o.cache.seconds })}
-        </Text>
-      )}
+      <CacheNote cache={o.cache} />
     </>
   );
 }
 
-function SourceCard({ s, navigate }: { s: SourceRow } & Nav) {
+function SourceCard({ s }: { s: SourceRow }) {
   const dups = Object.entries(s.duplicate_of);
   return (
-    <Card label={s.name}>
-      <div className="stack">
-        {s.first && s.last && <Text variant="note">{tf('history.sources.span', { first: dayLabel(s.first.slice(0, 10)), last: dayLabel(s.last.slice(0, 10)) })}</Text>}
-        <ul className="rows" aria-label={s.name}>
-          <li>
-            <span><strong>{t('history.once.listens')}</strong></span>
-            <span className="hist-num">{count(s.listens, 'listen')}</span>
-          </li>
+    <Section title={s.name} flush>
+      {s.first && s.last && <Pad><Note>{tf('history.sources.span', { first: dayLabel(s.first.slice(0, 10)), last: dayLabel(s.last.slice(0, 10)) })}</Note></Pad>}
+      <Group label={s.name}>
+        <List bare>
+          <KeyValue label={t('history.once.listens')}>{count(s.listens, 'listen')}</KeyValue>
           {(['play', 'too_short', 'repeat'] as const).map((k) => (
-            <li key={k}>
-              <span><strong>{t(`history.once.${k}` as StringKey)}</strong></span>
-              <RowsLink n={s[k]} unit="listen" filter={{ status: k, source: s.source }} navigate={navigate} />
-            </li>
+            <KeyValue key={k} label={t(`history.once.${k}` as StringKey)}>
+              <RowsLink n={s[k]} unit="listen" filter={{ status: k, source: s.source }} />
+            </KeyValue>
           ))}
-          <li>
-            <span>
-              <strong>{t('history.once.duplicate')}</strong>
-              {dups.length > 0 && (
-                <span className="sub">
-                  {dups.map(([of, n]) => `${tf('history.sources.dupOf', { source: sourceName(of) })} ${fmt(n)}`).join(' · ')}
-                </span>
-              )}
-            </span>
-            <RowsLink n={s.duplicate} unit="listen" filter={{ status: 'duplicate', source: s.source }} navigate={navigate} />
-          </li>
-        </ul>
-      </div>
-    </Card>
+          <KeyValue label={t('history.once.duplicate')}
+            hint={dups.length > 0 ? dups.map(([of, n]) => `${tf('history.sources.dupOf', { source: sourceName(of) })} ${fmt(n)}`).join(' · ') : undefined}>
+            <RowsLink n={s.duplicate} unit="listen" filter={{ status: 'duplicate', source: s.source }} />
+          </KeyValue>
+        </List>
+      </Group>
+    </Section>
   );
 }
 
-function TopArtists({ o, navigate }: { o: Overview } & Nav) {
-  const most = o.top_artists[0]?.plays || 1;
-  const jd = o.jimbodj;
-  return (
-    <>
-      <ol className="rows hist-top">
-        {o.top_artists.map((a, i) => (
-          <li key={a.key}>
-            <span className="hist-top-name">
-              <span className="hist-rank">{i + 1}</span>
-              <span className="hist-top-text">
-                <strong>{a.name}</strong>
-                <span className="hist-bar" aria-hidden="true"><span style={{ width: `${(100 * a.plays) / most}%` }} /></span>
-              </span>
-            </span>
-            <RowsLink n={a.plays} unit="play" filter={{ status: 'play', artist: a.key, name: a.name }} navigate={navigate} />
-          </li>
-        ))}
-      </ol>
-      <Text variant="note">
-        {[tf('history.top.rule', { n: fmt(o.artists_heard) }),
-          jd?.top_artists_match === true ? t('history.top.matches') : jd?.top_artists_match === false ? t('history.top.differs') : '']
-          .filter(Boolean).join(' ')}
-      </Text>
-    </>
-  );
+/** A heatmap level's range in words: "No plays", "1–3 plays a day", or "–" when no day has it. */
+function levelLabel(lv: { level: number; min: number; max: number }): string {
+  if (lv.level === 0) return t('history.heat.level0');
+  if (lv.min > lv.max) return '–';
+  return `${lv.min === lv.max ? fmt(lv.min) : `${fmt(lv.min)}–${fmt(lv.max)}`} ${t('unit.perDay')}`;
 }
 
-/** The year heatmap: a drawing (aria-hidden), its screen-reader summary, a legend and its list view by month (L6). */
-function HeatSection({ year, setYear, years, navigate }: { year: number | null; setYear: (y: number | null) => void; years: number[] } & Nav) {
+/** The year heatmap (F5): the kit's Heatmap with the server's levels and their legend, a screen-reader summary,
+ *  year stepping, and its list view by month (L6). */
+function HeatSection({ year, setYear, years }: { year: number | null; setYear: (y: number | null) => void; years: number[] }) {
   const url = year == null ? '/api/history/heatmap' : `/api/history/heatmap?year=${year}`;
-  const load = useGet<Heatmap>(url);
+  const load = useGet<HeatData>(url);
   const thisYear = new Date().getFullYear();
   const first = Math.min(...years, thisYear);
   return (
-    <div className="stack">
-      <div className="hist-heat-head">
-        <Text variant="heading">{year == null ? t('history.heat.recent') : String(year)}</Text>
-        <span className="hist-actions">
-          <Button disabled={(year ?? thisYear) - 1 < first} onClick={() => setYear(year == null ? thisYear - 1 : year - 1)}>
-            {t('history.heat.earlier')}
-          </Button>
-          <Button disabled={year == null} onClick={() => setYear(year != null && year + 1 < thisYear ? year + 1 : null)}>
-            {year != null && year + 1 < thisYear ? t('history.heat.later') : t('history.heat.toRecent')}
-          </Button>
-        </span>
-      </div>
-      {load.state === 'loading' && <Text>{t('history.loading')}</Text>}
-      {load.state === 'failed' && <Status state="needs" label={t('history.failed')} />}
-      {load.state === 'ok' && <HeatBody h={load.data} navigate={navigate} />}
-    </div>
+    <>
+      <Section title={t('history.heat')}>
+        <div className="space-y-3">
+          <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
+            <h3 className="h-section">{year == null ? t('history.heat.recent') : String(year)}</h3>
+            <div className="controls">
+              <Button variant="secondary" size="sm" disabled={(year ?? thisYear) - 1 < first} onClick={() => setYear(year == null ? thisYear - 1 : year - 1)}>
+                {t('history.heat.earlier')}
+              </Button>
+              <Button variant="secondary" size="sm" disabled={year == null} onClick={() => setYear(year != null && year + 1 < thisYear ? year + 1 : null)}>
+                {year != null && year + 1 < thisYear ? t('history.heat.later') : t('history.heat.toRecent')}
+              </Button>
+            </div>
+          </div>
+          {load.state === 'loading' && <Waiting text={t('history.loading')} />}
+          {load.state === 'failed' && <StatusBadge state="needs" label={t('history.failed')} />}
+          {load.state === 'ok' && <HeatBody h={load.data} />}
+        </div>
+      </Section>
+      {load.state === 'ok' && <MonthList h={load.data} />}
+    </>
   );
 }
 
-function HeatBody({ h, navigate }: { h: Heatmap } & Nav) {
-  const scroller = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    // On a narrow screen the drawing scrolls sideways; start at its most recent weeks.
-    const el = scroller.current;
-    if (el) el.scrollLeft = el.scrollWidth;
-  }, [h]);
-  const offset = h.first ? (new Date(`${h.first}T00:00:00Z`).getUTCDay() + 6) % 7 : 0; // Monday = 0
-  const weeks = Math.ceil((offset + h.cells.length) / 7);
-  const labels: { col: number; text: string }[] = [];
-  h.cells.forEach((c, i) => {
-    const col = Math.floor((offset + i) / 7);
-    if (c.date.endsWith('-01') || i === 0) labels.push({ col, text: monthLabel(c.date.slice(0, 7), 'short') });
-  });
-  const months = labels.filter((l, i) => !(i === 0 && labels[1] && labels[1].col - l.col < 3));
+function HeatBody({ h }: { h: HeatData }) {
   const summary = h.first && h.last ? tf('history.heat.summary', {
     from: dayLabel(h.first), to: dayLabel(h.last), plays: fmt(h.plays), lit: fmt(h.days_played), days: fmt(h.days),
     busiest: h.busiest ? tf('history.heat.busiest', { date: dayLabel(h.busiest.date), n: fmt(h.busiest.plays) }) : t('history.heat.none'),
   }) : t('history.heat.none');
+  // Levels 1-3 end at the server's three cut points (history.py _levels), so the shades match its levels.
+  const cut = (i: number) => h.levels[i + 1]?.max ?? 0;
+  const labels = h.levels.map(levelLabel);
   return (
     <>
-      <p className="visually-hidden">{summary}</p>
-      <div className="heat-scroll" ref={scroller} aria-hidden="true">
-        <div className="heat" style={{ '--weeks': weeks } as CSSProperties}>
-          {months.map((l) => (
-            <span key={`${l.col}-${l.text}`} className="heat-month" style={{ gridColumn: `${l.col + 1} / span 3` }}>{l.text}</span>
-          ))}
-          {h.cells.map((c, i) => (
-            <span
-              key={c.date}
-              className="heat-cell"
-              data-level={c.level}
-              style={{ gridColumn: Math.floor((offset + i) / 7) + 1, gridRow: ((offset + i) % 7) + 2 }}
-            />
-          ))}
-        </div>
-      </div>
-      <div className="heat-legend">
-        <Text variant="label">{t('history.heat.legend')}</Text>
-        <ul>
-          {h.levels.map((lv) => (
-            <li key={lv.level}>
-              <span className="heat-cell" data-level={lv.level} aria-hidden="true" />
-              {lv.level === 0 ? t('history.heat.level0')
-                : lv.min > lv.max ? '–'
-                  : `${lv.min === lv.max ? fmt(lv.min) : `${fmt(lv.min)}–${fmt(lv.max)}`} ${t('unit.perDay')}`}
-            </li>
-          ))}
-        </ul>
-      </div>
-      <Text variant="note">
+      <p className="sr-only">{summary}</p>
+      <Heatmap title={t('history.heat')} unit={t('unit.play.other')} trim={false}
+        days={h.cells.map((c) => ({ date: c.date, value: c.plays }))}
+        to={(date) => rowsHref({ status: 'play', period: date })}
+        steps={[cut(0), cut(1), cut(2)]}
+        keyLabels={[labels[0] ?? '', labels[1] ?? '', labels[2] ?? '', labels[3] ?? '', labels[4] ?? '']} />
+      <Note>
         {`${tf('history.heat.month', { plays: count(h.plays, 'play'), lit: fmt(h.days_played), days: fmt(h.days) })}. ${tf('history.heat.rule', { tz: h.timezone })}`}
-      </Text>
-
-      <Text variant="label">{t('history.heat.list')}</Text>
-      <ul className="rows" aria-label={t('history.heat.list')}>
-        {[...h.months].reverse().map((m) => (
-          <li key={m.month}>
-            <span>
-              <strong>{monthLabel(m.month)}</strong>
-              <span className="sub">
-                {[tf('history.heat.month', { plays: count(m.plays, 'play'), lit: fmt(m.days_played), days: fmt(m.days) }),
-                  m.busiest && tf('history.heat.monthBusiest', { date: dayLabel(m.busiest.date), n: count(m.busiest.plays, 'play') })]
-                  .filter(Boolean).join(', ')}
-              </span>
-            </span>
-            <RowsLink n={m.plays} unit="play" filter={{ status: 'play', period: m.month }} navigate={navigate} />
-          </li>
-        ))}
-      </ul>
+      </Note>
     </>
+  );
+}
+
+function MonthList({ h }: { h: HeatData }) {
+  return (
+    <Section title={t('history.heat.list')} flush>
+      <Group label={t('history.heat.list')}>
+        <List bare>
+          {[...h.months].reverse().map((m) => (
+            <KeyValue key={m.month} label={monthLabel(m.month)}
+              hint={[tf('history.heat.month', { plays: count(m.plays, 'play'), lit: fmt(m.days_played), days: fmt(m.days) }),
+                m.busiest && tf('history.heat.monthBusiest', { date: dayLabel(m.busiest.date), n: count(m.busiest.plays, 'play') })]
+                .filter(Boolean).join(', ')}>
+              <RowsLink n={m.plays} unit="play" filter={{ status: 'play', period: m.month }} />
+            </KeyValue>
+          ))}
+        </List>
+      </Group>
+    </Section>
   );
 }

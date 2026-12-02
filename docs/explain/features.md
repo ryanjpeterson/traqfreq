@@ -23,7 +23,7 @@ Read-only views of jimbo-dj's data in the Berlin · Gelb look, each number with 
 
 | Feature | What it does | Where | Status |
 |-|-|-|-|
-| Overview | Plays, hours, matched %, year heatmap, top artists, sources | `/history`, `src/traqfreq/history.py` | stable |
+| Overview | Plays, hours, matched %, year heatmap, top artists, sources; every HISTORY page on jimbo-ui from T31e (the kit's `Heatmap` with the server's levels, `RankedList`, `BarChart`, `TrackRow`, `Pager`) | `/history`, `src/traqfreq/history.py` | stable |
 | Listens | The plays behind any number, filtered by source, year, status | `/history/listens` | stable |
 | Counted once | Duplicates and held bursts with their reasons; read-only bot checks | `/history/counted`, `src/traqfreq/counted.py` | stable |
 | Years and On this day | Every year's plays and hours, this day in earlier years, highlights | `/history/years` | stable |

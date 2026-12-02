@@ -5,6 +5,7 @@ import { CORE_ONLY } from '../app/api';
 import { parseRoute } from '../app/route';
 import { neighbours, periodFilter, topHref } from '../app/periods';
 import { parseFilter } from './HistoryRows';
+import { section } from '../test/find';
 
 // Invented answers, shaped like the fixture's (never real data).
 const MODULES = { modules: CORE_ONLY.map((m) => ({ ...m, on: m.core || m.id === 'H' })) };
@@ -103,27 +104,27 @@ describe('HISTORY by period (T8)', () => {
     open('/history/wrapped?period=2026');
     expect(await screen.findByRole('heading', { name: 'Wrapped 2026' })).toBeTruthy();
     expect(await screen.findByText('0.4 h')).toBeTruthy();
-    const albums = screen.getByRole('list', { name: 'Top albums' });
+    const albums = screen.getByRole('group', { name: 'Top albums' });
     expect(within(albums).getByRole('link').getAttribute('href'))
       .toBe('/history/listens?status=play&period=2026&album=paperlanterns%7Clowtideradio&name=Low+Tide+Radio');
-    const byMonth = screen.getByRole('list', { name: 'By month' });
+    const byMonth = section('By month');
     expect(within(byMonth).getByRole('link', { name: 'Nov' }).getAttribute('href')).toBe('/history/wrapped?period=2026-11');
     expect(screen.getAllByText('Busiest: Nov, 5 plays.')).toHaveLength(1);
-    const hours = screen.getByRole('list', { name: 'Hour of the day' });
+    const hours = section('Hour of the day');
     expect(within(hours).getByRole('link').getAttribute('href')).toBe('/history/listens?status=play&period=2026&hour=13');
-    const week = screen.getByRole('list', { name: 'Day of the week' });
+    const week = section('Day of the week');
     expect(within(week).getByRole('link').getAttribute('href')).toBe('/history/listens?status=play&period=2026&weekday=6');
     expect(screen.getByRole('link', { name: 'Earlier' }).getAttribute('href')).toBe('/history/wrapped?period=2025');
     expect(screen.getByText(/Not here yet: styles/)).toBeTruthy();
   });
 
-  it('Top: choices are links with aria-current; a rolling period opens rows by its span', async () => {
+  it('Top: choices are pressed tabs; a rolling period opens rows by its span', async () => {
     api({ '/api/modules': MODULES, '/api/history/top?period=30d&kind=albums&sort=minutes&page=1': TOP });
     open('/history/top?period=30d&kind=albums&sort=minutes');
     expect(await screen.findByRole('heading', { name: 'Top albums, Last 30 days' })).toBeTruthy();
     const periods = screen.getByRole('navigation', { name: 'Period' });
-    expect(within(periods).getByRole('link', { name: 'Last 30 days' }).getAttribute('aria-current')).toBe('page');
-    const list = await screen.findByRole('list', { name: 'albums' });
+    expect(within(periods).getByRole('button', { name: 'Last 30 days' }).getAttribute('aria-pressed')).toBe('true');
+    const list = await screen.findByRole('group', { name: 'albums' });
     expect(within(list).getAllByRole('link')[0].getAttribute('href'))
       .toBe('/history/listens?status=play&start=1791230400&end=1793825999&album=kollektivnord%7Cringbahn&name=Ringbahn');
     expect(screen.getByText('Nobody Known · 4 min · not in the library')).toBeTruthy();

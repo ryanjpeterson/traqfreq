@@ -1,86 +1,63 @@
-import { Band, Button, Card, Status, Text } from '../components/kit';
-import { t, tf } from '../copy/t';
-import { useGet, type Load } from '../app/api';
-import { HISTORY_COMPARE, MODULE_PATH } from '../app/route';
-import { count, fmt } from '../app/history';
-import { summary, type GateSummary } from '../app/gates';
-import { periodName, wrappedHref, type Compare, type CompareField, type CompareRow } from '../app/periods';
-import { CacheNote, Failed } from './HistoryWrapped';
-
-type Nav = { navigate: (href: string) => void };
+import { Link } from 'react-router-dom';
+import { Page, Section } from '@/components/ui/kit';
+import { ModuleHead } from '@/components/ModuleHead';
+import { StatusBadge } from '@/components/StatusBadge';
+import { t, tf } from '@/copy/t';
+import { useGet } from '@/app/api';
+import { MODULE_PATH } from '@/app/route';
+import { count, fmt } from '@/app/history';
+import { summary } from '@/app/gates';
+import { periodName, wrappedHref, type Compare, type CompareField, type CompareRow } from '@/app/periods';
+import { Failed } from './HistoryWrapped';
+import { CacheNote } from './History';
+import { Check, Note, Pad, Rows, Waiting } from './blocks';
 
 const short = (v: unknown) => {
   const s = JSON.stringify(v);
   return s && s.length > 120 ? `${s.slice(0, 117)}...` : String(s);
 };
 
-/** A gate in one card, for HISTORY's page (old kit until T31e; SETUP's is GateCard in gates.tsx). */
-export function CompareCard({ load, navigate, label = t('compare.card'), href = HISTORY_COMPARE }:
-  { load: Load<GateSummary>; label?: string; href?: string } & Nav) {
-  return (
-    <Card label={label}>
-      {load.state === 'loading' && <Text>{t('compare.loading')}</Text>}
-      {load.state === 'failed' && <Status state="needs" label={t('history.failed')} />}
-      {load.state === 'ok' && (
-        <div className="stack">
-          <Status state={load.data.passed ? 'ready' : 'needs'} label={t(load.data.passed ? 'compare.passed' : 'compare.notPassed')} />
-          <Text>{summary(load.data)}</Text>
-          <div>
-            <Button variant="quiet" href={href} onClick={() => navigate(href)}>{t('compare.open')}</Button>
-          </div>
-        </div>
-      )}
-    </Card>
-  );
-}
-
-/** Every number jimbo-dj stored for HISTORY next to traqfreq's (P1 gate, T8). */
-export function HistoryCompare({ navigate }: Nav) {
+/** Every number jimbo-dj stored for HISTORY next to traqfreq's (P1 gate, T8; F12). On jimbo-ui from T31e; the P1
+ *  card on HISTORY and SETUP is GateCard in gates.tsx. */
+export function HistoryCompare() {
   const load = useGet<Compare>('/api/history/compare');
   return (
-    <>
-      <Band module="H">{t('compare.sub')}</Band>
-      <div className="page stack history">
-        <div><Button variant="quiet" href={MODULE_PATH.H} onClick={() => navigate(MODULE_PATH.H)}>{t('counted.back')}</Button></div>
-        <Text variant="title">{t('compare.title')}</Text>
-        <Text>{t('compare.intro')}</Text>
-        {load.state === 'loading' && <Text>{t('compare.loading')}</Text>}
-        {load.state === 'failed' && <Failed />}
-        {load.state === 'ok' && (
-          <>
-            <Status state={load.data.passed ? 'ready' : 'needs'} label={t(load.data.passed ? 'compare.passed' : 'compare.notPassed')} />
-            <Text>{summary(load.data)}</Text>
-            <Text variant="note">{`${load.data.rules.fresh}. ${load.data.rules.passed}.`}</Text>
-            {load.data.stored === 0 && <Text>{t('compare.none')}</Text>}
-            <ul className="rows" aria-label={t('compare.title')}>
-              {load.data.rows.map((r) => <CompareLine key={`${r.name}-${r.params}`} r={r} navigate={navigate} />)}
-            </ul>
-            <Text variant="note">{tf('wrapped.notInP1', { what: Object.values(load.data.not_in_p1).join('; ') })}</Text>
-            <CacheNote cache={load.data.cache} />
-          </>
-        )}
-      </div>
-    </>
+    <Page>
+      <ModuleHead module="H" screen={t('compare.title')} back lede={t('compare.intro')}
+        actions={load.state === 'ok' ? <StatusBadge state={load.data.passed ? 'ready' : 'needs'} label={t(load.data.passed ? 'compare.passed' : 'compare.notPassed')} /> : undefined} />
+      {load.state === 'loading' && <Waiting text={t('compare.loading')} />}
+      {load.state === 'failed' && <Failed />}
+      {load.state === 'ok' && (
+        <>
+          <div className="space-y-1">
+            <p className="text-15">{summary(load.data)}</p>
+            <Note>{`${load.data.rules.fresh}. ${load.data.rules.passed}.`}</Note>
+            {load.data.stored === 0 && <p>{t('compare.none')}</p>}
+          </div>
+          <Section title={t('compare.rows')} flush>
+            <Rows label={t('compare.title')}>
+              {load.data.rows.map((r) => <CompareLine key={`${r.name}-${r.params}`} r={r} />)}
+            </Rows>
+            <Pad><Note>{tf('wrapped.notInP1', { what: Object.values(load.data.not_in_p1).join('; ') })}</Note></Pad>
+          </Section>
+          <CacheNote cache={load.data.cache} />
+        </>
+      )}
+    </Page>
   );
 }
 
-function CompareLine({ r, navigate }: { r: CompareRow } & Nav) {
+function CompareLine({ r }: { r: CompareRow }) {
   const name = r.name === 'history.overview' ? t('compare.overview') : tf('compare.wrapped', { period: periodName(r.params) });
   const href = r.name === 'history.wrapped' ? wrappedHref(r.params) : MODULE_PATH.H;
   const state = r.matches ? t('compare.match') : r.fresh ? t('compare.differs') : t('compare.differsStale');
   const bad = r.fields.filter((f) => f.matches === false);
   return (
-    <li>
-      <span>
-        <Button variant="quiet" href={href} onClick={() => navigate(href)}>{name}</Button>
-        <span className="sub">
-          {[tf('compare.fields', { m: fmt(r.matching), n: count(r.compared, 'field') }),
-            r.fresh ? t('compare.fresh') : t('compare.stale')].join(' · ')}
-        </span>
-        {bad.map((f) => <span key={f.field} className="sub mono">{diff(f)}</span>)}
-      </span>
-      <Status state={r.matches ? 'ready' : r.fresh ? 'needs' : 'off'} label={state} />
-    </li>
+    <Check name={name} state={r.matches ? 'ready' : r.fresh ? 'needs' : 'off'} label={state}
+      rule={[tf('compare.fields', { m: fmt(r.matching), n: count(r.compared, 'field') }), r.fresh ? t('compare.fresh') : t('compare.stale')].join(' · ')}>
+      {bad.map((f) => <p key={f.field} className="meta break-all"><code>{diff(f)}</code></p>)}
+      <p><Link className="link-action" to={href}>{t('compare.openPage')}<span className="sr-only">{`, ${name}`}</span></Link></p>
+    </Check>
   );
 }
 

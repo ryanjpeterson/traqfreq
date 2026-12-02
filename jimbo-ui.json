@@ -1,5 +1,5 @@
 {
-  "$comment": "traqfreq on jimbo-ui (PU, docs/specs/t31b-jimbo-ui.md). The only record of this app for jimbo-ui; keep it current. Until T31f the old Berlin kit (web/src/components/kit) runs beside jimbo-ui, page by page: from T31c the shell, the map home, Search, Not found, the D/M/F module pages and /jimbo-ui are on jimbo-ui; from T31d SETUP (servers, cut-overs, every gate) and LIBRARY (numbers, rows, albums, artists, a track, compare) too.",
+  "$comment": "traqfreq on jimbo-ui (PU, docs/specs/t31b-jimbo-ui.md). The only record of this app for jimbo-ui; keep it current. Until T31f the old Berlin kit (web/src/components/kit) runs beside jimbo-ui, page by page: from T31c the shell, the map home, Search, Not found, the D/M/F module pages and /jimbo-ui are on jimbo-ui; from T31d SETUP (servers, cut-overs, every gate) and LIBRARY (numbers, rows, albums, artists, a track, compare) too; from T31e HISTORY (overview, heatmap, counted once, years, Wrapped, Top, compare, rows).",
   "version": "0.18.2",
   "webRoot": "web",
   "auth": "none",
@@ -50,7 +50,10 @@
       "pager",
       "key-value",
       "bar-chart",
-      "part"
+      "part",
+      "heatmap",
+      "ranked-list",
+      "link-chips"
     ],
     "local": [
       {
@@ -79,7 +82,7 @@
         "path": "src/components/kit/StationRow.tsx",
         "kind": "candidate",
         "matches": "track-row",
-        "note": "old kit only (HISTORY, TAGS, PLAYLISTS until T31e/T31f); jimbo-ui pages use TrackRow (jimbo-ui#13); removed with the old kit in T31f"
+        "note": "old kit only (TAGS, PLAYLISTS until T31f); jimbo-ui pages use TrackRow (jimbo-ui#13); removed with the old kit in T31f"
       },
       {
         "name": "StatusBadge",
@@ -100,14 +103,14 @@
         "path": "src/pages/blocks.tsx",
         "kind": "domain",
         "matches": null,
-        "note": "a gate's check: its name, its state as a StatusBadge, its rule, then what it found; with Rows (a named list), Group (named rows), Pad, Note, Waiting and Problem, layout from tokens and type classes only"
+        "note": "a gate's check: its name, its state as a StatusBadge, its rule, then what it found; with Rows (a named list), Line (a row in it with its own links or buttons, T31e), Group (named rows), Pad, Note, Waiting and Problem, layout from tokens and type classes only"
       },
       {
         "name": "GateCard",
         "path": "src/pages/gates.tsx",
         "kind": "domain",
         "matches": "section",
-        "note": "a compare gate (P1, P2) or TAGS' P4 gate as a Section with its state; HISTORY and TAGS keep old-kit copies until T31e/T31f"
+        "note": "a compare gate (P1, P2) or TAGS' P4 gate as a Section with its state; TAGS keeps its old-kit copy until T31f"
       }
     ],
     "overrides": [
@@ -131,6 +134,20 @@
         "pr": "https://github.com/ryanjpeterson/jimbo-ui/pull/13",
         "replaces": "track-row",
         "note": "a numbered row with a mark, trailing facts and a detail that opens in place"
+      },
+      {
+        "name": "Heatmap",
+        "path": "src/components/jimbo-pending/Heatmap.tsx",
+        "pr": "https://github.com/ryanjpeterson/jimbo-ui/pull/14",
+        "replaces": "heatmap",
+        "note": "Heatmap with steps (fixed shade thresholds), keyLabels (each shade's meaning in the key) and data-level on each day"
+      },
+      {
+        "name": "RankedList",
+        "path": "src/components/jimbo-pending/RankedList.tsx",
+        "pr": "https://github.com/ryanjpeterson/jimbo-ui/pull/14",
+        "replaces": "ranked-list",
+        "note": "RankedList with its counts grouped (1,234)"
       }
     ]
   }

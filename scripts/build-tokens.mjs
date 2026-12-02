@@ -39,15 +39,6 @@ export function buildCss(tokens) {
     // Text on a line colour: white; on SETUP's ink: paper (C4).
     base.push(`  --mod-${letter.toLowerCase()}-ink: ${mod.color === 'ink' ? 'var(--paper)' : '#FFFFFF'};`);
   }
-  // Heatmap levels (D2: the module's colour): 0 = no plays (an empty mode colour), 1-4 = the module colour
-  // mixed into paper, so each mode gets its own tints from the same token.
-  if (tokens.heat) {
-    const mod = `var(--mod-${tokens.heat.module.toLowerCase()})`;
-    base.push(`  --heat-0: var(--${kebab(tokens.heat.empty)});`);
-    tokens.heat.levels.forEach((pct, i) => {
-      base.push(`  --heat-${i + 1}: ${pct >= 100 ? mod : `color-mix(in srgb, ${mod} ${pct}%, var(--paper))`};`);
-    });
-  }
   // T31c: scoped to .oldkit (the pages still on the old kit), so names jimbo-ui also uses (--card, --radius) don't
   // reach the jimbo-ui shell and pages; the light/dark switch still follows the system, as before.
   return [
