@@ -1,94 +1,80 @@
 import { useState, type ReactNode } from 'react';
-import { Button, Card, Status, Text } from '../components/kit';
-import { t, tf, tMaybe } from '../copy/t';
-import { useGet } from '../app/api';
-import { fmt } from '../app/history';
+import { Link } from 'react-router-dom';
+import { Button } from '@/components/ui/button';
+import { Section } from '@/components/ui/kit';
+import { StatusBadge } from '@/components/StatusBadge';
+import { t, tf, tMaybe } from '@/copy/t';
+import { useGet } from '@/app/api';
+import { fmt } from '@/app/history';
 import {
   GATE_API, matchesHref, pairName, reasonName, serverName, tierIn,
   type GateOneToOne, type GateReasons, type ServersGate, type SpotAnswer, type SpotRow,
-} from '../app/servers';
-
-type Nav = { navigate: (href: string) => void };
+} from '@/app/servers';
+import { Check, Note, Pad, Rows, Waiting } from './blocks';
 
 const reasonsLine = (r: Record<string, number>) =>
   Object.entries(r).map(([k, n]) => `${reasonName(k)} ${fmt(n)}`).join(', ') || t('servers.none');
 
-/** The P3 gate in one card on SETUP (T19): its three checks, each with its rows (W3). */
-export function ServersGateCard({ navigate }: Nav) {
+/** The P3 gate in one card on SETUP (T19; jimbo-ui from T31d): its three checks, each with its rows (W3). */
+export function ServersGateCard() {
   const load = useGet<ServersGate>(GATE_API);
+  const state = load.state === 'ok' ? <StatusBadge state={load.data.passed ? 'ready' : 'needs'} label={t(load.data.passed ? 'p3gate.passed' : 'p3gate.notPassed')} />
+    : load.state === 'failed' ? <StatusBadge state="needs" label={t('p3gate.failed')} /> : undefined;
   return (
-    <Card label={t('p3gate.card')}>
-      <div className="stack">
-        {load.state === 'loading' && <Text>{t('p3gate.loading')}</Text>}
-        {load.state === 'failed' && <Status state="needs" label={t('p3gate.failed')} />}
-        {load.state === 'ok' && <GateBody g={load.data} navigate={navigate} />}
-      </div>
-    </Card>
+    <Section title={t('p3gate.card')} action={state} flush>
+      {load.state === 'loading' && <Pad><Waiting text={t('p3gate.loading')} /></Pad>}
+      {load.state === 'ok' && <GateBody g={load.data} />}
+    </Section>
   );
 }
 
-function GateBody({ g, navigate }: { g: ServersGate } & Nav) {
+const checkState = (passed: boolean) => ({ state: passed ? 'ready' as const : 'needs' as const, label: t(passed ? 'p3gate.check.passed' : 'p3gate.check.notPassed') });
+
+function GateBody({ g }: { g: ServersGate }) {
   const [one, why, spot] = g.checks;
   return (
     <>
-      <Status state={g.passed ? 'ready' : 'needs'} label={t(g.passed ? 'p3gate.passed' : 'p3gate.notPassed')} />
-      <Text>{tf('p3gate.summary', { n: fmt(g.copies) })}</Text>
-      <ul className="rows" aria-label={t('p3gate.checks')}>
-        <CheckLine name={t('p3gate.one')} passed={one.passed} rule={one.rule}>
-          {one.pairs.map((p) => <OneLine key={p.pair} p={p} navigate={navigate} />)}
-        </CheckLine>
-        <CheckLine name={t('p3gate.reasons')} passed={why.passed} rule={why.rule}>
-          {why.pairs.map((p) => <ReasonLine key={p.pair} p={p} navigate={navigate} />)}
-        </CheckLine>
-        <CheckLine name={t('p3gate.spot')} passed={spot.passed} rule={spot.rule}>
-          <span className="sub">
+      <Pad><p>{tf('p3gate.summary', { n: fmt(g.copies) })}</p></Pad>
+      <Rows label={t('p3gate.checks')}>
+        <Check name={t('p3gate.one')} rule={one.rule} {...checkState(one.passed)}>
+          {one.pairs.map((p) => <OneLine key={p.pair} p={p} />)}
+        </Check>
+        <Check name={t('p3gate.reasons')} rule={why.rule} {...checkState(why.passed)}>
+          {why.pairs.map((p) => <ReasonLine key={p.pair} p={p} />)}
+        </Check>
+        <Check name={t('p3gate.spot')} rule={spot.rule} {...checkState(spot.passed)}>
+          <Note>
             {tf('p3gate.spot.summary', {
               n: fmt(spot.sample), cases: fmt(spot.cases), random: fmt(spot.random), seed: String(spot.seed),
               failed: fmt(spot.failed),
               asked: Object.entries(spot.asked).map(([s, n]) => `${serverName(s)} ${fmt(n)}`).join(', '),
             })}
-          </span>
+          </Note>
           {Object.keys(spot.problems).length > 0 && (
-            <span className="sub">
+            <Note>
               {tf('p3gate.spot.problems', {
                 p: Object.entries(spot.problems).map(([k, n]) => `${problemName(k)} ${fmt(n)}`).join(', '),
               })}
-            </span>
+            </Note>
           )}
           <SpotRows rows={spot.rows} />
-        </CheckLine>
-      </ul>
-      {g.notes.map((n) => <Text key={n}>{n}</Text>)}
-      <Text variant="note">{`${g.rules.passed} ${g.read_only}`}</Text>
+        </Check>
+      </Rows>
+      <Pad>
+        {g.notes.map((n) => <p key={n}>{n}</p>)}
+        <Note>{`${g.rules.passed} ${g.read_only}`}</Note>
+      </Pad>
     </>
   );
 }
 
-function CheckLine({ name, passed, rule, children }: { name: string; passed: boolean; rule: string; children: ReactNode }) {
+function RowsLink({ q, what }: { q: string; what: string }) {
   return (
-    <li className="gate-field">
-      <span>
-        <strong>{name}</strong>
-        <span className="sub">{rule}</span>
-        {children}
-      </span>
-      <Status state={passed ? 'ready' : 'needs'} label={t(passed ? 'p3gate.check.passed' : 'p3gate.check.notPassed')} />
-    </li>
+    <p><Link className="link-action" to={matchesHref(q)}>{t('p3gate.rows')}<span className="sr-only">{`, ${what}`}</span></Link></p>
   );
 }
 
-function RowsLink({ q, what, navigate }: { q: string; what: string } & Nav) {
-  const href = matchesHref(q);
-  return (
-    <span>
-      <Button variant="quiet" href={href} onClick={() => navigate(href)}>
-        {t('p3gate.rows')}<span className="visually-hidden">{`, ${what}`}</span>
-      </Button>
-    </span>
-  );
-}
-
-function OneLine({ p, navigate }: { p: GateOneToOne } & Nav) {
+function OneLine({ p }: { p: GateOneToOne }) {
   const name = pairName(p.pair);
   let line: string;
   if (p.missing) line = tf('p3gate.one.missing', { p: name });
@@ -101,15 +87,15 @@ function OneLine({ p, navigate }: { p: GateOneToOne } & Nav) {
   } else line = tf('p3gate.one.between', { p: name, all: fmt(p.matched ?? 0), twice: fmt(p.failures?.item_twice ?? 0) });
   return (
     <>
-      <span className="sub">{`${p.passed ? '' : `${t('p3gate.check.notPassed')}: `}${line}`}</span>
-      {!p.missing && <RowsLink q={`server=${p.pair}`} what={name} navigate={navigate} />}
+      <Note>{`${p.passed ? '' : `${t('p3gate.check.notPassed')}: `}${line}`}</Note>
+      {!p.missing && <RowsLink q={`server=${p.pair}`} what={name} />}
     </>
   );
 }
 
-function ReasonLine({ p, navigate }: { p: GateReasons } & Nav) {
+function ReasonLine({ p }: { p: GateReasons }) {
   const name = pairName(p.pair);
-  if (p.missing || !p.sides) return <span className="sub">{tf('p3gate.one.missing', { p: name })}</span>;
+  if (p.missing || !p.sides) return <Note>{tf('p3gate.one.missing', { p: name })}</Note>;
   const side = (s: 'left' | 'right') => {
     const x = p.sides![s];
     return tf('p3gate.reasons.side', {
@@ -118,8 +104,8 @@ function ReasonLine({ p, navigate }: { p: GateReasons } & Nav) {
   };
   return (
     <>
-      <span className="sub">{`${name}: ${side('left')}; ${side('right')}.${p.passed ? '' : ` ${t('p3gate.reasons.off')}`}`}</span>
-      <RowsLink q={`server=${p.pair}`} what={name} navigate={navigate} />
+      <Note>{`${name}: ${side('left')}; ${side('right')}.${p.passed ? '' : ` ${t('p3gate.reasons.off')}`}`}</Note>
+      <RowsLink q={`server=${p.pair}`} what={name} />
     </>
   );
 }
@@ -144,28 +130,23 @@ function rowTitle(r: SpotRow): string {
   return tf('p3gate.row.pair', { p: pairName(r.pair!) });
 }
 
-function SpotRows({ rows }: { rows: SpotRow[] }) {
+function SpotRows({ rows }: { rows: SpotRow[] }): ReactNode {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <span>
-        <Button variant="quiet" onClick={() => setOpen(!open)}>
-          {tf(open ? 'p3gate.spot.hide' : 'p3gate.spot.show', { n: fmt(rows.length) })}
-        </Button>
-      </span>
+      <Button variant="ghost" size="sm" aria-expanded={open} onClick={() => setOpen(!open)}>
+        {tf(open ? 'p3gate.spot.hide' : 'p3gate.spot.show', { n: fmt(rows.length) })}
+      </Button>
       {open && (
-        <ul className="rows gate-bars gate-spot" aria-label={t('p3gate.spot.rows')}>
+        <Rows label={t('p3gate.spot.rows')}>
           {rows.map((r, i) => (
-            <li key={`${r.kind}-${r.rating_key ?? r.id}-${i}`}>
-              <span>
-                <strong>{rowTitle(r)}</strong>
-                <span className="sub">{r.why.map((w) => (w === 'random' ? t('p3gate.why.random') : w)).join(' · ')}</span>
-                {Object.entries(r.servers).map(([s, a]) => <span key={s} className="sub">{answerLine(s, a!)}</span>)}
-              </span>
-              <Status state={r.passed ? 'ready' : 'needs'} label={t(r.passed ? 'p3gate.row.ok' : 'p3gate.row.off')} />
-            </li>
+            <Check key={`${r.kind}-${r.rating_key ?? r.id}-${i}`} name={rowTitle(r)}
+              state={r.passed ? 'ready' : 'needs'} label={t(r.passed ? 'p3gate.row.ok' : 'p3gate.row.off')}
+              rule={r.why.map((w) => (w === 'random' ? t('p3gate.why.random') : w)).join(' · ')}>
+              {Object.entries(r.servers).map(([s, a]) => <Note key={s}>{answerLine(s, a!)}</Note>)}
+            </Check>
           ))}
-        </ul>
+        </Rows>
       )}
     </>
   );

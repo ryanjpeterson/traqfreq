@@ -7,6 +7,7 @@ import { parseRoute } from '../app/route';
 import { parseTrackFilter, trackQuery, tracksHref } from '../app/library';
 import { filterTitle } from './LibraryRows';
 import ANSWERS from './gate.answers.json';
+import { findSection, listRows } from '../test/find';
 
 // T12: the API's answers on the fixture (invented rows), generated from traqfreq itself: the P2 gate passes with
 // one explained difference (jimbo-dj's stored charts are stale and count FLAC as 3; traqfreq counts 2).
@@ -101,8 +102,8 @@ describe('the compare page', () => {
   it('gives each chart part its rule and names the time zone', async () => {
     api({ '/api/modules': MODULES, [GATE]: A[GATE] });
     open('/library/compare');
-    const rules = await screen.findByRole('list', { name: 'Rules' });
-    expect(within(rules).getAllByRole('listitem')).toHaveLength(5);
+    const rules = await findSection('Rules');
+    expect(listRows(rules)).toHaveLength(5);
     expect(screen.getByText('Time charts in America/Denver, the time zone jimbo-dj\'s stored charts name.')).toBeTruthy();
     expect(screen.getByText(/^Not compared in P2: paths.folders/)).toBeTruthy();
   });
@@ -125,15 +126,15 @@ describe('the gate card', () => {
   it('is on LIBRARY, opening the comparison', async () => {
     api({ '/api/modules': MODULES, [GATE]: A[GATE], '/api/library/stats': A['/api/library/stats'] });
     open('/library');
-    const card = (await screen.findByText('LIBRARY same as jimbo-dj')).closest('.kit-card') as HTMLElement;
+    const card = (await screen.findByText('LIBRARY same as jimbo-dj')).closest('section') as HTMLElement;
     expect(await within(card).findByText('All match')).toBeTruthy();
-    expect(within(card).getByRole('link', { name: 'Show every number' }).getAttribute('href')).toBe('/library/compare');
+    expect(within(card).getByRole('link', { name: 'Show every number, LIBRARY same as jimbo-dj' }).getAttribute('href')).toBe('/library/compare');
   });
 
   it('is on SETUP, with HISTORY off too (LIBRARY is always on)', async () => {
     api({ '/api/modules': MODULES, [GATE]: A[GATE] });
     open('/setup');
-    const card = (await screen.findByText('LIBRARY same as jimbo-dj')).closest('.kit-card') as HTMLElement;
+    const card = (await screen.findByText('LIBRARY same as jimbo-dj')).closest('section') as HTMLElement;
     expect(await within(card).findByText('All match')).toBeTruthy();
     expect(screen.queryByText('Same as jimbo-dj')).toBeNull();  // HISTORY's gate only when HISTORY is on
   });

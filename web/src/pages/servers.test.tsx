@@ -6,6 +6,7 @@ import { CORE_ONLY } from '../app/api';
 import { parseRoute } from '../app/route';
 import { ageLabel, copiesTitle, copyQuery, matchQuery, matchesTitle } from '../app/servers';
 import ANSWERS from './servers.answers.json';
+import { barLabels, chart, listRows, section } from '../test/find';
 
 // T15: the API's answers on the fixture (invented rows) with its invented Jellyfin and Navidrome snapshots, generated
 // from traqfreq itself (snapshot ages pinned to 2 h). "nosnap:" answers come from a data dir with no snapshots.
@@ -98,7 +99,7 @@ describe('the SERVERS page', () => {
     const user = userEvent.setup();
     open('/setup/servers');
     expect(await screen.findByText('5 copies, 5 files and 5 songs; 4 copies with no issue.')).toBeTruthy();
-    const issues = screen.getByRole('list', { name: 'Issues' });
+    const issues = screen.getByRole('group', { name: 'Issues' });
     const multi = within(issues).getByRole('link', { name: /show the rows: Multi-part/ });
     expect(multi.getAttribute('href')).toBe('/setup/servers/copies?issue=multi_part');
     expect(within(issues).queryByRole('link', { name: /No path/ })).toBeNull();  // zero opens nothing
@@ -113,15 +114,16 @@ describe('the SERVERS page', () => {
     api(all());
     open('/setup/servers');
     expect(await screen.findByText('4 matched: 5 Plex copies to 4 of 9 Navidrome items. Not matched: 1 Plex copy, 5 Navidrome items.')).toBeTruthy();
-    const tiers = screen.getByRole('list', { name: 'Plex and Navidrome: matched by tier' });
-    expect(within(tiers).getAllByRole('listitem')).toHaveLength(3);
+    const tiers = screen.getByRole('group', { name: 'Plex and Navidrome: matched by tier' });
+    expect(listRows(tiers)).toHaveLength(3);
     expect(within(tiers).getByRole('link', { name: /By tags/ }).getAttribute('href')).toBe('/setup/servers/matches?server=navidrome&tier=tags');
-    const reasons = screen.getByRole('list', { name: 'Plex and Navidrome: not matched by reason' });
+    const reasons = screen.getByRole('group', { name: 'Plex and Navidrome: not matched by reason' });
     const hidden = within(reasons).getByRole('link', { name: /Path hidden/ });
     expect(hidden.textContent).toMatch(/^3/);
     expect(within(reasons).getByText('1 Plex copy, 2 Navidrome items')).toBeTruthy();
-    expect(screen.getByRole('list', { name: 'Jellyfin and Navidrome: matched by tier' })).toBeTruthy();
-    expect(document.querySelectorAll('.srv-bar[aria-hidden="true"]').length).toBeGreaterThan(0);
+    expect(screen.getByRole('group', { name: 'Jellyfin and Navidrome: matched by tier' })).toBeTruthy();
+    // the bars, with a table of the same numbers for screen readers
+    expect(barLabels(chart(document.body, 'Plex and Navidrome: matched by tier'))).toHaveLength(3);
   });
 
   it('opens the rows behind a reason, each saying why', async () => {
@@ -141,16 +143,16 @@ describe('the SERVERS page', () => {
     const user = userEvent.setup();
     open('/setup/servers');
     const pick = await screen.findByRole('navigation', { name: 'Copies to pick from' });
-    expect(within(pick).getAllByRole('link')).toHaveLength(5);
+    expect(within(pick).getAllByRole('button')).toHaveLength(5);
     const first = await screen.findByText(/rating key 105/);
     const card = first.closest('section')!;
     expect(within(card).getByText(/Path hidden: The server gives no real path/)).toBeTruthy();  // Navidrome hides 105
-    await user.click(within(pick).getByRole('link', { name: 'Static Gulls · The Paper Lanterns' }));
+    await user.click(within(pick).getByRole('button', { name: 'Static Gulls · The Paper Lanterns' }));
     expect(window.location.search).toBe('?copy=104');
     expect(await screen.findByText(/matched by tags \(multi-part\) · path hidden/)).toBeTruthy();
     expect(screen.getByText('a0000000000000000000000000000068')).toBeTruthy();
     expect(screen.getByText('b0000000000000000000000000000068')).toBeTruthy();
-    expect(within(pick).getByRole('link', { name: 'Static Gulls · The Paper Lanterns' }).getAttribute('aria-current')).toBe('page');
+    expect(within(pick).getByRole('button', { name: 'Static Gulls · The Paper Lanterns' }).getAttribute('aria-pressed')).toBe('true');
   });
 
   it('with no snapshot, says so in each server and each pair', async () => {
@@ -160,7 +162,7 @@ describe('the SERVERS page', () => {
     expect(screen.getByText('No snapshot of Jellyfin yet, so this pair isn\'t matched.')).toBeTruthy();
     expect(screen.getByText('No snapshot of Navidrome yet, so this pair isn\'t matched.')).toBeTruthy();
     expect(screen.getByText('No snapshot of Jellyfin, Navidrome yet, so this pair isn\'t matched.')).toBeTruthy();
-    expect(screen.queryByRole('list', { name: /matched by tier/ })).toBeNull();
+    expect(screen.queryByRole('group', { name: /matched by tier/ })).toBeNull();
   });
 
   it('offers no refresh for a server that is not set up (T16)', async () => {
@@ -197,8 +199,8 @@ describe('the SERVERS page', () => {
     const jf = await screen.findByRole('button', { name: 'Refresh Jellyfin' });
     expect((jf as HTMLButtonElement).disabled).toBe(false);
     expect(screen.getByText(/Only reads Jellyfin, page by page.*Nothing is written to Jellyfin\./)).toBeTruthy();
-    const log = await screen.findByRole('list', { name: 'Jellyfin refresh log' });
-    expect(within(log).getAllByRole('listitem')).toHaveLength(2);
+    const log = await screen.findByRole('group', { name: 'Jellyfin refresh log' });
+    expect(listRows(log)).toHaveLength(2);
     expect(within(log).getByText('14 items in 2 pages and 3 requests; 14 new, 0 gone; 0.0 s')).toBeTruthy();
     expect(within(log).getByText('Jellyfin answered 500 Internal Server Error (GET /Items): Database is locked')).toBeTruthy();
     expect(screen.getByText(/^Last refresh .*: failed, the snapshot before it is kept$/)).toBeTruthy();
@@ -225,20 +227,21 @@ describe("LIBRARY's track page: On servers", () => {
     open('/library/track/101');
     const label = await screen.findByText('On servers');
     const card = label.closest('section')!;
-    const list = await within(card).findByRole('list', { name: 'On servers' });
+    const list = await within(card).findByRole('group', { name: 'On servers' });
     expect(await within(list).findByText(/matched by file · Kollektiv Nord\/Ringbahn\/01 Westkreuz.flac · 5 min 12 s · 4 plays on Jellyfin/)).toBeTruthy();
     expect(within(list).getByText(/2 plays on Navidrome/)).toBeTruthy();
     expect(within(list).getByText(/3 plays on Plex/)).toBeTruthy();
     expect(within(card).getByText(/never added to traqfreq's plays: nothing counts twice/)).toBeTruthy();
     // the page's own plays stay traqfreq's (3): Jellyfin's 4 and Navidrome's 2 aren't added to them
-    expect(document.querySelector('.hist-big')!.textContent).toBe('3 plays');
+    expect(within(section('Plays')).getAllByText('3 plays')).toHaveLength(2);  // the page's number, and Plex's
+    expect(screen.queryByText('9 plays')).toBeNull();
     expect(within(card).getByRole('link', { name: 'Show how it was matched' }).getAttribute('href')).toBe('/setup/servers/matches?rating_key=101');
   });
 
   it('with no snapshot, each server says so', async () => {
     api(noSnapshots());
     open('/library/track/101');
-    const list = await screen.findByRole('list', { name: 'On servers' });
+    const list = await screen.findByRole('group', { name: 'On servers' });
     expect(within(list).getAllByText(/No snapshot of (Jellyfin|Navidrome) yet/)).toHaveLength(2);
   });
 });

@@ -1,135 +1,130 @@
-import { Band, Button, Card, LineBullet, Status, Text, type ModuleId } from '../components/kit';
-import { t, tMaybe, type StringKey } from '../copy/t';
-import { useGet, type Activity, type Measure, type ModuleSwitch, type Summary } from '../app/api';
-import { formatUtc } from '../app/time';
-import type { Compare } from '../app/periods';
-import type { LibraryGate } from '../app/library';
-import { CompareCard } from './HistoryCompare';
-import { LibraryCompareCard } from './LibraryCompare';
+import { Link } from 'react-router-dom';
+import { Button } from '@/components/ui/button';
+import { Columns, List, Page, Section, SectionMark } from '@/components/ui/kit';
+import { KeyValue } from '@/components/jimbo-pending/KeyValue';
+import { ModuleHead } from '@/components/ModuleHead';
+import { StatusBadge } from '@/components/StatusBadge';
+import { t, tMaybe, type StringKey } from '@/copy/t';
+import { useGet, type Activity, type Measure, type ModuleSwitch, type Summary } from '@/app/api';
+import { MODULE_SECTION, badge } from '@/app/modules';
+import { formatUtc } from '@/app/time';
+import { LIBRARY_COMPARE } from '@/app/route';
+import type { Compare } from '@/app/periods';
+import type { LibraryGate } from '@/app/library';
+import { GateCard, TagsGateCard } from './gates';
 import { ServersCard } from './Servers';
 import { ServersGateCard } from './ServersGate';
 import { PlaylistsGateCard } from './PlaylistsGate';
-import { TagsGateCard } from './TagsGenre';
 import { CutoversCard } from './Cutovers';
+import { Group, Note, Pad, Waiting } from './blocks';
 
-/** SETUP, read-only: what traqfreq can read from jimbo-dj's database, and which modules are on. */
-export function Setup({ modules, navigate }: { modules: ModuleSwitch[]; navigate: (href: string) => void }) {
+/** SETUP, read-only: what traqfreq can read from jimbo-dj's database, the cut-overs, the servers, every gate, and
+ *  which modules are on. On jimbo-ui from T31d. */
+export function Setup({ modules }: { modules: ModuleSwitch[] }) {
   const historyOn = modules.find((m) => m.id === 'H')?.on ?? false;
   const tagsOn = modules.find((m) => m.id === 'T')?.on ?? false;
   const summary = useGet<Summary>('/api/legacy/summary');
   const activity = useGet<Activity>('/api/legacy/activity');
+  const libraryGate = useGet<LibraryGate>('/api/library/compare');
   return (
-    <>
-      <Band module="S">{t('setup.sub')}</Band>
-      <div className="page stack">
-        <Text>{t('setup.lede')}</Text>
-        <div className="setup-grid">
-          <Card label={t('setup.db')}>
-            {summary.state === 'loading' && <Text>{t('setup.db.loading')}</Text>}
-            {summary.state === 'failed' && (
-              <div className="stack">
-                <Status state="needs" label={t('setup.db.failed')} />
-                <Text>{t('setup.db.failedBody')}</Text>
-              </div>
-            )}
-            {summary.state === 'ok' && (
-              <div className="stack">
-                <Status state="ready" label={t('setup.db.ok')} />
-                {(summary.data.measures ?? []).length > 0 && (
-                  <ul className="rows" aria-label={t('setup.measures')}>
-                    {(summary.data.measures ?? []).map((m) => <MeasureRow key={m.id} m={m} />)}
-                  </ul>
-                )}
-                <Text variant="label">{t('setup.db.raw')}</Text>
-                <ul className="rows" aria-label={t('setup.db')}>
-                  {Object.entries(summary.data.counts).map(([table, n]) => (
-                    <li key={table}>
-                      <span className="mono">{table}</span>
-                      <span>{`${n.toLocaleString('en')} ${t('setup.db.rows')}`}</span>
-                    </li>
-                  ))}
-                </ul>
-                {summary.data.missing_tables.length > 0 && (
-                  <Text>{`${t('setup.db.missing')}: ${summary.data.missing_tables.join(', ')}`}</Text>
-                )}
-                <Text variant="note">{t('setup.db.source')}</Text>
-              </div>
-            )}
-          </Card>
-
-          <Card label={t('jimbo.link')}>
-            <div className="stack">
-              <Text>{t('jimbo.linkNote')}</Text>
-              <div><Button href="/jimbo-ui" onClick={() => navigate('/jimbo-ui')}>{t('jimbo.open')}</Button></div>
-            </div>
-          </Card>
-
-          <CutoversCard />
-          <SetupLibraryCompare navigate={navigate} />
-          <ServersCard navigate={navigate} />
-          <ServersGateCard navigate={navigate} />
-          <PlaylistsGateCard navigate={navigate} />
-          {tagsOn && <TagsGateCard navigate={navigate} />}
-          {historyOn && <SetupCompare navigate={navigate} />}
-
-          <Card label={t('setup.scan')}>
-            {activity.state === 'loading' && <Text>{t('setup.db.loading')}</Text>}
-            {activity.state === 'failed' && <Status state="needs" label={t('setup.db.failed')} />}
-            {activity.state === 'ok' && (
-              <div className="stack">
-                {activity.data.last_scan
-                  ? <Text variant="heading">{formatUtc(activity.data.last_scan.at)}</Text>
-                  : <Text>{t('setup.scan.none')}</Text>}
-                <Text variant="note">{t('setup.scan.source')}</Text>
-              </div>
-            )}
-          </Card>
-
-          <Card label={t('setup.jobs')}>
-            {activity.state === 'loading' && <Text>{t('setup.db.loading')}</Text>}
-            {activity.state === 'failed' && <Status state="needs" label={t('setup.db.failed')} />}
-            {activity.state === 'ok' && (
-              <div className="stack">
-                {activity.data.jobs.length === 0 ? <Text>{t('setup.jobs.none')}</Text> : (
-                  <ul className="rows" aria-label={t('setup.jobs')}>
-                    {activity.data.jobs.map((j) => (
-                      <li key={j.id}>
-                        <span>
-                          <strong>{`${tMaybe(`source.${j.source}`) ?? j.source} ${t('setup.jobs.import')}`}</strong>
-                          <span className="sub">
-                            {[j.at && formatUtc(j.at), j.rows != null && `${j.rows.toLocaleString('en')} ${t('setup.jobs.rows')}`,
-                              j.added != null && `${j.added.toLocaleString('en')} ${t('setup.jobs.added')}`, j.note]
-                              .filter(Boolean).join(' · ')}
-                          </span>
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-                <Text variant="note">{t('setup.jobs.source')}</Text>
-              </div>
-            )}
-          </Card>
-
-          <Card label={t('setup.modules')}>
-            <div className="stack">
-              <ul className="rows" aria-label={t('setup.modules')}>
-                {modules.map((m) => (
-                  <li key={m.id}>
-                    <span className="module-name">
-                      <LineBullet module={m.id} size={24} decorative />
-                      {t(`module.${m.id as ModuleId}` as StringKey)}
-                    </span>
-                    <Status state={m.on ? 'ready' : 'off'} label={t(m.on ? 'status.on' : 'status.off')} />
-                  </li>
+    <Page>
+      <ModuleHead module="S" screen={t('setup.sub')} lede={t('setup.lede')} />
+      <Columns>
+        <Section title={t('setup.db')} flush
+          action={summary.state === 'ok' ? <StatusBadge state="ready" label={t('setup.db.ok')} />
+            : summary.state === 'failed' ? <StatusBadge state="needs" label={t('setup.db.failed')} /> : undefined}>
+          {summary.state === 'loading' && <Pad><Waiting text={t('setup.db.loading')} /></Pad>}
+          {summary.state === 'failed' && <Pad><p>{t('setup.db.failedBody')}</p></Pad>}
+          {summary.state === 'ok' && (
+            <>
+              {(summary.data.measures ?? []).length > 0 && (
+                <Group label={t('setup.measures')}><List bare>
+                  {(summary.data.measures ?? []).map((m) => <MeasureRow key={m.id} m={m} />)}
+                </List></Group>
+              )}
+              <Pad><p className="eyebrow">{t('setup.db.raw')}</p></Pad>
+              <Group label={t('setup.db')}><List bare>
+                {Object.entries(summary.data.counts).map(([table, n]) => (
+                  <KeyValue key={table} label={<code>{table}</code>}>{`${n.toLocaleString('en')} ${t('setup.db.rows')}`}</KeyValue>
                 ))}
-              </ul>
-              <Text variant="note">{t('setup.modules.source')}</Text>
+              </List></Group>
+              <Pad>
+                {summary.data.missing_tables.length > 0 && <p>{`${t('setup.db.missing')}: ${summary.data.missing_tables.join(', ')}`}</p>}
+                <Note>{t('setup.db.source')}</Note>
+              </Pad>
+            </>
+          )}
+        </Section>
+
+        <div className="flex min-w-0 flex-col gap-6">
+          <Section title={t('jimbo.link')}>
+            <div className="space-y-3">
+              <p>{t('jimbo.linkNote')}</p>
+              <Button asChild><Link to="/jimbo-ui">{t('jimbo.open')}</Link></Button>
             </div>
-          </Card>
+          </Section>
+          <ServersCard />
+          <Section title={t('setup.modules')} flush>
+            <Group label={t('setup.modules')}><List bare>
+              {modules.map((m) => (
+                <KeyValue key={m.id} label={<span className="inline-flex items-center gap-2"><SectionMark section={MODULE_SECTION[m.id]} code={badge(m.id)} size="sm" />{t(`module.${m.id}` as StringKey)}</span>}>
+                  <StatusBadge state={m.on ? 'ready' : 'off'} label={t(m.on ? 'status.on' : 'status.off')} />
+                </KeyValue>
+              ))}
+            </List></Group>
+            <Pad><Note>{t('setup.modules.source')}</Note></Pad>
+          </Section>
         </div>
-      </div>
-    </>
+      </Columns>
+
+      <CutoversCard />
+
+      <h2 className="h-section">{t('setup.gates')}</h2>
+      <Columns>
+        <GateCard load={libraryGate} label={t('libcompare.card')} href={LIBRARY_COMPARE} />
+        {historyOn && <HistoryGate />}
+        <ServersGateCard />
+        {tagsOn && <TagsGateCard />}
+        <PlaylistsGateCard />
+      </Columns>
+
+      <Columns>
+        <Section title={t('setup.scan')}>
+          {activity.state === 'loading' && <Waiting text={t('setup.db.loading')} />}
+          {activity.state === 'failed' && <StatusBadge state="needs" label={t('setup.db.failed')} />}
+          {activity.state === 'ok' && (
+            <div className="space-y-2">
+              {activity.data.last_scan
+                ? <p className="h-section">{formatUtc(activity.data.last_scan.at)}</p>
+                : <p>{t('setup.scan.none')}</p>}
+              <Note>{t('setup.scan.source')}</Note>
+            </div>
+          )}
+        </Section>
+
+        <Section title={t('setup.jobs')} flush>
+          {activity.state === 'loading' && <Pad><Waiting text={t('setup.db.loading')} /></Pad>}
+          {activity.state === 'failed' && <Pad><StatusBadge state="needs" label={t('setup.db.failed')} /></Pad>}
+          {activity.state === 'ok' && (
+            <>
+              {activity.data.jobs.length === 0 ? <Pad><p>{t('setup.jobs.none')}</p></Pad> : (
+                <Group label={t('setup.jobs')}><List bare>
+                  {activity.data.jobs.map((j) => (
+                    <KeyValue key={j.id} label={`${tMaybe(`source.${j.source}`) ?? j.source} ${t('setup.jobs.import')}`}
+                      hint={[j.at && formatUtc(j.at), j.rows != null && `${j.rows.toLocaleString('en')} ${t('setup.jobs.rows')}`,
+                        j.added != null && `${j.added.toLocaleString('en')} ${t('setup.jobs.added')}`, j.note]
+                        .filter(Boolean).join(' · ')}>
+                      {null}
+                    </KeyValue>
+                  ))}
+                </List></Group>
+              )}
+              <Pad><Note>{t('setup.jobs.source')}</Note></Pad>
+            </>
+          )}
+        </Section>
+      </Columns>
+    </Page>
   );
 }
 
@@ -139,24 +134,14 @@ function MeasureRow({ m }: { m: Measure }) {
     : m.matches ? t('setup.measure.same')
       : `${t('setup.measure.differs')}: ${m.jimbodj.value.toLocaleString('en')}`;
   return (
-    <li>
-      <span>
-        <strong>{t(`setup.measure.${m.id}` as StringKey)}</strong>
-        <span className="sub">{`${t(`setup.measure.${m.id}.rule` as StringKey)} ${compare}`}</span>
-      </span>
-      <span>{m.value.toLocaleString('en')}</span>
-    </li>
+    <KeyValue label={t(`setup.measure.${m.id}` as StringKey)} hint={`${t(`setup.measure.${m.id}.rule` as StringKey)} ${compare}`}>
+      {m.value.toLocaleString('en')}
+    </KeyValue>
   );
 }
 
-/** The P2 gate (T12): LIBRARY's numbers next to jimbo-dj's stored ones. LIBRARY is always on. */
-function SetupLibraryCompare({ navigate }: { navigate: (href: string) => void }) {
-  const load = useGet<LibraryGate>('/api/library/compare');
-  return <LibraryCompareCard load={load} navigate={navigate} />;
-}
-
 /** The P1 gate (T8): HISTORY's numbers next to jimbo-dj's stored ones. Only when HISTORY is on (L2). */
-function SetupCompare({ navigate }: { navigate: (href: string) => void }) {
+function HistoryGate() {
   const load = useGet<Compare>('/api/history/compare');
-  return <CompareCard load={load} navigate={navigate} />;
+  return <GateCard load={load} />;
 }

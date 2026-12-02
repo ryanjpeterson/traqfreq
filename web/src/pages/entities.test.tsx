@@ -7,6 +7,7 @@ import { parseRoute } from '../app/route';
 import { listHref, parseListQuery, playsHref } from '../app/entities';
 import { pageTrackWhy } from './LibraryEntities';
 import ANSWERS from './entities.answers.json';
+import { barLabels, chart, findSection, listRows, rowTitle, section, trackRows } from '../test/find';
 
 // The API's answers on the fixture (invented rows), generated from traqfreq itself.
 const A = ANSWERS as Record<string, any>;  // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -53,8 +54,8 @@ describe('album and artist lists', () => {
   it('lists albums with tracks and plays, each opening its rows and its page (W3)', async () => {
     api({ '/api/modules': MODULES, '/api/library/albums?sort=plays': A['/api/library/albums?sort=plays'] });
     open('/library/albums');
-    const list = await screen.findByRole('list', { name: 'Albums' });
-    const items = within(list).getAllByRole('listitem');
+    const list = await findSection('Albums');
+    const items = listRows(list);
     expect(items).toHaveLength(3);
     expect(within(items[0]).getByRole('link', { name: 'Ringbahn' }).getAttribute('href')).toBe('/library/album/201');
     expect(within(items[0]).getByRole('link', { name: '2 tracks, show the tracks' }).getAttribute('href')).toBe('/library/tracks?album_key=201');
@@ -62,11 +63,13 @@ describe('album and artist lists', () => {
       .toBe('/library/tracks?album_key=201&sort=plex_plays');
     expect(items[0].textContent).toContain('Kollektiv Nord · 2019 · added 1 Mar 2025');
     expect(screen.getByText('3 albums in all, most plays first. Showing 1 to 3.')).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'Most plays' }).getAttribute('aria-current')).toBe('page');
-    expect(screen.getByRole('link', { name: 'By name' }).getAttribute('href')).toBe('/library/albums?sort=name');
-    const rules = screen.getByRole('list', { name: 'Rules' });
+    const sort = screen.getByRole('navigation', { name: 'Order' });
+    expect(within(sort).getByRole('button', { name: 'Most plays' }).getAttribute('aria-pressed')).toBe('true');
+    const rules = section('Rules');
     expect(rules.textContent).toContain('SUM(plays_of) over its live tracks');
     expect(rules.textContent).toContain('plays, most first');
+    await userEvent.click(within(sort).getByRole('button', { name: 'By name' }));
+    expect(window.location.pathname + window.location.search).toBe('/library/albums?sort=name');
   });
 
   it('sorts artists by name and opens an artist page on click, without a page load', async () => {
@@ -75,10 +78,10 @@ describe('album and artist lists', () => {
       '/api/library/artist/302': A['/api/library/artist/302'],
     });
     open('/library/artists?sort=name');
-    const list = await screen.findByRole('list', { name: 'Artists' });
-    expect(within(list).getAllByRole('listitem').map((li) => li.querySelector('.lib-name a')!.textContent))
+    const list = await findSection('Artists');
+    expect(listRows(list).map((row) => row.querySelector('a')!.textContent))
       .toEqual(['Ada Vey', 'Kollektiv Nord', 'The Paper Lanterns']);
-    expect(screen.getByRole('link', { name: 'By name' }).getAttribute('aria-current')).toBe('page');
+    expect(screen.getByRole('button', { name: 'By name' }).getAttribute('aria-pressed')).toBe('true');
     await userEvent.click(within(list).getByRole('link', { name: 'The Paper Lanterns' }));
     expect(window.location.pathname).toBe('/library/artist/302');
     expect(await screen.findByRole('heading', { name: 'The Paper Lanterns' })).toBeTruthy();
@@ -92,8 +95,8 @@ describe('album page', () => {
     api(answers);
     open('/library/album/202');
     expect(await screen.findByRole('heading', { name: 'Low Tide Radio' })).toBeTruthy();
-    const rows = document.querySelectorAll('.hist-rows .kit-station');
-    expect([...rows].map((r) => r.querySelector('.kit-station-title')!.textContent)).toEqual(['Static Gulls', 'Harbour Lights']);
+    const rows = trackRows();
+    expect(rows.map(rowTitle)).toEqual(['Static Gulls', 'Harbour Lights']);
     expect(rows[0].textContent).toContain('disc 1');
     expect(rows[1].textContent).toContain('disc 2');
     expect(screen.getByRole('link', { name: 'Harbour Lights' }).getAttribute('href')).toBe('/library/track/103');
@@ -103,24 +106,24 @@ describe('album page', () => {
   it("gives jimbo-dj's year with its rule, Plex's year beside it, and MusicBrainz as cached", async () => {
     api(answers);
     open('/library/album/202');
-    const facts = await screen.findByRole('list', { name: 'The album' });
+    const facts = await findSection('The album');
     expect(within(facts).getByText('2020')).toBeTruthy();
     expect(within(facts).getByText('2021')).toBeTruthy();
     expect(facts.textContent).toContain("MusicBrainz's first release year");
     expect(within(facts).getByRole('link', { name: '3 plays, show the tracks' })).toBeTruthy();
     expect(within(facts).getByText('8 min')).toBeTruthy();
-    const mb = screen.getByRole('list', { name: 'MusicBrainz' });
+    const mb = section('MusicBrainz');
     expect(within(mb).getByText('1 Oct 2020')).toBeTruthy();
     expect(screen.getByText(/album art \(jimbo-dj fetches it from Plex\)/)).toBeTruthy();
   });
-  it('shows its listens by source and year as lists with a summary (L6), each opening the listens', async () => {
+  it('shows its listens by source and year as bars with a summary (L6), each opening the listens', async () => {
     api(answers);
     open('/library/album/202');
-    const card = (await screen.findByRole('list', { name: 'Listens' })).closest('section')!;
+    const card = await findSection('Listens');
     expect(within(card).getByRole('link', { name: '2 plays, show the listens' }).getAttribute('href')).toBe('/library/plays?album=202');
     expect(within(card).getByText('2 sources; most from Plex, 1 play.')).toBeTruthy();
-    const sources = within(card).getByRole('list', { name: 'By source' });
-    expect(sources.querySelectorAll('.lib-bar[aria-hidden="true"]')).toHaveLength(2);
+    const sources = chart(card, 'By source');
+    expect(barLabels(sources)).toHaveLength(2);
     expect(within(sources).getAllByRole('link')[1].getAttribute('href')).toBe('/library/plays?album=202&source=spotify');
     expect(within(card).getByText('1 year; most in 2026, 2 plays.')).toBeTruthy();
     expect(within(card).getByText('first 1 Nov 2026, last 2 Nov 2026')).toBeTruthy();  // in America/Denver
@@ -136,15 +139,14 @@ describe('artist page', () => {
   it('shows tracks, plays, albums and top songs, each with its rule', async () => {
     api({ '/api/modules': MODULES, '/api/library/artist/302': A['/api/library/artist/302'] });
     open('/library/artist/302');
-    const facts = await screen.findByRole('list', { name: 'The artist' });
+    const facts = await findSection('The artist');
     expect(within(facts).getByRole('link', { name: '2 tracks, show the tracks' }).getAttribute('href'))
       .toBe('/library/tracks?artist_key=302&name=The+Paper+Lanterns');
     expect(within(facts).getByRole('link', { name: '3 plays, show the tracks' })).toBeTruthy();
-    const albums = screen.getByRole('list', { name: 'Albums' });
+    const albums = section('Albums');
     expect(within(albums).getByRole('link', { name: 'Low Tide Radio' }).getAttribute('href')).toBe('/library/album/202');
     expect(screen.getByText('1 album of its own, and on 0 of other people\'s.')).toBeTruthy();
-    const top = [...document.querySelectorAll('.hist-rows .kit-station-title')].map((x) => x.textContent);
-    expect(top).toEqual(['Static Gulls', 'Harbour Lights']);
+    expect(trackRows(section('Top songs')).map(rowTitle)).toEqual(['Static Gulls', 'Harbour Lights']);
     expect(screen.getByText(/every copy's plays_of added up/)).toBeTruthy();
     expect(screen.getByRole('link', { name: '2 plays, show the listens' }).getAttribute('href')).toBe('/library/plays?artist=302');
   });
@@ -156,16 +158,15 @@ describe('track page', () => {
     api(answers);
     open('/library/track/101');
     expect(await screen.findByRole('heading', { name: 'Westkreuz' })).toBeTruthy();
-    expect(screen.getByText('3 plays', { selector: '.hist-big' })).toBeTruthy();
-    const plays = screen.getByRole('list', { name: 'Plays' });
-    expect(within(plays).getByText('3 plays')).toBeTruthy();  // Plex
+    const plays = section('Plays');
+    expect(within(plays).getAllByText('3 plays')).toHaveLength(2);  // plays_of, and Plex's
     expect(within(plays).getAllByRole('link', { name: '1 play, show the listens' })[0].getAttribute('href')).toBe('/library/plays?track=101');
-    const file = screen.getByRole('list', { name: 'File' });
+    const file = section('File');
     expect(within(file).getByText('1,011 kbps')).toBeTruthy();
     expect(within(file).getByText('39.4 MB')).toBeTruthy();
     expect(within(file).getByText('/srv/music/Kollektiv Nord/Ringbahn/01 Westkreuz.flac')).toBeTruthy();
     expect(screen.getByText('Analysed at version 2, the current one.')).toBeTruthy();
-    const an = screen.getByRole('list', { name: "Analysis (jimbo-dj's analyzer)" });
+    const an = section("Analysis (jimbo-dj's analyzer)");
     expect(within(an).getByText('A minor')).toBeTruthy();
     expect(within(an).getByText('-7.1 LUFS')).toBeTruthy();
     expect(within(an).getByText('party, aggressive, happy')).toBeTruthy();
@@ -182,7 +183,7 @@ describe('track page', () => {
     };
     api({ '/api/modules': MODULES, '/api/library/track/107': copy });
     open('/library/track/107');
-    const song = await screen.findByRole('list', { name: 'Other copies of this song' });
+    const song = await findSection('Other copies of this song');
     expect(within(song).getByRole('link', { name: 'Westkreuz' }).getAttribute('href')).toBe('/library/track/101');
     expect(song.textContent).toContain('Ringbahn · 2019 · original');
     expect(within(song).getByRole('link', { name: '2 plays, show the listens' }).getAttribute('href')).toBe('/library/plays?track=107&song=true');
@@ -198,10 +199,11 @@ describe('listens page', () => {
     expect(await screen.findByRole('heading', { name: 'Listens of The Paper Lanterns' })).toBeTruthy();
     expect(screen.getByText('2 plays in all, newest first. Showing 1 to 2.')).toBeTruthy();
     expect(screen.getByText(/match key starts with its normalised name/)).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'All sources' }).getAttribute('aria-current')).toBe('page');
-    expect(screen.getByRole('link', { name: 'Spotify' }).getAttribute('href')).toBe('/library/plays?artist=302&source=spotify');
+    expect(screen.getByRole('button', { name: 'All sources' }).getAttribute('aria-pressed')).toBe('true');
     expect(screen.getByRole('link', { name: 'Static Gulls (Remastered 2024)' }).getAttribute('href')).toBe('/library/track/104');
     expect(screen.getByRole('link', { name: 'Back to the artist' }).getAttribute('href')).toBe('/library/artist/302');
+    await userEvent.click(screen.getByRole('button', { name: 'Spotify' }));
+    expect(window.location.pathname + window.location.search).toBe('/library/plays?artist=302&source=spotify');
   });
 });
 

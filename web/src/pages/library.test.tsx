@@ -6,6 +6,7 @@ import { CORE_ONLY } from '../app/api';
 import { parseRoute } from '../app/route';
 import { parseTrackFilter, trackQuery, tracksHref } from '../app/library';
 import { filterTitle, trackWhy } from './LibraryRows';
+import { barLabels, findSection, section, trackRows } from '../test/find';
 
 // Invented numbers, shaped like the fixture's /api/library/stats answer (never real data).
 const STATS = {
@@ -105,33 +106,32 @@ describe('LIBRARY page', () => {
   it('shows the headline counts with their rules, each opening its rows (W3)', async () => {
     api(answers);
     open('/library');
-    expect(await screen.findByText('5 tracks', { selector: '.hist-big' })).toBeTruthy();
-    expect(screen.getByText(/COUNT\(\*\) WHERE removed_at IS NULL\. jimbo-dj's stored copy is from the same sync\./)).toBeTruthy();
+    const head = await findSection('The library in numbers');
+    expect(within(head).getAllByText('5').find((e) => e.closest('a')?.getAttribute('href') === '/library/tracks')).toBeTruthy();  // Tracks: 5
+    expect(screen.getByText(/^Tracks · Rule: COUNT\(\*\) WHERE removed_at IS NULL$/)).toBeTruthy();
+    expect(screen.getByText(/^jimbo-dj's stored copy is from the same sync\./)).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Show the tracks' }).getAttribute('href')).toBe('/library/tracks');
-    const head = screen.getByRole('list', { name: 'The library in numbers' });
     expect(within(head).getByText(/COUNT\(DISTINCT album_key\)/)).toBeTruthy();
-    const links = within(head).getAllByRole('link');
-    // T11: albums and artists open their lists; hours and size open the tracks.
-    expect(links.map((a) => a.textContent)).toEqual(['3 albums, all albums', '3 artists, all artists',
-      '0.4 h, show the tracks', '0.1 GB, show the tracks']);
-    expect(links.map((a) => a.getAttribute('href'))).toEqual(['/library/albums', '/library/artists', '/library/tracks', '/library/tracks']);
+    const links = within(head).getAllByRole('link').filter((a) => a.textContent !== 'Show the tracks');
+    // T11: albums and artists open their lists; tracks, hours and size open the tracks.
+    expect(links.map((a) => a.querySelector('p:nth-child(2)')!.textContent)).toEqual(['5', '3', '3', '0.4 h', '0.1 GB']);  // each tile's label names what it counts
+    expect(links.map((a) => a.getAttribute('href'))).toEqual(['/library/tracks', '/library/albums', '/library/artists', '/library/tracks', '/library/tracks']);
   });
 
-  it('draws codecs, containers and bitrate as lists with share bars and a summary (L6)', async () => {
+  it('draws codecs, containers and bitrate as bars with a summary (L6)', async () => {
     api(answers);
     open('/library');
-    const codecs = await screen.findByRole('list', { name: 'Codecs' });
-    expect(within(codecs).getAllByRole('link', { name: '2 tracks, show the tracks' })[0].getAttribute('href')).toBe('/library/tracks?codec=mp3');
-    expect(codecs.querySelectorAll('.lib-bar[aria-hidden="true"]')).toHaveLength(3);
+    const codecs = await findSection('Codecs');
+    expect(within(codecs).getAllByRole('link')[0].getAttribute('href')).toBe('/library/tracks?codec=mp3');
+    expect(barLabels(codecs)).toHaveLength(3);
     expect(screen.getAllByText('Most common: mp3, 2 tracks (40.0 % of all tracks).')).toHaveLength(2);
-    const containers = screen.getByRole('list', { name: 'Containers' });
-    expect(within(containers).getByText('none given')).toBeTruthy();
+    const containers = section('Containers');
+    expect(within(containers).getAllByText('none given').length).toBeGreaterThan(0);
     expect(within(containers).getAllByRole('link').map((a) => a.getAttribute('href'))).toContain('/library/tracks?container=%3F');
-    const bitrate = screen.getByRole('list', { name: 'Bitrate' });
-    // Buckets keep jimbo-dj's order; an empty one is a number without a link.
-    expect(within(bitrate).getAllByRole('listitem').map((li) => li.querySelector('strong')!.textContent))
-      .toEqual(['<192k', '192-255k', '256-319k', '320k', '>320k (lossless)']);
-    expect(within(bitrate).getByText('0 tracks').closest('a')).toBeNull();
+    const bitrate = section('Bitrate');
+    // Buckets keep jimbo-dj's order; an empty one is a bar without a link.
+    expect(barLabels(bitrate)).toEqual(['<192k', '192-255k', '256-319k', '320k', '>320k (lossless)']);
+    expect(within(bitrate).getAllByText('192-255k')[0].closest('a')).toBeNull();
     expect(within(bitrate).getAllByRole('link')[3].getAttribute('href')).toBe('/library/tracks?bitrate=%3E320k+%28lossless%29');
     expect(screen.getByText('1 track with no bitrate, in no bucket.')).toBeTruthy();
   });
@@ -139,11 +139,11 @@ describe('LIBRARY page', () => {
   it('shows Plex play history and Plex top artists by key', async () => {
     api(answers);
     open('/library');
-    const plex = await screen.findByRole('list', { name: "Plex only (jimbo-dj's numbers)" });
-    expect(within(plex).getAllByText(/^40\.0 % · Rule/, { selector: '.sub' })).toHaveLength(2);  // played and rated
+    const plex = await findSection("Plex only (jimbo-dj's numbers)");
+    expect(within(plex).getAllByText(/^40\.0 % · Rule/)).toHaveLength(2);  // played and rated
     expect(within(plex).getByRole('link', { name: '5 plays, show the tracks' }).getAttribute('href'))
       .toBe('/library/tracks?played=true&sort=plex_plays');
-    const top = screen.getByRole('list', { name: 'Plex top artists' });
+    const top = section('Plex top artists');
     expect(within(top).getByRole('link', { name: '3 plays, show the tracks' }).getAttribute('href'))
       .toBe('/library/tracks?artist_key=301&played=true&sort=plex_plays&name=Kollektiv+Nord');
   });
@@ -151,17 +151,16 @@ describe('LIBRARY page', () => {
   it('shows play history from every source beside Plex, each number opening its tracks', async () => {
     api(answers);
     open('/library');
-    const all = await screen.findByRole('list', { name: 'Every source' });
+    const all = await findSection('Every source');
     expect(within(all).getByRole('link', { name: '5 tracks, show the tracks' }).getAttribute('href')).toBe('/library/tracks?heard=true&sort=plays');
     expect(within(all).getByRole('link', { name: '8 plays, show the tracks' })).toBeTruthy();
-    const src = screen.getByRole('list', { name: 'Plays by source' });
-    expect(within(src).getAllByRole('listitem').map((li) => li.querySelector('strong')!.textContent))
-      .toEqual(['Last.fm', 'Plex', 'Spotify', 'Apple Music']);
-    expect(within(src).getAllByRole('link', { name: 'on 1 track, show the tracks' })).toHaveLength(3);
+    const src = section('Plays by source');
+    expect(barLabels(src)).toEqual(['Last.fm', 'Plex', 'Spotify', 'Apple Music']);
+    expect(within(src).getByText(/Plex on 1 track · Spotify on 1 track · Apple Music on 1 track/)).toBeTruthy();
     expect(within(src).getAllByRole('link')[2].getAttribute('href')).toBe('/library/tracks?source=spotify&sort=plays');
-    expect(src.querySelectorAll('.lib-bar[aria-hidden="true"]')).toHaveLength(4);
+    expect(within(src).getAllByRole('link')).toHaveLength(4);
     expect(screen.getByText('Most from Last.fm: 2 plays on 2 tracks.')).toBeTruthy();
-    const top = screen.getByRole('list', { name: 'Top artists, every source' });
+    const top = section('Top artists, every source');
     expect(within(top).getByRole('link', { name: '4 plays, show the tracks' }).getAttribute('href'))
       .toBe('/library/tracks?artist_key=301&heard=true&sort=plays&name=Kollektiv+Nord');
     expect(within(top).getByRole('link', { name: 'Ada Vey' }).getAttribute('href')).toBe('/library/artist/303');
@@ -176,11 +175,11 @@ describe('LIBRARY page', () => {
   it("says which analysis is Plex's and which is jimbo-dj's", async () => {
     api(answers);
     open('/library');
-    const sonic = await screen.findByRole('list', { name: 'Plex sonic analysis' });
+    const sonic = await findSection('Plex sonic analysis');
     expect(within(sonic).getByRole('link', { name: '3 tracks, show the tracks' }).getAttribute('href')).toBe('/library/tracks?sonic=true');
     expect(screen.getByText(/Plex's own analysis/)).toBeTruthy();
     expect(screen.getByText(/jimbo-dj's own analysis of the audio files, version 2/)).toBeTruthy();
-    const ours = screen.getByRole('list', { name: "jimbo-dj's analyzer" });
+    const ours = section("jimbo-dj's analyzer");
     expect(within(ours).getAllByRole('link').map((a) => a.getAttribute('href')))
       .toEqual(['/library/tracks?analysis=ok', '/library/tracks?analysis=error']);
   });
@@ -188,12 +187,12 @@ describe('LIBRARY page', () => {
   it('shows paths, and folders as jimbo-dj stored them, not compared', async () => {
     api(answers);
     open('/library');
-    const files = await screen.findByRole('list', { name: "Plex paths and jimbo-dj's files" });
+    const files = await findSection("Plex paths and jimbo-dj's files");
     expect(within(files).getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual([
       '/library/tracks?mapped=true', '/library/tracks?mapped=false', '/library/tracks?multi_part=true', '/library/tracks?removed=true']);
     expect(screen.getByText('/music/Ada Vey/Quiet Engines/01 Coil.flac')).toBeTruthy();
     expect(screen.getByText('Not compared')).toBeTruthy();
-    const folders = screen.getByRole('list', { name: 'Music folders' });
+    const folders = section('Music folders');
     expect(within(folders).getByText('5 tracks').closest('a')).toBeNull();
     expect(within(folders).getByText(/read from \/srv\/music · readable by jimbo-dj/)).toBeTruthy();
   });
@@ -208,8 +207,8 @@ describe('LIBRARY page', () => {
   it('opens rows on click, without a page load', async () => {
     const f = api({ ...answers, '/api/library/tracks?codec=mp3': tracks([ROW]) });
     open('/library');
-    const codecs = await screen.findByRole('list', { name: 'Codecs' });
-    await userEvent.click(within(codecs).getAllByRole('link', { name: '2 tracks, show the tracks' })[0]);
+    const codecs = await findSection('Codecs');
+    await userEvent.click(within(codecs).getAllByRole('link')[0]);
     expect(window.location.pathname + window.location.search).toBe('/library/tracks?codec=mp3');
     expect(await screen.findByText('Westkreuz')).toBeTruthy();
     expect(f).toHaveBeenCalledWith('/api/library/tracks?codec=mp3');
@@ -225,16 +224,17 @@ describe('LIBRARY rows page', () => {
     expect(screen.getByRole('heading', { name: 'Tracks · played in Plex' })).toBeTruthy();
     expect(screen.getByText('2 tracks in all, most Plex plays first. Showing 1 to 2.')).toBeTruthy();
     expect(screen.getByText(/Rule: tracks WHERE removed_at IS NULL AND view_count > 0\. Plays: max\(Plex view_count/)).toBeTruthy();
-    const items = screen.getAllByRole('listitem').filter((li) => li.classList.contains('kit-station'));
+    const items = trackRows();
     expect(items[0].textContent).toContain('8A');
     expect(items[0].textContent).toContain('128 BPM');
     expect(items[1].textContent).not.toContain('BPM');
     await userEvent.click(within(items[0]).getByRole('button', { name: "Why it's here" }));
     expect(within(items[0]).getByText(/3 plays: Plex 3, history 1, the larger counts/)).toBeTruthy();
     const order = screen.getByRole('navigation', { name: 'Order' });
-    expect(within(order).getByRole('link', { name: 'Most Plex plays' }).getAttribute('aria-current')).toBe('page');
-    expect(within(order).getByRole('link', { name: 'By artist' }).getAttribute('href')).toBe('/library/tracks?played=true');
+    expect(within(order).getByRole('button', { name: 'Most Plex plays' }).getAttribute('aria-pressed')).toBe('true');
     expect(screen.getByRole('link', { name: 'Back to LIBRARY' }).getAttribute('href')).toBe('/library');
+    await userEvent.click(within(order).getByRole('button', { name: 'By artist' }));
+    expect(window.location.pathname + window.location.search).toBe('/library/tracks?played=true');
   });
 
   it('pages through 50 at a time', async () => {
@@ -242,8 +242,13 @@ describe('LIBRARY rows page', () => {
     api({ '/api/modules': MODULES, '/api/library/tracks?codec=flac&offset=50': page });
     open('/library/tracks?codec=flac&offset=50');
     expect(await screen.findByText('120 tracks in all, by artist and album. Showing 51 to 51.')).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'Previous' }).getAttribute('href')).toBe('/library/tracks?codec=flac');
-    expect(screen.getByRole('link', { name: 'Next' }).getAttribute('href')).toBe('/library/tracks?codec=flac&offset=100');
+    await userEvent.click(screen.getByRole('button', { name: /Next/ }));
+    expect(window.location.pathname + window.location.search).toBe('/library/tracks?codec=flac&offset=100');
+    cleanup();
+    open('/library/tracks?codec=flac&offset=50');
+    await screen.findByText('120 tracks in all, by artist and album. Showing 51 to 51.');
+    await userEvent.click(screen.getByRole('button', { name: /Prev/ }));
+    expect(window.location.pathname + window.location.search).toBe('/library/tracks?codec=flac');
   });
 
   it('says when the rows cannot be read', async () => {

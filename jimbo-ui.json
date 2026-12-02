@@ -1,5 +1,5 @@
 {
-  "$comment": "traqfreq on jimbo-ui (PU, docs/specs/t31b-jimbo-ui.md). The only record of this app for jimbo-ui; keep it current. Until T31f the old Berlin kit (web/src/components/kit) runs beside jimbo-ui, page by page: from T31c the shell, the map home, Search, Not found, the D/M/F module pages and /jimbo-ui are on jimbo-ui.",
+  "$comment": "traqfreq on jimbo-ui (PU, docs/specs/t31b-jimbo-ui.md). The only record of this app for jimbo-ui; keep it current. Until T31f the old Berlin kit (web/src/components/kit) runs beside jimbo-ui, page by page: from T31c the shell, the map home, Search, Not found, the D/M/F module pages and /jimbo-ui are on jimbo-ui; from T31d SETUP (servers, cut-overs, every gate) and LIBRARY (numbers, rows, albums, artists, a track, compare) too.",
   "version": "0.18.2",
   "webRoot": "web",
   "auth": "none",
@@ -40,7 +40,17 @@
       "menu",
       "button",
       "card",
-      "section-mark"
+      "section-mark",
+      "back-button",
+      "columns",
+      "list",
+      "stat-tile",
+      "stat-grid",
+      "pill-tabs",
+      "pager",
+      "key-value",
+      "bar-chart",
+      "part"
     ],
     "local": [
       {
@@ -55,7 +65,7 @@
         "path": "src/components/ModuleHead.tsx",
         "kind": "domain",
         "matches": "page-header",
-        "note": "a module page's PageHeader: SectionMark and module name as the eyebrow, the screen as the title (replaces the old kit's Band)"
+        "note": "a module page's PageHeader: SectionMark and module name as the eyebrow, the screen (or an item's name) as the title, back to the module or a parent, lede and actions (replaces the old kit's Band)"
       },
       {
         "name": "JunctionDrawing",
@@ -68,8 +78,36 @@
         "name": "StationRow",
         "path": "src/components/kit/StationRow.tsx",
         "kind": "candidate",
-        "matches": "entity-row",
-        "note": "numbered row with a section mark, trailing facts and an expandable why; TrackRow PR or an EntityRow detail variant (T31f)"
+        "matches": "track-row",
+        "note": "old kit only (HISTORY, TAGS, PLAYLISTS until T31e/T31f); jimbo-ui pages use TrackRow (jimbo-ui#13); removed with the old kit in T31f"
+      },
+      {
+        "name": "StatusBadge",
+        "path": "src/components/StatusBadge.tsx",
+        "kind": "domain",
+        "matches": "badge",
+        "note": "a state in words as a Badge tone (F4): ready → default (accent), needs → highlight, off → secondary; the word always stays"
+      },
+      {
+        "name": "NumLink",
+        "path": "src/components/NumLink.tsx",
+        "kind": "domain",
+        "matches": null,
+        "note": "a number that opens its rows (F1, W3): a link-action Link with what it counts for screen readers"
+      },
+      {
+        "name": "Check",
+        "path": "src/pages/blocks.tsx",
+        "kind": "domain",
+        "matches": null,
+        "note": "a gate's check: its name, its state as a StatusBadge, its rule, then what it found; with Rows (a named list), Group (named rows), Pad, Note, Waiting and Problem, layout from tokens and type classes only"
+      },
+      {
+        "name": "GateCard",
+        "path": "src/pages/gates.tsx",
+        "kind": "domain",
+        "matches": "section",
+        "note": "a compare gate (P1, P2) or TAGS' P4 gate as a Section with its state; HISTORY and TAGS keep old-kit copies until T31e/T31f"
       }
     ],
     "overrides": [
@@ -79,6 +117,21 @@
         "why": "wiring only: passes traqfreq's domain components into the Style guide (styleGuide → StyleGuidePanel more); the look is saved on traqfreq's server (/api/theme)"
       }
     ],
-    "pending": []
+    "pending": [
+      {
+        "name": "KeyValue",
+        "path": "src/components/jimbo-pending/KeyValue.tsx",
+        "pr": "https://github.com/ryanjpeterson/jimbo-ui/pull/13",
+        "replaces": "key-value",
+        "note": "KeyValue with hint (a value's source or rule)"
+      },
+      {
+        "name": "TrackRow",
+        "path": "src/components/jimbo-pending/TrackRow.tsx",
+        "pr": "https://github.com/ryanjpeterson/jimbo-ui/pull/13",
+        "replaces": "track-row",
+        "note": "a numbered row with a mark, trailing facts and a detail that opens in place"
+      }
+    ]
   }
 }

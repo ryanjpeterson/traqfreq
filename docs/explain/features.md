@@ -13,7 +13,7 @@ Read-only views of jimbo-dj's data in the Berlin · Gelb look, each number with 
 | Read-only legacy DB | Opens jimbo-dj's SQLite with `mode=ro` and `query_only` | `src/traqfreq/legacy.py` | stable |
 | Nav | jimbo-ui's `AppShell` with the yellow (accent) top bar and the dock: LIBRARY, up to two modules, Map, SETUP; a ☰ for every line when more are on; off modules leave no trace (T31c) | `web/src/App.tsx`, `web/src/app/nav.ts` | changed |
 | Map home | The modules as a line map (`LineMap`: section marks, tracks in the section colours, off lines dashed), a screen-reader summary and a list view; on jimbo-ui from T31c | `web/src/pages/MapHome.tsx`, `web/src/components/LineMap.tsx` | changed |
-| SETUP | Last scan, history imports, modules switched on (`TRAQFREQ_MODULES`), counts as jimbo-dj counts them, the gate cards | `/setup`, `web/src/pages/Setup.tsx` | stable |
+| SETUP | Last scan, history imports, modules switched on (`TRAQFREQ_MODULES`), counts as jimbo-dj counts them, the cut-overs, every gate card; on jimbo-ui from T31d | `/setup`, `web/src/pages/Setup.tsx`, `web/src/pages/gates.tsx` | changed |
 | Search | Search page placeholder | `/search` | beta |
 | jimbo-ui config | Looks, colours, type, backdrop, brand, the Style guide (every jimbo-ui component, and traqfreq's line marks, line map and module heads) and About; the look saved app-wide on traqfreq's server; replaced the old `/kit` board (T31c) | `/jimbo-ui`, `web/src/pages/JimboConfig.tsx`, `src/traqfreq/brand.py` | new |
 | Local dev on realistic data | jimbo-dj's online backup over Tailscale, sampled into `data/dev/`, a read-only run on :4492 or with Vite | `scripts/dev.py` | new |
@@ -35,7 +35,7 @@ Read-only views of jimbo-dj's data in the Berlin · Gelb look, each number with 
 
 | Feature | What it does | Where | Status |
 |-|-|-|-|
-| Library numbers | Tracks, albums, artists, hours, size, codecs, containers, bitrate, analysis, paths | `/library`, `src/traqfreq/library.py` | stable |
+| Library numbers | Tracks, albums, artists, hours, size, codecs, containers, bitrate, analysis, paths; every LIBRARY page on jimbo-ui from T31d (`StatTile`s, `TrackRow`, `Pager`) | `/library`, `src/traqfreq/library.py` | changed |
 | Plays from every source | Played tracks and plays by `plays_of` beside jimbo-dj's Plex-only numbers | `/library` | stable |
 | Track rows | 50 a page behind every number, with key and BPM where analysed | `/library/tracks` | stable |
 | Albums and artists | Lists by plays, added, name or year | `/library/albums`, `/library/artists` | stable |

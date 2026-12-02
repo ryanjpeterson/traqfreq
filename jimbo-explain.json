@@ -1,7 +1,7 @@
 {
   "version": "0.1.0",
   "docs": "docs/explain",
-  "synced": { "commit": "3f4fd2b", "date": "2026-12-02" },
+  "synced": { "commit": "c33ece4", "date": "2026-12-02" },
   "facts": {
     "name": "traqfreq",
     "tagline": "jimbo-dj's successor, built beside it: listening history, library, servers, tags and playlists, every number showing its rows",
@@ -22,7 +22,7 @@
       { "name": "Tailscale", "kind": "self-hosted", "direction": "read", "required": true, "what": "the only way in" }
     ],
     "standards": ["jimbo-deploy", "jimbo-explain", "jimbo-ui"],
-    "now": ["PU, traqfreq onto jimbo-ui before cut-over 2: T31b (spec, local dev, foundation, jimbo-ui#11) and T31c (2026-12-02: the shell with the yellow accent bar, jimbo-ui#12; the dock; the map home as LineMap; /jimbo-ui replaces /kit) done; on jimbo-ui 0.18.2 (#11 and #12 released, nothing pending); next T31d, SETUP and LIBRARY", "P6 cut-overs: cut-over 1 built on the fixture (T29–T31); its deploy is Ryan's (jimbo-dj's sync off, traqfreq-cutover copy plex, the first sync, the watcher, a gate week)", "P5 PLAYLISTS passed its gate on live data (2026-11-26); traqfreq shows everything jimbo-dj shows, read-only"]
+    "now": ["PU, traqfreq onto jimbo-ui before cut-over 2: T31b, T31c and T31d (2026-12-02: SETUP and every LIBRARY page on jimbo-ui; jimbo-ui#13 TrackRow and KeyValue hint open, pending copies meanwhile) done, on jimbo-ui 0.18.2; next T31e, HISTORY", "P6 cut-overs: cut-over 1 built on the fixture (T29–T31); its deploy is Ryan's (jimbo-dj's sync off, traqfreq-cutover copy plex, the first sync, the watcher, a gate week)", "P5 PLAYLISTS passed its gate on live data (2026-11-26); traqfreq shows everything jimbo-dj shows, read-only"]
   },
   "files": {}
 }

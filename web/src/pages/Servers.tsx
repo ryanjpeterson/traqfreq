@@ -1,130 +1,113 @@
 import { useState, type ReactNode } from 'react';
-import { Band, Button, Card, NavItem, Status, StationRow, Text } from '../components/kit';
-import { t, tf, tMaybe, type StringKey } from '../copy/t';
-import { post, useGet, type Load, type Posted } from '../app/api';
-import { MODULE_PATH } from '../app/route';
-import { duration, fmt } from '../app/history';
-import { trackHref } from '../app/entities';
-import { formatUtc } from '../app/time';
+import { Link, useNavigate } from 'react-router-dom';
+import { Button } from '@/components/ui/button';
+import { BarChart, Columns, List, Page, Pager, PillTabs, Section, SectionMark } from '@/components/ui/kit';
+import { KeyValue } from '@/components/jimbo-pending/KeyValue';
+import { TrackRow } from '@/components/jimbo-pending/TrackRow';
+import { ModuleHead } from '@/components/ModuleHead';
+import { NumLink } from '@/components/NumLink';
+import { StatusBadge } from '@/components/StatusBadge';
+import { t, tf, tMaybe, type StringKey } from '@/copy/t';
+import { post, useGet, type Load, type Posted } from '@/app/api';
+import { MODULE_SECTION, badge, type ModuleId } from '@/app/modules';
+import { duration, fmt } from '@/app/history';
+import { trackHref } from '@/app/entities';
+import { formatUtc } from '@/app/time';
 import {
   OTHER_SERVERS, SERVERS_PATH, ageLabel, copiesApi, matchesApi, copiesHref, copiesTitle, copyQuery, matchQuery, matchesHref, matchesTitle,
   pairName, reasonName, refreshApi, refreshesApi, serverName, tierIn, tierName,
   type Copies, type Copy, type Identity, type Item, type MatchRow, type Matches, type Pair, type PairId, type ServerId,
   type RefreshEntry, type RefreshState, type ServerStatus, type Servers, type Snapshot,
-} from '../app/servers';
+} from '@/app/servers';
+import { Group, Note, Pad, Problem, Waiting } from './blocks';
 
-type Nav = { navigate: (href: string) => void };
+/** SETUP → SERVERS (T15–T18) and the servers on a LIBRARY track's page. On jimbo-ui from T31d. */
 
 const PAIRS: PairId[] = ['jellyfin', 'navidrome', 'jellyfin-navidrome'];
-const rule = (text: string | undefined) => `${t('library.rule')}: ${text ?? ''}`;
 const unixUtc = (s: number) => formatUtc(new Date(s * 1000).toISOString());
 type Unit = 'copy' | 'item' | 'file' | 'song' | 'key' | 'page' | 'request';
 /** "1 copy", "14 items" (W3: numbers carry units). */
 export const n = (v: number, unit: Unit) => `${fmt(v)} ${t(`servers.unit.${unit}.${v === 1 ? 'one' : 'other'}` as StringKey)}`;
-
-function Back({ href, label, navigate }: { href: string; label: string } & Nav) {
-  return <div><Button variant="quiet" href={href} onClick={() => navigate(href)}>{label}</Button></div>;
-}
-
-/** A number that opens its rows (W3), or plain text at zero. */
-function RowsLink({ text, href, what, navigate }: { text: string; href: string | null; what: string } & Nav) {
-  if (!href) return <span className="hist-num">{text}</span>;
-  return (
-    <Button variant="quiet" href={href} onClick={() => navigate(href)}>
-      {text}<span className="visually-hidden">{`, ${tf('servers.showRows', { what })}`}</span>
-    </Button>
-  );
-}
+/** BackButton says "Back to …" itself. */
+const backTo = (key: StringKey) => t(key).replace(/^Back to /, '');
 
 function Failed({ load }: { load: { state: 'failed'; status?: number } }) {
-  return (
-    <div className="stack">
-      <Status state="needs" label={t('servers.failed')} />
-      <Text>{t(load.status === 404 ? 'servers.failed.noLibrary' : 'servers.failed.body')}</Text>
-    </div>
-  );
+  return <Problem title={t('servers.failed')} body={t(load.status === 404 ? 'servers.failed.noLibrary' : 'servers.failed.body')} />;
 }
+
+const plexState = (s: ServerStatus) => (s.server === 'plex'
+  ? { state: s.read ? 'ready' as const : 'needs' as const, label: t(s.read ? 'servers.plex.read' : 'servers.plex.unread') }
+  : { state: s.set_up ? 'ready' as const : 'off' as const, label: t(s.set_up ? 'servers.setUp' : 'servers.notSetUp') });
 
 // --- SETUP's SERVERS page --------------------------------------------------------------------------------
 
 /** SETUP → SERVERS (T15): the three servers, Plex's side of each copy, the matches by tier and reason, a song's three IDs. */
-export function SetupServers({ query, navigate }: { query: string } & Nav) {
+export function SetupServers({ query }: { query: string }) {
   const [reload, setReload] = useState(0);  // a refresh (T16) reads the status, snapshots and matches again
   const servers = useGet<Servers>('/api/servers', reload);
   const identity = useGet<Identity>('/api/servers/identity');
   const matches = useGet<Matches>('/api/servers/matches', reload);
   const refreshed = () => setReload((r) => r + 1);
   return (
-    <>
-      <Band module="S">{t('servers.sub')}</Band>
-      <div className="page stack servers">
-        <Back href={MODULE_PATH.S} label={t('servers.back')} navigate={navigate} />
-        <Text variant="title">{t('servers.title')}</Text>
-        <Text>{t('servers.intro')}</Text>
-        <Text variant="note">{t('servers.readOnly')}</Text>
-        <section className="stack" aria-labelledby="srv-three">
-          <Text variant="heading" id="srv-three">{t('servers.three')}</Text>
-          {servers.state === 'loading' && <Text>{t('servers.loading')}</Text>}
-          {servers.state === 'failed' && <Card><Failed load={servers} /></Card>}
-          {servers.state === 'ok' && (
-            <div className="setup-grid">
-              {servers.data.servers.map((s) => (
-                <ServerCard key={s.server} s={s} snap={matches.state === 'ok' ? matches.data.snapshots.find((x) => x.server === s.server) : undefined}
-                  reload={reload} onRefreshed={refreshed} />
-              ))}
-            </div>
-          )}
-        </section>
-        <IdentityCard load={identity} navigate={navigate} />
-        <section className="stack" aria-labelledby="srv-matches">
-          <Text variant="heading" id="srv-matches">{t('servers.matches')}</Text>
-          {matches.state === 'loading' && <Text>{t('servers.loading')}</Text>}
-          {matches.state === 'failed' && <Card><Failed load={matches} /></Card>}
-          {matches.state === 'ok' && (
-            <>
-              <Text variant="note">{t('servers.matches.how')}</Text>
-              <div className="hist-grid">
-                {PAIRS.map((p) => {
-                  const pair = matches.data.pairs.find((x) => x.pair === p);
-                  return pair ? <PairCard key={p} p={pair} navigate={navigate} /> : <MissingPair key={p} p={p} snaps={matches.data.snapshots} />;
-                })}
-              </div>
-            </>
-          )}
-        </section>
-        <ThreeIdsCard query={query} navigate={navigate} />
-      </div>
-    </>
+    <Page>
+      <ModuleHead module="S" screen={t('servers.title')} back={{ to: '/setup', label: backTo('servers.back') }} lede={t('servers.intro')} />
+      <Note>{t('servers.readOnly')}</Note>
+      <h2 className="h-section">{t('servers.three')}</h2>
+      {servers.state === 'loading' && <Waiting text={t('servers.loading')} />}
+      {servers.state === 'failed' && <Failed load={servers} />}
+      {servers.state === 'ok' && (
+        <Columns count={3}>
+          {servers.data.servers.map((s) => (
+            <ServerCard key={s.server} s={s} snap={matches.state === 'ok' ? matches.data.snapshots.find((x) => x.server === s.server) : undefined}
+              reload={reload} onRefreshed={refreshed} />
+          ))}
+        </Columns>
+      )}
+      <IdentityCard load={identity} />
+      <h2 className="h-section">{t('servers.matches')}</h2>
+      {matches.state === 'loading' && <Waiting text={t('servers.loading')} />}
+      {matches.state === 'failed' && <Failed load={matches} />}
+      {matches.state === 'ok' && (
+        <>
+          <Note>{t('servers.matches.how')}</Note>
+          <Columns count={3}>
+            {PAIRS.map((p) => {
+              const pair = matches.data.pairs.find((x) => x.pair === p);
+              return pair ? <PairCard key={p} p={pair} /> : <MissingPair key={p} p={p} snaps={matches.data.snapshots} />;
+            })}
+          </Columns>
+        </>
+      )}
+      <ThreeIdsCard query={query} />
+    </Page>
   );
 }
 
 /** One server's column: set up or not (secrets only as set), and how old its snapshot is; Plex is jimbo-dj's sync. */
 function ServerCard({ s, snap, reload, onRefreshed }: { s: ServerStatus; snap?: Snapshot; reload: number; onRefreshed: () => void }) {
   const plex = s.server === 'plex';
+  const st = plexState(s);
   return (
-    <Card label={serverName(s.server)}>
-      <div className="stack">
-        {plex
-          ? <Status state={s.read ? 'ready' : 'needs'} label={t(s.read ? 'servers.plex.read' : 'servers.plex.unread')} />
-          : <Status state={s.set_up ? 'ready' : 'off'} label={t(s.set_up ? 'servers.setUp' : 'servers.notSetUp')} />}
-        <ul className="rows lib-paths" aria-label={tf('servers.facts', { s: serverName(s.server) })}>
-          {plex && s.server_name && <Fact label={t('servers.plex.name')}>{s.server_name}</Fact>}
-          {plex && s.version && <Fact label={t('servers.plex.version')}>{s.version}</Fact>}
-          {plex && s.last_sync != null && <Fact label={t('servers.plex.sync')}>{unixUtc(s.last_sync)}</Fact>}
-          {plex && s.tracks != null && <Fact label={t('servers.plex.tracks')}>{n(s.tracks, 'copy')}</Fact>}
-          {!plex && s.url && <Fact label={t('servers.url')} mono>{s.url}</Fact>}
-          {!plex && <SnapshotFacts snap={snap} />}
-          {s.settings.map((x) => (
-            <Fact key={x.env} label={x.env} mono>
-              {!x.set ? t('servers.setting.unset') : x.secret ? t('servers.setting.secret') : (x.value ?? t('servers.setting.set'))}
-            </Fact>
-          ))}
-        </ul>
-        {plex ? <Text variant="note">{t('servers.plex.snapshot')}</Text> : <SnapshotLine snap={snap} s={s.server} />}
-        {s.note && <Text variant="note">{s.note}</Text>}
-        {!plex && s.refresh && <RefreshPanel s={s} st={s.refresh} reload={reload} onRefreshed={onRefreshed} />}
-      </div>
-    </Card>
+    <Section title={serverName(s.server)} flush action={<StatusBadge state={st.state} label={st.label} />}>
+      <Group label={tf('servers.facts', { s: serverName(s.server) })}><List bare>
+        {plex && s.server_name && <KeyValue label={t('servers.plex.name')}>{s.server_name}</KeyValue>}
+        {plex && s.version && <KeyValue label={t('servers.plex.version')}>{s.version}</KeyValue>}
+        {plex && s.last_sync != null && <KeyValue label={t('servers.plex.sync')}>{unixUtc(s.last_sync)}</KeyValue>}
+        {plex && s.tracks != null && <KeyValue label={t('servers.plex.tracks')}>{n(s.tracks, 'copy')}</KeyValue>}
+        {!plex && s.url && <KeyValue label={t('servers.url')}><code>{s.url}</code></KeyValue>}
+        {!plex && <SnapshotFacts snap={snap} />}
+        {s.settings.map((x) => (
+          <KeyValue key={x.env} label={<code>{x.env}</code>}>
+            {!x.set ? t('servers.setting.unset') : x.secret ? t('servers.setting.secret') : (x.value ?? t('servers.setting.set'))}
+          </KeyValue>
+        ))}
+      </List></Group>
+      <Pad>
+        {plex ? <Note>{t('servers.plex.snapshot')}</Note> : <SnapshotLine snap={snap} s={s.server} />}
+        {s.note && <Note>{s.note}</Note>}
+      </Pad>
+      {!plex && s.refresh && <RefreshPanel s={s} st={s.refresh} reload={reload} onRefreshed={onRefreshed} />}
+    </Section>
   );
 }
 
@@ -156,39 +139,37 @@ function RefreshPanel({ s, st, reload, onRefreshed }: { s: ServerStatus; st: Ref
     onRefreshed();
   };
   return (
-    <div className="stack srv-refresh">
-      <Text variant="label">{t('servers.refresh.label')}</Text>
-      <div>
-        <Button onClick={run} disabled={!st.set_up || running}>
+    <>
+      <Pad>
+        <p className="eyebrow">{t('servers.refresh.label')}</p>
+        <Button onClick={run} disabled={!st.set_up || running} loading={running}>
           {running ? t('servers.refresh.running') : tf('servers.refresh.button', { s: name })}
         </Button>
-      </div>
-      <Text variant="note">
-        {st.set_up ? tf('servers.refresh.how', { s: name }) : tf('servers.refresh.notSetUp', { s: name })}
-      </Text>
-      <div aria-live="polite">
-        {result && (result.ok
-          ? <Status state="ready" label={tf('servers.refresh.done', { n: n(result.data.refresh.counts.items ?? 0, 'item') })} />
-          : (
-            <div className="stack">
-              <Status state="needs" label={t('servers.refresh.failed')} />
-              <Text>{result.message ?? t('servers.refresh.noAnswer')}</Text>
-            </div>
-          ))}
-      </div>
-      {last
-        ? <Text>{tf(last.ok ? 'servers.refresh.lastDone' : 'servers.refresh.lastFailed', { at: unixUtc(last.finished_at) })}</Text>
-        : <Text variant="note">{t('servers.refresh.never')}</Text>}
+        <Note>{st.set_up ? tf('servers.refresh.how', { s: name }) : tf('servers.refresh.notSetUp', { s: name })}</Note>
+        <div aria-live="polite">
+          {result && (result.ok
+            ? <StatusBadge state="ready" label={tf('servers.refresh.done', { n: n(result.data.refresh.counts.items ?? 0, 'item') })} />
+            : (
+              <div className="space-y-1">
+                <StatusBadge state="needs" label={t('servers.refresh.failed')} />
+                <p>{result.message ?? t('servers.refresh.noAnswer')}</p>
+              </div>
+            ))}
+        </div>
+        {last
+          ? <p>{tf(last.ok ? 'servers.refresh.lastDone' : 'servers.refresh.lastFailed', { at: unixUtc(last.finished_at) })}</p>
+          : <Note>{t('servers.refresh.never')}</Note>}
+      </Pad>
       {entries.length > 0 && (
-        <ul className="rows lib-paths" aria-label={tf('servers.refresh.log', { s: name })}>
+        <Group label={tf('servers.refresh.log', { s: name })}><List bare>
           {entries.map((e) => (
-            <Fact key={e.id} label={unixUtc(e.finished_at)} sub={refreshSummary(e)}>
+            <KeyValue key={e.id} label={unixUtc(e.finished_at)} hint={refreshSummary(e)}>
               {t(e.ok ? 'servers.refresh.ok' : 'servers.refresh.notOk')}
-            </Fact>
+            </KeyValue>
           ))}
-        </ul>
+        </List></Group>
       )}
-    </div>
+    </>
   );
 }
 
@@ -202,12 +183,12 @@ function SnapshotFacts({ snap }: { snap?: Snapshot }) {
   if (!name && !version && !('user' in st)) return null;
   return (
     <>
-      {name && <Fact label={t('servers.snapshot.name')}>{name}</Fact>}
-      {version && <Fact label={t('servers.snapshot.version')}>{version}</Fact>}
+      {name && <KeyValue label={t('servers.snapshot.name')}>{name}</KeyValue>}
+      {version && <KeyValue label={t('servers.snapshot.version')}>{version}</KeyValue>}
       {'user' in st && (
-        <Fact label={t('servers.snapshot.plays')} sub={str('user') ? t('servers.snapshot.playsWhy') : t('servers.snapshot.noUserWhy')}>
+        <KeyValue label={t('servers.snapshot.plays')} hint={str('user') ? t('servers.snapshot.playsWhy') : t('servers.snapshot.noUserWhy')}>
           {str('user') ?? t('servers.snapshot.noUser')}
-        </Fact>
+        </KeyValue>
       )}
     </>
   );
@@ -217,30 +198,21 @@ function SnapshotLine({ snap, s }: { snap?: Snapshot; s: ServerId }) {
   if (!snap) return null;
   if (!snap.snapshot) {
     return (
-      <div className="stack">
-        <Status state="needs" label={t('servers.snapshot.none')} />
-        <Text variant="note">{tf('servers.snapshot.noneWhy', { s: serverName(s) })}</Text>
-      </div>
+      <>
+        <StatusBadge state="needs" label={t('servers.snapshot.none')} />
+        <Note>{tf('servers.snapshot.noneWhy', { s: serverName(s) })}</Note>
+      </>
     );
   }
   return (
-    <div className="stack">
-      <Text>{tf('servers.snapshot.age', { age: ageLabel(snap.age_s), n: n(snap.items, 'item') })}</Text>
-      <Text variant="note">
+    <>
+      <p>{tf('servers.snapshot.age', { age: ageLabel(snap.age_s), n: n(snap.items, 'item') })}</p>
+      <Note>
         {[tf('servers.snapshot.read', { at: unixUtc(snap.read_at) }),
           tf('servers.snapshot.folders', { f: snap.folders.join(', ') || t('servers.none'), why: snap.folder_rule }),
           snap.hidden_paths > 0 ? tf('servers.snapshot.hidden', { n: n(snap.hidden_paths, 'item') }) : ''].filter(Boolean).join(' · ')}
-      </Text>
-    </div>
-  );
-}
-
-function Fact({ label, sub, children, mono = false }: { label: string; sub?: string; children: ReactNode; mono?: boolean }) {
-  return (
-    <li>
-      <span><strong className={mono ? 'mono' : undefined}>{label}</strong>{sub && <span className="sub">{sub}</span>}</span>
-      <span className={mono ? 'mono lib-fact' : 'hist-num'}>{children}</span>
-    </li>
+      </Note>
+    </>
   );
 }
 
@@ -250,106 +222,106 @@ const COUNTS: { key: string; unit: Unit }[] = [
 ];
 
 /** Plex's side (T13): every live copy's file key, song and match key, and its issues; each count opens its copies. */
-function IdentityCard({ load, navigate }: { load: Load<Identity> } & Nav) {
+function IdentityCard({ load }: { load: Load<Identity> }) {
   return (
-    <Card label={t('servers.identity')}>
-      {load.state === 'loading' && <Text>{t('servers.loading')}</Text>}
-      {load.state === 'failed' && <Failed load={load} />}
+    <Section title={t('servers.identity')} flush>
+      {load.state === 'loading' && <Pad><Waiting text={t('servers.loading')} /></Pad>}
+      {load.state === 'failed' && <Pad><Failed load={load} /></Pad>}
       {load.state === 'ok' && (() => {
         const d = load.data;
         const issues = Object.entries(d.issues);
-        const most = Math.max(1, ...issues.map(([, v]) => v));
         return (
-          <div className="stack">
-            <Text>{tf('servers.identity.summary', {
+          <>
+            <Pad><p>{tf('servers.identity.summary', {
               copies: n(d.counts.copies, 'copy'), files: n(d.counts.files, 'file'), songs: n(d.counts.songs, 'song'), clean: fmt(d.clean),
-            })}</Text>
-            <ul className="rows" aria-label={t('servers.identity')}>
+            })}</p></Pad>
+            <Group label={t('servers.identity')}><List bare>
               {COUNTS.map(({ key, unit }) => (
-                <Fact key={key} label={t(`servers.count.${key}` as StringKey)} sub={d.rules[key]}>
-                  <RowsLink text={n(d.counts[key], unit)} href={d.counts[key] ? copiesHref(d.rows[key] ?? '') : null}
-                    what={t(`servers.count.${key}` as StringKey)} navigate={navigate} />
-                </Fact>
+                <KeyValue key={key} label={t(`servers.count.${key}` as StringKey)} hint={d.rules[key]}>
+                  <NumLink text={n(d.counts[key], unit)} to={d.counts[key] ? copiesHref(d.rows[key] ?? '') : null} of={rowsOf(t(`servers.count.${key}` as StringKey))} />
+                </KeyValue>
               ))}
-            </ul>
-            <Text variant="label">{t('servers.issues')}</Text>
-            <ul className="rows hist-top" aria-label={t('servers.issues')}>
+            </List></Group>
+            <Pad>
+              <p className="eyebrow">{t('servers.issues')}</p>
+              <BarChart title={t('servers.issues')} format={(v) => v.toLocaleString('en')}
+                items={issues.map(([k, v]) => ({ id: k, label: t(`servers.issue.${k}` as StringKey), value: v, to: v ? copiesHref(d.rows[k]) : undefined }))} />
+            </Pad>
+            <Group label={t('servers.issues')}><List bare>
               {issues.map(([k, v]) => (
-                <li key={k}>
-                  <span className="hist-top-text">
-                    <strong>{t(`servers.issue.${k}` as StringKey)}</strong>
-                    <span className="hist-bar srv-bar" aria-hidden="true"><span style={{ width: `${(100 * v) / most}%` }} /></span>
-                    <span className="sub">{d.rules[k]}</span>
-                  </span>
-                  <RowsLink text={n(v, 'copy')} href={v ? copiesHref(d.rows[k]) : null} what={t(`servers.issue.${k}` as StringKey)} navigate={navigate} />
-                </li>
+                <KeyValue key={k} label={t(`servers.issue.${k}` as StringKey)} hint={d.rules[k]}>
+                  <NumLink text={n(v, 'copy')} to={v ? copiesHref(d.rows[k]) : null} of={rowsOf(t(`servers.issue.${k}` as StringKey))} />
+                </KeyValue>
               ))}
-            </ul>
-            <Text variant="note">{tf('servers.identity.folders', {
+            </List></Group>
+            <Pad><Note>{tf('servers.identity.folders', {
               f: d.roots.map((r) => `${r.folder} (${n(r.tracks, 'copy')})`).join(', ') || t('servers.none'), why: d.root_rule,
-            })}</Text>
-          </div>
+            })}</Note></Pad>
+          </>
         );
       })()}
-    </Card>
+    </Section>
   );
 }
+
+/** A count's link name for screen readers: "3, show the rows: Path hidden". */
+const rowsOf = (what: string) => tf('servers.showRows', { what });
 
 /** A pair's side names: "Plex copies" / "Jellyfin items". */
 const sideName = (v: number, s: ServerId) => tf(`servers.side.${s === 'plex' ? 'plex' : 'items'}.${v === 1 ? 'one' : 'other'}` as StringKey, { n: fmt(v), s: serverName(s) });
 
-/** One pair: the summary (L6), the matches by tier as bars in a list, and the misses by reason; each count opens its rows. */
-function PairCard({ p, navigate }: { p: Pair } & Nav) {
+/** One pair: the summary (L6), the matches by tier as bars, and the misses by reason; each count opens its rows. */
+function PairCard({ p }: { p: Pair }) {
   const c = p.counts;
   const lname = p.left === 'plex' ? 'copies' : 'left';
   const tiers = Object.entries(p.tiers);
-  const most = Math.max(1, ...tiers.map(([, v]) => v));
   const reasons = [...new Set([...Object.keys(p.unmatched_left), ...Object.keys(p.unmatched_items)])];
   const notes = Object.entries(p.notes).filter(([, v]) => v > 0);
-  const id = `pair-${p.pair}`;
   return (
-    <Card label={pairName(p.pair)}>
-      <div className="stack">
-        <Text id={id}>{tf('servers.pair.summary', {
+    <Section title={pairName(p.pair)} flush>
+      <Pad>
+        <p>{tf('servers.pair.summary', {
           matched: fmt(c.matched), left: sideName(c[lname], p.left), im: fmt(c.items_matched), items: sideName(c.items, p.right),
           lu: sideName(c[`${lname}_unmatched`], p.left), iu: sideName(c.items_unmatched, p.right),
-        })}</Text>
-        <Text variant="label">{t('servers.byTier')}</Text>
-        <ul className="rows hist-top" aria-label={tf('servers.byTierOf', { p: pairName(p.pair) })}>
-          {tiers.map(([k, v]) => (
-            <li key={k}>
-              <span className="hist-top-text">
-                <strong>{tierName(k)}</strong>
-                <span className="hist-bar srv-bar" aria-hidden="true"><span style={{ width: `${(100 * v) / most}%` }} /></span>
-                <span className="sub">{p.rules[k]}</span>
-              </span>
-              <RowsLink text={fmt(v)} href={v ? matchesHref(p.rows[k]) : null} what={`${pairName(p.pair)}, ${tierName(k)}`} navigate={navigate} />
-            </li>
-          ))}
-        </ul>
+        })}</p>
+        <p className="eyebrow">{t('servers.byTier')}</p>
+        <BarChart title={tf('servers.byTierOf', { p: pairName(p.pair) })} format={(v) => v.toLocaleString('en')}
+          items={tiers.map(([k, v]) => ({ id: k, label: tierName(k), value: v, to: v ? matchesHref(p.rows[k]) : undefined }))} />
+      </Pad>
+      <Group label={tf('servers.byTierOf', { p: pairName(p.pair) })}><List bare>
+        {tiers.map(([k, v]) => (
+          <KeyValue key={k} label={tierName(k)} hint={p.rules[k]}>
+            <NumLink text={fmt(v)} to={v ? matchesHref(p.rows[k]) : null} of={rowsOf(`${pairName(p.pair)}, ${tierName(k)}`)} />
+          </KeyValue>
+        ))}
+      </List></Group>
+      <Pad>
         {notes.length > 0 && (
-          <Text variant="note">{notes.map(([k, v]) => `${t(`servers.note.${k}` as StringKey)}: ${fmt(v)} (${p.rules[k]})`).join(' · ')}</Text>
+          <Note>{notes.map(([k, v]) => `${t(`servers.note.${k}` as StringKey)}: ${fmt(v)} (${p.rules[k]})`).join(' · ')}</Note>
         )}
-        <Text variant="label">{t('servers.notMatched')}</Text>
-        {reasons.length === 0 ? <Text>{t('servers.notMatched.none')}</Text> : (
-          <ul className="rows" aria-label={tf('servers.notMatchedOf', { p: pairName(p.pair) })}>
-            {reasons.map((r) => {
-              const l = p.unmatched_left[r] ?? 0;
-              const i = p.unmatched_items[r] ?? 0;
-              const split = [l ? sideName(l, p.left) : '', i ? sideName(i, p.right) : ''].filter(Boolean).join(', ');
-              return (
-                <Fact key={r} label={reasonName(r)} sub={split}>
-                  <RowsLink text={fmt(l + i)} href={matchesHref(p.rows[r])} what={`${pairName(p.pair)}, ${reasonName(r)}`} navigate={navigate} />
-                </Fact>
-              );
-            })}
-          </ul>
-        )}
-        <div><Button variant="quiet" href={matchesHref(p.rows.all)} onClick={() => navigate(matchesHref(p.rows.all))}>
-          {t('servers.pair.all')}<span className="visually-hidden">{`, ${pairName(p.pair)}`}</span>
-        </Button></div>
-      </div>
-    </Card>
+        <p className="eyebrow">{t('servers.notMatched')}</p>
+        {reasons.length === 0 && <p>{t('servers.notMatched.none')}</p>}
+      </Pad>
+      {reasons.length > 0 && (
+        <Group label={tf('servers.notMatchedOf', { p: pairName(p.pair) })}><List bare>
+          {reasons.map((r) => {
+            const l = p.unmatched_left[r] ?? 0;
+            const i = p.unmatched_items[r] ?? 0;
+            const split = [l ? sideName(l, p.left) : '', i ? sideName(i, p.right) : ''].filter(Boolean).join(', ');
+            return (
+              <KeyValue key={r} label={reasonName(r)} hint={split}>
+                <NumLink text={fmt(l + i)} to={matchesHref(p.rows[r])} of={rowsOf(`${pairName(p.pair)}, ${reasonName(r)}`)} />
+              </KeyValue>
+            );
+          })}
+        </List></Group>
+      )}
+      <Pad>
+        <Button asChild variant="secondary" size="sm">
+          <Link to={matchesHref(p.rows.all)}>{t('servers.pair.all')}<span className="sr-only">{`, ${pairName(p.pair)}`}</span></Link>
+        </Button>
+      </Pad>
+    </Section>
   );
 }
 
@@ -357,12 +329,9 @@ function PairCard({ p, navigate }: { p: Pair } & Nav) {
 function MissingPair({ p, snaps }: { p: PairId; snaps: Snapshot[] }) {
   const without = snaps.filter((s) => !s.snapshot && (p === 'jellyfin-navidrome' || s.server === p)).map((s) => serverName(s.server));
   return (
-    <Card label={pairName(p)}>
-      <div className="stack">
-        <Status state="off" label={t('servers.snapshot.none')} />
-        <Text>{tf('servers.pair.missing', { s: without.join(', ') })}</Text>
-      </div>
-    </Card>
+    <Section title={pairName(p)} action={<StatusBadge state="off" label={t('servers.snapshot.none')} />}>
+      <p>{tf('servers.pair.missing', { s: without.join(', ') })}</p>
+    </Section>
   );
 }
 
@@ -371,7 +340,8 @@ function MissingPair({ p, snaps }: { p: PairId; snaps: Snapshot[] }) {
 const PICK = 5;
 
 /** A song's three IDs: pick a copy (five a page), see its Plex rating key, Jellyfin item and Navidrome song. */
-function ThreeIdsCard({ query, navigate }: { query: string } & Nav) {
+function ThreeIdsCard({ query }: { query: string }) {
+  const navigate = useNavigate();
   const q = new URLSearchParams(query);
   const at = Math.max(0, Number(q.get('at')) || 0);
   const list = useGet<Copies>(copiesApi('sort=artist&limit=' + PICK + '&offset=' + at));
@@ -380,88 +350,74 @@ function ThreeIdsCard({ query, navigate }: { query: string } & Nav) {
     ...(copy ? { copy: String(copy) } : {}), ...(off ? { at: String(off) } : {}),
   }).toString()}`.replace(/\?$/, '');
   return (
-    <section className="stack" aria-labelledby="srv-ids">
-      <Text variant="heading" id="srv-ids">{t('servers.ids')}</Text>
-      <Text>{t('servers.ids.what')}</Text>
-      {list.state === 'loading' && <Text>{t('servers.loading')}</Text>}
-      {list.state === 'failed' && <Card><Failed load={list} /></Card>}
+    <>
+      <h2 className="h-section">{t('servers.ids')}</h2>
+      <p>{t('servers.ids.what')}</p>
+      {list.state === 'loading' && <Waiting text={t('servers.loading')} />}
+      {list.state === 'failed' && <Failed load={list} />}
       {list.state === 'ok' && (
         <>
-          <nav className="hist-choices" aria-label={t('servers.ids.pick')}>
-            {list.data.copies.map((c) => (
-              <NavItem key={c.rating_key} label={copyLabel(c)} href={href(c.rating_key, at)} current={c.rating_key === picked}
-                onNavigate={(h) => navigate(h)} />
-            ))}
+          <nav aria-label={t('servers.ids.pick')}>
+            <PillTabs<string> value={String(picked ?? '')} onChange={(rk) => navigate(href(Number(rk), at))}
+              options={list.data.copies.map((c) => ({ value: String(c.rating_key), label: copyLabel(c) }))} />
           </nav>
-          {list.data.total > PICK && (
-            <div className="hist-actions">
-              <Button disabled={at === 0} href={at ? href(undefined, Math.max(0, at - PICK)) : undefined}
-                onClick={() => navigate(href(undefined, Math.max(0, at - PICK)))}>{t('library.rows.prev')}</Button>
-              <Button disabled={at + PICK >= list.data.total} href={at + PICK < list.data.total ? href(undefined, at + PICK) : undefined}
-                onClick={() => navigate(href(undefined, at + PICK))}>{t('library.rows.next')}</Button>
-            </div>
-          )}
-          {picked != null && <PickedIds key={picked} rk={picked} navigate={navigate} />}
+          <Pager page={Math.floor(at / PICK) + 1} totalPages={Math.ceil(list.data.total / PICK)} total={list.data.total} pageSize={PICK}
+            onPage={(p) => navigate(href(undefined, (p - 1) * PICK))} />
+          {picked != null && <PickedIds key={picked} rk={picked} />}
         </>
       )}
-    </section>
+    </>
   );
 }
 
 const copyLabel = (c: Copy) => `${c.title || t('rows.untitled')} · ${c.track_artist || c.artist || t('rows.unknown')}`;
 
-function PickedIds({ rk, navigate }: { rk: number } & Nav) {
+function PickedIds({ rk }: { rk: number }) {
   const load = useGet<Matches>(matchesApi('rating_key=' + rk));
   const one = useGet<Copies>(copiesApi('rating_key=' + rk));
   const c = one.state === 'ok' ? one.data.copies[0] : undefined;
   return (
-    <Card label={c ? copyLabel(c) : tf('servers.rows.copy', { k: rk })}>
-      <OnServersBody load={load} copy={c} rk={rk} navigate={navigate} />
-      {c && (
-        <div><Button variant="quiet" href={trackHref(rk)} onClick={() => navigate(trackHref(rk))}>{t('servers.ids.track')}</Button></div>
-      )}
-    </Card>
+    <Section title={c ? copyLabel(c) : tf('servers.rows.copy', { k: rk })} flush
+      action={c ? <Button asChild variant="secondary" size="sm"><Link to={trackHref(rk)}>{t('servers.ids.track')}</Link></Button> : undefined}>
+      <OnServersBody load={load} copy={c} rk={rk} />
+    </Section>
   );
 }
 
 /** LIBRARY's track page (T15): this copy on each server, with its tier and that server's own play count, labelled. */
-export function OnServers({ rk, plexPlays, navigate }: { rk: number; plexPlays: number } & Nav) {
+export function OnServers({ rk, plexPlays }: { rk: number; plexPlays: number }) {
   const load = useGet<Matches>(matchesApi('rating_key=' + rk));
   const copy = useGet<Copies>(copiesApi('rating_key=' + rk));
   return (
-    <Card label={t('servers.on')}>
-      <OnServersBody load={load} copy={copy.state === 'ok' ? copy.data.copies[0] : undefined} rk={rk} plexPlays={plexPlays} navigate={navigate} />
-    </Card>
+    <Section title={t('servers.on')} flush>
+      <OnServersBody load={load} copy={copy.state === 'ok' ? copy.data.copies[0] : undefined} rk={rk} plexPlays={plexPlays} />
+    </Section>
   );
 }
 
-function OnServersBody({ load, copy, rk, plexPlays, navigate }: {
-  load: Load<Matches>; copy?: Copy; rk: number; plexPlays?: number;
-} & Nav) {
-  if (load.state === 'loading') return <Text>{t('servers.loading')}</Text>;
-  if (load.state === 'failed') return <Failed load={load} />;
+function OnServersBody({ load, copy, rk, plexPlays }: { load: Load<Matches>; copy?: Copy; rk: number; plexPlays?: number }) {
+  if (load.state === 'loading') return <Pad><Waiting text={t('servers.loading')} /></Pad>;
+  if (load.state === 'failed') return <Pad><Failed load={load} /></Pad>;
   const m = load.data;
-  if (m.copy && !m.copy.live) return <Text>{t('servers.on.notLive')}</Text>;
+  if (m.copy && !m.copy.live) return <Pad><p>{t('servers.on.notLive')}</p></Pad>;
   const rows = m.rows?.rows ?? [];
   const plays = rows.filter((r) => r.side === 'both' && r.pair !== 'jellyfin-navidrome' && (r.right?.play_count ?? 0) > 0);
   return (
-    <div className="stack">
-      <ul className="rows lib-paths" aria-label={t('servers.on')}>
-        <li>
-          <span>
-            <strong>{serverName('plex')}</strong>
-            <span className="sub">{[tf('servers.on.ratingKey', { k: rk }), copy?.file ?? copy?.plex_path ?? '',
-              plexPlays != null ? tf('servers.on.plays', { n: fmt(plexPlays), unit: t(plexPlays === 1 ? 'unit.play.one' : 'unit.play.other'), s: serverName('plex') }) : '']
-              .filter(Boolean).join(' · ')}</span>
-          </span>
-          <span className="mono lib-fact">{String(rk)}</span>
-        </li>
+    <>
+      <Group label={t('servers.on')}><List bare>
+        <KeyValue label={serverName('plex')}
+          hint={[tf('servers.on.ratingKey', { k: rk }), copy?.file ?? copy?.plex_path ?? '',
+            plexPlays != null ? tf('servers.on.plays', { n: fmt(plexPlays), unit: t(plexPlays === 1 ? 'unit.play.one' : 'unit.play.other'), s: serverName('plex') }) : '']
+            .filter(Boolean).join(' · ')}>
+          <code>{String(rk)}</code>
+        </KeyValue>
         {OTHER_SERVERS.map((s) => <ServerLine key={s} s={s} m={m} row={rows.find((r) => r.pair === s)} />)}
-      </ul>
-      <Text variant="note">{plays.length > 0 || plexPlays != null ? t('servers.on.never') : t('servers.on.idsOnly')}</Text>
-      <div><Button variant="quiet" href={matchesHref(matchQuery('', { rating_key: rk }))}
-        onClick={() => navigate(matchesHref(matchQuery('', { rating_key: rk })))}>{t('servers.on.rows')}</Button></div>
-    </div>
+      </List></Group>
+      <Pad>
+        <Note>{plays.length > 0 || plexPlays != null ? t('servers.on.never') : t('servers.on.idsOnly')}</Note>
+        <p><Link className="link-action" to={matchesHref(matchQuery('', { rating_key: rk }))}>{t('servers.on.rows')}</Link></p>
+      </Pad>
+    </>
   );
 }
 
@@ -486,25 +442,17 @@ function ServerLine({ s, m, row }: { s: ServerId; m: Matches; row?: MatchRow }) 
     value = t('servers.on.notMatched');
     sub = `${reasonName(row.reason ?? '')}: ${m.reasons[row.reason ?? ''] ?? ''}`;
   }
-  return (
-    <li>
-      <span><strong>{serverName(s)}</strong><span className="sub">{sub}</span></span>
-      <span className="mono lib-fact">{value}</span>
-    </li>
-  );
+  return <KeyValue label={serverName(s)} hint={sub}><code>{value}</code></KeyValue>;
 }
 
 // --- The rows pages -----------------------------------------------------------------------------------------
 
-function Pages({ total, offset, limit, at, navigate }: { total: number; offset: number; limit: number; at: (o: number) => string } & Nav) {
-  const prev = offset > 0 ? at(Math.max(0, offset - limit)) : null;
-  const next = offset + limit < total ? at(offset + limit) : null;
-  if (!prev && !next) return null;
+/** A row of the servers' rows pages: numbered, its line's mark, why it's here (W3). */
+function ServerRow({ position, module, title, subtitle, why, to }: { position: number; module: ModuleId; title: string; subtitle: string; why: ReactNode; to?: string }) {
   return (
-    <div className="hist-actions">
-      <Button disabled={!prev} href={prev ?? undefined} onClick={prev ? () => navigate(prev) : undefined}>{t('library.rows.prev')}</Button>
-      <Button disabled={!next} href={next ?? undefined} onClick={next ? () => navigate(next) : undefined}>{t('library.rows.next')}</Button>
-    </div>
+    <TrackRow position={position} title={title} to={to} subtitle={subtitle} detail={why}
+      mark={<SectionMark section={MODULE_SECTION[module]} code={badge(module)} size="sm" />}
+      showLabel={t('kit.why.show')} hideLabel={t('kit.why.hide')} />
   );
 }
 
@@ -523,39 +471,36 @@ export function copyWhy(c: Copy): string {
 }
 
 /** The copies behind an identity count, 50 a page, with the rule that selected them. */
-export function ServerCopies({ query, navigate }: { query: string } & Nav) {
+export function ServerCopies({ query }: { query: string }) {
   const q = copyQuery(query);
   const load = useGet<Copies>(copiesApi(q));
+  const navigate = useNavigate();
   return (
-    <>
-      <Band module="S">{t('servers.sub')}</Band>
-      <div className="page stack servers">
-        <Back href={SERVERS_PATH} label={t('servers.rows.back')} navigate={navigate} />
-        <Text variant="heading">{copiesTitle(query)}</Text>
-        {load.state === 'loading' && <Text>{t('rows.loading')}</Text>}
-        {load.state === 'failed' && <Card><Failed load={load} /></Card>}
-        {load.state === 'ok' && (() => {
-          const l = load.data;
-          return (
-            <>
-              <Text>{tf('servers.rows.total', { n: n(l.total, 'copy'), a: fmt(l.total ? l.offset + 1 : 0), b: fmt(l.offset + l.copies.length) })}</Text>
-              <Text variant="note">{`${t('rows.rule')}: ${l.rule}.`}</Text>
-              {l.copies.length === 0 ? <Text>{t('servers.rows.none')}</Text> : (
-                <ol className="hist-rows">
-                  {l.copies.map((c, i) => (
-                    <StationRow key={c.rating_key} position={l.offset + i + 1} module="L" title={c.title || t('rows.untitled')}
-                      artist={[c.track_artist || c.artist || t('rows.unknown'), c.album].filter(Boolean).join(' · ')}
-                      why={copyWhy(c)} href={trackHref(c.rating_key)} onNavigate={navigate} />
-                  ))}
-                </ol>
-              )}
-              <Pages total={l.total} offset={l.offset} limit={l.limit} navigate={navigate}
-                at={(o) => copiesHref(copyQuery(query, { offset: o }))} />
-            </>
-          );
-        })()}
-      </div>
-    </>
+    <Page>
+      <ModuleHead module="S" screen={copiesTitle(query)} back={{ to: SERVERS_PATH, label: backTo('servers.rows.back') }} />
+      {load.state === 'loading' && <Waiting text={t('rows.loading')} />}
+      {load.state === 'failed' && <Failed load={load} />}
+      {load.state === 'ok' && (() => {
+        const l = load.data;
+        return (
+          <>
+            <p className="text-15">{tf('servers.rows.total', { n: n(l.total, 'copy'), a: fmt(l.total ? l.offset + 1 : 0), b: fmt(l.offset + l.copies.length) })}</p>
+            <Note>{`${t('rows.rule')}: ${l.rule}.`}</Note>
+            {l.copies.length === 0 ? <p>{t('servers.rows.none')}</p> : (
+              <List>
+                {l.copies.map((c, i) => (
+                  <ServerRow key={c.rating_key} position={l.offset + i + 1} module="L" title={c.title || t('rows.untitled')}
+                    subtitle={[c.track_artist || c.artist || t('rows.unknown'), c.album].filter(Boolean).join(' · ')}
+                    why={copyWhy(c)} to={trackHref(c.rating_key)} />
+                ))}
+              </List>
+            )}
+            <Pager page={Math.floor(l.offset / l.limit) + 1} totalPages={Math.ceil(l.total / l.limit)} total={l.total} pageSize={l.limit}
+              onPage={(p) => navigate(copiesHref(copyQuery(query, { offset: (p - 1) * l.limit })))} />
+          </>
+        );
+      })()}
+    </Page>
   );
 }
 
@@ -592,73 +537,66 @@ export function matchWhy(r: MatchRow, reasons: Record<string, string>): string {
 }
 
 /** The match rows behind a pair's count, 50 a page, with the rule that selected them. */
-export function ServerMatches({ query, navigate }: { query: string } & Nav) {
+export function ServerMatches({ query }: { query: string }) {
   const q = matchQuery(query);
   const load = useGet<Matches>(matchesApi(q));
+  const navigate = useNavigate();
   return (
-    <>
-      <Band module="S">{t('servers.sub')}</Band>
-      <div className="page stack servers">
-        <Back href={SERVERS_PATH} label={t('servers.rows.back')} navigate={navigate} />
-        <Text variant="heading">{matchesTitle(query)}</Text>
-        {load.state === 'loading' && <Text>{t('rows.loading')}</Text>}
-        {load.state === 'failed' && <Card><Failed load={load} /></Card>}
-        {load.state === 'ok' && (() => {
-          const rows = load.data.rows;
-          if (!rows) return <Text>{t('servers.rows.none')}</Text>;
-          return (
-            <>
-              <Text>{tf('servers.rows.totalRows', { n: fmt(rows.total), a: fmt(rows.total ? rows.offset + 1 : 0), b: fmt(rows.offset + rows.rows.length) })}</Text>
-              <Text variant="note">{`${t('rows.rule')}: ${rows.rule}. ${load.data.read_only}`}</Text>
-              {rows.rows.length === 0 ? <Text>{t('servers.rows.none')}</Text> : (
-                <ol className="hist-rows">
-                  {rows.rows.map((r, i) => {
-                    const x = (r.left ?? r.right)!;
-                    const rk = isCopy(r.left) ? r.left.rating_key : null;
-                    const [ls, rs] = sides(r.pair);
-                    const where = r.side === 'both' ? pairName(r.pair) : tf('servers.rows.only', { s: serverName(r.side === 'left' ? ls : rs) });
-                    return (
-                      <StationRow key={`${r.pair}-${i + rows.offset}`} position={rows.offset + i + 1} module="S"
-                        title={x.title || t('rows.untitled')}
-                        artist={[where, ('track_artist' in x && x.track_artist) || x.artist || t('rows.unknown'), x.album].filter(Boolean).join(' · ')}
-                        why={matchWhy(r, load.data.reasons)} href={rk != null ? trackHref(rk) : undefined} onNavigate={navigate} />
-                    );
-                  })}
-                </ol>
-              )}
-              <Pages total={rows.total} offset={rows.offset} limit={rows.limit} navigate={navigate}
-                at={(o) => matchesHref(matchQuery(query, { offset: o }))} />
-            </>
-          );
-        })()}
-      </div>
-    </>
+    <Page>
+      <ModuleHead module="S" screen={matchesTitle(query)} back={{ to: SERVERS_PATH, label: backTo('servers.rows.back') }} />
+      {load.state === 'loading' && <Waiting text={t('rows.loading')} />}
+      {load.state === 'failed' && <Failed load={load} />}
+      {load.state === 'ok' && (() => {
+        const rows = load.data.rows;
+        if (!rows) return <p>{t('servers.rows.none')}</p>;
+        return (
+          <>
+            <p className="text-15">{tf('servers.rows.totalRows', { n: fmt(rows.total), a: fmt(rows.total ? rows.offset + 1 : 0), b: fmt(rows.offset + rows.rows.length) })}</p>
+            <Note>{`${t('rows.rule')}: ${rows.rule}. ${load.data.read_only}`}</Note>
+            {rows.rows.length === 0 ? <p>{t('servers.rows.none')}</p> : (
+              <List>
+                {rows.rows.map((r, i) => {
+                  const x = (r.left ?? r.right)!;
+                  const rk = isCopy(r.left) ? r.left.rating_key : null;
+                  const [ls, rs] = sides(r.pair);
+                  const where = r.side === 'both' ? pairName(r.pair) : tf('servers.rows.only', { s: serverName(r.side === 'left' ? ls : rs) });
+                  return (
+                    <ServerRow key={`${r.pair}-${i + rows.offset}`} position={rows.offset + i + 1} module="S"
+                      title={x.title || t('rows.untitled')}
+                      subtitle={[where, ('track_artist' in x && x.track_artist) || x.artist || t('rows.unknown'), x.album].filter(Boolean).join(' · ')}
+                      why={matchWhy(r, load.data.reasons)} to={rk != null ? trackHref(rk) : undefined} />
+                  );
+                })}
+              </List>
+            )}
+            <Pager page={Math.floor(rows.offset / rows.limit) + 1} totalPages={Math.ceil(rows.total / rows.limit)} total={rows.total} pageSize={rows.limit}
+              onPage={(p) => navigate(matchesHref(matchQuery(query, { offset: (p - 1) * rows.limit })))} />
+          </>
+        );
+      })()}
+    </Page>
   );
 }
 
-/** SETUP's card for the servers: each one's status in a line, opening the SERVERS page. */
-export function ServersCard({ navigate }: Nav) {
+/** SETUP's card for the servers: each one's status in words, opening the SERVERS page. */
+export function ServersCard() {
   const load = useGet<Servers>('/api/servers');
   return (
-    <Card label={t('servers.title')}>
-      <div className="stack">
-        {load.state === 'loading' && <Text>{t('servers.loading')}</Text>}
-        {load.state === 'failed' && <Status state="needs" label={t('servers.failed')} />}
-        {load.state === 'ok' && (
-          <ul className="rows" aria-label={t('servers.title')}>
-            {load.data.servers.map((s) => (
-              <li key={s.server}>
-                <strong>{serverName(s.server)}</strong>
-                {s.server === 'plex'
-                  ? <Status state={s.read ? 'ready' : 'needs'} label={t(s.read ? 'servers.plex.read' : 'servers.plex.unread')} />
-                  : <Status state={s.set_up ? 'ready' : 'off'} label={t(s.set_up ? 'servers.setUp' : 'servers.notSetUp')} />}
-              </li>
-            ))}
-          </ul>
-        )}
-        <Text variant="note">{t('servers.card.what')}</Text>
-        <div><Button variant="quiet" href={SERVERS_PATH} onClick={() => navigate(SERVERS_PATH)}>{t('servers.open')}</Button></div>
-      </div>
-    </Card>
+    <Section title={t('servers.title')} flush>
+      {load.state === 'loading' && <Pad><Waiting text={t('servers.loading')} /></Pad>}
+      {load.state === 'failed' && <Pad><StatusBadge state="needs" label={t('servers.failed')} /></Pad>}
+      {load.state === 'ok' && (
+        <List bare>
+          {load.data.servers.map((s) => {
+            const st = plexState(s);
+            return <KeyValue key={s.server} label={serverName(s.server)}><StatusBadge state={st.state} label={st.label} /></KeyValue>;
+          })}
+        </List>
+      )}
+      <Pad>
+        <Note>{t('servers.card.what')}</Note>
+        <Button asChild variant="secondary" size="sm"><Link to={SERVERS_PATH}>{t('servers.open')}</Link></Button>
+      </Pad>
+    </Section>
   );
 }
