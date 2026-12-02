@@ -7,6 +7,8 @@ COPY web/package.json web/package-lock.json web/
 RUN cd web && npm ci
 COPY tokens tokens
 COPY scripts/build-tokens.mjs scripts/
+# vite.config.ts reads ../jimbo-ui.json (app name and jimbo-ui version for the config page).
+COPY jimbo-ui.json ./
 COPY web web
 RUN cd web && npm run build
 
