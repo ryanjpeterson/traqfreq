@@ -1544,5 +1544,6 @@
   "guide.head": "Module heads",
   "guide.headNote": "A module page's head: its section mark and name as the eyebrow, the screen as the title.",
   "guide.headScreen": "Counted once",
-  "jimbo.open": "Open jimbo-ui config"
+  "jimbo.open": "Open jimbo-ui config",
+  "history.head": "Listening in numbers"
 }

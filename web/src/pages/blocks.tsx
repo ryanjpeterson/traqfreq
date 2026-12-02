@@ -58,3 +58,16 @@ export function Check({ name, state, label, rule, children }: {
 export function Group({ label, children }: { label: string; children: ReactNode }) {
   return <div role="group" aria-label={label}>{children}</div>;
 }
+
+/** T31e: a row in a named list (`Rows`) with its own links or buttons at the end, which wrap under it on phones. */
+export function Line({ label, hint, children }: { label: ReactNode; hint?: ReactNode; children?: ReactNode }) {
+  return (
+    <div role="listitem" className="flex min-h-14 min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-3">
+      <div className="min-w-0 flex-1 basis-48">
+        <p className="text-15 font-semibold break-words">{label}</p>
+        {hint && <p className="meta break-words">{hint}</p>}
+      </div>
+      {children && <div className="controls shrink-0">{children}</div>}
+    </div>
+  );
+}
