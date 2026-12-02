@@ -139,7 +139,8 @@ function SwitchOffPart({ s }: { s: SwitchOff }) {
   );
 }
 
-const JOBS = ['plex_sync', 'lastfm_import', 'plex_history', 'musicbrainz'];
+const JOBS = ['plex_sync', 'lastfm_import', 'plex_history', 'musicbrainz', 'spotify_upload', 'applemusic_upload',
+  'lastfm_upload', 'import_undo', 'import_redo'];
 
 function RunRow({ r }: { r: Run }) {
   const job = JOBS.includes(r.job) ? t(`cutover.job.${r.job}` as StringKey) : r.job;

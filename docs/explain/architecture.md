@@ -28,7 +28,7 @@
 
 - jimbo-dj's `data/jimbodj.sqlite` (with `-wal`, `-shm`): precious, owned and backed up by jimbo-dj; traqfreq never writes it.
 - `data/traqfreq.sqlite` in the server checkout: caches and server snapshots (`snapshots`, one row per server), all rebuildable by reading again.
-- `data/library.sqlite` (P6, from the first copy): traqfreq's own copy of each cut-over's tables, plus `cutovers`, `cutover_log` and `runs` (every sync from T30; every import and MusicBrainz pass from T31). Precious from the copy on: once jimbo-dj's job is off, nowhere else has it (backed up from cut-over 7). Never opened over SMB.
+- `data/library.sqlite` (P6, from the first copy): traqfreq's own copy of each cut-over's tables, plus `cutovers`, `cutover_log` and `runs` (every sync from T30; every import and MusicBrainz pass from T31), and from T32 the undo record per import (`listens_import`, `import_aside`, `import_state`). Uploaded export files wait in `data/history-inbox/<source>/` until they're imported, then are deleted. Precious from the copy on: once jimbo-dj's job is off, nowhere else has it (backed up from cut-over 7). Never opened over SMB.
 
 ## Jobs and schedules
 

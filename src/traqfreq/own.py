@@ -37,9 +37,22 @@ CREATE TABLE IF NOT EXISTS runs (
     id INTEGER PRIMARY KEY AUTOINCREMENT, job TEXT NOT NULL, started_at REAL NOT NULL, seconds REAL NOT NULL,
     ok INTEGER NOT NULL, counts TEXT NOT NULL, note TEXT NOT NULL, reason TEXT NOT NULL, undo TEXT NOT NULL
 );
+-- T32, cut-over 2: undo per import (traqfreq.imports). Which import added each listen (beside jimbo-dj's listens,
+-- never a column in it), what an undo set aside or an import took out, and each undone or redone import's state.
+CREATE TABLE IF NOT EXISTS listens_import (listen_id INTEGER PRIMARY KEY, import_id INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS listens_import_by ON listens_import(import_id);
+CREATE TABLE IF NOT EXISTS import_aside (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, import_id INTEGER NOT NULL, kind TEXT NOT NULL, at REAL NOT NULL,
+    row TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS import_aside_by ON import_aside(import_id, kind);
+CREATE TABLE IF NOT EXISTS import_state (
+    import_id INTEGER PRIMARY KEY, state TEXT NOT NULL, at REAL NOT NULL, reason TEXT NOT NULL
+);
 """
 OWNED, ROLLED_BACK = "owned", "rolled_back"
-TRAQFREQ_TABLES = frozenset({"meta", "cutovers", "cutover_log", "runs"})
+TRAQFREQ_TABLES = frozenset({"meta", "cutovers", "cutover_log", "runs", "listens_import", "import_aside",
+                             "import_state"})
 
 
 @dataclass(frozen=True)
@@ -453,7 +466,8 @@ def status(data_dir: Path, log_limit: int = 20, legacy_db: Path | None = None) -
 
 def main(argv: list[str] | None = None) -> int:
     """``traqfreq-cutover status | copy <name> --reason … | rollback <name> --reason … | sync --reason … [--no-musicbrainz]
-    | history --reason … | musicbrainz --reason … [--limit N]``. Uses TRAQFREQ_DATA_DIR
+    | history --reason … | musicbrainz --reason … [--limit N] | upload <source> FILE… --reason … | imports
+    | undo <import> --reason … | redo <import> --reason …``. Uses TRAQFREQ_DATA_DIR
     and TRAQFREQ_LEGACY_DB like the app. Run on the mini at deploy, never against real data in tests."""
     import argparse
 
@@ -471,6 +485,15 @@ def main(argv: list[str] | None = None) -> int:
     mb = sub.add_parser("musicbrainz", help="T31: the MusicBrainz lookups only")
     mb.add_argument("--reason", required=True)
     mb.add_argument("--limit", type=int, default=None)
+    up = sub.add_parser("upload", help="T32: import Spotify, Apple Music or Last.fm export files into library.sqlite")
+    up.add_argument("source", choices=("spotify", "applemusic", "lastfm"))
+    up.add_argument("files", nargs="+", type=Path)
+    up.add_argument("--reason", required=True)
+    sub.add_parser("imports", help="T32: every import, its state and whether it can be undone")
+    for cmd in ("undo", "redo"):
+        p = sub.add_parser(cmd, help=f"T32: {cmd} one import (its history_imports id)")
+        p.add_argument("import_id", type=int)
+        p.add_argument("--reason", required=True)
     for cmd in ("copy", "rollback"):
         p = sub.add_parser(cmd)
         p.add_argument("name", choices=sorted(CUTOVERS))
@@ -494,6 +517,15 @@ def main(argv: list[str] | None = None) -> int:
             from . import playlog
 
             out = playlog.enrich(s, args.reason, limit=args.limit)
+        elif args.cmd in ("upload", "imports", "undo", "redo"):
+            from . import imports
+
+            if args.cmd == "upload":
+                out = imports.upload(s, args.source, args.reason, [(f.name, f.read_bytes()) for f in args.files])
+            elif args.cmd == "imports":
+                out = imports.listing(s)
+            else:
+                out = getattr(imports, args.cmd)(s, args.import_id, args.reason)
         elif args.cmd == "copy":
             if s.legacy_db is None:
                 raise CutoverError("TRAQFREQ_LEGACY_DB is not set")

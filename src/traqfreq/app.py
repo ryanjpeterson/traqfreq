@@ -11,7 +11,7 @@ from datetime import datetime
 from urllib.parse import urlencode
 from zoneinfo import ZoneInfo
 
-from . import __version__, ask, brand, c1_gate, counted, entities, history, identity, junction, legacy, library, library_gate, matching, nightly, own, periods, playlog, plexsync, playlists, playlists_compare, proposals, reach, reading, servers, servers_gate, store, tagpages, tags, tags_gate
+from . import __version__, ask, brand, c1_gate, counted, entities, history, identity, imports, junction, legacy, library, library_gate, matching, nightly, own, periods, playlog, plexsync, playlists, playlists_compare, proposals, reach, reading, servers, servers_gate, store, tagpages, tags, tags_gate
 from .settings import CORE, MODULES, Settings
 
 
@@ -76,6 +76,49 @@ def create_app(settings: Settings | None = None, server_transport=None, ask_tran
             return c1_gate.check(settings, app.state.server_transport)
         except LookupError as e:
             raise HTTPException(409, str(e))
+
+    # --- T32, cut-over 2: history uploads and undo per import (traqfreq.imports) ---------------------------------
+    def _step(fn):
+        try:
+            return fn()
+        except playlog.StepRefused as e:
+            raise HTTPException(409, str(e))
+        except playlog.StepFailed as e:
+            raise HTTPException(422, str(e))
+
+    @app.get("/api/imports")
+    def imports_list() -> dict:
+        """Every import in library.sqlite, newest first, with its state (done, undone, redone) and whether it can be
+        undone; the files waiting in the inbox (names and sizes). Read-only."""
+        return imports.listing(settings)
+
+    @app.put("/api/imports/files/{source}/{name}")
+    async def imports_file(source: str, name: str, request: Request) -> dict:
+        """One export file (raw body) into the inbox, as jimbo-dj's ``PUT /api/history/files``. Nothing is read yet."""
+        body = await request.body()
+        return _step(lambda: imports.store_file(settings, source, name, body))
+
+    @app.delete("/api/imports/files/{source}")
+    def imports_clear(source: str) -> dict:
+        return _step(lambda: imports.clear(settings, source))
+
+    def _reason(body: dict | None) -> str:
+        return str((body or {}).get("reason") or "")
+
+    @app.post("/api/imports/{source}")
+    def imports_run(source: str, body: dict | None = None) -> dict:
+        """Import what's waiting in the inbox for ``source`` (spotify, applemusic, lastfm) with jimbo-dj's code; body
+        ``{"reason": …}``. 409 when refused (before the copy, no reason, nothing waiting, another import running)."""
+        return _step(lambda: imports.upload(settings, source, _reason(body)))
+
+    @app.post("/api/imports/{import_id}/undo")
+    def imports_undo(import_id: int, body: dict | None = None) -> dict:
+        """Take out exactly that import's listens (kept aside), put back what it took out, dedupe and rematch."""
+        return _step(lambda: imports.undo(settings, import_id, _reason(body)))
+
+    @app.post("/api/imports/{import_id}/redo")
+    def imports_redo(import_id: int, body: dict | None = None) -> dict:
+        return _step(lambda: imports.redo(settings, import_id, _reason(body)))
 
     @app.get("/api/legacy/activity")
     def legacy_activity() -> dict:
