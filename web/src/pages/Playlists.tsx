@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Columns, List, Page, Section, SectionMark } from '@/components/ui/kit';
 import { ProgressBar, Stepper } from '@/components/ui/feedback';
 import { ConditionGroup, type ConditionChip, type ConditionRow } from '@/components/ui/forms';
@@ -20,6 +20,7 @@ import {
   type Picked, type ReachTag, type Source, type Stop, type Switch, type TrackRow as TrackRowData, type Transition, type Which,
 } from '@/app/playlists';
 import { AskBox } from './JunctionAsk';
+import { SaveCard, SwitchControls } from './PlaylistWrites';
 import { Line, Note, Onward, Pad, Problem, Rows, Waiting } from './blocks';
 
 /** T24: PLAYLISTS (P5), the Junction preview: jimbo-dj's saved playlists, their three switches and their lines,
@@ -172,8 +173,9 @@ function ListRow({ r }: { r: PlaylistRow }) {
 const toPlaylists = { to: PLAYLISTS_PATH, label: t('playlists.backLabel') };
 
 export function Playlist({ slug }: { slug: string }) {
-  const load = useGet<PlaylistPage>(playlistApi(slug));
-  if (load.state === 'ok') return <PlaylistBody p={load.data} />;
+  const [reload, setReload] = useState(0);
+  const load = useGet<PlaylistPage>(playlistApi(slug), reload);
+  if (load.state === 'ok') return <PlaylistBody p={load.data} done={() => setReload((n) => n + 1)} />;
   return (
     <Page>
       <ModuleHead module="L" screen={t('playlists.sub')} back={toPlaylists} />
@@ -185,7 +187,7 @@ export function Playlist({ slug }: { slug: string }) {
 
 const madeBy = (m: string | null) => t(`playlists.madeBy.${m && ['rules', 'filter', 'mix', 'cluster', 'radio'].includes(m) ? m : 'other'}` as StringKey);
 
-function PlaylistBody({ p }: { p: PlaylistPage }) {
+function PlaylistBody({ p, done }: { p: PlaylistPage; done: () => void }) {
   const r = p.playlist;
   return (
     <Page>
@@ -193,7 +195,9 @@ function PlaylistBody({ p }: { p: PlaylistPage }) {
         lede={[kindName(r.kind), `${t('playlists.from')}: ${madeBy(r.made_by)}`, r.stale && t('playlists.staleNote')].filter(Boolean).join(' · ')}
         actions={p.lines ? <Onward to={junctionHref(p.lines.query)} label={t('junction.open')} /> : undefined} />
       {r.summary && <p className="text-15">{r.summary}</p>}
-      <SwitchCard switches={r.switches} slug={r.slug} />
+      {r.switches.some((s) => s.settable)
+        ? <SwitchControls switches={r.switches} slug={r.slug} done={done} />
+        : <SwitchCard switches={r.switches} slug={r.slug} />}
       {p.lines_error && <Problem title={tf('playlists.linesError', { e: p.lines_error })} />}
       {p.lines && <JunctionView l={p.lines} src={{ ref: r.slug }} />}
       {p.lines && <ReachView tree={p.lines.query} slug={r.slug} />}
@@ -441,6 +445,7 @@ function JunctionLoad({ tree }: { tree: string }) {
     <>
       <Note>{`${t('junction.name')}: ${load.data.name}`}</Note>
       <JunctionView l={load.data} src={{ tree }} />
+      <SaveCard key={tree} tree={tree} name={load.data.name} />
       <ReachView tree={tree} />
       <LinesView l={load.data} src={{ tree }} />
     </>

@@ -1,5 +1,6 @@
 import { t, tf, type StringKey } from '../copy/t';
 import { fmt } from './history';
+import { send } from './api';
 
 /** T24: PLAYLISTS, the Junction preview (P5): jimbo-dj's saved playlists and their lines, read-only. */
 export const PLAYLISTS_PATH = '/library/playlists';
@@ -158,7 +159,12 @@ export type Copies = {
 export type Switch = {
   server: Server; on: boolean; set_by: string | null; rule: string; from?: string;
   pushed_at?: number | null; plex_key?: number | null; error?: string | null; copies?: Copies;
+  /** T37: traqfreq's switch (playlist_servers), set from PLAYLISTS once cut-over 4 is copied. */
+  settable?: boolean; set_at?: number | null; server_key?: string | null; pushes_from?: string;
 };
+/** Who keeps the switches: jimbo-dj before cut-over 4's copy, traqfreq after (T37). */
+export type Owner = 'jimbodj' | 'traqfreq';
+export const ownerOf = (o: string | undefined): Owner => (o === 'traqfreq' ? 'traqfreq' : 'jimbodj');
 export type PlaylistRow = {
   id: number; slug: string; kind: string; kind_name: string; title: string; name: string; summary: string | null;
   tracks: number; created_at: number; updated_at: number; stale: boolean; stale_in_plex: number | null;
@@ -166,6 +172,7 @@ export type PlaylistRow = {
 };
 export type PlaylistList = {
   count: number; with_lines: number; stale: number; on: Record<Server, number>; rules: Record<string, string>;
+  owner?: string;
   kinds: { kind: string; name: string; count: number; rows: PlaylistRow[] }[];
 };
 export type Condition = { type: 'condition'; f: string; v: string; text: string; count: number; path: string };
@@ -216,3 +223,34 @@ export function count(n: number, unit: Unit): string {
 export const serverName = (s: Server) => t(`playlists.server.${s}` as StringKey);
 export const kindName = (k: string) => t(`playlists.kind.${k}` as StringKey) ?? k;
 export const fieldName = (f: string) => tf('playlists.field', { f });
+
+// --- T37, cut-over 4: saving from the Junction, the three switches, the log and undo ---------------------------
+
+export const PLAYLIST_LOG_API = '/api/playlists/log';
+export const playlistLogApi = (ref?: string) =>
+  ref ? `/api/playlists/${encodeURIComponent(ref)}/log?limit=20` : `${PLAYLIST_LOG_API}?limit=20`;
+export type LogEntry = {
+  id: number; at: number; playlist_id: number; action: 'save' | 'switch' | 'undo'; server: Server | null; reason: string;
+  before: Record<string, unknown> | null; after: Record<string, unknown> | null; undoes: number | null;
+  undone_by: number | null; can_undo: boolean;
+};
+export type PlaylistLog = { owned: boolean; entries: LogEntry[] };
+export type Saved = {
+  action: 'saved' | 'replaced'; log_id: number; note: string;
+  playlist: { id: number; title: string; slug: string; tracks: number };
+};
+export const setSwitch = (ref: string, server: Server, on: boolean, reason: string) =>
+  send<unknown>('PUT', `/api/playlists/${encodeURIComponent(ref)}/servers/${server}`, { on, reason });
+export const saveTree = (query: string, name: string, n: number | null, reason: string) =>
+  send<Saved>('POST', '/api/junction/save', {
+    query: treeQuery(query), ...(name.trim() ? { name: name.trim() } : {}), ...(n ? { n } : {}), reason,
+    from: junctionHref(query),
+  });
+export const undoChange = (id: number, reason: string) => send<unknown>('POST', `/api/playlists/log/${id}/undo`, { reason });
+/** A log entry in words: what changed (a save, a switch on or off, an undo of entry n). */
+export function changeText(e: LogEntry): string {
+  if (e.action === 'undo') return tf('playlists.change.undo', { n: e.undoes ?? 0 });
+  if (e.action === 'save') return t(e.before ? 'playlists.change.replaced' : 'playlists.change.saved');
+  const on = Boolean(e.after && (e.after as { on?: number }).on);
+  return tf(on ? 'playlists.change.on' : 'playlists.change.off', { name: serverName(e.server ?? 'plex') });
+}
