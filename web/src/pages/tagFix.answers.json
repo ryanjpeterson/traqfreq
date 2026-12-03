@@ -1,0 +1,625 @@
+{
+  "plan_before": {
+    "kinds": [
+      "broad"
+    ],
+    "fixable": [
+      {
+        "kind": "broad",
+        "label": "Missing its broad tag",
+        "albums": 2
+      },
+      {
+        "kind": "spelling",
+        "label": "Non-standard spelling",
+        "albums": 0
+      },
+      {
+        "kind": "case",
+        "label": "Odd casing",
+        "albums": 1
+      },
+      {
+        "kind": "split",
+        "label": "Several genres in one tag",
+        "albums": 0
+      },
+      {
+        "kind": "junk",
+        "label": "Not a genre",
+        "albums": 1
+      }
+    ],
+    "albums": 2,
+    "items": [
+      {
+        "album_key": 203,
+        "title": "Quiet Engines",
+        "artist": "Ada Vey",
+        "year": 2023,
+        "before": [
+          "Lo-Fi Hip Hop",
+          "Soundtrack",
+          "2010s"
+        ],
+        "after": [
+          "Lo-Fi Hip Hop",
+          "Soundtrack",
+          "2010s",
+          "Hip Hop"
+        ],
+        "changes": [
+          {
+            "kind": "broad",
+            "op": "add",
+            "tag": "Hip Hop",
+            "because": [
+              "Lo-Fi Hip Hop"
+            ]
+          }
+        ]
+      },
+      {
+        "album_key": 202,
+        "title": "Low Tide Radio",
+        "artist": "The Paper Lanterns",
+        "year": 2021,
+        "before": [
+          "Death-Doom Metal",
+          "doom metal"
+        ],
+        "after": [
+          "Death-Doom Metal",
+          "doom metal",
+          "Metal"
+        ],
+        "changes": [
+          {
+            "kind": "broad",
+            "op": "add",
+            "tag": "Metal",
+            "because": [
+              "Death-Doom Metal",
+              "Doom Metal"
+            ]
+          }
+        ]
+      }
+    ],
+    "digest": "b31d6bac117d053e",
+    "owned": false,
+    "set_up": [],
+    "albums_asked": null,
+    "too_many": false,
+    "max_albums": 500,
+    "files": "The files' genre tags aren't changed: that comes in T41, and only with the music mount read and write (MUSIC_MOUNT_MODE=rw).",
+    "rule": {
+      "plan": "jimbo-dj's Fix in Plex preview (tagwrite.plan): every album whose Plex genres these kinds of fix would change, with its genres now (the last sync), after, and each change",
+      "digest": "a hash of the preview's albums, their genres before and after; Apply is refused unless the plan still has it",
+      "check": "before each album is changed, Plex is read again: an album whose genres aren't the ones the preview saw is skipped (sync, then look again)",
+      "lock": "the genre field is locked after the change, so a Plex metadata refresh doesn't undo it; an undo puts the lock back as it was",
+      "writes": "only the album's genre field in Plex (and albums.genres in traqfreq's copy); never another field, a track, an artist or a file",
+      "undo": "jimbo-dj's undo: what the batch added comes out, what it took out goes back, the lock as it was; other changes made in Plex since stay. Newest first per album.",
+      "fixable": "the kinds jimbo-dj's Fix in Plex can fix (tagwrite.FIXABLE); niche and untagged need a person"
+    },
+    "can_apply": false
+  },
+  "batches_before": {
+    "owned": false,
+    "batches": [],
+    "rule": {
+      "plan": "jimbo-dj's Fix in Plex preview (tagwrite.plan): every album whose Plex genres these kinds of fix would change, with its genres now (the last sync), after, and each change",
+      "digest": "a hash of the preview's albums, their genres before and after; Apply is refused unless the plan still has it",
+      "check": "before each album is changed, Plex is read again: an album whose genres aren't the ones the preview saw is skipped (sync, then look again)",
+      "lock": "the genre field is locked after the change, so a Plex metadata refresh doesn't undo it; an undo puts the lock back as it was",
+      "writes": "only the album's genre field in Plex (and albums.genres in traqfreq's copy); never another field, a track, an artist or a file",
+      "undo": "jimbo-dj's undo: what the batch added comes out, what it took out goes back, the lock as it was; other changes made in Plex since stay. Newest first per album.",
+      "fixable": "the kinds jimbo-dj's Fix in Plex can fix (tagwrite.FIXABLE); niche and untagged need a person"
+    }
+  },
+  "plan_broad": {
+    "kinds": [
+      "broad"
+    ],
+    "fixable": [
+      {
+        "kind": "broad",
+        "label": "Missing its broad tag",
+        "albums": 2
+      },
+      {
+        "kind": "spelling",
+        "label": "Non-standard spelling",
+        "albums": 0
+      },
+      {
+        "kind": "case",
+        "label": "Odd casing",
+        "albums": 1
+      },
+      {
+        "kind": "split",
+        "label": "Several genres in one tag",
+        "albums": 0
+      },
+      {
+        "kind": "junk",
+        "label": "Not a genre",
+        "albums": 1
+      }
+    ],
+    "albums": 2,
+    "items": [
+      {
+        "album_key": 203,
+        "title": "Quiet Engines",
+        "artist": "Ada Vey",
+        "year": 2023,
+        "before": [
+          "Lo-Fi Hip Hop",
+          "Soundtrack",
+          "2010s"
+        ],
+        "after": [
+          "Lo-Fi Hip Hop",
+          "Soundtrack",
+          "2010s",
+          "Hip Hop"
+        ],
+        "changes": [
+          {
+            "kind": "broad",
+            "op": "add",
+            "tag": "Hip Hop",
+            "because": [
+              "Lo-Fi Hip Hop"
+            ]
+          }
+        ]
+      },
+      {
+        "album_key": 202,
+        "title": "Low Tide Radio",
+        "artist": "The Paper Lanterns",
+        "year": 2021,
+        "before": [
+          "Death-Doom Metal",
+          "doom metal"
+        ],
+        "after": [
+          "Death-Doom Metal",
+          "doom metal",
+          "Metal"
+        ],
+        "changes": [
+          {
+            "kind": "broad",
+            "op": "add",
+            "tag": "Metal",
+            "because": [
+              "Death-Doom Metal",
+              "Doom Metal"
+            ]
+          }
+        ]
+      }
+    ],
+    "digest": "b31d6bac117d053e",
+    "owned": true,
+    "set_up": [],
+    "albums_asked": null,
+    "too_many": false,
+    "max_albums": 500,
+    "files": "The files' genre tags aren't changed: that comes in T41, and only with the music mount read and write (MUSIC_MOUNT_MODE=rw).",
+    "rule": {
+      "plan": "jimbo-dj's Fix in Plex preview (tagwrite.plan): every album whose Plex genres these kinds of fix would change, with its genres now (the last sync), after, and each change",
+      "digest": "a hash of the preview's albums, their genres before and after; Apply is refused unless the plan still has it",
+      "check": "before each album is changed, Plex is read again: an album whose genres aren't the ones the preview saw is skipped (sync, then look again)",
+      "lock": "the genre field is locked after the change, so a Plex metadata refresh doesn't undo it; an undo puts the lock back as it was",
+      "writes": "only the album's genre field in Plex (and albums.genres in traqfreq's copy); never another field, a track, an artist or a file",
+      "undo": "jimbo-dj's undo: what the batch added comes out, what it took out goes back, the lock as it was; other changes made in Plex since stay. Newest first per album.",
+      "fixable": "the kinds jimbo-dj's Fix in Plex can fix (tagwrite.FIXABLE); niche and untagged need a person"
+    },
+    "can_apply": true
+  },
+  "plan_all": {
+    "kinds": [
+      "broad",
+      "spelling",
+      "case",
+      "split",
+      "junk"
+    ],
+    "fixable": [
+      {
+        "kind": "broad",
+        "label": "Missing its broad tag",
+        "albums": 2
+      },
+      {
+        "kind": "spelling",
+        "label": "Non-standard spelling",
+        "albums": 0
+      },
+      {
+        "kind": "case",
+        "label": "Odd casing",
+        "albums": 1
+      },
+      {
+        "kind": "split",
+        "label": "Several genres in one tag",
+        "albums": 0
+      },
+      {
+        "kind": "junk",
+        "label": "Not a genre",
+        "albums": 1
+      }
+    ],
+    "albums": 2,
+    "items": [
+      {
+        "album_key": 203,
+        "title": "Quiet Engines",
+        "artist": "Ada Vey",
+        "year": 2023,
+        "before": [
+          "Lo-Fi Hip Hop",
+          "Soundtrack",
+          "2010s"
+        ],
+        "after": [
+          "Lo-Fi Hip Hop",
+          "Soundtrack",
+          "Hip Hop"
+        ],
+        "changes": [
+          {
+            "kind": "junk",
+            "op": "remove",
+            "tag": "2010s"
+          },
+          {
+            "kind": "broad",
+            "op": "add",
+            "tag": "Hip Hop",
+            "because": [
+              "Lo-Fi Hip Hop"
+            ]
+          }
+        ]
+      },
+      {
+        "album_key": 202,
+        "title": "Low Tide Radio",
+        "artist": "The Paper Lanterns",
+        "year": 2021,
+        "before": [
+          "Death-Doom Metal",
+          "doom metal"
+        ],
+        "after": [
+          "Death-Doom Metal",
+          "Doom Metal",
+          "Metal"
+        ],
+        "changes": [
+          {
+            "kind": "case",
+            "op": "rename",
+            "tag": "doom metal",
+            "to": [
+              "Doom Metal"
+            ]
+          },
+          {
+            "kind": "broad",
+            "op": "add",
+            "tag": "Metal",
+            "because": [
+              "Death-Doom Metal",
+              "Doom Metal"
+            ]
+          }
+        ]
+      }
+    ],
+    "digest": "ab3d4e2ab062558b",
+    "owned": true,
+    "set_up": [],
+    "albums_asked": null,
+    "too_many": false,
+    "max_albums": 500,
+    "files": "The files' genre tags aren't changed: that comes in T41, and only with the music mount read and write (MUSIC_MOUNT_MODE=rw).",
+    "rule": {
+      "plan": "jimbo-dj's Fix in Plex preview (tagwrite.plan): every album whose Plex genres these kinds of fix would change, with its genres now (the last sync), after, and each change",
+      "digest": "a hash of the preview's albums, their genres before and after; Apply is refused unless the plan still has it",
+      "check": "before each album is changed, Plex is read again: an album whose genres aren't the ones the preview saw is skipped (sync, then look again)",
+      "lock": "the genre field is locked after the change, so a Plex metadata refresh doesn't undo it; an undo puts the lock back as it was",
+      "writes": "only the album's genre field in Plex (and albums.genres in traqfreq's copy); never another field, a track, an artist or a file",
+      "undo": "jimbo-dj's undo: what the batch added comes out, what it took out goes back, the lock as it was; other changes made in Plex since stay. Newest first per album.",
+      "fixable": "the kinds jimbo-dj's Fix in Plex can fix (tagwrite.FIXABLE); niche and untagged need a person"
+    },
+    "can_apply": true
+  },
+  "batches_empty": {
+    "owned": true,
+    "batches": [],
+    "rule": {
+      "plan": "jimbo-dj's Fix in Plex preview (tagwrite.plan): every album whose Plex genres these kinds of fix would change, with its genres now (the last sync), after, and each change",
+      "digest": "a hash of the preview's albums, their genres before and after; Apply is refused unless the plan still has it",
+      "check": "before each album is changed, Plex is read again: an album whose genres aren't the ones the preview saw is skipped (sync, then look again)",
+      "lock": "the genre field is locked after the change, so a Plex metadata refresh doesn't undo it; an undo puts the lock back as it was",
+      "writes": "only the album's genre field in Plex (and albums.genres in traqfreq's copy); never another field, a track, an artist or a file",
+      "undo": "jimbo-dj's undo: what the batch added comes out, what it took out goes back, the lock as it was; other changes made in Plex since stay. Newest first per album.",
+      "fixable": "the kinds jimbo-dj's Fix in Plex can fix (tagwrite.FIXABLE); niche and untagged need a person"
+    }
+  },
+  "applied": {
+    "batch": "fa66b98b994a",
+    "applied": 2,
+    "skipped": [],
+    "failed": [],
+    "files": 0,
+    "files_error": null,
+    "log_id": 1,
+    "run_id": 1,
+    "counts": {
+      "albums": 2,
+      "applied": 2,
+      "skipped": 0,
+      "failed": 0,
+      "plex_requests": 10
+    },
+    "note": "Fix in Plex: 2 of 2 albums' genres changed and locked. The files' genre tags aren't changed: that comes in T41, and only with the music mount read and write (MUSIC_MOUNT_MODE=rw).",
+    "files_note": "The files' genre tags aren't changed: that comes in T41, and only with the music mount read and write (MUSIC_MOUNT_MODE=rw).",
+    "undo": "POST /api/tags/fix/batches/fa66b98b994a/undo with a reason (TAGS → Proposals → Fix in Plex's batches)."
+  },
+  "batches_after": {
+    "owned": true,
+    "batches": [
+      {
+        "batch": "fa66b98b994a",
+        "applied_at": 1793991624,
+        "albums": 2,
+        "undone": 0,
+        "kinds": [
+          "broad",
+          "spelling",
+          "case",
+          "split",
+          "junk"
+        ],
+        "items": [
+          {
+            "album_key": 203,
+            "title": "Quiet Engines",
+            "artist": "Ada Vey",
+            "before": [
+              "Lo-Fi Hip Hop",
+              "Soundtrack",
+              "2010s"
+            ],
+            "after": [
+              "Lo-Fi Hip Hop",
+              "Soundtrack",
+              "Hip Hop"
+            ],
+            "undone_at": null
+          },
+          {
+            "album_key": 202,
+            "title": "Low Tide Radio",
+            "artist": "The Paper Lanterns",
+            "before": [
+              "Death-Doom Metal",
+              "doom metal"
+            ],
+            "after": [
+              "Death-Doom Metal",
+              "Doom Metal",
+              "Metal"
+            ],
+            "undone_at": null
+          }
+        ],
+        "files": 0,
+        "files_undone": 0,
+        "by": "traqfreq",
+        "reason": "Broad tags for the map",
+        "log": [
+          {
+            "id": 1,
+            "at": 1793991632.0,
+            "action": "apply",
+            "reason": "Broad tags for the map",
+            "run_id": 1,
+            "counts": {
+              "albums": 2,
+              "applied": 2,
+              "failed": 0,
+              "plex_requests": 10,
+              "skipped": 0
+            }
+          }
+        ],
+        "standing": 2,
+        "undo": "POST /api/tags/fix/batches/fa66b98b994a/undo with a reason (TAGS → Proposals → Fix in Plex's batches)."
+      }
+    ],
+    "rule": {
+      "plan": "jimbo-dj's Fix in Plex preview (tagwrite.plan): every album whose Plex genres these kinds of fix would change, with its genres now (the last sync), after, and each change",
+      "digest": "a hash of the preview's albums, their genres before and after; Apply is refused unless the plan still has it",
+      "check": "before each album is changed, Plex is read again: an album whose genres aren't the ones the preview saw is skipped (sync, then look again)",
+      "lock": "the genre field is locked after the change, so a Plex metadata refresh doesn't undo it; an undo puts the lock back as it was",
+      "writes": "only the album's genre field in Plex (and albums.genres in traqfreq's copy); never another field, a track, an artist or a file",
+      "undo": "jimbo-dj's undo: what the batch added comes out, what it took out goes back, the lock as it was; other changes made in Plex since stay. Newest first per album.",
+      "fixable": "the kinds jimbo-dj's Fix in Plex can fix (tagwrite.FIXABLE); niche and untagged need a person"
+    }
+  },
+  "plan_all_after": {
+    "kinds": [
+      "broad",
+      "spelling",
+      "case",
+      "split",
+      "junk"
+    ],
+    "fixable": [
+      {
+        "kind": "broad",
+        "label": "Missing its broad tag",
+        "albums": 0
+      },
+      {
+        "kind": "spelling",
+        "label": "Non-standard spelling",
+        "albums": 0
+      },
+      {
+        "kind": "case",
+        "label": "Odd casing",
+        "albums": 0
+      },
+      {
+        "kind": "split",
+        "label": "Several genres in one tag",
+        "albums": 0
+      },
+      {
+        "kind": "junk",
+        "label": "Not a genre",
+        "albums": 0
+      }
+    ],
+    "albums": 0,
+    "items": [],
+    "digest": null,
+    "owned": true,
+    "set_up": [],
+    "albums_asked": null,
+    "too_many": false,
+    "max_albums": 500,
+    "files": "The files' genre tags aren't changed: that comes in T41, and only with the music mount read and write (MUSIC_MOUNT_MODE=rw).",
+    "rule": {
+      "plan": "jimbo-dj's Fix in Plex preview (tagwrite.plan): every album whose Plex genres these kinds of fix would change, with its genres now (the last sync), after, and each change",
+      "digest": "a hash of the preview's albums, their genres before and after; Apply is refused unless the plan still has it",
+      "check": "before each album is changed, Plex is read again: an album whose genres aren't the ones the preview saw is skipped (sync, then look again)",
+      "lock": "the genre field is locked after the change, so a Plex metadata refresh doesn't undo it; an undo puts the lock back as it was",
+      "writes": "only the album's genre field in Plex (and albums.genres in traqfreq's copy); never another field, a track, an artist or a file",
+      "undo": "jimbo-dj's undo: what the batch added comes out, what it took out goes back, the lock as it was; other changes made in Plex since stay. Newest first per album.",
+      "fixable": "the kinds jimbo-dj's Fix in Plex can fix (tagwrite.FIXABLE); niche and untagged need a person"
+    },
+    "can_apply": false
+  },
+  "undone": {
+    "batch": "fa66b98b994a",
+    "undone": 2,
+    "files": 0,
+    "failed": [],
+    "log_id": 2,
+    "run_id": 2,
+    "counts": {
+      "albums": 2,
+      "undone": 2,
+      "failed": 0,
+      "plex_requests": 14
+    }
+  },
+  "batches_undone": {
+    "owned": true,
+    "batches": [
+      {
+        "batch": "fa66b98b994a",
+        "applied_at": 1793991624,
+        "albums": 2,
+        "undone": 2,
+        "kinds": [
+          "broad",
+          "spelling",
+          "case",
+          "split",
+          "junk"
+        ],
+        "items": [
+          {
+            "album_key": 203,
+            "title": "Quiet Engines",
+            "artist": "Ada Vey",
+            "before": [
+              "Lo-Fi Hip Hop",
+              "Soundtrack",
+              "2010s"
+            ],
+            "after": [
+              "Lo-Fi Hip Hop",
+              "Soundtrack",
+              "Hip Hop"
+            ],
+            "undone_at": 1793991647
+          },
+          {
+            "album_key": 202,
+            "title": "Low Tide Radio",
+            "artist": "The Paper Lanterns",
+            "before": [
+              "Death-Doom Metal",
+              "doom metal"
+            ],
+            "after": [
+              "Death-Doom Metal",
+              "Doom Metal",
+              "Metal"
+            ],
+            "undone_at": 1793991655
+          }
+        ],
+        "files": 0,
+        "files_undone": 0,
+        "by": "traqfreq",
+        "reason": "Broad tags for the map",
+        "log": [
+          {
+            "id": 1,
+            "at": 1793991632.0,
+            "action": "apply",
+            "reason": "Broad tags for the map",
+            "run_id": 1,
+            "counts": {
+              "albums": 2,
+              "applied": 2,
+              "failed": 0,
+              "plex_requests": 10,
+              "skipped": 0
+            }
+          },
+          {
+            "id": 2,
+            "at": 1793991657.0,
+            "action": "undo",
+            "reason": "Back as it was",
+            "run_id": 2,
+            "counts": {
+              "albums": 2,
+              "failed": 0,
+              "plex_requests": 14,
+              "undone": 2
+            }
+          }
+        ],
+        "standing": 0,
+        "undo": null
+      }
+    ],
+    "rule": {
+      "plan": "jimbo-dj's Fix in Plex preview (tagwrite.plan): every album whose Plex genres these kinds of fix would change, with its genres now (the last sync), after, and each change",
+      "digest": "a hash of the preview's albums, their genres before and after; Apply is refused unless the plan still has it",
+      "check": "before each album is changed, Plex is read again: an album whose genres aren't the ones the preview saw is skipped (sync, then look again)",
+      "lock": "the genre field is locked after the change, so a Plex metadata refresh doesn't undo it; an undo puts the lock back as it was",
+      "writes": "only the album's genre field in Plex (and albums.genres in traqfreq's copy); never another field, a track, an artist or a file",
+      "undo": "jimbo-dj's undo: what the batch added comes out, what it took out goes back, the lock as it was; other changes made in Plex since stay. Newest first per album.",
+      "fixable": "the kinds jimbo-dj's Fix in Plex can fix (tagwrite.FIXABLE); niche and untagged need a person"
+    }
+  }
+}

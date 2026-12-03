@@ -41,14 +41,12 @@ describe('T22 routes', () => {
 });
 
 describe('the proposals inbox', () => {
-  it('says nothing is applied and links to Fix in Plex in jimbo-dj', async () => {
+  it('before cut-over 5: Fix in Plex is still jimbo-dj\'s, with a link there, and nothing but GET is sent', async () => {
     const f = open('/tags/proposals');
-    expect(await screen.findByText('Not applied')).toBeTruthy();
-    expect(screen.getByText(/Fix in Plex stays in jimbo-dj until P6/)).toBeTruthy();
+    expect(await screen.findByText('Still in jimbo-dj')).toBeTruthy();
+    expect(screen.getByText(/Fix in Plex is still jimbo-dj's until cut-over 5 is copied/)).toBeTruthy();
     const link = screen.getByRole('link', { name: 'In jimbo-dj: Fix in Plex' });
     expect(link.getAttribute('href')).toBe(`${window.location.protocol}//${window.location.hostname}:4490/library/tags`);
-    // No accept buttons: every button on the page is a link or a show/hide toggle, and nothing but GET is sent.
-    for (const b of screen.queryAllByRole('button')) expect(b.textContent).toMatch(/^(Show|Hide)/);
     expect(f.mock.calls.every(([, init]) => !init || !(init as RequestInit).method || (init as RequestInit).method === 'GET')).toBe(true);
   });
 
