@@ -11,7 +11,7 @@ from datetime import datetime
 from urllib.parse import urlencode
 from zoneinfo import ZoneInfo
 
-from . import __version__, analysis, ask, brand, c1_gate, c2_gate, counted, entities, history, identity, imports, junction, legacy, library, library_gate, matching, nightly, own, periods, playlog, plexsync, playlists, playlists_compare, proposals, reach, reading, servers, servers_gate, store, tagpages, tags, tags_gate
+from . import __version__, analysis, ask, brand, c1_gate, c2_gate, c3_gate, counted, entities, history, identity, imports, junction, legacy, library, library_gate, matching, nightly, own, periods, playlog, plexsync, playlists, playlists_compare, proposals, reach, reading, servers, servers_gate, store, tagpages, tags, tags_gate
 from .settings import CORE, MODULES, Settings
 
 
@@ -209,6 +209,16 @@ def create_app(settings: Settings | None = None, server_transport=None, ask_tran
     def analysis_status(version: int | None = None) -> dict:
         """jimbo-dj's Analysis numbers (done, errors, versions) and its progress, from the reading connection."""
         return _analysis(lambda: analysis.status(settings, version))
+
+    @app.get("/api/analysis/gate")
+    def analysis_gate() -> dict:
+        """T35: the gate of cut-over 3 (c3_gate): a week with jimbo-dj's analyzer tables unmoved, a nightly run every
+        night, every track new since cut-over 1 analysed, the Analysis numbers explained by the logged results, and
+        the P5 trees (scripts/p5_gate.py). Read-only. 409 before the copy. ``scripts/c3_gate.py --url`` prints it."""
+        try:
+            return c3_gate.check(settings)
+        except LookupError as e:
+            raise HTTPException(409, str(e))
 
     @app.get("/api/analysis/log")
     def analysis_log(limit: int = 20) -> dict:

@@ -34,9 +34,11 @@ from .settings import Settings
 from .vendor import analysis_store, analyzer_control, db, live, pause
 
 CUTOVER = "analysis"
-JOB_START, JOB_STOP, JOB_SETTINGS, JOB_PAUSE, JOB_RUN = (
-    "analysis_start", "analysis_stop", "analysis_settings", "analysis_pause", "analysis_run")
-JOBS = (JOB_START, JOB_STOP, JOB_SETTINGS, JOB_PAUSE, JOB_RUN)
+JOB_START, JOB_STOP, JOB_SETTINGS, JOB_PAUSE, JOB_RUN, JOB_NIGHTLY = (
+    "analysis_start", "analysis_stop", "analysis_settings", "analysis_pause", "analysis_run", "analysis_nightly")
+JOBS = (JOB_START, JOB_STOP, JOB_SETTINGS, JOB_PAUSE, JOB_RUN, JOB_NIGHTLY)
+NIGHTLY_UNDO = ("Nothing to undo: the night's window was only looked at. Settings → nightly off, or a different "
+                "window: PUT /api/analysis/settings.")
 NOTHING = "Nothing was written."
 RUN_UNDO = ("Nothing to undo by itself: each result replaced its track's older analysis, which was out of date "
             "(analysis_log names the tracks and what each had). traqfreq-cutover rollback analysis hands back "
@@ -143,13 +145,28 @@ def agent(settings: Settings, body: dict) -> dict:
     with _lock:
         con = _writer(settings)
         try:
-            reply = analyzer_control.poll(con, body, tz=nightly.zone(settings),
-                                          remaining=lambda: live.progress(con)["remaining"])
+            night_before = analyzer_control._get(con, "analyzer_nightly").get("window")
+            left: list[int] = []
+
+            def remaining() -> int:
+                left.append(live.progress(con)["remaining"])
+                return left[-1]
+
+            reply = analyzer_control.poll(con, body, tz=nightly.zone(settings), remaining=remaining)
+            night = analyzer_control._get(con, "analyzer_nightly")
             ended = analyzer_control._get(con, "analyzer_last_run") if isinstance(body.get("last_run"), dict) else None
         finally:
             con.close()
     if ended:
         _log_ended(settings, ended)
+    if night.get("window") and night["window"] != night_before:  # a nightly window looked at: once a night
+        stop_at = next((reply["args"][i + 1] for i, a in enumerate(reply.get("args") or []) if a == "--stop-at"), None)
+        note = (f"Nightly window {night['window']}: started a run for {left[-1] if left else '?'} tracks"
+                + (f", to stop at {stop_at}." if stop_at else ".") if night.get("started")
+                else f"Nightly window {night['window']}: {night.get('note') or 'no run'}.")
+        own.log_run(settings.data_dir, JOB_NIGHTLY, night.get("at") or time.time(), True,
+                    {"window": night["window"], "started": bool(night.get("started")),
+                     "remaining": left[-1] if left else None}, note, "nightly", NIGHTLY_UNDO)
     return reply
 
 

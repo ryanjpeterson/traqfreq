@@ -115,15 +115,16 @@ describe('the cut-overs card on SETUP', () => {
 
   it('T35: names the analyzer\'s runs', async () => {
     const run = (id: number, job: string, note: string) => ({ ...A.clean.runs[0], id, job, note });
-    api({ ...A.clean, runs: [run(14, 'analysis_run', 'The analyzer finished. Stored 2 results and 1 errors in 1 batches (analysis_log).'),
+    api({ ...A.clean, runs: [run(15, 'analysis_nightly', 'Nightly window 2026-11-06T02:30:00-07:00: nothing to analyse.'),
+      run(14, 'analysis_run', 'The analyzer finished. Stored 2 results and 1 errors in 1 batches (analysis_log).'),
       run(13, 'analysis_stop', 'Told the analyzer to stop after the tracks it\'s on.'),
       run(12, 'analysis_pause', 'Resumed the analysis.'), run(11, 'analysis_settings', 'Changed workers.'),
       run(10, 'analysis_start', 'Asked the agent to start a run now.'), ...A.clean.runs] });
     open();
     const c = await card();
     const runs = within(await c.findByRole('list', { name: 'Runs' }));
-    expect(runs.getAllByRole('listitem').map((li) => li.dataset.check?.split(' · ')[0]).slice(0, 5))
-      .toEqual(['Analyzer run', 'Analyzer stopped', 'Analysis paused or resumed', 'Analyzer settings', 'Analyzer started']);
+    expect(runs.getAllByRole('listitem').map((li) => li.dataset.check?.split(' · ')[0]).slice(0, 6))
+      .toEqual(["Analyzer's nightly window", 'Analyzer run', 'Analyzer stopped', 'Analysis paused or resumed', 'Analyzer settings', 'Analyzer started']);
     expect(runs.getByText(/Stored 2 results and 1 errors/)).toBeTruthy();
   });
 
