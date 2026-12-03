@@ -76,9 +76,22 @@ def data_stamp(conn: sqlite3.Connection) -> list:
     return [s[0], s[1], s[2], s[5], s[6]]
 
 
+def fixes_stamp(conn: sqlite3.Connection):
+    """T40: Fix in Plex's newest batch or undo (and how many rows, how many undone) as the reading connection sees ``tag_edits`` (traqfreq's copy once the
+    tags cut-over is owned). jimbo-dj's ``tagwrite.stamp`` looks only in jimbo-dj's sqlite_master, so it misses a copy
+    made where jimbo-dj had none; this keeps the tags' caches from outliving a batch."""
+    try:
+        a, u, n, d = conn.execute("SELECT MAX(applied_at), MAX(undone_at), COUNT(*), COUNT(undone_at) "
+                                  "FROM tag_edits").fetchone()
+    except sqlite3.OperationalError:
+        return None
+    return f"{max(a or 0, u or 0)}.{n}.{d}" if n else None  # the counts too: an apply and its undo in one second
+
+
 def cache_key(conn: sqlite3.Connection) -> str:
     _tables(conn)
-    return f"v{LADDER_VERSION}|" + json.dumps(data_stamp(conn), separators=(",", ":"))
+    f = fixes_stamp(conn)
+    return f"v{LADDER_VERSION}|" + json.dumps(data_stamp(conn), separators=(",", ":")) + (f"|f{f}" if f else "")
 
 
 _libs: dict[str, jd.Library] = {}

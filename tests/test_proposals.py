@@ -40,10 +40,8 @@ def _stored(db) -> dict:
 
 def test_vendored_tagwrite_unchanged():
     """proposal and plan are jimbo-dj's at 1d8a7cb, byte for byte (checked against a copy beside the repo when
-    there is one; jimbo-dj is private). Nothing that writes is copied."""
+    there is one; jimbo-dj is private). T40 copied the rest of the file (tests/test_tagfix.py checks it whole)."""
     assert tagwrite.FIXABLE == ["broad", "spelling", "case", "split", "junk"] and tagwrite.DEFAULT == ["broad"]
-    for name in ("apply", "undo", "ensure", "_write_file", "_set_local", "_files"):
-        assert not hasattr(tagwrite, name)
     jimbodj = ROOT.parent / "jimbo-dj"
     if not (jimbodj / ".git").exists():
         return

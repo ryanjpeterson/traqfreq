@@ -62,10 +62,17 @@ CREATE TABLE IF NOT EXISTS playlist_log (
     id INTEGER PRIMARY KEY AUTOINCREMENT, at REAL NOT NULL, playlist_id INTEGER NOT NULL, action TEXT NOT NULL,
     server TEXT, reason TEXT NOT NULL, before TEXT, after TEXT, undoes INTEGER, undone_by INTEGER
 );
+-- T40, cut-over 5: every Fix in Plex batch traqfreq applied or undid (traqfreq.tagfix), with its reason, the preview's
+-- digest and its runs row; the albums' before and after are jimbo-dj's own tag_edits rows (by batch).
+CREATE TABLE IF NOT EXISTS tag_log (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, at REAL NOT NULL, batch TEXT, action TEXT NOT NULL, reason TEXT NOT NULL,
+    kinds TEXT, digest TEXT, counts TEXT NOT NULL, run_id INTEGER, undoes INTEGER
+);
+CREATE INDEX IF NOT EXISTS tag_log_batch ON tag_log(batch);
 """
 OWNED, ROLLED_BACK = "owned", "rolled_back"
 TRAQFREQ_TABLES = frozenset({"meta", "cutovers", "cutover_log", "runs", "listens_import", "import_aside",
-                             "import_state", "analysis_log", "playlist_log"})
+                             "import_state", "analysis_log", "playlist_log", "tag_log"})
 
 
 @dataclass(frozen=True)
@@ -122,6 +129,25 @@ def _seed_playlist_servers(conn: sqlite3.Connection) -> dict:
     return out
 
 
+# --- T40, cut-over 5: Fix in Plex's logs ----------------------------------------------------------------------
+TAG_TABLES = ("tag_edits", "tag_file_edits")
+
+
+def _ensure_tag_tables(conn: sqlite3.Connection) -> dict:
+    """jimbo-dj makes tag_edits and tag_file_edits only the first time Fix in Plex runs (``tagwrite.ensure``). When
+    its database has none, they're made here with its own schema (vendor/tagwrite.py ``SCHEMA``, one statement at a
+    time: ``executescript`` would commit the copy halfway), so traqfreq's first batch has its log."""
+    from .vendor import tagwrite
+
+    have = _tables_in(conn, "main")
+    made = [t for t in TAG_TABLES if t not in have]
+    if made:
+        for stmt in (x.strip() for x in tagwrite.SCHEMA.split(";")):
+            if stmt:
+                conn.execute(stmt)
+    return {"made": made, "copied": [t for t in TAG_TABLES if t not in made]}
+
+
 # The registry. Later sessions add theirs (analysis T35, playlists T37, tags T40) when their writer is built,
 # so nothing can be copied before traqfreq can write it.
 CUTOVERS: dict[str, Cutover] = {
@@ -171,6 +197,17 @@ CUTOVERS: dict[str, Cutover] = {
         ),
         own_tables=("playlist_servers",),
         after_copy=_seed_playlist_servers,
+    ),
+    # T40, cut-over 5: Fix in Plex (traqfreq.tagfix). jimbo-dj's batch logs (tag_edits for the albums, tag_file_edits
+    # for the files) and the file_tags job's table; each is made by jimbo-dj only once used, so all are optional, and
+    # the two logs are made with jimbo-dj's schema when its database has neither (_ensure_tag_tables). retagged is
+    # already traqfreq's (analysis). After plex: a Fix writes albums.genres beside Plex, as jimbo-dj's does.
+    "tags": Cutover(
+        title="Fix in Plex",
+        tables=(),
+        optional=("tag_edits", "tag_file_edits", "file_tags"),
+        requires=("plex",),
+        after_copy=_ensure_tag_tables,
     ),
 }
 
@@ -264,6 +301,9 @@ def _stamp(conn: sqlite3.Connection, schema: str, tables: list[str]) -> dict:
     if "saved_playlists" in have and "saved_playlists" in tables:  # T37: a save or a push (pushed_at alone moves)
         out["last_playlist_at"] = one(f"SELECT MAX(MAX(updated_at), COALESCE(MAX(pushed_at), 0)) "
                                       f"FROM {schema}.saved_playlists")
+    if "tag_edits" in have and "tag_edits" in tables:  # T40: an undo in jimbo-dj moves only undone_at
+        out["last_tag_edit_at"] = one(f"SELECT MAX(MAX(applied_at), COALESCE(MAX(undone_at), 0)) "
+                                      f"FROM {schema}.tag_edits")
     return out
 
 
@@ -490,8 +530,13 @@ NEW_ROWS: dict[str, tuple[str, str, str]] = {
     "mixes": ("created_at > ?", "copied_at", "id, kind, period, title, created_at"),
     "cluster_runs": ("created_at > ?", "copied_at", "id, created_at, clusters, tracks"),
     "bans": ("created_at > ?", "copied_at", "id, kind, ref, label, created_at"),
+    # T40, cut-over 5: a Fix in jimbo-dj adds tag_edits (and with the files, tag_file_edits) rows with applied_at (its
+    # undo moves only undone_at: the last_tag_edit_at mark); the file_tags job stamps each file it reads.
+    "tag_edits": ("applied_at > ?", "copied_at", "id, batch, album_key, title, artist, applied_at, undone_at"),
+    "tag_file_edits": ("applied_at > ?", "copied_at", "id, batch, album_key, rating_key, path, applied_at, undone_at"),
+    "file_tags": ("read_at > ?", "copied_at", "rating_key, genres, read_at, error"),
 }
-MARKS = ("last_sync", "max_listen_id", "last_import_at", "last_analyzed_at", "last_playlist_at")
+MARKS = ("last_sync", "max_listen_id", "last_import_at", "last_analyzed_at", "last_playlist_at", "last_tag_edit_at")
 EXAMPLES = 10
 
 
@@ -616,7 +661,7 @@ def status(data_dir: Path, log_limit: int = 20, legacy_db: Path | None = None) -
 
 
 def main(argv: list[str] | None = None) -> int:
-    """``traqfreq-cutover status | copy <name> --reason … | rollback <name> --reason … [--leave-pushes] | sync --reason … [--no-musicbrainz]
+    """``traqfreq-cutover status | copy <name> --reason … | rollback <name> --reason … [--leave-pushes | --leave-batches] | sync --reason … [--no-musicbrainz]
     | history --reason … | musicbrainz --reason … [--limit N] | upload <source> FILE… --reason … | imports
     | undo <import> --reason … | redo <import> --reason … | listenbrainz --reason … | timezone <zone|default> --reason … | job <name> --reason … [--force]
     | job-undo <run id> --reason … | jobs``. Uses TRAQFREQ_DATA_DIR
@@ -664,9 +709,11 @@ def main(argv: list[str] | None = None) -> int:
         p = sub.add_parser(cmd)
         p.add_argument("name", choices=sorted(CUTOVERS))
         p.add_argument("--reason", required=True)
-        if cmd == "rollback":  # T38: rollback playlists undoes every push first
+        if cmd == "rollback":  # T38: rollback playlists undoes every push first; T40: rollback tags every batch
             p.add_argument("--leave-pushes", action="store_true",
                            help="playlists only: hand back without undoing traqfreq's pushes (servers left as they are)")
+            p.add_argument("--leave-batches", action="store_true",
+                           help="tags only: hand back without undoing traqfreq's Fix in Plex batches (Plex left as it is)")
     args = ap.parse_args(argv)
     s = Settings.from_env()
     try:
@@ -727,6 +774,15 @@ def main(argv: list[str] | None = None) -> int:
                     raise CutoverError(f"{len(out['pushes']['failed'])} pushes couldn't be undone (above), so nothing "
                                        f"was rolled back; the ones undone stay undone. Fix them and run it again, or "
                                        f"add --leave-pushes.")
+            if args.name == "tags" and not args.leave_batches and record(s.data_dir, "tags")["state"] == OWNED:
+                from . import tagfix  # T40: every batch traqfreq applied undone, newest first, before handing back
+
+                out["batches"] = tagfix.undo_all(s, args.reason)
+                if out["batches"]["failed"]:
+                    print(json.dumps(out, indent=2, sort_keys=True))
+                    raise CutoverError(f"{len(out['batches']['failed'])} Fix in Plex batches couldn't be undone (above), "
+                                       f"so nothing was rolled back; the ones undone stay undone. Fix them and run it "
+                                       f"again, or add --leave-batches.")
             out |= rollback(s.data_dir, args.name, args.reason)
     except (CutoverError, RuntimeError, LookupError, ValueError) as e:
         print(f"refused: {e}")

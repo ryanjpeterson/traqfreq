@@ -17,6 +17,13 @@ can send a write only to its server's playlist endpoints, nothing else:
   changed in place (``updatePlaylist``: every old entry out and the new ones in, one request, same id), never
   deleted and made again (NaviBeat keeps playlists offline by id: docs/specs/t29-cutovers.md, "NaviBeat").
 
+- **Plex album genres** (``PlexAlbumGenres``, T40, cut-over 5): traqfreq's stand-in for the plexapi album that
+  jimbo-dj's ``tagwrite.apply`` and ``undo`` use (vendored unchanged): ``fetchItem`` and per album ``genres``,
+  ``isLocked``, ``addGenre``, ``removeGenre``, ``editTags`` and ``reload``, as plexapi sends them. Reads are GETs; the
+  one write is plexapi's edit, ``PUT /library/sections/{id}/all``, refused unless it names one album traqfreq read as
+  an album (``type=9``, ``id``) and every other field is the genre field (``genre[n].tag.tag``, ``genre[].tag.tag-``,
+  ``genre.locked``): no title, no other tag, no track or artist, never a file.
+
 Secrets go in headers or per-request auth inside each client, never in a message or a log line (the token, key or
 password is blanked from every error). No retries, no redirects. Tests hand in ``httpx.MockTransport``s through
 ``TRANSPORTS``; a test never reaches a real server.
@@ -24,6 +31,7 @@ password is blanked from every error). No retries, no redirects. Tests hand in `
 from __future__ import annotations
 
 import datetime as dt
+import re
 from urllib.parse import quote, urlencode
 from xml.etree import ElementTree
 from xml.etree.ElementTree import Element
@@ -185,6 +193,121 @@ class PlexPlaylistServer(_Base):
         if el is None:
             raise ServerError("plex", "Plex made the playlist but didn't say which it is.")
         return _PlexPlaylist(self, el)
+
+
+# --- Plex album genres (T40): a stand-in for the plexapi album jimbo-dj's tagwrite.apply / undo use --------------
+
+ALBUM_TYPE = "9"  # plexapi's searchType("album")
+_EDIT_PATH = re.compile(r"^/library/sections/(\d+)/all$")
+_GENRE_FIELD = re.compile(r"^genre(\[\d+\]\.tag\.tag|\[\]\.tag\.tag-|\.locked)$")
+
+
+class _PlexTag:
+    def __init__(self, tag: str):
+        self.tag = tag
+
+    def __repr__(self) -> str:
+        return f"<Genre {self.tag!r}>"
+
+
+class _PlexAlbum:
+    """One album as plexapi's Album shows it to tagwrite: its genres (``.tag``), whether a field is locked, and the
+    genre edits. ``editTags`` takes only ``genre``."""
+
+    def __init__(self, server: "PlexAlbumGenres", key: int):
+        self._server = server
+        self.ratingKey = int(key)
+        self.reload()
+
+    def reload(self) -> None:
+        el = self._server._album(self.ratingKey)
+        self.title = el.get("title")
+        self.parentTitle = el.get("parentTitle")
+        self.librarySectionID = el.get("librarySectionID")
+        self.genres = [_PlexTag(g.get("tag")) for g in el.findall("Genre") if g.get("tag")]
+        self._locked = {f.get("name") for f in el.findall("Field") if (f.get("locked") or "0") in ("1", "true")}
+
+    def isLocked(self, field: str) -> bool:
+        return field in self._locked
+
+    def addGenre(self, genres, locked: bool = True):
+        return self.editTags("genre", genres, locked=locked)
+
+    def removeGenre(self, genres, locked: bool = True):
+        return self.editTags("genre", genres, locked=locked, remove=True)
+
+    def editTags(self, tag: str, items, locked: bool = True, remove: bool = False):
+        """plexapi's EditTagsMixin.editTags for the genre field only: adding sends the whole list (what's there plus
+        the new ones), removing sends ``genre[].tag.tag-`` with each name quoted; ``genre.locked`` either way."""
+        if tag != "genre":
+            raise ServerError("plex", f"traqfreq refused to edit an album's {tag!r}: it writes only the genre field.")
+        items = [str(getattr(i, "tag", i)) for i in (items if isinstance(items, list) else [items])]
+        edits: dict[str, str | int] = {"genre.locked": 1 if locked else 0}
+        if remove:
+            edits["genre[].tag.tag-"] = ",".join(quote(t, safe="") for t in items)
+        else:
+            for i, t in enumerate([g.tag for g in self.genres] + items):
+                edits[f"genre[{i}].tag.tag"] = t
+        self._server._edit(self, edits)
+        return self
+
+
+class PlexAlbumGenres(_Base):
+    """What jimbo-dj's tagwrite calls on plexapi's PlexServer and Album, and nothing more. The one write is an album's
+    genre field (``_edit``), checked again in ``_send``; ``fetchItem`` refuses anything that isn't an album."""
+    server = "plex"
+
+    def __init__(self, baseurl: str, token: str):
+        super().__init__(_http(baseurl, {"X-Plex-Token": token, "Accept": "application/xml",
+                                         "X-Plex-Product": "traqfreq"}, "plex"), (token,))
+        self._albums: set[int] = set()  # ratingKeys read as albums: the only ids an edit may name
+
+    def _allowed(self, method: str, path: str) -> bool:
+        return method == "GET" or (method == "PUT" and bool(_EDIT_PATH.match(path)))
+
+    def _send(self, method: str, path: str, params=None, json=None) -> httpx.Response:
+        if method != "GET":
+            self._check_edit(path, params, json)
+        return super()._send(method, path, params, json)
+
+    def _check_edit(self, path: str, params, body) -> None:
+        refuse = lambda why: ServerError("plex", f"traqfreq refused to send PUT {path.split('?')[0]} to Plex: {why}. It writes only "  # noqa: E731
+                                                 f"an album's genre field.")
+        if not isinstance(params, dict) or body is not None or "?" in path:
+            raise refuse("the edit isn't only a set of fields")
+        p = {str(k): str(v) for k, v in params.items()}
+        if p.get("type") != ALBUM_TYPE:
+            raise refuse(f"type {p.get('type')!r} isn't an album ({ALBUM_TYPE})")
+        if not p.get("id", "").isdigit() or int(p["id"]) not in self._albums:
+            raise refuse(f"id {p.get('id')!r} isn't one album traqfreq read as an album")
+        other = [k for k in p if k not in ("type", "id", "includeExternalMedia") and not _GENRE_FIELD.match(k)]
+        if other:
+            raise refuse(f"it names other fields ({', '.join(sorted(other))})")
+
+    def _album(self, key: int) -> Element:
+        r = self._send("GET", f"/library/metadata/{int(key)}")
+        try:
+            root = ElementTree.fromstring(r.content)
+        except ElementTree.ParseError:
+            raise ServerError("plex", f"Plex answered GET /library/metadata/{key} with something that isn't XML.") from None
+        el = next(iter(root), None)
+        if el is None:
+            raise ServerError("plex", f"Plex has no item {key} now; sync, then look again.")
+        if el.get("type") != "album":
+            raise ServerError("plex", f"Plex's item {key} is a {el.get('type') or 'thing'}, not an album: traqfreq "
+                                      f"edits only albums' genres.")
+        self._albums.add(int(key))
+        return el
+
+    def fetchItem(self, key) -> _PlexAlbum:
+        return _PlexAlbum(self, int(key))
+
+    def _edit(self, album: _PlexAlbum, edits: dict) -> None:
+        """plexapi's LibrarySection._edit for one album: PUT /library/sections/{section}/all?type=9&id=…&<fields>."""
+        if not str(album.librarySectionID or "").isdigit():
+            raise ServerError("plex", f"Plex didn't say which library album {album.ratingKey} is in.")
+        self._send("PUT", f"/library/sections/{album.librarySectionID}/all",
+                   params={"type": ALBUM_TYPE, "id": str(album.ratingKey), "includeExternalMedia": 1, **edits})
 
 
 # --- Jellyfin -----------------------------------------------------------------------------------------------
