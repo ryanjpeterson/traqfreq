@@ -12,7 +12,7 @@ from datetime import date, datetime
 from urllib.parse import urlencode
 from zoneinfo import ZoneInfo
 
-from . import __version__, analysis, ask, brand, c1_gate, c2_gate, c3_gate, counted, entities, history, identity, imports, junction, legacy, library, library_gate, matching, nightly, own, periods, playlog, plexsync, playlist_writes, playlists, playlists_compare, proposals, reach, reading, recap, servers, servers_gate, store, tagpages, tags, tags_gate
+from . import __version__, analysis, ask, brand, c1_gate, c2_gate, c3_gate, counted, entities, history, identity, imports, junction, legacy, library, library_gate, matching, nightly, own, periods, playlog, plexsync, playlist_push, playlist_writes, playlists, playlists_compare, proposals, reach, reading, recap, servers, servers_gate, store, tagpages, tags, tags_gate
 from .settings import CORE, MODULES, Settings
 
 
@@ -826,7 +826,7 @@ def create_app(settings: Settings | None = None, server_transport=None, ask_tran
         return read_playlists(lambda c: playlists_compare.tree(c, i, settings.tz))
 
     # --- T37, cut-over 4: saving from the Junction, the three switches, the log and undo ---------------------------
-    # Every write is refused (409) until the playlists cut-over is owned; a bad request is 400. Nothing is pushed (T38).
+    # Every write is refused (409) until the playlists cut-over is owned; a bad request is 400; a server's refusal 502.
     def _pw(fn):
         try:
             return fn()
@@ -836,6 +836,8 @@ def create_app(settings: Settings | None = None, server_transport=None, ask_tran
             raise HTTPException(404, str(e))
         except playlist_writes.BadRequest as e:
             raise HTTPException(400, str(e))
+        except playlog.StepFailed as e:  # T38: a server refused or didn't answer a push (its words, no secret)
+            raise HTTPException(502, str(e))
         except LookupError as e:
             raise HTTPException(503, str(e))
 
@@ -857,9 +859,28 @@ def create_app(settings: Settings | None = None, server_transport=None, ask_tran
 
     @app.put("/api/playlists/{ref}/servers/{server}")
     def playlists_switch(ref: str, server: str, body: dict | None = None) -> dict:
-        """One of a playlist's or mix's three switches (``{on, reason}``), stored in playlist_servers. Not pushed yet."""
+        """One of a playlist's or mix's three switches (``{on, reason}``), stored in playlist_servers. Pushed apart."""
         return _pw(lambda: playlist_writes.set_switch(settings, ref, server, bool((body or {}).get("on")),
                                                       _reason(body)))
+
+    # --- T38, cut-over 4: pushing to Plex, Jellyfin and Navidrome, previewed, logged and undone like the rest --------
+    @app.get("/api/playlists/pushes/due")
+    def playlists_due() -> dict:
+        """Which switches wait for a push (on and never pushed, saved since, failed; off but still on the server)."""
+        return _pw(lambda: playlist_push.due(settings))
+
+    @app.get("/api/playlists/{ref}/servers/{server}/preview")
+    def playlists_push_preview(ref: str, server: str) -> dict:
+        """What a push to this server would do (its switch decides: push or take off): found and missing tracks, the
+        server's list now, what goes out, and the digest the push needs. GET requests to the server only."""
+        return _pw(lambda: playlist_push.preview(settings, ref, server))
+
+    @app.post("/api/playlists/{ref}/servers/{server}/push")
+    def playlists_push(ref: str, server: str, body: dict | None = None) -> dict:
+        """Push as previewed (``{digest, reason}``): refused when the plan changed since the preview. Logged with the
+        server's list before it; undone through the playlist's log."""
+        b = body or {}
+        return _pw(lambda: playlist_push.push(settings, ref, server, _reason(b), str(b.get("digest") or "")))
 
     @app.get("/api/playlists/{ref}/log")
     def playlists_one_log(ref: str, limit: int = 50) -> dict:

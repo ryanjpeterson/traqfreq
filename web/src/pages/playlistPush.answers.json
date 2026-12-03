@@ -1,0 +1,1440 @@
+{
+  "_slug": "night-lines",
+  "switched": {
+    "page": {
+      "owner": "traqfreq",
+      "playlist": {
+        "id": 1,
+        "slug": "night-lines",
+        "kind": "explore",
+        "kind_name": "Explore",
+        "title": "🧭 Night lines",
+        "name": "Night lines",
+        "summary": "4 tracks. Made by jimbo-dj.",
+        "tracks": 4,
+        "created_at": 1793757600,
+        "updated_at": 1793844200,
+        "stale": false,
+        "stale_in_plex": null,
+        "made_by": "rules",
+        "from": "/library/tracks?b=decade:2010s,!mood:sad~8~Ringbahn%2C not sad",
+        "lines": 3,
+        "switches": [
+          {
+            "server": "plex",
+            "on": true,
+            "set_by": "jimbo-dj",
+            "set_at": 1793991605.0,
+            "pushed_at": 1793844200.0,
+            "server_key": "9001",
+            "error": null,
+            "settable": true,
+            "rule": "playlist_servers (traqfreq's, from cut-over 4); no row is off",
+            "plex_key": "9001",
+            "copies": {
+              "count": 4,
+              "of": 4,
+              "missing": 0,
+              "reasons": {},
+              "snapshot": true,
+              "rule": "a live Plex copy: the stored rating key is in jimbo-dj's tracks and not removed",
+              "rows": "server=plex",
+              "missing_rows": "server=plex&missing=true"
+            }
+          },
+          {
+            "server": "jellyfin",
+            "on": false,
+            "set_by": null,
+            "set_at": null,
+            "pushed_at": null,
+            "server_key": null,
+            "error": null,
+            "settable": true,
+            "rule": "playlist_servers (traqfreq's, from cut-over 4); no row is off",
+            "copies": {
+              "count": 4,
+              "of": 4,
+              "missing": 0,
+              "reasons": {},
+              "snapshot": true,
+              "rule": "the Plex copy is matched to an item in the stored Jellyfin snapshot (P3's matches)",
+              "rows": "server=jellyfin",
+              "missing_rows": "server=jellyfin&missing=true"
+            }
+          },
+          {
+            "server": "navidrome",
+            "on": true,
+            "set_by": "traqfreq",
+            "set_at": 1793991610.0,
+            "pushed_at": null,
+            "server_key": null,
+            "error": null,
+            "settable": true,
+            "rule": "playlist_servers (traqfreq's, from cut-over 4); no row is off",
+            "copies": {
+              "count": 3,
+              "of": 4,
+              "missing": 1,
+              "reasons": {
+                "hidden_path": 1
+              },
+              "snapshot": true,
+              "rule": "the Plex copy is matched to an item in the stored Navidrome snapshot (P3's matches)",
+              "rows": "server=navidrome",
+              "missing_rows": "server=navidrome&missing=true"
+            }
+          }
+        ]
+      },
+      "stored": {
+        "count": 4,
+        "live": 4,
+        "rows": [
+          {
+            "rating_key": 101,
+            "title": "Westkreuz",
+            "artist": "Kollektiv Nord",
+            "album": "Ringbahn",
+            "year": 2019,
+            "duration_ms": 312000,
+            "live": true
+          },
+          {
+            "rating_key": 103,
+            "title": "Harbour Lights",
+            "artist": "The Paper Lanterns",
+            "album": "Low Tide Radio",
+            "year": 2021,
+            "duration_ms": 221000,
+            "live": true
+          },
+          {
+            "rating_key": 102,
+            "title": "Ostkreuz",
+            "artist": "Kollektiv Nord",
+            "album": "Ringbahn",
+            "year": 2019,
+            "duration_ms": 298000,
+            "live": true
+          },
+          {
+            "rating_key": 105,
+            "title": "Coil",
+            "artist": "Ada Vey",
+            "album": "Quiet Engines",
+            "year": 2023,
+            "duration_ms": 402000,
+            "live": true
+          }
+        ],
+        "limit": 50,
+        "offset": 0,
+        "rule": "saved_playlists.keys, the tracks jimbo-dj stored, in play order"
+      },
+      "tree": {
+        "n": 20,
+        "per_artist": 3,
+        "shuffle": 0,
+        "branches": [
+          {
+            "id": "a",
+            "share": 8,
+            "match": {
+              "all": [
+                {
+                  "f": "decade",
+                  "v": "2010s"
+                }
+              ],
+              "not": [
+                {
+                  "f": "mood",
+                  "v": "sad"
+                }
+              ]
+            },
+            "label": "Ringbahn, not sad"
+          },
+          {
+            "id": "b",
+            "share": 6,
+            "match": {
+              "all": [
+                {
+                  "any": [
+                    {
+                      "f": "artist",
+                      "v": "Ada Vey"
+                    },
+                    {
+                      "f": "listened",
+                      "v": "2025"
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "id": "c",
+            "share": 6,
+            "match": {
+              "all": [
+                {
+                  "f": "mood",
+                  "v": "happy"
+                },
+                {
+                  "any": [
+                    {
+                      "f": "bpm",
+                      "v": "100-110"
+                    },
+                    {
+                      "f": "key",
+                      "v": "8A"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "lines": {
+        "n": 20,
+        "per_artist": 3,
+        "shuffle": 0,
+        "name": "Ringbahn, not sad + (Ada Vey or played in 2025) + happy · (100-110 BPM or 8A)",
+        "query": "b=decade:2010s,!mood:sad~8~Ringbahn%252C+not+sad&b=(artist:Ada+Vey|listened:2025)~6&b=mood:happy,(bpm:100-110|key:8A)~6&n=20",
+        "lines": [
+          {
+            "id": "a",
+            "label": "Ringbahn, not sad",
+            "share": 8,
+            "words": "2010s · not sad",
+            "count": 1,
+            "match": {
+              "type": "group",
+              "words": "(2010s · not sad)",
+              "path": "",
+              "all": [
+                {
+                  "type": "condition",
+                  "f": "decade",
+                  "v": "2010s",
+                  "text": "2010s",
+                  "count": 2,
+                  "path": "all.0"
+                }
+              ],
+              "not": [
+                {
+                  "type": "condition",
+                  "f": "mood",
+                  "v": "sad",
+                  "text": "sad",
+                  "count": 1,
+                  "path": "not.0"
+                }
+              ],
+              "count": 1
+            },
+            "got": 1,
+            "available": 1,
+            "banned": 0
+          },
+          {
+            "id": "b",
+            "label": null,
+            "share": 6,
+            "words": "(Ada Vey or played in 2025)",
+            "count": 2,
+            "match": {
+              "type": "group",
+              "words": "(Ada Vey or played in 2025)",
+              "path": "",
+              "all": [
+                {
+                  "type": "group",
+                  "words": "(Ada Vey or played in 2025)",
+                  "path": "all.0",
+                  "any": [
+                    {
+                      "type": "condition",
+                      "f": "artist",
+                      "v": "Ada Vey",
+                      "text": "Ada Vey",
+                      "count": 1,
+                      "path": "all.0.any.0"
+                    },
+                    {
+                      "type": "condition",
+                      "f": "listened",
+                      "v": "2025",
+                      "text": "played in 2025",
+                      "count": 1,
+                      "path": "all.0.any.1"
+                    }
+                  ],
+                  "count": 2
+                }
+              ],
+              "count": 2
+            },
+            "got": 1,
+            "available": 2,
+            "banned": 0
+          },
+          {
+            "id": "c",
+            "label": null,
+            "share": 6,
+            "words": "happy · (100-110 BPM or 8A)",
+            "count": 2,
+            "match": {
+              "type": "group",
+              "words": "(happy · (100-110 BPM or 8A))",
+              "path": "",
+              "all": [
+                {
+                  "type": "condition",
+                  "f": "mood",
+                  "v": "happy",
+                  "text": "happy",
+                  "count": 2,
+                  "path": "all.0"
+                },
+                {
+                  "type": "group",
+                  "words": "(100-110 BPM or 8A)",
+                  "path": "all.1",
+                  "any": [
+                    {
+                      "type": "condition",
+                      "f": "bpm",
+                      "v": "100-110",
+                      "text": "100-110 BPM",
+                      "count": 1,
+                      "path": "all.1.any.0"
+                    },
+                    {
+                      "type": "condition",
+                      "f": "key",
+                      "v": "8A",
+                      "text": "8A",
+                      "count": 1,
+                      "path": "all.1.any.1"
+                    }
+                  ],
+                  "count": 2
+                }
+              ],
+              "count": 2
+            },
+            "got": 2,
+            "available": 2,
+            "banned": 0
+          }
+        ],
+        "total": 4,
+        "library": 5,
+        "rules": {
+          "count": "the live tracks a line's conditions match (rules.branch_sets)",
+          "total": "the live tracks any line matches, each once",
+          "share": "the line's whole number of the playlist's n tracks (rules.quotas, largest remainder)",
+          "got": "the tracks the line took: lines take turns toward their shares in order, a track two lines share goes to the first, a song (artist and title) goes in once, at most per_artist each (rules.pick)",
+          "available": "the line's pool: its tracks most played first, up to max(6n, 400), less Never in mixes (rules.rank, make.details)",
+          "banned": "the line's tracks Never in mixes leaves out: a song, an artist or a style (bans.get), for tracks jimbo-dj's index knows, as make.details tests them",
+          "picked": "every track picked, each with the line that took it",
+          "minutes": "the picked tracks' length, rounded to minutes",
+          "order": "flow order: from the first picked track, each next one is the left track with the cheapest transition (Camelot keys, tempo with half and double time, loudness, danceability; flow.order)",
+          "met": "for each condition and group of the line that brought the track in: whether the track meets it, counted as the line's count is (rules.leaf_keys, rules.evaluate)",
+          "transition": "from the track before: steps around the Camelot wheel (0 the same key, 1 a neighbour) and the tempo gap as a share of this track's tempo, half and double time counting as the same (flow.describe); none for the first track, and none where a track has no key or tempo"
+        },
+        "summary": "4 tracks: 8 Ringbahn, not sad, 6 (Ada Vey or played in 2025), 6 happy · (100-110 BPM or 8A). Ordered so key and tempo flow. Made by jimbo-dj.",
+        "picked": {
+          "count": 4,
+          "minutes": 21,
+          "tracks": [
+            {
+              "rating_key": 102,
+              "title": "Ostkreuz",
+              "artist": "Kollektiv Nord",
+              "album": "Ringbahn",
+              "year": 2019,
+              "duration_ms": 298000,
+              "camelot": null,
+              "bpm": null,
+              "line": "a",
+              "live": true,
+              "transition": {},
+              "line_name": "Ringbahn, not sad",
+              "met": {
+                "": true,
+                "all.0": true,
+                "not.0": false
+              }
+            },
+            {
+              "rating_key": 105,
+              "title": "Coil",
+              "artist": "Ada Vey",
+              "album": "Quiet Engines",
+              "year": 2023,
+              "duration_ms": 402000,
+              "camelot": null,
+              "bpm": null,
+              "line": "b",
+              "live": true,
+              "transition": {
+                "key_steps": null,
+                "bpm_gap": null
+              },
+              "line_name": "(Ada Vey or played in 2025)",
+              "met": {
+                "": true,
+                "all.0": true,
+                "all.0.any.0": true,
+                "all.0.any.1": false
+              }
+            },
+            {
+              "rating_key": 101,
+              "title": "Westkreuz",
+              "artist": "Kollektiv Nord",
+              "album": "Ringbahn",
+              "year": 2019,
+              "duration_ms": 312000,
+              "camelot": "8A",
+              "bpm": 128.0,
+              "line": "c",
+              "live": true,
+              "transition": {
+                "key_steps": null,
+                "bpm_gap": null
+              },
+              "line_name": "happy · (100-110 BPM or 8A)",
+              "met": {
+                "": true,
+                "all.0": true,
+                "all.1": true,
+                "all.1.any.0": false,
+                "all.1.any.1": true
+              }
+            },
+            {
+              "rating_key": 103,
+              "title": "Harbour Lights",
+              "artist": "The Paper Lanterns",
+              "album": "Low Tide Radio",
+              "year": 2021,
+              "duration_ms": 221000,
+              "camelot": "5B",
+              "bpm": 104.0,
+              "line": "c",
+              "live": true,
+              "transition": {
+                "key_steps": 4,
+                "bpm_gap": 0.231
+              },
+              "line_name": "happy · (100-110 BPM or 8A)",
+              "met": {
+                "": true,
+                "all.0": true,
+                "all.1": true,
+                "all.1.any.0": true,
+                "all.1.any.1": false
+              }
+            }
+          ],
+          "order": "flow",
+          "seconds": 1.0
+        },
+        "bans": {
+          "songs": 0,
+          "artists": 1,
+          "styles": 0
+        },
+        "preview": {
+          "branches": [
+            {
+              "id": "a",
+              "count": 1,
+              "share": 8,
+              "got": 1,
+              "available": 1
+            },
+            {
+              "id": "b",
+              "count": 2,
+              "share": 6,
+              "got": 1,
+              "available": 2
+            },
+            {
+              "id": "c",
+              "count": 2,
+              "share": 6,
+              "got": 2,
+              "available": 2
+            }
+          ],
+          "total": 4,
+          "tracks": [
+            {
+              "rating_key": 102,
+              "branch": "a"
+            },
+            {
+              "rating_key": 105,
+              "branch": "b"
+            },
+            {
+              "rating_key": 101,
+              "branch": "c"
+            },
+            {
+              "rating_key": 103,
+              "branch": "c"
+            }
+          ]
+        },
+        "read_only": "A preview: nothing is saved, and nothing is pushed to Plex, Jellyfin or Navidrome."
+      },
+      "lines_error": null
+    },
+    "log": {
+      "owned": true,
+      "entries": [
+        {
+          "id": 1,
+          "at": 1793991611.0,
+          "playlist_id": 1,
+          "action": "switch",
+          "server": "navidrome",
+          "reason": "For NaviBeat on the run",
+          "before": null,
+          "after": {
+            "error": null,
+            "on": 1,
+            "playlist_id": 1,
+            "pushed_at": null,
+            "server": "navidrome",
+            "server_key": null,
+            "set_at": 1793991610.0,
+            "set_by": "traqfreq"
+          },
+          "undoes": null,
+          "undone_by": null,
+          "can_undo": true
+        }
+      ]
+    }
+  },
+  "preview_navidrome": {
+    "server": "navidrome",
+    "name": "Navidrome",
+    "playlist": {
+      "id": 1,
+      "title": "🧭 Night lines",
+      "slug": "night-lines"
+    },
+    "on": true,
+    "server_key": null,
+    "pushed_at": null,
+    "error": null,
+    "found": {
+      "count": 3,
+      "rows": [
+        {
+          "rating_key": 101,
+          "id": "b0000000000000000000000000000065",
+          "title": "Westkreuz",
+          "artist": "Kollektiv Nord"
+        },
+        {
+          "rating_key": 103,
+          "id": "b0000000000000000000000000000067",
+          "title": "Harbour Lights",
+          "artist": "The Paper Lanterns"
+        },
+        {
+          "rating_key": 102,
+          "id": "b0000000000000000000000000000066",
+          "title": "Ostkreuz",
+          "artist": "Kollektiv Nord"
+        }
+      ]
+    },
+    "missing": {
+      "count": 1,
+      "rows": [
+        {
+          "rating_key": 105,
+          "reason": "hidden_path",
+          "title": "Coil",
+          "artist": "Ada Vey"
+        }
+      ],
+      "reasons": {
+        "hidden_path": 1
+      }
+    },
+    "now": null,
+    "read_error": null,
+    "action": "push",
+    "digest": "116e679fef3920ca",
+    "rules": {
+      "found": "the stored tracks that have a copy on this server (Plex: live in the library; Jellyfin and Navidrome: P3's matches in the stored snapshot), in the saved order. Only these are sent.",
+      "missing": "the stored tracks without a copy there, each with one reason (P3's): never sent",
+      "now": "the server's own list as it is now (read with GET just now); the push replaces it and keeps it for the undo",
+      "takes_out": "entries in the server's list now that the push takes out (an edit made on the server, say)",
+      "adds": "tracks the push adds that the server's list doesn't have now",
+      "ours": "owned by TRAQFREQ_NAVIDROME_USER, an emoji title and the comment 'Made by traqfreq.'",
+      "reasons": {
+        "removed": "the track was removed from Plex (tracks.removed_at), so no server has the copy jimbo-dj stored",
+        "not_in_library": "the stored rating key isn't in jimbo-dj's tracks at all",
+        "no_snapshot": "no snapshot of this server yet: press Refresh on SERVERS to read it (GET requests only)",
+        "no_path": "No file to match by: Plex gives no path for the copy, or the server none for the item; the MusicBrainz and tag tiers found nothing either.",
+        "outside_roots": "The file is outside the known music folders, so it has no file key; the MusicBrainz and tag tiers found nothing either.",
+        "not_on_server": "No item on the other server has this file, MusicBrainz IDs or tags.",
+        "ambiguous": "More than one candidate at the first tier that had any (or one candidate two copies want): traqfreq doesn't guess.",
+        "hidden_path": "The server gives no real path (Navidrome without Report Real Path), so the file tier can't be used, and the MusicBrainz and tag tiers found nothing.",
+        "not_in_plex": "An item no Plex copy matched: a file Plex doesn't list.",
+        "multi_part": "Another part of a multi-part Plex copy (same folder, disc and track): Plex keeps only the first part's file, which is matched; this part is not."
+      }
+    },
+    "takes_out": {
+      "count": 0,
+      "rows": []
+    },
+    "adds": {
+      "count": 3
+    },
+    "same": false
+  },
+  "pushed": {
+    "action": "created",
+    "log_id": 2,
+    "server": "navidrome",
+    "playlist": {
+      "id": 1,
+      "title": "🧭 Night lines",
+      "slug": "night-lines"
+    },
+    "sent": 3,
+    "missing": 1,
+    "took_out": 0,
+    "server_key": "nd1",
+    "on_server": 3,
+    "switches": {
+      "plex": {
+        "pushed_at": 1793844200.0,
+        "server_key": "9001",
+        "error": null,
+        "set_at": 1793991605.0,
+        "set_by": "jimbo-dj",
+        "on": true
+      },
+      "jellyfin": {
+        "pushed_at": null,
+        "server_key": null,
+        "error": null,
+        "set_at": null,
+        "set_by": null,
+        "on": false
+      },
+      "navidrome": {
+        "pushed_at": 1793991626.0,
+        "server_key": "nd1",
+        "error": null,
+        "set_at": 1793991610.0,
+        "set_by": "traqfreq",
+        "on": true
+      }
+    }
+  },
+  "after": {
+    "page": {
+      "owner": "traqfreq",
+      "playlist": {
+        "id": 1,
+        "slug": "night-lines",
+        "kind": "explore",
+        "kind_name": "Explore",
+        "title": "🧭 Night lines",
+        "name": "Night lines",
+        "summary": "4 tracks. Made by jimbo-dj.",
+        "tracks": 4,
+        "created_at": 1793757600,
+        "updated_at": 1793844200,
+        "stale": false,
+        "stale_in_plex": null,
+        "made_by": "rules",
+        "from": "/library/tracks?b=decade:2010s,!mood:sad~8~Ringbahn%2C not sad",
+        "lines": 3,
+        "switches": [
+          {
+            "server": "plex",
+            "on": true,
+            "set_by": "jimbo-dj",
+            "set_at": 1793991605.0,
+            "pushed_at": 1793844200.0,
+            "server_key": "9001",
+            "error": null,
+            "settable": true,
+            "rule": "playlist_servers (traqfreq's, from cut-over 4); no row is off",
+            "plex_key": "9001",
+            "copies": {
+              "count": 4,
+              "of": 4,
+              "missing": 0,
+              "reasons": {},
+              "snapshot": true,
+              "rule": "a live Plex copy: the stored rating key is in jimbo-dj's tracks and not removed",
+              "rows": "server=plex",
+              "missing_rows": "server=plex&missing=true"
+            }
+          },
+          {
+            "server": "jellyfin",
+            "on": false,
+            "set_by": null,
+            "set_at": null,
+            "pushed_at": null,
+            "server_key": null,
+            "error": null,
+            "settable": true,
+            "rule": "playlist_servers (traqfreq's, from cut-over 4); no row is off",
+            "copies": {
+              "count": 4,
+              "of": 4,
+              "missing": 0,
+              "reasons": {},
+              "snapshot": true,
+              "rule": "the Plex copy is matched to an item in the stored Jellyfin snapshot (P3's matches)",
+              "rows": "server=jellyfin",
+              "missing_rows": "server=jellyfin&missing=true"
+            }
+          },
+          {
+            "server": "navidrome",
+            "on": true,
+            "set_by": "traqfreq",
+            "set_at": 1793991610.0,
+            "pushed_at": 1793991626.0,
+            "server_key": "nd1",
+            "error": null,
+            "settable": true,
+            "rule": "playlist_servers (traqfreq's, from cut-over 4); no row is off",
+            "copies": {
+              "count": 3,
+              "of": 4,
+              "missing": 1,
+              "reasons": {
+                "hidden_path": 1
+              },
+              "snapshot": true,
+              "rule": "the Plex copy is matched to an item in the stored Navidrome snapshot (P3's matches)",
+              "rows": "server=navidrome",
+              "missing_rows": "server=navidrome&missing=true"
+            }
+          }
+        ]
+      },
+      "stored": {
+        "count": 4,
+        "live": 4,
+        "rows": [
+          {
+            "rating_key": 101,
+            "title": "Westkreuz",
+            "artist": "Kollektiv Nord",
+            "album": "Ringbahn",
+            "year": 2019,
+            "duration_ms": 312000,
+            "live": true
+          },
+          {
+            "rating_key": 103,
+            "title": "Harbour Lights",
+            "artist": "The Paper Lanterns",
+            "album": "Low Tide Radio",
+            "year": 2021,
+            "duration_ms": 221000,
+            "live": true
+          },
+          {
+            "rating_key": 102,
+            "title": "Ostkreuz",
+            "artist": "Kollektiv Nord",
+            "album": "Ringbahn",
+            "year": 2019,
+            "duration_ms": 298000,
+            "live": true
+          },
+          {
+            "rating_key": 105,
+            "title": "Coil",
+            "artist": "Ada Vey",
+            "album": "Quiet Engines",
+            "year": 2023,
+            "duration_ms": 402000,
+            "live": true
+          }
+        ],
+        "limit": 50,
+        "offset": 0,
+        "rule": "saved_playlists.keys, the tracks jimbo-dj stored, in play order"
+      },
+      "tree": {
+        "n": 20,
+        "per_artist": 3,
+        "shuffle": 0,
+        "branches": [
+          {
+            "id": "a",
+            "share": 8,
+            "match": {
+              "all": [
+                {
+                  "f": "decade",
+                  "v": "2010s"
+                }
+              ],
+              "not": [
+                {
+                  "f": "mood",
+                  "v": "sad"
+                }
+              ]
+            },
+            "label": "Ringbahn, not sad"
+          },
+          {
+            "id": "b",
+            "share": 6,
+            "match": {
+              "all": [
+                {
+                  "any": [
+                    {
+                      "f": "artist",
+                      "v": "Ada Vey"
+                    },
+                    {
+                      "f": "listened",
+                      "v": "2025"
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "id": "c",
+            "share": 6,
+            "match": {
+              "all": [
+                {
+                  "f": "mood",
+                  "v": "happy"
+                },
+                {
+                  "any": [
+                    {
+                      "f": "bpm",
+                      "v": "100-110"
+                    },
+                    {
+                      "f": "key",
+                      "v": "8A"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "lines": {
+        "n": 20,
+        "per_artist": 3,
+        "shuffle": 0,
+        "name": "Ringbahn, not sad + (Ada Vey or played in 2025) + happy · (100-110 BPM or 8A)",
+        "query": "b=decade:2010s,!mood:sad~8~Ringbahn%252C+not+sad&b=(artist:Ada+Vey|listened:2025)~6&b=mood:happy,(bpm:100-110|key:8A)~6&n=20",
+        "lines": [
+          {
+            "id": "a",
+            "label": "Ringbahn, not sad",
+            "share": 8,
+            "words": "2010s · not sad",
+            "count": 1,
+            "match": {
+              "type": "group",
+              "words": "(2010s · not sad)",
+              "path": "",
+              "all": [
+                {
+                  "type": "condition",
+                  "f": "decade",
+                  "v": "2010s",
+                  "text": "2010s",
+                  "count": 2,
+                  "path": "all.0"
+                }
+              ],
+              "not": [
+                {
+                  "type": "condition",
+                  "f": "mood",
+                  "v": "sad",
+                  "text": "sad",
+                  "count": 1,
+                  "path": "not.0"
+                }
+              ],
+              "count": 1
+            },
+            "got": 1,
+            "available": 1,
+            "banned": 0
+          },
+          {
+            "id": "b",
+            "label": null,
+            "share": 6,
+            "words": "(Ada Vey or played in 2025)",
+            "count": 2,
+            "match": {
+              "type": "group",
+              "words": "(Ada Vey or played in 2025)",
+              "path": "",
+              "all": [
+                {
+                  "type": "group",
+                  "words": "(Ada Vey or played in 2025)",
+                  "path": "all.0",
+                  "any": [
+                    {
+                      "type": "condition",
+                      "f": "artist",
+                      "v": "Ada Vey",
+                      "text": "Ada Vey",
+                      "count": 1,
+                      "path": "all.0.any.0"
+                    },
+                    {
+                      "type": "condition",
+                      "f": "listened",
+                      "v": "2025",
+                      "text": "played in 2025",
+                      "count": 1,
+                      "path": "all.0.any.1"
+                    }
+                  ],
+                  "count": 2
+                }
+              ],
+              "count": 2
+            },
+            "got": 1,
+            "available": 2,
+            "banned": 0
+          },
+          {
+            "id": "c",
+            "label": null,
+            "share": 6,
+            "words": "happy · (100-110 BPM or 8A)",
+            "count": 2,
+            "match": {
+              "type": "group",
+              "words": "(happy · (100-110 BPM or 8A))",
+              "path": "",
+              "all": [
+                {
+                  "type": "condition",
+                  "f": "mood",
+                  "v": "happy",
+                  "text": "happy",
+                  "count": 2,
+                  "path": "all.0"
+                },
+                {
+                  "type": "group",
+                  "words": "(100-110 BPM or 8A)",
+                  "path": "all.1",
+                  "any": [
+                    {
+                      "type": "condition",
+                      "f": "bpm",
+                      "v": "100-110",
+                      "text": "100-110 BPM",
+                      "count": 1,
+                      "path": "all.1.any.0"
+                    },
+                    {
+                      "type": "condition",
+                      "f": "key",
+                      "v": "8A",
+                      "text": "8A",
+                      "count": 1,
+                      "path": "all.1.any.1"
+                    }
+                  ],
+                  "count": 2
+                }
+              ],
+              "count": 2
+            },
+            "got": 2,
+            "available": 2,
+            "banned": 0
+          }
+        ],
+        "total": 4,
+        "library": 5,
+        "rules": {
+          "count": "the live tracks a line's conditions match (rules.branch_sets)",
+          "total": "the live tracks any line matches, each once",
+          "share": "the line's whole number of the playlist's n tracks (rules.quotas, largest remainder)",
+          "got": "the tracks the line took: lines take turns toward their shares in order, a track two lines share goes to the first, a song (artist and title) goes in once, at most per_artist each (rules.pick)",
+          "available": "the line's pool: its tracks most played first, up to max(6n, 400), less Never in mixes (rules.rank, make.details)",
+          "banned": "the line's tracks Never in mixes leaves out: a song, an artist or a style (bans.get), for tracks jimbo-dj's index knows, as make.details tests them",
+          "picked": "every track picked, each with the line that took it",
+          "minutes": "the picked tracks' length, rounded to minutes",
+          "order": "flow order: from the first picked track, each next one is the left track with the cheapest transition (Camelot keys, tempo with half and double time, loudness, danceability; flow.order)",
+          "met": "for each condition and group of the line that brought the track in: whether the track meets it, counted as the line's count is (rules.leaf_keys, rules.evaluate)",
+          "transition": "from the track before: steps around the Camelot wheel (0 the same key, 1 a neighbour) and the tempo gap as a share of this track's tempo, half and double time counting as the same (flow.describe); none for the first track, and none where a track has no key or tempo"
+        },
+        "summary": "4 tracks: 8 Ringbahn, not sad, 6 (Ada Vey or played in 2025), 6 happy · (100-110 BPM or 8A). Ordered so key and tempo flow. Made by jimbo-dj.",
+        "picked": {
+          "count": 4,
+          "minutes": 21,
+          "tracks": [
+            {
+              "rating_key": 102,
+              "title": "Ostkreuz",
+              "artist": "Kollektiv Nord",
+              "album": "Ringbahn",
+              "year": 2019,
+              "duration_ms": 298000,
+              "camelot": null,
+              "bpm": null,
+              "line": "a",
+              "live": true,
+              "transition": {},
+              "line_name": "Ringbahn, not sad",
+              "met": {
+                "": true,
+                "all.0": true,
+                "not.0": false
+              }
+            },
+            {
+              "rating_key": 105,
+              "title": "Coil",
+              "artist": "Ada Vey",
+              "album": "Quiet Engines",
+              "year": 2023,
+              "duration_ms": 402000,
+              "camelot": null,
+              "bpm": null,
+              "line": "b",
+              "live": true,
+              "transition": {
+                "key_steps": null,
+                "bpm_gap": null
+              },
+              "line_name": "(Ada Vey or played in 2025)",
+              "met": {
+                "": true,
+                "all.0": true,
+                "all.0.any.0": true,
+                "all.0.any.1": false
+              }
+            },
+            {
+              "rating_key": 101,
+              "title": "Westkreuz",
+              "artist": "Kollektiv Nord",
+              "album": "Ringbahn",
+              "year": 2019,
+              "duration_ms": 312000,
+              "camelot": "8A",
+              "bpm": 128.0,
+              "line": "c",
+              "live": true,
+              "transition": {
+                "key_steps": null,
+                "bpm_gap": null
+              },
+              "line_name": "happy · (100-110 BPM or 8A)",
+              "met": {
+                "": true,
+                "all.0": true,
+                "all.1": true,
+                "all.1.any.0": false,
+                "all.1.any.1": true
+              }
+            },
+            {
+              "rating_key": 103,
+              "title": "Harbour Lights",
+              "artist": "The Paper Lanterns",
+              "album": "Low Tide Radio",
+              "year": 2021,
+              "duration_ms": 221000,
+              "camelot": "5B",
+              "bpm": 104.0,
+              "line": "c",
+              "live": true,
+              "transition": {
+                "key_steps": 4,
+                "bpm_gap": 0.231
+              },
+              "line_name": "happy · (100-110 BPM or 8A)",
+              "met": {
+                "": true,
+                "all.0": true,
+                "all.1": true,
+                "all.1.any.0": true,
+                "all.1.any.1": false
+              }
+            }
+          ],
+          "order": "flow",
+          "seconds": 1.0
+        },
+        "bans": {
+          "songs": 0,
+          "artists": 1,
+          "styles": 0
+        },
+        "preview": {
+          "branches": [
+            {
+              "id": "a",
+              "count": 1,
+              "share": 8,
+              "got": 1,
+              "available": 1
+            },
+            {
+              "id": "b",
+              "count": 2,
+              "share": 6,
+              "got": 1,
+              "available": 2
+            },
+            {
+              "id": "c",
+              "count": 2,
+              "share": 6,
+              "got": 2,
+              "available": 2
+            }
+          ],
+          "total": 4,
+          "tracks": [
+            {
+              "rating_key": 102,
+              "branch": "a"
+            },
+            {
+              "rating_key": 105,
+              "branch": "b"
+            },
+            {
+              "rating_key": 101,
+              "branch": "c"
+            },
+            {
+              "rating_key": 103,
+              "branch": "c"
+            }
+          ]
+        },
+        "read_only": "A preview: nothing is saved, and nothing is pushed to Plex, Jellyfin or Navidrome."
+      },
+      "lines_error": null
+    },
+    "log": {
+      "owned": true,
+      "entries": [
+        {
+          "id": 2,
+          "at": 1793991628.0,
+          "playlist_id": 1,
+          "action": "push",
+          "server": "navidrome",
+          "reason": "For NaviBeat on the run",
+          "before": {
+            "exists": false,
+            "items": 0,
+            "key": null,
+            "server_title": null,
+            "switch": {
+              "error": null,
+              "on": 1,
+              "playlist_id": 1,
+              "pushed_at": null,
+              "server": "navidrome",
+              "server_key": null,
+              "set_at": 1793991610.0,
+              "set_by": "traqfreq"
+            },
+            "title": "🧭 Night lines"
+          },
+          "after": {
+            "action": "created",
+            "exists": true,
+            "found": 3,
+            "items": 3,
+            "key": "nd1",
+            "missing": 1,
+            "server_title": "🧭 Night lines",
+            "switch": {
+              "error": null,
+              "on": 1,
+              "playlist_id": 1,
+              "pushed_at": 1793991626.0,
+              "server": "navidrome",
+              "server_key": "nd1",
+              "set_at": 1793991610.0,
+              "set_by": "traqfreq"
+            },
+            "title": "🧭 Night lines"
+          },
+          "undoes": null,
+          "undone_by": null,
+          "can_undo": true
+        },
+        {
+          "id": 1,
+          "at": 1793991611.0,
+          "playlist_id": 1,
+          "action": "switch",
+          "server": "navidrome",
+          "reason": "For NaviBeat on the run",
+          "before": null,
+          "after": {
+            "error": null,
+            "on": 1,
+            "playlist_id": 1,
+            "pushed_at": null,
+            "server": "navidrome",
+            "server_key": null,
+            "set_at": 1793991610.0,
+            "set_by": "traqfreq"
+          },
+          "undoes": null,
+          "undone_by": null,
+          "can_undo": true
+        }
+      ]
+    }
+  },
+  "preview_plex": {
+    "server": "plex",
+    "name": "Plex",
+    "playlist": {
+      "id": 1,
+      "title": "🧭 Night lines",
+      "slug": "night-lines"
+    },
+    "on": true,
+    "server_key": "9001",
+    "pushed_at": 1793844200.0,
+    "error": null,
+    "found": {
+      "count": 4,
+      "rows": [
+        {
+          "rating_key": 101,
+          "id": "101",
+          "title": "Westkreuz",
+          "artist": "Kollektiv Nord"
+        },
+        {
+          "rating_key": 103,
+          "id": "103",
+          "title": "Harbour Lights",
+          "artist": "The Paper Lanterns"
+        },
+        {
+          "rating_key": 102,
+          "id": "102",
+          "title": "Ostkreuz",
+          "artist": "Kollektiv Nord"
+        },
+        {
+          "rating_key": 105,
+          "id": "105",
+          "title": "Coil",
+          "artist": "Ada Vey"
+        }
+      ]
+    },
+    "missing": {
+      "count": 0,
+      "rows": [],
+      "reasons": {}
+    },
+    "now": {
+      "key": "9001",
+      "title": "🧭 Night lines",
+      "items": [
+        {
+          "id": "101",
+          "title": "Westkreuz",
+          "artist": "Kollektiv Nord"
+        },
+        {
+          "id": "103",
+          "title": "Harbour Lights",
+          "artist": "The Paper Lanterns"
+        },
+        {
+          "id": "102",
+          "title": "Ostkreuz",
+          "artist": "Kollektiv Nord"
+        }
+      ]
+    },
+    "read_error": null,
+    "action": "push",
+    "digest": "a3089c54f9ef4ff1",
+    "rules": {
+      "found": "the stored tracks that have a copy on this server (Plex: live in the library; Jellyfin and Navidrome: P3's matches in the stored snapshot), in the saved order. Only these are sent.",
+      "missing": "the stored tracks without a copy there, each with one reason (P3's): never sent",
+      "now": "the server's own list as it is now (read with GET just now); the push replaces it and keeps it for the undo",
+      "takes_out": "entries in the server's list now that the push takes out (an edit made on the server, say)",
+      "adds": "tracks the push adds that the server's list doesn't have now",
+      "ours": "jimbo-dj's rule: the title starts with one of its emoji (🪩 🎧 🔁 🧭 🎤)",
+      "reasons": {
+        "removed": "the track was removed from Plex (tracks.removed_at), so no server has the copy jimbo-dj stored",
+        "not_in_library": "the stored rating key isn't in jimbo-dj's tracks at all",
+        "no_snapshot": "no snapshot of this server yet: press Refresh on SERVERS to read it (GET requests only)",
+        "no_path": "No file to match by: Plex gives no path for the copy, or the server none for the item; the MusicBrainz and tag tiers found nothing either.",
+        "outside_roots": "The file is outside the known music folders, so it has no file key; the MusicBrainz and tag tiers found nothing either.",
+        "not_on_server": "No item on the other server has this file, MusicBrainz IDs or tags.",
+        "ambiguous": "More than one candidate at the first tier that had any (or one candidate two copies want): traqfreq doesn't guess.",
+        "hidden_path": "The server gives no real path (Navidrome without Report Real Path), so the file tier can't be used, and the MusicBrainz and tag tiers found nothing.",
+        "not_in_plex": "An item no Plex copy matched: a file Plex doesn't list.",
+        "multi_part": "Another part of a multi-part Plex copy (same folder, disc and track): Plex keeps only the first part's file, which is matched; this part is not."
+      }
+    },
+    "takes_out": {
+      "count": 0,
+      "rows": []
+    },
+    "adds": {
+      "count": 1
+    },
+    "same": false
+  },
+  "preview_refused": {
+    "server": "navidrome",
+    "name": "Navidrome",
+    "playlist": {
+      "id": 4,
+      "title": "🎧 Daily mix",
+      "slug": "daily-mix"
+    },
+    "on": true,
+    "server_key": null,
+    "pushed_at": null,
+    "error": null,
+    "found": {
+      "count": 3,
+      "rows": [
+        {
+          "rating_key": 101,
+          "id": "b0000000000000000000000000000065",
+          "title": "Westkreuz",
+          "artist": "Kollektiv Nord"
+        },
+        {
+          "rating_key": 103,
+          "id": "b0000000000000000000000000000067",
+          "title": "Harbour Lights",
+          "artist": "The Paper Lanterns"
+        },
+        {
+          "rating_key": 104,
+          "id": "b0000000000000000000000000000068",
+          "title": "Static Gulls",
+          "artist": "The Paper Lanterns"
+        }
+      ]
+    },
+    "missing": {
+      "count": 0,
+      "rows": [],
+      "reasons": {}
+    },
+    "now": null,
+    "read_error": "Navidrome has a playlist called '🎧 Daily mix' that traqfreq didn't make (owned by TRAQFREQ_NAVIDROME_USER, an emoji title and the comment 'Made by traqfreq.'): it is never touched. Rename one of them first.",
+    "action": null,
+    "digest": null,
+    "rules": {
+      "found": "the stored tracks that have a copy on this server (Plex: live in the library; Jellyfin and Navidrome: P3's matches in the stored snapshot), in the saved order. Only these are sent.",
+      "missing": "the stored tracks without a copy there, each with one reason (P3's): never sent",
+      "now": "the server's own list as it is now (read with GET just now); the push replaces it and keeps it for the undo",
+      "takes_out": "entries in the server's list now that the push takes out (an edit made on the server, say)",
+      "adds": "tracks the push adds that the server's list doesn't have now",
+      "ours": "owned by TRAQFREQ_NAVIDROME_USER, an emoji title and the comment 'Made by traqfreq.'",
+      "reasons": {
+        "removed": "the track was removed from Plex (tracks.removed_at), so no server has the copy jimbo-dj stored",
+        "not_in_library": "the stored rating key isn't in jimbo-dj's tracks at all",
+        "no_snapshot": "no snapshot of this server yet: press Refresh on SERVERS to read it (GET requests only)",
+        "no_path": "No file to match by: Plex gives no path for the copy, or the server none for the item; the MusicBrainz and tag tiers found nothing either.",
+        "outside_roots": "The file is outside the known music folders, so it has no file key; the MusicBrainz and tag tiers found nothing either.",
+        "not_on_server": "No item on the other server has this file, MusicBrainz IDs or tags.",
+        "ambiguous": "More than one candidate at the first tier that had any (or one candidate two copies want): traqfreq doesn't guess.",
+        "hidden_path": "The server gives no real path (Navidrome without Report Real Path), so the file tier can't be used, and the MusicBrainz and tag tiers found nothing.",
+        "not_in_plex": "An item no Plex copy matched: a file Plex doesn't list.",
+        "multi_part": "Another part of a multi-part Plex copy (same folder, disc and track): Plex keeps only the first part's file, which is matched; this part is not."
+      }
+    }
+  },
+  "due": {
+    "owned": true,
+    "rows": [
+      {
+        "playlist_id": 4,
+        "slug": "daily-mix",
+        "title": "🎧 Daily mix",
+        "kind": "mix",
+        "server": "navidrome",
+        "why": "never",
+        "error": null
+      },
+      {
+        "playlist_id": 7,
+        "slug": "more-like-westkreuz",
+        "title": "🔁 More like Westkreuz",
+        "kind": "like",
+        "server": "plex",
+        "why": "failed",
+        "error": "Plex didn't answer"
+      }
+    ],
+    "set_up": {
+      "plex": true,
+      "jellyfin": true,
+      "navidrome": true
+    },
+    "rules": {
+      "never": "switch on, never pushed",
+      "saved_since": "saved again after the last push",
+      "failed": "the last push failed (its error)",
+      "off_on_server": "switch off but traqfreq still keeps its id there: take it off"
+    }
+  }
+}
