@@ -2,6 +2,12 @@
 
 ## Log
 
+### 2026-12-03 — The analyzer's endpoints keep jimbo-dj's paths; embeddings are checked by length, not by content
+- **Context:** cut-over 3 moves the analyzer's server side. The native agent and analyzer stay as they are (Ryan, 2026-11-27) and the copy holds about 600 MB of embeddings.
+- **Decision (T35):** traqfreq serves jimbo-dj's `/api/analysis/…` paths, bodies and replies with its code vendored unchanged, so pointing the agent at traqfreq is the only change on the mini. The copy compares `embeddings` by `EXCEPT` on every column but `vec`, then rows and `SUM(length(vec))` per kind (`own._blob_check`). The people's calls (Start, Stop, settings, pause) need a reason, which jimbo-dj's didn't; the agent's 20-second polls aren't logged, but each nightly window, each ended run and each batch of results (with what each track had before) are.
+- **Alternatives:** `EXCEPT` on the blobs (slow on 600 MB, and a blob can't differ without the copy being broken); new paths for traqfreq (a changed agent); logging every poll (thousands of rows a day).
+- **Consequences:** a result replaces a track's older analysis, as in jimbo-dj, so the way back is to analyse again or roll the cut-over back; the gate explains every changed `analysis` row by a logged batch. The gate was built in T35, a session early.
+
 ### 2026-12-03 — Each upload is checked against its files during the import
 - **Context:** cut-over 2's gate needs each source's counts to match the file, but upload files are deleted once imported (Spotify's and Apple's hold IP addresses).
 - **Decision (T34):** `imports.file_check` runs inside the upload's import, before the files go: every row jimbo-dj's reader reads must be a listen by `_insert`'s rule, or too early, or Apple Music's day summary taken out, and the file's rows must equal the import's. The result is kept in the run's counts, where the gate reads it.
