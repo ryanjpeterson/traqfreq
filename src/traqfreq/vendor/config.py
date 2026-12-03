@@ -1,5 +1,5 @@
 """A stand-in for jimbo-dj's config.py: the settings its Plex sync and watcher read (``Settings`` with ``plex_url``,
-``plex_token``, ``music_section``, ``path_map``, ``db_path``; ``load``), and from T35 ``host_dir`` (analyzer_control). ``parse_path_map`` is copied unchanged at
+``plex_token``, ``music_section``, ``path_map``, ``db_path``; ``load``), and from T35 ``host_dir`` (analyzer_control), from T37 ``playlist_prefix`` (playlists). ``parse_path_map`` is copied unchanged at
 1d8a7cb. traqfreq's settings come from its own environment (TRAQFREQ_PLEX_URL, TRAQFREQ_PLEX_TOKEN,
 TRAQFREQ_PLEX_MUSIC_SECTION, TRAQFREQ_PLEX_PATH_MAP), and ``db_path`` is traqfreq's library.sqlite, never jimbo-dj's file.
 The token is never shown or logged: ``Settings.__repr__`` leaves it out."""
@@ -37,6 +37,9 @@ class Settings:
     # T35: analyzer_control.install_command reads it (jimbo-dj's JIMBODJ_HOST_DIR). traqfreq has no checkout of the
     # analyzer on the host, so it's empty and the command names "<your jimbo-dj checkout>" (T36 points the agent here).
     host_dir: str = ""
+    # T37: playlists.prefixes and full_title read it (jimbo-dj's DJ_PLAYLIST_PREFIX, the old text prefix before the
+    # emoji, default "DJ · "). traqfreq keeps jimbo-dj's default: it only matters for titles from before the emoji.
+    playlist_prefix: str = "DJ · "
 
     @property
     def db_path(self) -> Path:

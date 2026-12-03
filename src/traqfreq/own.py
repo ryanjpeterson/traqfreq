@@ -18,6 +18,7 @@ import sqlite3
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Callable
 from urllib.parse import quote
 
 from . import legacy
@@ -55,10 +56,16 @@ CREATE TABLE IF NOT EXISTS analysis_log (
     id INTEGER PRIMARY KEY AUTOINCREMENT, at REAL NOT NULL, saved INTEGER NOT NULL, errors INTEGER NOT NULL,
     host TEXT, tracks TEXT NOT NULL
 );
+-- T37, cut-over 4: every save and switch change (traqfreq.playlist_writes) with its reason and what the playlist (or
+-- the switch) was before and after, so each can be undone; an undo is a row of its own, naming the row it undid.
+CREATE TABLE IF NOT EXISTS playlist_log (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, at REAL NOT NULL, playlist_id INTEGER NOT NULL, action TEXT NOT NULL,
+    server TEXT, reason TEXT NOT NULL, before TEXT, after TEXT, undoes INTEGER, undone_by INTEGER
+);
 """
 OWNED, ROLLED_BACK = "owned", "rolled_back"
 TRAQFREQ_TABLES = frozenset({"meta", "cutovers", "cutover_log", "runs", "listens_import", "import_aside",
-                             "import_state", "analysis_log"})
+                             "import_state", "analysis_log", "playlist_log"})
 
 
 @dataclass(frozen=True)
@@ -73,6 +80,45 @@ class Cutover:
     blobs: dict[str, tuple[str, str]] = field(default_factory=dict)
     # T35: the cut-over's own numbers, compared on both sides like legacy.MEASURES: (id, table, SQL on that table).
     measures: tuple[tuple[str, str, str], ...] = ()
+    # T37: traqfreq's own tables that belong to the cut-over (playlist_servers): made by ``after_copy`` in the copy's
+    # transaction, read through the reading connection like the owned tables, put aside by a rollback with them.
+    own_tables: tuple[str, ...] = ()
+    # T37: run inside the copy's transaction after the check, before the commit (library.sqlite as ``main``, jimbo-dj
+    # as ``legacy``); what it returns goes into the check. Raising CutoverError refuses the whole copy.
+    after_copy: Callable[[sqlite3.Connection], dict] | None = None
+
+
+# --- T37, cut-over 4: traqfreq's three switches per playlist and mix -----------------------------------------
+# One row per (playlist, server) that has ever been set; a server without a row is off. Plex's rows are taken from
+# jimbo-dj's one switch at the copy (in_plex, plex_key, pushed_at, plex_error), so its emoji playlists in Plex are
+# taken over as they are, by plex_key. "on" is quoted: it's an SQL keyword. Nothing is pushed from it until T38.
+PLAYLIST_SERVERS = """
+CREATE TABLE playlist_servers (
+    playlist_id INTEGER NOT NULL, server TEXT NOT NULL, "on" INTEGER NOT NULL DEFAULT 0, pushed_at REAL,
+    server_key TEXT, error TEXT, set_at REAL NOT NULL, set_by TEXT NOT NULL,
+    PRIMARY KEY (playlist_id, server)
+)"""
+PLAYLIST_SERVER_NAMES = ("plex", "jellyfin", "navidrome")
+
+
+def _seed_playlist_servers(conn: sqlite3.Connection) -> dict:
+    """playlist_servers from jimbo-dj's in_plex: one plex row per saved playlist, as jimbo-dj left it. Checked: as many
+    rows as playlists, the same number on, and every plex_key carried over."""
+    conn.execute(PLAYLIST_SERVERS)
+    now = time.time()
+    conn.execute('INSERT INTO main.playlist_servers (playlist_id, server, "on", pushed_at, server_key, error, set_at, '
+                 "set_by) SELECT id, 'plex', in_plex, pushed_at, CAST(plex_key AS TEXT), plex_error, ?, 'jimbo-dj' "
+                 "FROM main.saved_playlists", (now,))
+    one = lambda sql: conn.execute(sql).fetchone()[0]  # noqa: E731
+    out = {"rows": one("SELECT COUNT(*) FROM main.playlist_servers"),
+           "playlists": one("SELECT COUNT(*) FROM legacy.saved_playlists"),
+           "on": one('SELECT COUNT(*) FROM main.playlist_servers WHERE "on" = 1'),
+           "in_plex": one("SELECT COUNT(*) FROM legacy.saved_playlists WHERE in_plex = 1"),
+           "keys": one("SELECT COUNT(*) FROM main.playlist_servers WHERE server_key IS NOT NULL"),
+           "plex_keys": one("SELECT COUNT(*) FROM legacy.saved_playlists WHERE plex_key IS NOT NULL")}
+    if out["rows"] != out["playlists"] or out["on"] != out["in_plex"] or out["keys"] != out["plex_keys"]:
+        raise CutoverError(f"playlist_servers doesn't match jimbo-dj's in_plex: {out}")
+    return out
 
 
 # The registry. Later sessions add theirs (analysis T35, playlists T37, tags T40) when their writer is built,
@@ -103,6 +149,26 @@ CUTOVERS: dict[str, Cutover] = {
             ("features", "features", "SELECT COUNT(*) FROM features"),
             ("embedded", "embeddings", "SELECT COUNT(DISTINCT rating_key) FROM embeddings"),
         ),
+    ),
+    # T37, cut-over 4: jimbo-dj's saved playlists (mixes are saved playlists too, kind mix), its mixes, cluster runs
+    # and Never in mixes (traqfreq.playlist_writes). saved_playlists is required; the others are made by jimbo-dj
+    # the first time they're used, so they're copied when there. meta: the current cluster run, the bans' version,
+    # when jimbo-dj adopted Plex's playlists and the cover style. The per-playlist ``poster:<key>`` digests stay
+    # behind: they only spare re-uploading a cover, which T38's push decides. After plex: saving picks from tracks.
+    "playlists": Cutover(
+        title="Playlists",
+        tables=("saved_playlists",),
+        optional=("mixes", "cluster_runs", "clusters", "cluster_members", "bans"),
+        meta=("cluster_run", "bans_version", "store_adopted", "cover_style"),
+        requires=("plex",),
+        measures=(
+            ("saved", "saved_playlists", "SELECT COUNT(*) FROM saved_playlists"),
+            ("in_plex", "saved_playlists", "SELECT COUNT(*) FROM saved_playlists WHERE in_plex = 1"),
+            ("stale", "saved_playlists", "SELECT COUNT(*) FROM saved_playlists WHERE stale = 1"),
+            ("stored_tracks", "saved_playlists", "SELECT COALESCE(SUM(json_array_length(keys)), 0) FROM saved_playlists"),
+        ),
+        own_tables=("playlist_servers",),
+        after_copy=_seed_playlist_servers,
     ),
 }
 
@@ -155,7 +221,7 @@ def owned(data_dir: Path) -> tuple[tuple[str, ...], tuple[str, ...]]:
             c = CUTOVERS.get(name)
             if c is None:
                 continue
-            tables += [t for t in c.tables + c.optional if t in have]
+            tables += [t for t in c.tables + c.optional + c.own_tables if t in have]
             keys += list(c.meta)
         return tuple(tables), tuple(keys)
     finally:
@@ -193,6 +259,9 @@ def _stamp(conn: sqlite3.Connection, schema: str, tables: list[str]) -> dict:
         out["last_sync"] = one(f"SELECT value FROM {schema}.meta WHERE key = 'last_sync'")
     if "analysis" in have and "analysis" in tables:
         out["last_analyzed_at"] = one(f"SELECT MAX(analyzed_at) FROM {schema}.analysis")
+    if "saved_playlists" in have and "saved_playlists" in tables:  # T37: a save or a push (pushed_at alone moves)
+        out["last_playlist_at"] = one(f"SELECT MAX(MAX(updated_at), COALESCE(MAX(pushed_at), 0)) "
+                                      f"FROM {schema}.saved_playlists")
     return out
 
 
@@ -232,7 +301,7 @@ def copy(legacy_db: Path, data_dir: Path, name: str, reason: str) -> dict:
             if missing:
                 raise CutoverError(f"not in jimbo-dj's database: {', '.join(missing)}")
             tables = list(c.tables) + [t for t in c.optional if t in in_legacy]
-            clash = [t for t in tables if t in in_own or t in TRAQFREQ_TABLES]
+            clash = [t for t in tables + list(c.own_tables) if t in in_own or t in TRAQFREQ_TABLES]
             if clash:
                 raise CutoverError(f"already in library.sqlite: {', '.join(clash)}")
             counts: dict[str, dict] = {}
@@ -295,6 +364,8 @@ def copy(legacy_db: Path, data_dir: Path, name: str, reason: str) -> dict:
             check = {"tables": counts, "meta": meta, "measures": measures}
             if problems:
                 raise CutoverError("the copy doesn't match jimbo-dj: " + "; ".join(problems))
+            if c.after_copy is not None:
+                check["after_copy"] = c.after_copy(conn)
             now = time.time()
             conn.execute("INSERT INTO cutovers (name, state, copied_at, stamp, counts, note) VALUES (?, ?, ?, ?, ?, ?) "
                          "ON CONFLICT(name) DO UPDATE SET state = excluded.state, copied_at = excluded.copied_at, "
@@ -371,7 +442,7 @@ def rollback(data_dir: Path, name: str, reason: str) -> dict:
         try:
             have = _tables_in(conn, "main")
             moved = {}
-            for t in c.tables + c.optional:
+            for t in c.tables + c.optional + c.own_tables:
                 if t not in have:
                     continue
                 for (idx,) in conn.execute("SELECT name FROM sqlite_master WHERE type = 'index' AND tbl_name = ? "
@@ -411,8 +482,14 @@ NEW_ROWS: dict[str, tuple[str, str, str]] = {
     # they're compared by count); retagged rows carry their own time.
     "analysis": ("analyzed_at > ?", "last_analyzed_at", "rating_key, version, status, analyzed_at, host"),
     "retagged": ("at > ?", "copied_at", "rating_key, analysed_size, new_size, at"),
+    # T37, cut-over 4: a save or rename moves updated_at (a push alone moves pushed_at: the last_playlist_at mark);
+    # mixes, cluster runs and bans are added with their time (clusters and members come with a run: by count).
+    "saved_playlists": ("updated_at > ?", "copied_at", "id, kind, title, updated_at, pushed_at, in_plex"),
+    "mixes": ("created_at > ?", "copied_at", "id, kind, period, title, created_at"),
+    "cluster_runs": ("created_at > ?", "copied_at", "id, created_at, clusters, tracks"),
+    "bans": ("created_at > ?", "copied_at", "id, kind, ref, label, created_at"),
 }
-MARKS = ("last_sync", "max_listen_id", "last_import_at", "last_analyzed_at")
+MARKS = ("last_sync", "max_listen_id", "last_import_at", "last_analyzed_at", "last_playlist_at")
 EXAMPLES = 10
 
 
@@ -498,6 +575,7 @@ def record(data_dir: Path, name: str) -> dict:
     """One cut-over: its registry entry, state and copy record (or ``state: not_copied``)."""
     c = CUTOVERS[name]
     out = {"name": name, "title": c.title, "tables": list(c.tables), "optional": list(c.optional),
+           "own_tables": list(c.own_tables),
            "meta": list(c.meta), "state": "not_copied", "copied_at": None, "stamp": None, "check": None, "note": None}
     if not path(data_dir).is_file():
         return out
