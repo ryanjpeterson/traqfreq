@@ -27,6 +27,7 @@ export function parseFilter(query: string): RowsFilter {
     year: num('year'),
     period: q.get('period') || undefined,
     artist: q.get('artist') || undefined,
+    artist_tag: q.get('artist_tag') || undefined,
     matched: m === 'true' ? true : m === 'false' ? false : undefined,
     offset: num('offset'),
     of: q.get('of') || undefined,
@@ -37,7 +38,7 @@ export function parseFilter(query: string): RowsFilter {
     album: q.get('album') || undefined,
     hour: num('hour'),
     weekday: num('weekday'),
-    name: ((q.get('artist') || q.get('song') || q.get('album')) && q.get('name')) || undefined,
+    name: ((q.get('artist') || q.get('artist_tag') || q.get('song') || q.get('album')) && q.get('name')) || undefined,
   };
 }
 

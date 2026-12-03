@@ -4,6 +4,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 ### Added
+- Years: an artist is the track's artist tag (`track_artist`), not the album artist a Plex play carries, and "Various Artists" is never a top artist nor counted among the artists: a compilation's plays count for the artists on it (its album still goes under its album artist). The rows behind an artist card use the new `artist_tag` filter on `GET /api/history/listens`, so they match the count. Wrapped and Top are unchanged.
 - T36 (P6, cut-over 3): the analyzer on SETUP, on jimbo-ui: its progress (done of all tracks at the current version, the run's speed and time left from the newest heartbeat), the agent, the nightly window, the pause and the last run; Start, Stop, Pause, Resume and the settings (workers, priority, CLAP, the nightly window), each with a reason and logged with its undo, a refusal in the server's own words; the newest batches of results. Reads again every 20 seconds.
 - T36: pointing jimbo-dj's native agent at traqfreq with its install script unchanged: one line in jimbo-dj's `.env` (`JIMBODJ_API=http://localhost:4492`, which only the agent and the analyzer read), then `scripts/install-analyzer.sh`. SETUP shows the line and the command (`point_agent` in `GET /api/analysis/control`); HANDOFF has Ryan's live steps for cut-over 3.
 - T36: cut-over 3's gate card on SETUP (`GET /api/analysis/gate`): the week, each night, new tracks analysed, the numbers explained, the P5 trees.

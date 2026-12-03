@@ -114,3 +114,27 @@ def test_running_parts_stop_at_now(legacy_db):
     today = dt.date.today()
     r = _sum(legacy_db, "year", today.isoformat(), today=today)
     assert r["running"] and len(r["parts"]) == today.month  # no months still to come
+
+
+def test_artist_tag_and_no_various_artists(legacy_db, tmp_path):
+    """A compilation (album artist "Various Artists", Plex plays carrying it): its plays count for the track's artist
+    tag, Various Artists is never an artist, and the card's rows (artist_tag) are exactly its plays."""
+    import sqlite3
+
+    db = sqlite3.connect(legacy_db)  # this test's own copy of the fixture
+    with db:
+        db.execute("UPDATE tracks SET artist = 'Various Artists', track_artist = 'Ada Vey' WHERE rating_key = 105")
+        db.execute("UPDATE listens SET artist = 'Various Artists' WHERE match_key LIKE 'adavey|%'")
+    db.close()
+    s = _sum(legacy_db, "year", "2026-05-05")
+    names = [e["name"] for e in s["top"]["artists"]]
+    assert "Various Artists" not in names and "Ada Vey" in names
+    assert s["numbers"]["artists"]["now"] == 4  # Various Artists not counted
+    ada = next(e for e in s["top"]["artists"] if e["name"] == "Ada Vey")
+    assert ada["artist_key"] is None  # Plex's key there is the album artist's: the card shows the album cover
+    assert next(e for e in s["top"]["songs"] if e["name"] == "Coil")["sub"] == "Ada Vey"
+    c = TestClient(create_app(Settings(data_dir=tmp_path / "data", legacy_db=legacy_db, port=4492, host="127.0.0.1")))
+    rows = c.get("/api/history/listens", params={"artist_tag": ada["key"], "start": s["start"], "end": s["end"] - 1})
+    assert rows.status_code == 200 and rows.json()["total"] == ada["plays"]
+    assert c.get("/api/history/listens", params={"artist": ada["key"], "start": s["start"],
+                                                 "end": s["end"] - 1}).json()["total"] == 0  # by the play's artist
