@@ -469,7 +469,7 @@ WRAPPED_STATS = [
 ]
 
 
-def build(out: Path, checks: bool = False) -> Path:
+def build(out: Path, checks: bool = False, analyzer: bool = False) -> Path:
     out.parent.mkdir(parents=True, exist_ok=True)
     out.unlink(missing_ok=True)
     conn = sqlite3.connect(out)
@@ -560,8 +560,63 @@ def build(out: Path, checks: bool = False) -> Path:
         conn.executemany("INSERT INTO clusters (run_id, id, name, size) VALUES (?, ?, ?, ?)", CLUSTERS)
         conn.executemany("INSERT INTO cluster_members VALUES (?, ?, ?, ?)", CLUSTER_MEMBERS)
         conn.executemany("INSERT INTO bans VALUES (?, ?, ?, ?, ?)", BANS)
+        if analyzer:
+            _analyzer(conn)
     conn.close()
     return out
+
+
+# T35, cut-over 3 (the analyzer): jimbo-dj's embeddings and retagged tables (db.py's schema at 1d8a7cb) and the
+# analyzer's meta keys, only with build(analyzer=True), so T5-T34's fixture stays as it was (test_ask makes its own
+# embeddings). Invented: the analysed tracks get the path and size they were analysed at, so jimbo-dj's queue
+# (_NEEDS_WORK) holds exactly 102 (analysed at version 1) and 104 (never analysed); 105's error waits for a retry;
+# 103's file grew by 100 bytes when a genre tag was written (retagged), so it isn't analysed again; 106 is removed.
+ANALYZER_SCHEMA = """
+CREATE TABLE IF NOT EXISTS retagged (
+    rating_key     INTEGER NOT NULL,
+    analysed_size  INTEGER NOT NULL,
+    new_size       INTEGER NOT NULL,
+    at             INTEGER NOT NULL,
+    PRIMARY KEY (rating_key, analysed_size, new_size)
+);
+CREATE TABLE IF NOT EXISTS embeddings (
+    rating_key  INTEGER NOT NULL,
+    kind        TEXT NOT NULL,
+    dim         INTEGER NOT NULL,
+    dtype       TEXT NOT NULL,
+    vec         BLOB NOT NULL,
+    PRIMARY KEY (rating_key, kind)
+) WITHOUT ROWID;
+"""
+RETAGGED = [(103, 7_100_000 - 100, 7_100_000, SYNC - 3600)]
+# rating_key: (kind, dim, dtype) for each embedding; vectors are made from the key (_vec)
+EMBEDDINGS = {101: (("clap", 512, "float32"), ("effnet", 1280, "float32"), ("moodtheme", 56, "float16")),
+              102: (("clap", 512, "float32"), ("effnet", 1280, "float32")),
+              103: (("clap", 512, "float32"), ("effnet", 1280, "float32"), ("genre400", 400, "float16"))}
+ANALYZER_META = [
+    ("analyzer_settings", json.dumps({"workers": 2, "priority": "low", "clap": True, "nightly": True,
+                                      "start": "02:30", "stop": "08:00"})),
+    ("analysis_pause", json.dumps({"paused": False, "since": None, "until": None})),
+    ("analyzer_nightly", json.dumps({"window": "2026-11-05T02:30:00-07:00", "at": SYNC + 9000, "started": True,
+                                     "note": None})),
+]
+
+
+def _vec(key: int, kind: str, dim: int, dtype: str) -> bytes:
+    import struct
+    vals = [((key * 31 + i * 7 + len(kind)) % 97) / 97.0 for i in range(dim)]
+    return struct.pack(f"<{dim}{'e' if dtype == 'float16' else 'f'}", *vals)
+
+
+def _analyzer(conn: sqlite3.Connection) -> None:
+    conn.executescript(ANALYZER_SCHEMA)
+    conn.execute("UPDATE analysis SET plex_path = (SELECT plex_path FROM tracks t WHERE t.rating_key = analysis.rating_key),"
+                 " file_size = (SELECT file_size FROM tracks t WHERE t.rating_key = analysis.rating_key)")
+    conn.executemany("UPDATE analysis SET file_size = ? WHERE rating_key = ?", [(a, rk) for rk, a, _n, _at in RETAGGED])
+    conn.executemany("INSERT INTO retagged VALUES (?, ?, ?, ?)", RETAGGED)
+    conn.executemany("INSERT INTO embeddings VALUES (?, ?, ?, ?, ?)",
+                     [(rk, k, d, dt, _vec(rk, k, d, dt)) for rk, kinds in EMBEDDINGS.items() for k, d, dt in kinds])
+    conn.executemany("INSERT INTO meta VALUES (?, ?)", ANALYZER_META)
 
 
 # T14: invented Jellyfin and Navidrome answers, in each API's shape (scripts/fixture_jellyfin.json,
@@ -594,6 +649,6 @@ if __name__ == "__main__":
     if "--snapshots" in sys.argv:  # python scripts/make_fixture.py --snapshots <data dir>
         print(load_snapshots(Path(sys.argv[sys.argv.index("--snapshots") + 1])))
         sys.exit(0)
-    args = [a for a in sys.argv[1:] if a != "--checks"]
+    args = [a for a in sys.argv[1:] if a not in ("--checks", "--analyzer")]
     target = Path(args[0]) if args else Path(__file__).resolve().parents[1] / "tests/fixtures/legacy.sqlite"
-    print(build(target, checks="--checks" in sys.argv))
+    print(build(target, checks="--checks" in sys.argv, analyzer="--analyzer" in sys.argv))

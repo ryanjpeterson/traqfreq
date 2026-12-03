@@ -1,5 +1,5 @@
 """A stand-in for jimbo-dj's config.py: the settings its Plex sync and watcher read (``Settings`` with ``plex_url``,
-``plex_token``, ``music_section``, ``path_map``, ``db_path``; ``load``). ``parse_path_map`` is copied unchanged at
+``plex_token``, ``music_section``, ``path_map``, ``db_path``; ``load``), and from T35 ``host_dir`` (analyzer_control). ``parse_path_map`` is copied unchanged at
 1d8a7cb. traqfreq's settings come from its own environment (TRAQFREQ_PLEX_URL, TRAQFREQ_PLEX_TOKEN,
 TRAQFREQ_PLEX_MUSIC_SECTION, TRAQFREQ_PLEX_PATH_MAP), and ``db_path`` is traqfreq's library.sqlite, never jimbo-dj's file.
 The token is never shown or logged: ``Settings.__repr__`` leaves it out."""
@@ -34,6 +34,9 @@ class Settings:
     path_map: tuple[tuple[str, str], ...]
     data_dir: Path
     transport: object = field(default=None, repr=False, compare=False)  # tests: httpx.MockTransport
+    # T35: analyzer_control.install_command reads it (jimbo-dj's JIMBODJ_HOST_DIR). traqfreq has no checkout of the
+    # analyzer on the host, so it's empty and the command names "<your jimbo-dj checkout>" (T36 points the agent here).
+    host_dir: str = ""
 
     @property
     def db_path(self) -> Path:
