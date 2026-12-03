@@ -1,5 +1,5 @@
 import { t, tf, tMaybe, type StringKey } from '../copy/t';
-import { HISTORY_TOP, HISTORY_WRAPPED } from './route';
+import { HISTORY_TOP, HISTORY_WRAPPED, HISTORY_YEARS } from './route';
 import { dayLabel, monthLabel, type RowsFilter } from './history';
 
 /** T8: Years, Wrapped, On this day, Top and the P1 gate, as /api/history/years … /compare give them. */
@@ -118,3 +118,41 @@ export function partLabel(period: string, p: Part): string {
 }
 
 export const weekdayName = (i: number) => t(`wrapped.weekday.${i}` as StringKey);
+
+/** The Years page's recap (GET /api/history/period): a year, month, week or day against the one before. */
+export type RecapKind = 'year' | 'month' | 'week' | 'day';
+export const RECAP_KINDS: RecapKind[] = ['year', 'month', 'week', 'day'];
+export type Change = { now: number; before: number };
+export type RecapEntry = {
+  rank: number; key: string; name: string | null; sub: string | null; plays: number; minutes: number;
+  album_key: number | null; rating_key: number | null; artist_key: number | null;
+  before: { plays: number; rank: number } | null;
+};
+export type RecapPart = { id: string; label: string; plays: number; before: number };
+export type Recap = {
+  kind: RecapKind; period: string; first: string; last: string; running: boolean; timezone: string;
+  start: number; end: number;
+  before: { period: string; first: string; last: string; start: number; end: number; so_far: boolean };
+  prev_at: string; next_at: string | null;
+  numbers: Record<'plays' | 'hours' | 'minutes' | 'artists' | 'songs' | 'albums' | 'new_artists' | 'days_played', Change>;
+  new_artist_names: string[]; sources: { source: string; plays: number }[];
+  parts: RecapPart[]; peak: RecapPart | null;
+  top: { artists: RecapEntry[]; albums: RecapEntry[]; songs: RecapEntry[] };
+  cache?: Cache;
+};
+
+/** /history/years?kind=month&at=2026-11-01 (at left out: today, on the server's clock). */
+export function yearsHref(kind: RecapKind, at?: string | null): string {
+  const q = new URLSearchParams({ kind });
+  if (at) q.set('at', at);
+  return `${HISTORY_YEARS}?${q.toString()}`;
+}
+
+/** A recap period's name: 2026, November 2026, 9–15 Nov 2026, 9 Nov 2026. */
+export function recapLabel(kind: RecapKind, first: string, last: string): string {
+  if (kind === 'year') return first.slice(0, 4);
+  if (kind === 'month') return monthLabel(first.slice(0, 7));
+  if (kind === 'day') return dayLabel(first);
+  const [a, b] = [dayLabel(first), dayLabel(last)];
+  return tf('recap.weekOf', { first: a.slice(0, a.lastIndexOf(' ')), last: b });
+}

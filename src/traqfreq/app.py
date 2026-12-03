@@ -7,11 +7,11 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from datetime import datetime
+from datetime import date, datetime
 from urllib.parse import urlencode
 from zoneinfo import ZoneInfo
 
-from . import __version__, analysis, ask, brand, c1_gate, c2_gate, c3_gate, counted, entities, history, identity, imports, junction, legacy, library, library_gate, matching, nightly, own, periods, playlog, plexsync, playlists, playlists_compare, proposals, reach, reading, servers, servers_gate, store, tagpages, tags, tags_gate
+from . import __version__, analysis, ask, brand, c1_gate, c2_gate, c3_gate, counted, entities, history, identity, imports, junction, legacy, library, library_gate, matching, nightly, own, periods, playlog, plexsync, playlists, playlists_compare, proposals, reach, reading, recap, servers, servers_gate, store, tagpages, tags, tags_gate
 from .settings import CORE, MODULES, Settings
 
 
@@ -325,6 +325,54 @@ def create_app(settings: Settings | None = None, server_transport=None, ask_tran
             value, info = daily_build(conn)
             return {**value, "cache": info}
         return read_history(run)
+
+    @app.get("/api/history/period")
+    def history_period(kind: str = "year", at: str | None = None) -> dict:
+        """The Years page's recap: a year, month, week (Monday to Sunday) or day of plays against the period before
+        (cut at the same point while it runs): plays, hours, artists, songs, albums, new artists, the top artists,
+        albums and songs with their plays then and now, and the period by month, day or hour. ``at`` is any day in
+        it (YYYY-MM-DD, default today). traqfreq's own view, beside jimbo-dj's Wrapped (which the P1 gate checks)."""
+        def run(conn):
+            if kind not in recap.KINDS:
+                raise ValueError(f"kind is one of {', '.join(recap.KINDS)}")
+            tz, key, nm = period_ctx(conn)
+            today = datetime.now(tz).date()
+            try:
+                day = date.fromisoformat(at) if at else today
+            except ValueError:
+                raise ValueError("at is a day, YYYY-MM-DD")
+            first = recap.bounds(kind, day)[0]
+            value, info = store.cached(
+                settings.data_dir, f"history.recap:{kind}:{first.isoformat()}",
+                f"{key}|r{recap.RECAP_VERSION}|{today.isoformat()}|{datetime.now(tz).hour}",
+                lambda: recap.summary(conn, tz, nm, kind, day, today))
+            return {**value, "cache": info}
+        return read_history(run)
+
+    @app.get("/api/history/art/{album_key}")
+    def history_art(album_key: int):
+        """An album's cover from Plex (GET only; the token stays here), kept in the data folder. 404 when Plex isn't
+        set up or has no cover: the cards then show initials."""
+        if not (settings.plex_url and settings.plex_token):
+            raise HTTPException(404, "Plex isn't set up")
+        folder = settings.data_dir / "art"
+        f = folder / f"{album_key}.jpg"
+        if not f.is_file():
+            import httpx
+
+            try:
+                with httpx.Client(transport=app.state.server_transport, timeout=20, follow_redirects=True) as c:
+                    r = c.get(f"{settings.plex_url.rstrip('/')}/photo/:/transcode",
+                              params={"width": 480, "height": 480, "minSize": 1,
+                                      "url": f"/library/metadata/{album_key}/thumb"},
+                              headers={"X-Plex-Token": settings.plex_token, "Accept": "image/jpeg"})
+            except httpx.HTTPError:
+                raise HTTPException(404, "Plex didn't answer")
+            if r.status_code != 200 or not r.headers.get("content-type", "").startswith("image/"):
+                raise HTTPException(404, "no cover")
+            folder.mkdir(parents=True, exist_ok=True)
+            f.write_bytes(r.content)
+        return FileResponse(f, media_type="image/jpeg", headers={"Cache-Control": "max-age=604800"})
 
     @app.get("/api/history/on-this-day")
     def history_on_this_day() -> dict:

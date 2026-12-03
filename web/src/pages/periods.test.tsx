@@ -63,6 +63,30 @@ const COMPARE = {
   rules: { fresh: 'the stamp is current', passed: 'every row matches or is stale' }, cache: CACHE,
 };
 
+const entry = (rank: number, key: string, name: string, sub: string | null, plays: number, album_key: number | null,
+  before: { plays: number; rank: number } | null = null) =>
+  ({ rank, key, name, sub, plays, minutes: plays * 4, album_key, rating_key: null, artist_key: null, before });
+const n = (now: number, before: number) => ({ now, before });
+const RECAP = {
+  kind: 'year', period: '2026', first: '2026-01-01', last: '2026-12-31', running: false, timezone: 'America/Denver',
+  start: 1767250800, end: 1798786800,
+  before: { period: '2025', first: '2025-01-01', last: '2025-12-31', start: 1735714800, end: 1767250800, so_far: false },
+  prev_at: '2025-01-01', next_at: '2027-01-01',
+  numbers: { plays: n(5, 1), hours: n(0.4, 0.1), minutes: n(23, 5), artists: n(4, 1), songs: n(5, 1), albums: n(3, 1),
+    new_artists: n(3, 1), days_played: n(4, 1) },
+  new_artist_names: ['Ada Vey', 'Nobody Known', 'The Paper Lanterns'],
+  sources: [{ source: 'lastfm', plays: 2 }, { source: 'plex', plays: 1 }],
+  parts: months(12).map((m) => ({ id: String(m.part).padStart(2, '0'), label: m.label, plays: m.value, before: 0 })),
+  peak: { id: '11', label: 'Nov', plays: 5, before: 0 },
+  top: {
+    artists: [entry(1, 'paperlanterns', 'The Paper Lanterns', null, 2, 202),
+      entry(2, 'kollektivnord', 'Kollektiv Nord', null, 1, 201, { plays: 1, rank: 1 })],
+    albums: [entry(1, 'paperlanterns|lowtideradio', 'Low Tide Radio', 'The Paper Lanterns', 2, 202)],
+    songs: [entry(1, 'adavey|coil', 'Coil', 'Ada Vey', 1, null)],
+  },
+  cache: CACHE,
+};
+
 function api(answers: Record<string, unknown>) {
   vi.stubGlobal('fetch', vi.fn(async (url: string) => (url in answers
     ? { ok: true, status: 200, json: async () => answers[url] }
@@ -73,7 +97,11 @@ function open(path: string) {
   return render(<Shell />);
 }
 
-beforeEach(() => { window.scrollTo = vi.fn() as unknown as typeof window.scrollTo; });
+beforeEach(() => {
+  window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
+  // jsdom has no ResizeObserver; the recap's TrendChart measures its width with one.
+  vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} });
+});
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
 describe('HISTORY by period (T8)', () => {
@@ -83,20 +111,60 @@ describe('HISTORY by period (T8)', () => {
     }
   });
 
-  it('Years: plays and hours per year, each opening its rows and its wrapped page; on this day', async () => {
-    api({ '/api/modules': MODULES, '/api/history/years': DAILY });
+  it('Years: a Wrapped-style recap of the period against the one before, cards opening their rows', async () => {
+    api({ '/api/modules': MODULES, '/api/history/years': DAILY, '/api/history/period?kind=year&at=2026-05-05': RECAP });
+    open('/history/years?kind=year&at=2026-05-05');
+    expect(await screen.findByRole('heading', { name: '5 plays' })).toBeTruthy();
+    expect(screen.getByText('Your 2026')).toBeTruthy();
+    expect(screen.getByText('0.4 h · Up 400 % on 2025')).toBeTruthy();
+    const kinds = screen.getByRole('navigation', { name: 'Period' });
+    expect(within(kinds).getByRole('button', { name: 'Year' }).getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByRole('link', { name: 'Earlier' }).getAttribute('href')).toBe('/history/years?kind=year&at=2025-01-01');
+    expect(screen.getByRole('link', { name: 'Later' }).getAttribute('href')).toBe('/history/years?kind=year&at=2027-01-01');
+    expect(screen.getByRole('link', { name: 'Show the rows' }).getAttribute('href'))
+      .toBe('/history/listens?status=play&start=1767250800&end=1798786799');
+    const ones = section('Your number ones');
+    expect(within(ones).getByText('Top album')).toBeTruthy();
+    expect(within(ones).getByRole('img', { name: 'Low Tide Radio' }).getAttribute('src')).toBe('/api/history/art/202');
+    const artists = screen.getByRole('group', { name: 'Top artists' });
+    const cards = within(artists).getAllByRole('link');
+    expect(cards[0].getAttribute('href'))
+      .toBe('/history/listens?status=play&start=1767250800&end=1798786799&artist=paperlanterns&name=The+Paper+Lanterns');
+    expect(within(artists).getByText('1 play · 1 play in 2025, number 1')).toBeTruthy();
+    expect(within(artists).getByText('2 plays · Not played in 2025')).toBeTruthy();
+    expect(screen.getAllByText('Up 300 % on 2025')).toHaveLength(3); // hours, artists and days with plays
+    expect(screen.getByText('Busiest: Nov, 5 plays.')).toBeTruthy();
+    expect(screen.getByText('Ada Vey, Nobody Known, The Paper Lanterns')).toBeTruthy();
+  });
+
+  it('Years: every year opens its recap and its Wrapped; on this day; highlights', async () => {
+    api({ '/api/modules': MODULES, '/api/history/years': DAILY, '/api/history/period?kind=year': RECAP });
     open('/history/years');
     const list = await screen.findByRole('list', { name: 'Every year' });
     const items = within(list).getAllByRole('listitem');
     expect(items[0].textContent).toContain('2026');
+    expect(within(items[0]).getByRole('link', { name: '2026' }).getAttribute('href')).toBe('/history/years?kind=year&at=2026-01-01');
     expect(within(items[0]).getByRole('link', { name: '5 plays, show the rows' }).getAttribute('href'))
       .toBe('/history/listens?status=play&year=2026');
-    expect(within(items[0]).getByRole('link', { name: '2026, Wrapped' }).getAttribute('href')).toBe('/history/wrapped?period=2026');
+    expect(within(items[0]).getByRole('link', { name: 'Wrapped, 2026' }).getAttribute('href')).toBe('/history/wrapped?period=2026');
     expect(screen.getByText(/2 years, 6 plays and 0 h in all\. The most: 2026, 5 plays\./)).toBeTruthy();
     const otd = screen.getByRole('list', { name: 'On this day in earlier years' });
     expect(within(otd).getByRole('link', { name: '2 plays, show the rows' }).getAttribute('href'))
       .toBe('/history/listens?status=play&period=2026-11-01');
     expect(screen.getByText('Longest: 4 days, ended 4 Nov 2026')).toBeTruthy();
+  });
+
+  it('Years: an empty period says so and still offers the way back', async () => {
+    const empty = { ...RECAP, kind: 'week', period: '2026-W40', first: '2026-09-28', last: '2026-10-04', running: true,
+      before: { ...RECAP.before, first: '2026-09-21', last: '2026-09-27', so_far: true }, next_at: null,
+      numbers: { ...RECAP.numbers, plays: n(0, 0), hours: n(0, 0) }, peak: null };
+    api({ '/api/modules': MODULES, '/api/history/years': DAILY, '/api/history/period?kind=week&at=2026-10-01': empty });
+    open('/history/years?kind=week&at=2026-10-01');
+    expect(await screen.findByText('Your 28 Sept to 4 Oct 2026 so far')).toBeTruthy();
+    expect(screen.getByText(/No plays in 28 Sept to 4 Oct 2026\./)).toBeTruthy();
+    expect(screen.getByText('0 h · The same as 21 Sept to 27 Sept 2026 so far')).toBeTruthy();
+    expect(screen.queryByRole('link', { name: 'Later' })).toBeNull();
+    expect(screen.queryByText('Your number ones')).toBeNull();
   });
 
   it('Wrapped: totals, tops and parts open their rows; drawings are lists with a summary (L6)', async () => {
