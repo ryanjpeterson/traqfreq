@@ -21,7 +21,8 @@ import sqlite3
 from collections import Counter
 
 from . import legacy
-from .vendor.jimbodj_history import DEDUPE_SECONDS, MIN_PLAY_MS, PRIORITY, REPEAT_SECONDS, window_sql
+from .sources import DEDUPE_SECONDS, PRIORITY  # T33: jimbo-dj's, with ListenBrainz last
+from .vendor.jimbodj_history import MIN_PLAY_MS, REPEAT_SECONDS, window_sql
 
 # Whole seconds, inclusive. The widest window jimbo-dj uses is an hour (Apple Music's daily summary).
 GAP_BUCKETS = [(0, 10), (11, 30), (31, 60), (61, 120), (121, 300), (301, 900), (901, 3600)]

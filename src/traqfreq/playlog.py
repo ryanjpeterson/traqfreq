@@ -15,7 +15,11 @@ unchanged (vendor/playlog.py: ``import_lastfm_api``, ``import_plex``, ``_insert`
   and every done import a ``history_imports`` row, as in jimbo-dj. An import's listens are the ids between the
   highest before and after it (one writer, so nothing else lands between); T32 records them in ``listens_import``
   and ``traqfreq-cutover undo <import>`` takes exactly them out again (traqfreq.imports).
-- **Secrets stay secret.** The Last.fm key and the Plex token are never shown, returned or logged.
+- **Secrets stay secret.** The Last.fm key, the ListenBrainz token and the Plex token are never shown, returned or
+  logged.
+
+T33: ListenBrainz (traqfreq.listenbrainz, traqfreq's own code) runs through the same ``_import``, so it gets the same
+refusals, ``runs`` row and undo; in the chain it comes right after Last.fm when TRAQFREQ_LISTENBRAINZ_USER is set.
 """
 from __future__ import annotations
 
@@ -28,6 +32,7 @@ from .vendor import db, musicbrainz, playlog, plex
 
 CUTOVER = "plex"
 JOB_LASTFM = "lastfm_import"
+JOB_LISTENBRAINZ = "listenbrainz_import"
 JOB_PLEX = "plex_history"
 JOB_MB = "musicbrainz"
 NOTHING = "Nothing was written."
@@ -47,7 +52,7 @@ class StepFailed(RuntimeError):
 
 
 def _clean(text: str, settings: Settings) -> str:
-    for secret in (settings.plex_token, settings.lastfm_api_key):
+    for secret in (settings.plex_token, settings.lastfm_api_key, settings.listenbrainz_token):
         if secret:
             text = text.replace(secret, "…")
     return text
@@ -133,6 +138,19 @@ def import_lastfm(settings: Settings, reason: str) -> dict:
                    lambda con: playlog.import_lastfm_api(con, settings.lastfm_user, settings.lastfm_api_key))
 
 
+def import_listenbrainz(settings: Settings, reason: str) -> dict:
+    """New listens from ListenBrainz's API, from the newest ListenBrainz listen there is on (traqfreq.listenbrainz).
+    The token is optional: without it only public listens are read."""
+    from . import listenbrainz
+
+    if not settings.listenbrainz_user:
+        t0 = time.time()
+        _check_owned(settings, JOB_LISTENBRAINZ, t0, reason)
+        _refuse(settings, JOB_LISTENBRAINZ, t0, reason, "TRAQFREQ_LISTENBRAINZ_USER is not set")
+    return _import(settings, JOB_LISTENBRAINZ, listenbrainz.LISTENBRAINZ, reason,
+                   lambda con: listenbrainz.import_api(con, settings.listenbrainz_user, settings.listenbrainz_token))
+
+
 def import_plex_history(settings: Settings, reason: str, transport=None) -> dict:
     """Plex's play history for the music library, from the last Plex listen minus a day (jimbo-dj's ``import_plex``)."""
     from .plexsync import config_for
@@ -154,10 +172,12 @@ def import_plex_history(settings: Settings, reason: str, transport=None) -> dict
 
 
 def after_sync(settings: Settings, reason: str, transport=None) -> list[dict]:
-    """jimbo-dj's ``_history_after_sync``: Last.fm first when it's set up, then Plex. A step that is refused or fails
-    is logged and the next one still runs. Returns each step's outcome."""
+    """jimbo-dj's ``_history_after_sync``: Last.fm first when it's set up, then (T33) ListenBrainz when it's set up,
+    then Plex. A step that is refused or fails is logged and the next one still runs. Returns each step's outcome."""
     out = []
     steps = [("lastfm", lambda: import_lastfm(settings, reason))] if settings.lastfm_user and settings.lastfm_api_key else []
+    if settings.listenbrainz_user:
+        steps.append(("listenbrainz", lambda: import_listenbrainz(settings, reason)))
     steps.append(("plex", lambda: import_plex_history(settings, reason, transport)))
     for name, step in steps:
         try:

@@ -73,6 +73,10 @@ class Settings:
     lastfm_user: str | None = None
     lastfm_api_key: str | None = field(default=None, repr=False)
     nightly: str | None = None
+    # T33, cut-over 2: ListenBrainz's free API after Last.fm. The token is optional (only for private listens), goes
+    # in a header and is never shown, returned or logged.
+    listenbrainz_user: str | None = None
+    listenbrainz_token: str | None = field(default=None, repr=False)
 
     @classmethod
     def from_env(cls, env: dict[str, str] | None = None) -> "Settings":
@@ -104,4 +108,6 @@ class Settings:
             lastfm_user=env.get("TRAQFREQ_LASTFM_USER") or None,
             lastfm_api_key=env.get("TRAQFREQ_LASTFM_API_KEY") or None,
             nightly=parse_nightly(env.get("TRAQFREQ_NIGHTLY", "02:00")),
+            listenbrainz_user=(env.get("TRAQFREQ_LISTENBRAINZ_USER") or "").strip() or None,
+            listenbrainz_token=(env.get("TRAQFREQ_LISTENBRAINZ_TOKEN") or "").strip() or None,
         )

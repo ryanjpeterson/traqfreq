@@ -18,12 +18,13 @@ The phases and sessions are planned in [docs/specs/README.md](../specs/README.md
   - T30 done: the Plex sync and the watcher (jimbo-dj's, vendored; GET only; writing only once `plex` is owned), the `runs` log, the switch-off check and the Cut-overs card on SETUP. On the fixture with a Plex stand-in; nothing copied or switched off live.
   - T31 done: the play log (Last.fm API, Plex history, dedupe, rematch) and MusicBrainz (jimbo-dj's, vendored), the nightly sync and imports, the gate script, and Ryan's deploy steps in HANDOFF. On the fixture with stand-ins; nothing copied or switched off live.
   - T32 done (cut-over 2 begins): Spotify, Apple Music and Last.fm uploads (jimbo-dj's readers, vendored) into `library.sqlite`, and undo and redo per import (each import's listens recorded in traqfreq tables beside jimbo-dj's). API and `traqfreq-cutover upload | undo | redo`; the imports page is T34's. On the fixture.
+  - T33 done: ListenBrainz (its free API, an optional token never shown), last in the priority order (a traqfreq extension), counted once with Last.fm, after Last.fm in each sync, with undo per import; `traqfreq-cutover listenbrainz`. On the fixture.
 - **P5 PLAYLISTS, the Junction preview, T24–T28** ([spec](../specs/t24-playlists.md)): done, gate passed on live data 2026-11-26. With P5, traqfreq shows everything jimbo-dj shows, read-only.
 
 ## Next
 
 1. **Cut-over 1's deploy** (Ryan, steps in HANDOFF): `TRAQFREQ_PLEX_*` and `TRAQFREQ_LASTFM_*` in the mini's `.env`, jimbo-dj's sync off, `traqfreq-cutover copy plex`, the first sync, `TRAQFREQ_WATCH=on`, then the gate week (`scripts/c1_gate.py`).
-2. **T33**: ListenBrainz (its free API, a place in the priority order, counted once with Last.fm). Then T34: the imports page on HISTORY and SETUP, the listening time zone, cut-over 2's gate.
+2. **T34**: the imports page on HISTORY and SETUP, the listening time zone, cut-over 2's gate (each source once on live data, ListenBrainz's count against its API).
 3. Later, as phases of their own (Ryan, 2026-12-01): traqfreq onto jimbo-ui, keeping its name and subway theme.
 
 ## Later

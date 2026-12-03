@@ -467,7 +467,7 @@ def status(data_dir: Path, log_limit: int = 20, legacy_db: Path | None = None) -
 def main(argv: list[str] | None = None) -> int:
     """``traqfreq-cutover status | copy <name> --reason … | rollback <name> --reason … | sync --reason … [--no-musicbrainz]
     | history --reason … | musicbrainz --reason … [--limit N] | upload <source> FILE… --reason … | imports
-    | undo <import> --reason … | redo <import> --reason …``. Uses TRAQFREQ_DATA_DIR
+    | undo <import> --reason … | redo <import> --reason … | listenbrainz --reason …``. Uses TRAQFREQ_DATA_DIR
     and TRAQFREQ_LEGACY_DB like the app. Run on the mini at deploy, never against real data in tests."""
     import argparse
 
@@ -490,6 +490,8 @@ def main(argv: list[str] | None = None) -> int:
     up.add_argument("files", nargs="+", type=Path)
     up.add_argument("--reason", required=True)
     sub.add_parser("imports", help="T32: every import, its state and whether it can be undone")
+    lb = sub.add_parser("listenbrainz", help="T33: new ListenBrainz listens into library.sqlite (from the newest one on)")
+    lb.add_argument("--reason", required=True)
     for cmd in ("undo", "redo"):
         p = sub.add_parser(cmd, help=f"T32: {cmd} one import (its history_imports id)")
         p.add_argument("import_id", type=int)
@@ -513,6 +515,10 @@ def main(argv: list[str] | None = None) -> int:
             from . import playlog
 
             out = {"history": playlog.after_sync(s, args.reason)}
+        elif args.cmd == "listenbrainz":
+            from . import playlog
+
+            out = playlog.import_listenbrainz(s, args.reason)
         elif args.cmd == "musicbrainz":
             from . import playlog
 

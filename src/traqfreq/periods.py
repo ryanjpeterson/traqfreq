@@ -27,7 +27,8 @@ from typing import Callable
 
 from . import legacy
 from .vendor import jimbodj_history as jd
-from .vendor.jimbodj_history import SOURCES, Names, norm_artist, norm_title
+from .sources import PRIORITY, SOURCES  # T33: jimbo-dj's, with ListenBrainz last
+from .vendor.jimbodj_history import Names, norm_artist, norm_title
 
 PERIOD_VERSION = 1  # bump when what wrapped / top / daily build changes shape (store.py rebuilds them)
 NOT_IN_P1 = {"families": "styles of the plays' library tracks (TAGS, P4)",
@@ -120,7 +121,7 @@ def wrapped_key(year: int, month: int | None = None, day: int | None = None) -> 
 def daily(conn: sqlite3.Connection, tz, nm: Names, today: dt.date | None = None) -> dict:
     """jimbo-dj's history overview, number for number (``_overview``): every year's plays and hours, the
     sources, all-time top artists, on this day in earlier years, and Home's highlights. Depends on today."""
-    order = {s: i for i, s in enumerate(jd.PRIORITY)}
+    order = {s: i for i, s in enumerate(PRIORITY)}
     sources = sorted(({"source": s, "name": SOURCES.get(s, s), "listens": n, "plays": p or 0, "first": a, "last": b,
                        "repeats": rep or 0,
                        "duplicates": {d: c for d, c in conn.execute(

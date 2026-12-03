@@ -30,7 +30,7 @@ from . import own, playlog
 from .playlog import StepRefused
 from .settings import Settings
 from .vendor import db, uploads
-from .vendor.jimbodj_history import SOURCES
+from .sources import SOURCES  # T33: jimbo-dj's, with ListenBrainz
 from .vendor.playlog import EARLIEST, dedupe, rematch
 
 UPLOADS = {"spotify": uploads.import_spotify, "applemusic": uploads.import_applemusic,
@@ -38,7 +38,8 @@ UPLOADS = {"spotify": uploads.import_spotify, "applemusic": uploads.import_apple
 JOBS = {"spotify": "spotify_upload", "applemusic": "applemusic_upload", "lastfm": "lastfm_upload"}
 JOB_UNDO, JOB_REDO = "import_undo", "import_redo"
 # Every job whose import is a history_imports row (and so has an undo once it's recorded), by its source.
-IMPORT_JOBS = {**{v: k for k, v in JOBS.items()}, playlog.JOB_LASTFM: "lastfm", playlog.JOB_PLEX: "plex"}
+IMPORT_JOBS = {**{v: k for k, v in JOBS.items()}, playlog.JOB_LASTFM: "lastfm", playlog.JOB_PLEX: "plex",
+               playlog.JOB_LISTENBRAINZ: "listenbrainz"}
 MAX_BYTES = 512_000_000  # jimbo-dj's limit per file
 UNDONE, REDONE = "undone", "redone"
 # The listens an import can take out: Apple Music's day summary (_drop_covered_daily) and undated rows (dedupe).
