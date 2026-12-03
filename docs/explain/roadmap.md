@@ -22,6 +22,7 @@ The phases and sessions are planned in [docs/specs/README.md](../specs/README.md
   - T34 done (cut-over 2 built): the imports page on HISTORY and its card on SETUP (uploads, ListenBrainz and Last.fm's API, undo and redo), the listening time zone, the gate (`c2_gate`, each upload checked against its files, ListenBrainz's count against its API). Its gate runs on live data after cut-over 1's deploy.
   - T35 done (cut-over 3 begins): the analysis copy (embeddings checked by rows and `length(vec)` sums per kind), jimbo-dj's queue and analyzer control vendored on its own paths (writing only once owned; every change, nightly window, run and batch of results logged), and cut-over 3's gate (`c3_gate`). On the fixture and the dev data.
   - T36 done (cut-over 3 built): the agent pointed here by one `.env` line and jimbo-dj's install script (unchanged), the analyzer's progress and controls on SETUP (each change with a reason), cut-over 3's gate card, Ryan's live steps in HANDOFF. On the fixture.
+  - T37 done (cut-over 4 begins): NaviBeat read (what T38's Navidrome push must keep), `traqfreq-cutover copy playlists` (six tables, `playlist_servers` from jimbo-dj's `in_plex`), saving from the Junction, the three switches per playlist and mix set on PLAYLISTS, each change logged and undone newest first. Nothing pushed yet. On the fixture.
 - **P5 PLAYLISTS, the Junction preview, T24–T28** ([spec](../specs/t24-playlists.md)): done, gate passed on live data 2026-11-26. With P5, traqfreq shows everything jimbo-dj shows, read-only.
 
 ## Next
@@ -29,18 +30,17 @@ The phases and sessions are planned in [docs/specs/README.md](../specs/README.md
 1. **Cut-over 1's deploy** (Ryan, steps in HANDOFF): `TRAQFREQ_PLEX_*` and `TRAQFREQ_LASTFM_*` in the mini's `.env`, jimbo-dj's sync off, `traqfreq-cutover copy plex`, the first sync, `TRAQFREQ_WATCH=on`, then the gate week (`scripts/c1_gate.py`).
 2. **Cut-over 2 on live data** (Ryan, after cut-over 1): each export uploaded once on the imports page, ListenBrainz imported, then a week and `scripts/c2_gate.py`.
 3. **Cut-over 3 on live data** (Ryan, after cut-overs 1 and 2; steps in HANDOFF): jimbo-dj's Analyzer stopped, `JIMBODJ_API` in jimbo-dj's `.env` and its install script run, `traqfreq-cutover copy analysis`, the nightly window back on in SETUP, then a week of nights and `scripts/c3_gate.py` with `scripts/p5_gate.py`.
-4. **T37** (cut-over 4, playlists): NaviBeat first, the copy, saving, the three switches stored.
+4. **T38** (cut-over 4, playlists): pushing to Plex, Jellyfin and Navidrome per the switches, each push previewed (found and missing from P3's matches), logged and undoable; Navidrome changed in place (T37's NaviBeat notes).
 5. Later, as phases of their own (Ryan, 2026-12-01): traqfreq onto jimbo-ui, keeping its name and subway theme.
 
 ## Later
 
-- **P6, cut-overs 4–7** (T37–T44): playlists (three switches pushing), Fix in Plex, jobs and log, backups.
+- **P6, cut-overs 4–7** (T38–T44): playlists (pushing T38; the scheduled mixes, Keep fresh, re-clustering and the gate T39), Fix in Plex, jobs and log, backups.
 - **P7 new modules** (~30): DISCOVER, MIXES, FETCH, the language loop.
 - **P8** retire jimbo-dj; the other nine design directions ship as skins.
 
 ## Ideas
 
-- Before the Navidrome push (P6), look at what NaviBeat reads from Navidrome's playlists.
 - Import Jellyfin and Navidrome plays as listens, under HISTORY's priority rules (needs a rule for overlaps first).
 - A separate rule for Last.fm batch scrobbles before any burst check changes a count (T7 found the burst rule would hold about a fifth of plays).
 
