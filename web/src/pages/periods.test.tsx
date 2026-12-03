@@ -79,7 +79,7 @@ const RECAP = {
   parts: months(12).map((m) => ({ id: String(m.part).padStart(2, '0'), label: m.label, plays: m.value, before: 0 })),
   peak: { id: '11', label: 'Nov', plays: 5, before: 0 },
   top: {
-    artists: [entry(1, 'paperlanterns', 'The Paper Lanterns', null, 2, 202),
+    artists: [{ ...entry(1, 'paperlanterns', 'The Paper Lanterns', null, 2, 202), artist_key: 301 },
       entry(2, 'kollektivnord', 'Kollektiv Nord', null, 1, 201, { plays: 1, rank: 1 })],
     albums: [entry(1, 'paperlanterns|lowtideradio', 'Low Tide Radio', 'The Paper Lanterns', 2, 202)],
     songs: [entry(1, 'adavey|coil', 'Coil', 'Ada Vey', 1, null)],
@@ -126,6 +126,8 @@ describe('HISTORY by period (T8)', () => {
     const ones = section('Your number ones');
     expect(within(ones).getByText('Top album')).toBeTruthy();
     expect(within(ones).getByRole('img', { name: 'Low Tide Radio' }).getAttribute('src')).toBe('/api/history/art/202');
+    // An artist's photo, its top album's cover when Plex has none.
+    expect(within(ones).getByRole('img', { name: 'The Paper Lanterns' }).getAttribute('src')).toBe('/api/history/art/301?or=202');
     const artists = screen.getByRole('group', { name: 'Top artists' });
     const cards = within(artists).getAllByRole('link');
     expect(cards[0].getAttribute('href'))

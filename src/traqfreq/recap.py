@@ -23,8 +23,8 @@ from .vendor import jimbodj_history as jd
 from .vendor.jimbodj_history import Names, norm_artist, norm_title
 
 KINDS = ("year", "month", "week", "day")
-TOP = 5
-RECAP_VERSION = 2
+TOP = 20
+RECAP_VERSION = 3
 
 
 def bounds(kind: str, at: dt.date) -> tuple[dt.date, dt.date]:

@@ -98,6 +98,16 @@ def test_art_from_plex_kept(legacy_db, tmp_path):
     assert seen[0].method == "GET" and seen[0].headers["X-Plex-Token"] == "tok" and "tok" not in str(seen[0].url)
     assert c.get("/api/history/art/202").status_code == 200 and len(seen) == 1  # kept in the data folder
     assert c.get("/api/history/art/999").status_code == 404
+    asked = len(seen)
+    assert c.get("/api/history/art/999").status_code == 404 and len(seen) == asked  # "none" remembered for a day
+    r = c.get("/api/history/art/301", params={"or": 202})  # an artist without a photo: its album's cover
+    assert r.status_code == 200 and r.content == b"\xff\xd8jpeg"
+
+
+def test_top_twenty(legacy_db):
+    assert recap.TOP == 20
+    s = _sum(legacy_db, "year", "2026-05-05")
+    assert all(len(v) <= 20 for v in s["top"].values()) and s["top"]["artists"][0]["artist_key"]
 
 
 def test_running_parts_stop_at_now(legacy_db):

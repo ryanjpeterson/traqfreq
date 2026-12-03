@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
-from fastapi import Body, FastAPI, HTTPException, Request
+from fastapi import Body, FastAPI, HTTPException, Query, Request
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+import time
 from datetime import date, datetime
 from urllib.parse import urlencode
 from zoneinfo import ZoneInfo
@@ -349,29 +350,41 @@ def create_app(settings: Settings | None = None, server_transport=None, ask_tran
             return {**value, "cache": info}
         return read_history(run)
 
-    @app.get("/api/history/art/{album_key}")
-    def history_art(album_key: int):
-        """An album's cover from Plex (GET only; the token stays here), kept in the data folder. 404 when Plex isn't
-        set up or has no cover: the cards then show initials."""
+    def plex_thumb(key: int):
+        """The kept copy of a Plex item's picture (an album's cover, an artist's photo), fetched once with a GET; None
+        when Plex has none (remembered for a day, so a card without one doesn't ask Plex on every look)."""
+        folder = settings.data_dir / "art"
+        f, none = folder / f"{key}.jpg", folder / f"{key}.none"
+        if f.is_file():
+            return f
+        if none.is_file() and time.time() - none.stat().st_mtime < 86400:
+            return None
+        import httpx
+
+        try:
+            with httpx.Client(transport=app.state.server_transport, timeout=20, follow_redirects=True) as c:
+                r = c.get(f"{settings.plex_url.rstrip('/')}/photo/:/transcode",
+                          params={"width": 480, "height": 480, "minSize": 1, "url": f"/library/metadata/{key}/thumb"},
+                          headers={"X-Plex-Token": settings.plex_token, "Accept": "image/jpeg"})
+        except httpx.HTTPError:
+            return None  # Plex away: not remembered, asked again next time
+        folder.mkdir(parents=True, exist_ok=True)
+        if r.status_code != 200 or not r.headers.get("content-type", "").startswith("image/"):
+            none.touch()
+            return None
+        f.write_bytes(r.content)
+        return f
+
+    @app.get("/api/history/art/{key}")
+    def history_art(key: int, or_: int | None = Query(None, alias="or")):
+        """A Plex item's picture for the Years cards: an album's cover, an artist's photo (``or``: the album to show
+        when the artist has none). GET only, the token stays here, kept in the data folder. 404 when Plex isn't set up
+        or has no picture: the card then shows initials."""
         if not (settings.plex_url and settings.plex_token):
             raise HTTPException(404, "Plex isn't set up")
-        folder = settings.data_dir / "art"
-        f = folder / f"{album_key}.jpg"
-        if not f.is_file():
-            import httpx
-
-            try:
-                with httpx.Client(transport=app.state.server_transport, timeout=20, follow_redirects=True) as c:
-                    r = c.get(f"{settings.plex_url.rstrip('/')}/photo/:/transcode",
-                              params={"width": 480, "height": 480, "minSize": 1,
-                                      "url": f"/library/metadata/{album_key}/thumb"},
-                              headers={"X-Plex-Token": settings.plex_token, "Accept": "image/jpeg"})
-            except httpx.HTTPError:
-                raise HTTPException(404, "Plex didn't answer")
-            if r.status_code != 200 or not r.headers.get("content-type", "").startswith("image/"):
-                raise HTTPException(404, "no cover")
-            folder.mkdir(parents=True, exist_ok=True)
-            f.write_bytes(r.content)
+        f = plex_thumb(key) or (plex_thumb(or_) if or_ else None)
+        if f is None:
+            raise HTTPException(404, "no picture")
         return FileResponse(f, media_type="image/jpeg", headers={"Cache-Control": "max-age=604800"})
 
     @app.get("/api/history/on-this-day")

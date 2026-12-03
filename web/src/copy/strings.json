@@ -371,7 +371,7 @@
   "recap.andMore": "and {n} more",
   "recap.noneNew": "No new artists.",
   "recap.sources": "Where the plays came from",
-  "recap.rule": "Counted in {tz} from the plays counted once, one name per artist, song and album. A period still running is set against the one before up to the same point. Covers come from Plex; without one, the card shows initials.",
+  "recap.rule": "Counted in {tz} from the plays counted once, one name per artist, song and album. A period still running is set against the one before up to the same point. Covers and artist photos come from Plex; without one, the card shows initials.",
   "wrapped.title": "Wrapped {period}",
   "wrapped.prev": "Earlier",
   "wrapped.next": "Later",
