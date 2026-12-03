@@ -19,6 +19,7 @@
 | 2026-12-02 | T31e: every HISTORY page on jimbo-ui; jimbo-ui#14 (`Heatmap steps`/`keyLabels`, `RankedList` counts) opened, pending in traqfreq meanwhile |
 | 2026-12-02 | T33: ListenBrainz's listens through its free API (traqfreq's own code), last in the priority order so a play Last.fm has counts once, after Last.fm in each sync, with an undo per import; on the fixture |
 | 2026-12-02 | T31f: every TAGS and PLAYLISTS page on jimbo-ui; jimbo-ui#15 (read-only `ConditionGroup`) opened; the old Berlin kit, its tokens and checks removed; PU gates 1–3 pass, gate 4 waits for Ryan's deploy |
+| 2026-12-03 | T34: HISTORY's imports page (uploads, ListenBrainz and Last.fm's API, undo and redo, each with a reason) and SETUP's card, the listening time zone (meta `history_tz`, logged with undo), cut-over 2's gate (`c2_gate`); cut-over 2 is built |
 
 ## Milestones
 

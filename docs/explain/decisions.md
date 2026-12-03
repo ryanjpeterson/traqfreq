@@ -2,6 +2,12 @@
 
 ## Log
 
+### 2026-12-03 — Each upload is checked against its files during the import
+- **Context:** cut-over 2's gate needs each source's counts to match the file, but upload files are deleted once imported (Spotify's and Apple's hold IP addresses).
+- **Decision (T34):** `imports.file_check` runs inside the upload's import, before the files go: every row jimbo-dj's reader reads must be a listen by `_insert`'s rule, or too early, or Apple Music's day summary taken out, and the file's rows must equal the import's. The result is kept in the run's counts, where the gate reads it.
+- **Alternatives:** keeping the files until the gate (holds personal data longer than jimbo-dj does); trusting the import's own `rows` and `added` (doesn't show a row that went missing).
+- **Consequences:** an upload made before T34 has no file check; the gate asks for it to be uploaded again (it adds nothing twice).
+
 ### 2026-12-02 — ListenBrainz comes last in the priority order, as a traqfreq extension
 - **Context:** cut-over 2 adds ListenBrainz, which jimbo-dj never had. "Nothing counts twice" rests on jimbo-dj's vendored `dedupe`, `PRIORITY` and `DEDUPE_SECONDS`, which are never edited.
 - **Decision (T33):** `src/traqfreq/sources.py` extends them: ListenBrainz last, with Last.fm's 300 s window. The importer is traqfreq's own (`listenbrainz.py`), writing through the vendored `_insert`/`_finish_import` and `playlog._import`; it runs right after Last.fm in each sync.
