@@ -1639,5 +1639,8 @@
   "imports.card.owned": "Who writes the play log",
   "imports.card.ownedYes": "traqfreq",
   "imports.card.ownedNo": "jimbo-dj",
-  "imports.card.source": "From /api/imports and /api/imports/gate."
+  "imports.card.source": "From /api/imports and /api/imports/gate.",
+  "imports.upload.nothing": "Nothing waiting",
+  "imports.list.newest": "The newest {n} of {total}.",
+  "imports.gate.live": "Undone or redone on live data: {n}"
 }

@@ -2,6 +2,7 @@
   "before": {
     "owned": false,
     "imports": [],
+    "total": 0,
     "waiting": {
       "spotify": [],
       "applemusic": [],
@@ -88,6 +89,7 @@
         "why_not": "made before traqfreq kept a record of its listens (by jimbo-dj, before the copy)"
       }
     ],
+    "total": 3,
     "waiting": {
       "spotify": [
         {
@@ -222,6 +224,7 @@
         "why_not": "made before traqfreq kept a record of its listens (by jimbo-dj, before the copy)"
       }
     ],
+    "total": 5,
     "waiting": {
       "spotify": [],
       "applemusic": [],

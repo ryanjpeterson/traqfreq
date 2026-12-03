@@ -438,7 +438,7 @@ def redo(settings: Settings, import_id: int, reason: str) -> dict:
 def listing(settings: Settings, limit: int = 50) -> dict:
     """Every import in traqfreq's library.sqlite, newest first, with its state and whether it can be undone, and the
     files waiting in the inbox. Read-only (never creates the file). Before the copy: owned False, no imports."""
-    out = {"owned": own.record(settings.data_dir, playlog.CUTOVER)["state"] == own.OWNED, "imports": [],
+    out = {"owned": own.record(settings.data_dir, playlog.CUTOVER)["state"] == own.OWNED, "imports": [], "total": 0,
            "waiting": waiting(settings), "sources": {k: SOURCES[k] for k in UPLOADS},
            "api_sources": {"listenbrainz": {"label": SOURCES["listenbrainz"], "set_up": bool(settings.listenbrainz_user)},
                            "lastfm_api": {"label": SOURCES["lastfm"],
@@ -452,6 +452,7 @@ def listing(settings: Settings, limit: int = 50) -> dict:
         has = {r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
         mine = {"listens_import", "import_aside", "import_state"} <= has
         # T31's imports name their listens in their runs; backfill() records them at the next import, undo or redo.
+        out["total"] = con.execute("SELECT COUNT(*) FROM history_imports").fetchone()[0]  # T34: the page shows `limit`
         t31 = {run["counts"]["import_id"] for run in own.runs(settings.data_dir, 100_000)
                if run["ok"] and run["job"] in IMPORT_JOBS and run["counts"].get("first_id")}
         for r in con.execute("SELECT * FROM history_imports ORDER BY id DESC LIMIT ?", (limit,)):

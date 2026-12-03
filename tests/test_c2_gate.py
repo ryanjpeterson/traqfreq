@@ -123,6 +123,7 @@ def test_time_zone(owned, capsys):  # noqa: F811
 def test_api_imports_from_the_page(owned, web):  # noqa: F811
     c = TestClient(create_app(owned))
     got = c.get("/api/imports").json()
+    assert got["total"] == 3 and len(got["imports"]) == 3  # jimbo-dj's three, copied
     assert got["api_sources"] == {"listenbrainz": {"label": "ListenBrainz", "set_up": True},
                                   "lastfm_api": {"label": "Last.fm", "set_up": True}}
     assert c.post("/api/imports/listenbrainz", json={}).status_code == 409  # a reason is required

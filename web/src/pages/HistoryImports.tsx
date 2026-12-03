@@ -103,13 +103,16 @@ function Body({ d, reason, setReason, busy, act, said }: BodyProps) {
           <TimeZonePart tz={d.time_zone} owned={d.owned} why={why} ready={ready} busy={busy} act={act} />
         </div>
       </Columns>
-      <Section title={t('imports.list')} count={d.imports.length} flush>
+      <Section title={t('imports.list')} count={d.total} flush>
         {d.imports.length === 0 ? <Pad><p>{t('imports.list.none')}</p></Pad> : (
           <Rows label={t('imports.list')}>
             {d.imports.map((i) => <ImportLine key={i.id} i={i} why={why} ready={ready} busy={busy} act={act} />)}
           </Rows>
         )}
-        <Pad><Note>{t('imports.list.source')}</Note></Pad>
+        <Pad>
+          {d.total > d.imports.length && <Note>{tf('imports.list.newest', { n: d.imports.length, total: d.total.toLocaleString('en') })}</Note>}
+          <Note>{t('imports.list.source')}</Note>
+        </Pad>
       </Section>
       <ImportsGateCard />
     </>
@@ -149,7 +152,7 @@ function UploadPart({ source, d, why, ready, busy, act }: PartProps & { source: 
         )}
         <Button size="sm" disabled={!ready || waiting.length === 0} loading={busy === `run-${source}`}
           onClick={() => act(`run-${source}`, () => runImport(source, why))}>
-          {tf('imports.upload.run', { n: waiting.length })}
+          {waiting.length ? tf('imports.upload.run', { n: waiting.length }) : t('imports.upload.nothing')}
         </Button>
         {waiting.length > 0 && (
           <Button variant="ghost" size="sm" disabled={busy !== null} loading={busy === `clear-${source}`}
@@ -215,7 +218,8 @@ function ImportLine({ i, why, ready, busy, act }: { i: ImportRow } & Omit<PartPr
     unixUtc(i.at, t('time.utc')),
     i.rows != null && tf('imports.list.rows', { n: i.rows.toLocaleString('en') }),
     i.added != null && tf('imports.list.added', { n: i.added.toLocaleString('en') }),
-    i.state === 'undone' ? tf('imports.list.aside', { n: i.aside.toLocaleString('en') }) : tf('imports.list.listens', { n: i.listens.toLocaleString('en') }),
+    i.state === 'undone' ? tf('imports.list.aside', { n: i.aside.toLocaleString('en') })
+      : i.listens > 0 && tf('imports.list.listens', { n: i.listens.toLocaleString('en') }),
     i.state_reason && tf('imports.list.why', { reason: i.state_reason }),
     i.why_not && tf('imports.list.whyNot', { why: i.why_not }),
   ].filter(Boolean).join(' · ');
@@ -282,7 +286,7 @@ function GateLine({ c }: { c: GateCheck }) {
   } else if (c.id === 'counted_once') {
     lines.push(tf('imports.gate.twice', { n: n(c.twice), recorded: n(c.recorded_twice) }));
   } else if (c.id === 'undo_redo') {
-    lines.push(String(c.note ?? ''));
+    lines.push(tf('imports.gate.live', { n: n(Array.isArray(c.live) ? c.live.length : 0) }));
   }
   return (
     <Check name={t(`imports.gate.${c.id}` as StringKey)} state={state} label={t(label)} rule={t(`imports.gate.${c.id}.rule` as StringKey)}>
@@ -306,7 +310,7 @@ export function ImportsCard() {
             <KeyValue label={t('imports.card.owned')}>
               <StatusBadge state={load.data.owned ? 'ready' : 'off'} label={t(load.data.owned ? 'imports.card.ownedYes' : 'imports.card.ownedNo')} />
             </KeyValue>
-            <KeyValue label={t('imports.list')}>{load.data.imports.length.toLocaleString('en')}</KeyValue>
+            <KeyValue label={t('imports.list')}>{load.data.total.toLocaleString('en')}</KeyValue>
             <KeyValue label={t('imports.upload.inbox')}>
               {Object.values(load.data.waiting).reduce((a, w) => a + w.length, 0).toLocaleString('en')}
             </KeyValue>

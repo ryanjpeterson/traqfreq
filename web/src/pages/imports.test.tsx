@@ -146,6 +146,7 @@ describe('the imports page', () => {
     expect(gate.getByText(/First upload 2026-11-09T05:00:00\+00:00, 0 days ago/)).toBeTruthy();
     expect(gate.getAllByText('Not passed').length).toBeGreaterThan(0);
     expect(gate.getByText('Not checked')).toBeTruthy();
+    expect(gate.getByText('Undone or redone on live data: 1')).toBeTruthy();
   });
 
   it('HISTORY links to it', async () => {

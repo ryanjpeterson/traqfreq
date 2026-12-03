@@ -26,7 +26,7 @@ export type TimeZone = {
   last: { at: number; reason: string; note: string; before: string | null; after: string | null } | null;
 };
 export type Imports = {
-  owned: boolean; imports: ImportRow[]; waiting: Record<UploadSource, Waiting[]>; sources: Record<UploadSource, string>;
+  owned: boolean; imports: ImportRow[]; total: number; waiting: Record<UploadSource, Waiting[]>; sources: Record<UploadSource, string>;
   api_sources: Record<ApiSource, { label: string; set_up: boolean }>; time_zone: TimeZone;
 };
 /** What a step answers: its note, and for an upload the files it read. */
