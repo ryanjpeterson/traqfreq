@@ -25,6 +25,7 @@
 | 2026-12-03 | T36: the analyzer's progress and controls on SETUP (each change with a reason), cut-over 3's gate card, the agent pointed here by one `.env` line with jimbo-dj's install script unchanged; cut-over 3 is built |
 | 2026-12-03 | T37–T38: cut-over 4's copy, saving from the Junction, the three switches, and pushing to Plex, Jellyfin and Navidrome, previewed, logged and undone |
 | 2026-12-03 | T39: jimbo-dj's six playlist jobs on traqfreq's copy, each pushing per the switches and undone as a run; cut-over 4's gate; cut-over 4 is built |
+| 2026-12-03 | T40: cut-over 5 begins: the tags copy and Fix in Plex for albums' genre fields (jimbo-dj's tagwrite over a genre-only Plex client), previewed, locked, logged and undone; rollback undoes every batch |
 
 ## Milestones
 

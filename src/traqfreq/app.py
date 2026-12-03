@@ -12,7 +12,7 @@ from datetime import date, datetime
 from urllib.parse import urlencode
 from zoneinfo import ZoneInfo
 
-from . import __version__, analysis, ask, brand, c1_gate, c2_gate, c3_gate, c4_gate, counted, entities, history, identity, imports, junction, legacy, library, library_gate, matching, nightly, own, periods, playlog, plexsync, playlist_jobs, playlist_push, playlist_writes, playlists, playlists_compare, proposals, reach, reading, recap, servers, servers_gate, store, tagpages, tags, tags_gate
+from . import __version__, analysis, ask, brand, c1_gate, c2_gate, c3_gate, c4_gate, counted, entities, history, identity, imports, junction, legacy, library, library_gate, matching, nightly, own, periods, playlog, plexsync, playlist_jobs, playlist_push, playlist_writes, playlists, playlists_compare, proposals, reach, reading, recap, servers, servers_gate, store, tagfix, tagpages, tags, tags_gate
 from .settings import CORE, MODULES, Settings
 
 
@@ -714,7 +714,10 @@ def create_app(settings: Settings | None = None, server_transport=None, ask_tran
         def run(conn):
             value, info = store.cached(settings.data_dir, "tags.proposals", proposals.cache_key(conn),
                                        lambda: proposals.inbox(conn))
-            return {**value, "cache": info}
+            owned = tagfix.is_owned(settings)  # T40: Fix in Plex is traqfreq's once the tags cut-over is owned
+            return {**value, "cache": info,
+                    "fix_in_plex": {**value["fix_in_plex"], "where": "traqfreq" if owned else "jimbo-dj",
+                                    "owned": owned}}
         return read_tags(run)
 
     @app.get("/api/tags/proposals/albums")
@@ -722,6 +725,44 @@ def create_app(settings: Settings | None = None, server_transport=None, ask_tran
         """The albums behind one of the inbox's numbers (group all, kind, fix, suggest, ladder or rule), each
         before and after Fix in Plex's preview, with its issues, suggestions and traqfreq's ladder proposals."""
         return read_tags(lambda c: proposals.albums(c, group, value, limit, offset))
+
+    # --- T40, cut-over 5: Fix in Plex for albums' genre fields (plan, apply, batches, undo) -------------------------
+    # Every write is refused (409) until the tags cut-over is owned; a bad request is 400; Plex's refusal 502.
+    def _tf(fn):
+        try:
+            return fn()
+        except playlog.StepRefused as e:
+            raise HTTPException(409, str(e))
+        except tagfix.NotFound as e:
+            raise HTTPException(404, str(e))
+        except tagfix.BadRequest as e:
+            raise HTTPException(400, str(e))
+        except playlog.StepFailed as e:
+            raise HTTPException(502, str(e))
+        except tags.NoTags as e:
+            raise HTTPException(404, f"jimbo-dj's database has no tag tables ({e})")
+
+    @app.get("/api/tags/fix/plan")
+    def tags_fix_plan(kinds: str = "", albums: str = "") -> dict:
+        """Fix in Plex's preview (jimbo-dj's tagwrite.plan): every album these kinds of fix would change (only the
+        albums named, if any), its Plex genres now and after, each change, and the digest Apply needs. Read-only."""
+        return read_tags(lambda c: tagfix.plan(c, settings, kinds or None, albums or None))
+
+    @app.post("/api/tags/fix/apply")
+    def tags_fix_apply(body: dict | None = None) -> dict:
+        """Apply the preview (``{kinds, albums?, digest, reason}``): only once the tags cut-over is owned, only while
+        the plan still has the digest. Each album checked in Plex, its genre field changed and locked; one batch."""
+        return _tf(lambda: tagfix.apply(settings, body or {}))
+
+    @app.get("/api/tags/fix/batches")
+    def tags_fix_batches(limit: int = 20) -> dict:
+        """The latest Fix in Plex batches, newest first: each album before and after, who applied it, why, undone."""
+        return tagfix.batches(settings, max(1, min(limit, 100)))
+
+    @app.post("/api/tags/fix/batches/{batch}/undo")
+    def tags_fix_undo(batch: str, body: dict | None = None) -> dict:
+        """Undo one batch (``{reason}``): its albums' genres and lock put back, newest first per album."""
+        return _tf(lambda: tagfix.undo(settings, batch, _reason(body)))
 
     # --- T23: a page per tag, the genre map, movements, and the P4 gate ---------------------------------------
 

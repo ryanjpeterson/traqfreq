@@ -1,6 +1,4 @@
 import { useState, type ReactNode } from 'react';
-import { Link } from 'react-router-dom';
-import { Button } from '@/components/ui/button';
 import { List, Page, Section } from '@/components/ui/kit';
 import { TrackRow } from '@/components/ui/kit';
 import { ModuleHead } from '@/components/ModuleHead';
@@ -10,14 +8,16 @@ import { t, tf, tMaybe, type StringKey } from '@/copy/t';
 import { useGet } from '@/app/api';
 import { count, fmt } from '@/app/history';
 import {
-  PROPOSALS_API, PROPOSAL_GROUPS, TAGS_PROPOSALS, fixInPlexHref, params, proposalsApi, proposalsHref,
+  PROPOSALS_API, PROPOSAL_GROUPS, TAGS_PROPOSALS, params, proposalsApi, proposalsHref,
   tagAlbumHref, type AuditCheck, type Change, type Fix, type Inbox, type ProposalAlbum, type ProposalAlbums,
   type ProposalGroup, type Rec, type RuleQuestion,
 } from '@/app/tags';
 import { Line, MoreToggle, Note, Pad, Rows, Waiting } from './blocks';
 import { Failed, OffsetPager, tagsMark } from './Tags';
+import { FixInPlex } from './TagsFix';
 
-/** T22 on jimbo-ui (T31f): the proposals inbox and the albums behind its numbers. Shown, never applied. */
+/** T22 on jimbo-ui (T31f): the proposals inbox and the albums behind its numbers. T40: Fix in Plex on top of it
+ *  (TagsFix.tsx), applied once cut-over 5 is copied. */
 
 const FIRST = 15;  // jimbo-dj's overview shows its top 15 fixes (and 12 suggestions); the rest behind a toggle
 
@@ -57,18 +57,6 @@ export function proposalWhy(a: ProposalAlbum): string {
   if (a.ladder.length) parts.push(tf('tags.prop.ladderLine', { s: a.ladder.map((p) => `${p.tag} ${tf('tags.prop.for', { s: p.because.join(', ') })}`).join('; ') }));
   parts.push(tf('tags.prop.proposed', { s: a.proposed.join(', ') || none }));
   return parts.join(' · ');
-}
-
-/** Fix in Plex stays in jimbo-dj until P6: said, with a link there. */
-function FixInPlexCard({ f }: { f: Inbox['fix_in_plex'] }) {
-  return (
-    <Section title={t('tags.prop.where.label')} action={<StatusBadge state="off" label={t('tags.prop.where.status')} />}>
-      <div className="space-y-3">
-        <p className="text-15">{tf('tags.prop.where.body', { until: f.until })}</p>
-        <Button asChild variant="secondary" size="sm"><Link to={fixInPlexHref(f)} reloadDocument>{t('tags.prop.where.open')}</Link></Button>
-      </div>
-    </Section>
-  );
 }
 
 function Toggle({ n, open, setOpen }: { n: number; open: boolean; setOpen: (v: boolean) => void }) {
@@ -196,7 +184,7 @@ function InboxBody({ d }: { d: Inbox }) {
   const s = d.summary;
   return (
     <>
-      <FixInPlexCard f={d.fix_in_plex} />
+      <FixInPlex f={d.fix_in_plex} fixable={d.fixable} defaults={d.default} />
       <Section title={t('tags.prop.sum.label')} flush>
         <Rows label={t('tags.prop.sum.label')}>
           <Line label={<NumLink to={proposalsHref('all')} text={tf('tags.prop.sum.proposed', { n: count(s.proposed, 'album') })} />} />

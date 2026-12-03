@@ -184,3 +184,50 @@ class FakeNavidrome:
 def calls(fake, *names) -> list:
     """The recorded requests whose name (Navidrome) or method (Plex, Jellyfin) is one of ``names``."""
     return [r for r in fake.requests if r[0] in names]
+
+
+class FakePlexAlbums:
+    """T40: a stand-in Plex for Fix in Plex: the fixture's albums (invented) with their genres and the genre field's
+    lock, answering GET /library/metadata/{key} and plexapi's edit, PUT /library/sections/{id}/all. Each request is
+    recorded with its fields, so a test can say exactly what was sent."""
+    SECTION = 3
+
+    def __init__(self, albums: dict[int, list[str]]):
+        self.requests: list[tuple[str, str, dict]] = []
+        self.albums = {k: {"title": f"Album {k}", "genres": list(g), "locked": False} for k, g in albums.items()}
+        self.tracks = {101: "Westkreuz"}  # a track: Fix in Plex must never edit one
+        self.fail: str | None = None  # "write": every write answers 500
+
+    def handler(self, req: httpx.Request) -> httpx.Response:
+        path = req.url.path
+        q = parse_qsl(req.url.query.decode(), keep_blank_values=True)
+        self.requests.append((req.method, path, dict(q)))
+        assert req.headers.get("X-Plex-Token") == "plex-secret" and "plex-secret" not in str(req.url)
+        if req.method != "GET" and self.fail == "write":
+            return httpx.Response(500, text="Plex fell over")
+        if req.method == "GET" and path.startswith("/library/metadata/"):
+            key = int(path.rsplit("/", 1)[1])
+            if key in self.tracks:
+                return FakePlex._mc(_xml("Track", {"ratingKey": key, "type": "track", "title": self.tracks[key],
+                                                   "librarySectionID": self.SECTION}))
+            a = self.albums.get(key)
+            if a is None:
+                return httpx.Response(404)
+            inner = "".join(_xml("Genre", {"tag": g}) for g in a["genres"])
+            inner += _xml("Field", {"locked": 1, "name": "genre"}) if a["locked"] else ""
+            return FakePlex._mc(f'<Directory ratingKey="{key}" type="album" title={quoteattr(a["title"])} '
+                                f'librarySectionID="{self.SECTION}">{inner}</Directory>')
+        if req.method == "PUT" and path == f"/library/sections/{self.SECTION}/all":
+            fields = dict(q)
+            assert fields.get("type") == "9"
+            a = self.albums[int(fields["id"])]
+            if "genre[].tag.tag-" in fields:
+                gone = {unquote(t) for t in fields["genre[].tag.tag-"].split(",")}
+                a["genres"] = [g for g in a["genres"] if g not in gone]
+            else:
+                tags = sorted(((int(k[6:k.index("]")]), v) for k, v in fields.items() if k.startswith("genre[")))
+                a["genres"] = [v for _, v in tags]
+            if "genre.locked" in fields:
+                a["locked"] = fields["genre.locked"] == "1"
+            return httpx.Response(200)
+        return httpx.Response(400, text=f"fake Plex doesn't know {req.method} {path}")

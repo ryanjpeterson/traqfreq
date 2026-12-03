@@ -153,7 +153,7 @@ export type Inbox = {
   default: IssueKind[];
   fixes: Fix[]; suggestions: Suggestion[]; ladder: LadderProposal[]; rules: RuleQuestion[];
   check: AuditCheck;
-  fix_in_plex: { where: string; path: string; port: number; until: string };
+  fix_in_plex: { where: string; path: string; port: number; until: string; owned?: boolean };  // owned: T40
   rule: Record<string, string>;
 };
 
