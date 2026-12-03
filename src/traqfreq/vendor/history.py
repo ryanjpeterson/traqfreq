@@ -3,10 +3,12 @@
 ``plays_of`` (Never in mixes and most played first, T25), the copies already in vendor/jimbodj_history.py and
 vendor/jimbodj_library.py; and ``track_stats``, a stand-in (below). ``listen_tz`` is T8's stand-in
 (vendor/jimbodj_history.py: the zone set by ``in_zone``); ``ensure_schema`` is a stand-in that does nothing,
-because the legacy database is read-only and jimbo-dj made the tables."""
+because the legacy database is read-only and jimbo-dj made the tables. T39 copies ``DAY``, ``last_of``, ``band_share`` and
+``lost_love`` unchanged for the mixes (vendor/mixes.py ``build``) and Keep fresh (vendor/refresh.py)."""
 from __future__ import annotations
 
 import datetime as dt
+import math
 import re
 import sqlite3
 
@@ -17,7 +19,7 @@ from .jimbodj_history import listen_tz  # noqa: F401 - stand-in (T8)
 from .jimbodj_history import match_key, norm_artist  # noqa: F401 - copies (T5), bans.Bans calls them
 from .jimbodj_library import plays_of  # noqa: F401 - copy (T9), browse._with_plays calls it
 
-VENDORED_FROM = "jimbo-dj 1d8a7cb src/jimbodj/history.py (_range, listened_keys)"
+VENDORED_FROM = "jimbo-dj 1d8a7cb src/jimbodj/history.py (_range, listened_keys; T39: DAY, last_of, band_share, lost_love)"
 
 
 # --- src/jimbodj/history.py -------------------------------------------------------------------------------
@@ -66,3 +68,31 @@ def using(hist: dict):
         yield
     finally:
         _HIST.reset(token)
+
+
+# --- src/jimbodj/history.py (T39: the mixes' and Keep fresh's play helpers) ----------------------------------
+DAY = 86400
+
+
+def last_of(m: dict, hist: dict[int, dict]) -> float | None:
+    h = hist.get(m["rating_key"])
+    return max(filter(None, [m.get("last_viewed_at"), h["last"] if h else None]), default=None)
+
+
+def band_share(h: dict | None, band: str, prior: float = 2.0) -> float:
+    """How much of a track's listening happens in a band, smoothed toward a quarter for little-played tracks."""
+    if not h:
+        return 0.25
+    total = sum(h["bands"].values())
+    return (h["bands"].get(band, 0) + prior * 0.25) / (total + prior)
+
+
+def lost_love(m: dict, hist: dict[int, dict], now: float) -> float:
+    """Rediscover score: loved once (many plays), not played for a year or more."""
+    h = hist.get(m["rating_key"])
+    plays = plays_of(m, hist)
+    last = last_of(m, hist)
+    if plays < 5 or not last or now - last < 365 * DAY:
+        return 0.0
+    years = (now - last) / (365 * DAY)
+    return math.log1p(plays) * min(1.0, 0.6 + 0.2 * years) * (1.0 if h else 0.8)

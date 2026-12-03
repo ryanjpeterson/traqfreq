@@ -45,6 +45,9 @@ services:
       TRAQFREQ_LISTENBRAINZ_TOKEN: ${TRAQFREQ_LISTENBRAINZ_TOKEN:-}
       TRAQFREQ_MUSICBRAINZ: ${TRAQFREQ_MUSICBRAINZ:-1}
       TRAQFREQ_NIGHTLY: ${TRAQFREQ_NIGHTLY:-02:00}
+      # T39: once the playlists cut-over is owned, jimbo-dj's six playlist jobs run here at jimbo-dj's times in TZ
+      # (its SCHEDULE_* variables, if set, move them); off = none (run one by hand with traqfreq-cutover job).
+      TRAQFREQ_PLAYLIST_JOBS: ${TRAQFREQ_PLAYLIST_JOBS:-on}
     ports:
       - "${TRAQFREQ_PORT:-4492}:4492"
     volumes:

@@ -17,6 +17,8 @@ dependencies = [
 
 [project.optional-dependencies]
 # No jimbo-dj dependency: its repo is private, so its pure functions are vendored in src/traqfreq/vendor (T5).
+# T39: re-clustering (jimbo-dj's clusters.run, vendored) needs UMAP + HDBSCAN; the image installs it, tests don't.
+cluster = ["scikit-learn>=1.3", "umap-learn>=0.5"]
 
 [dependency-groups]
 dev = ["pytest>=8"]

@@ -1,0 +1,456 @@
+{
+  "before": {
+    "jobs": {
+      "owned": false,
+      "enabled": true,
+      "started": false,
+      "tz": "America/Denver",
+      "env": "TRAQFREQ_PLAYLIST_JOBS",
+      "jobs": [
+        {
+          "id": "daily_mix",
+          "label": "Daily mix",
+          "when": "Every day at 06:00",
+          "env": "SCHEDULE_DAILY_MIX",
+          "next": null,
+          "last": null
+        },
+        {
+          "id": "weekly_mix",
+          "label": "Weekly mix",
+          "when": "Every Mon at 06:30",
+          "env": "SCHEDULE_WEEKLY_MIX",
+          "next": null,
+          "last": null
+        },
+        {
+          "id": "dig_mix",
+          "label": "Library dig",
+          "when": "Every Mon at 06:45",
+          "env": "SCHEDULE_DIG_MIX",
+          "next": null,
+          "last": null
+        },
+        {
+          "id": "this_day",
+          "label": "This day across the years",
+          "when": "Every day at 05:45",
+          "env": "SCHEDULE_THIS_DAY",
+          "next": null,
+          "last": null
+        },
+        {
+          "id": "refresh",
+          "label": "Refresh kept-fresh playlists",
+          "when": "Every day at 05:30",
+          "env": "SCHEDULE_REFRESH",
+          "next": null,
+          "last": null
+        },
+        {
+          "id": "recluster",
+          "label": "Re-cluster the library",
+          "when": "Every Sun at 04:00",
+          "env": "SCHEDULE_RECLUSTER",
+          "next": null,
+          "last": null
+        }
+      ]
+    },
+    "gate": {
+      "status": 409
+    }
+  },
+  "after": {
+    "jobs": {
+      "owned": true,
+      "enabled": true,
+      "started": false,
+      "tz": "America/Denver",
+      "env": "TRAQFREQ_PLAYLIST_JOBS",
+      "jobs": [
+        {
+          "id": "daily_mix",
+          "label": "Daily mix",
+          "when": "Every day at 06:00",
+          "env": "SCHEDULE_DAILY_MIX",
+          "next": 1794747600.0,
+          "last": {
+            "id": 50,
+            "job": "playlist_job_daily_mix",
+            "started_at": 1794573004.0,
+            "seconds": 28.0,
+            "ok": true,
+            "counts": {
+              "log_ids": [
+                32,
+                33,
+                34,
+                35
+              ],
+              "mix_ids": [
+                9
+              ],
+              "not_set_up": 0,
+              "period": "2026-11-13",
+              "push_failed": 0,
+              "push_failures": [],
+              "pushed": 3,
+              "saved": 1,
+              "tracks": 2
+            },
+            "note": "Daily mix: 2 tracks (2 favourites, 0 overlooked, 0 new, 0 old loves). Pushed 3.",
+            "reason": "Scheduled: Daily mix (at its time)",
+            "undo": "POST /api/playlists/jobs/runs/50/undo with a reason, or traqfreq-cutover job-undo 50 --reason …: its saves, switches and pushes undone newest first (each is in the playlist log too)."
+          }
+        },
+        {
+          "id": "weekly_mix",
+          "label": "Weekly mix",
+          "when": "Every Mon at 06:30",
+          "env": "SCHEDULE_WEEKLY_MIX",
+          "next": 1794835800.0,
+          "last": {
+            "id": 10,
+            "job": "playlist_job_weekly_mix",
+            "started_at": 1794054631.5,
+            "seconds": 14.0,
+            "ok": true,
+            "counts": {
+              "log_ids": [
+                7,
+                8,
+                9
+              ],
+              "mix_ids": [
+                3
+              ],
+              "not_set_up": 0,
+              "period": "2026-W45",
+              "push_failed": 0,
+              "push_failures": [],
+              "pushed": 1,
+              "saved": 1,
+              "tracks": 2
+            },
+            "note": "Weekly mix: 2 tracks (2 favourites, 0 overlooked, 0 new, 0 old loves). Pushed 1.",
+            "reason": "Scheduled: Weekly mix (at its time)",
+            "undo": "POST /api/playlists/jobs/runs/10/undo with a reason, or traqfreq-cutover job-undo 10 --reason …: its saves, switches and pushes undone newest first (each is in the playlist log too)."
+          }
+        },
+        {
+          "id": "dig_mix",
+          "label": "Library dig",
+          "when": "Every Mon at 06:45",
+          "env": "SCHEDULE_DIG_MIX",
+          "next": 1794836700.0,
+          "last": {
+            "id": 11,
+            "job": "playlist_job_dig_mix",
+            "started_at": 1794054646.0,
+            "seconds": 4.0,
+            "ok": true,
+            "counts": {
+              "log_ids": [],
+              "not_set_up": 0,
+              "period": "2026-W45",
+              "push_failed": 0,
+              "push_failures": [],
+              "pushed": 0,
+              "saved": 0,
+              "tracks": 0
+            },
+            "note": "Library dig: no track fits it now: nothing saved.",
+            "reason": "Scheduled: Library dig (at its time)",
+            "undo": "Nothing changed: nothing to undo."
+          }
+        },
+        {
+          "id": "this_day",
+          "label": "This day across the years",
+          "when": "Every day at 05:45",
+          "env": "SCHEDULE_THIS_DAY",
+          "next": 1794746700.0,
+          "last": {
+            "id": 46,
+            "job": "playlist_job_this_day",
+            "started_at": 1794573001.5,
+            "seconds": 2.0,
+            "ok": true,
+            "counts": {
+              "log_ids": [],
+              "not_set_up": 0,
+              "push_failed": 0,
+              "push_failures": [],
+              "pushed": 0,
+              "saved": 0,
+              "tracks": 0
+            },
+            "note": "This day across the years: nothing from your library was played on this date: nothing saved.",
+            "reason": "Scheduled: This day across the years (at its time)",
+            "undo": "Nothing changed: nothing to undo."
+          }
+        },
+        {
+          "id": "refresh",
+          "label": "Refresh kept-fresh playlists",
+          "when": "Every day at 05:30",
+          "env": "SCHEDULE_REFRESH",
+          "next": 1794745800.0,
+          "last": {
+            "id": 45,
+            "job": "playlist_job_refresh",
+            "started_at": 1794573000.5,
+            "seconds": 0.5,
+            "ok": true,
+            "counts": {
+              "due": 0,
+              "failed": 0,
+              "log_ids": [],
+              "not_set_up": 0,
+              "push_failed": 0,
+              "push_failures": [],
+              "pushed": 0,
+              "refreshed": 0,
+              "saved": 0
+            },
+            "note": "Refresh kept-fresh playlists: nothing due.",
+            "reason": "Scheduled: Refresh kept-fresh playlists (at its time)",
+            "undo": "Nothing changed: nothing to undo."
+          }
+        },
+        {
+          "id": "recluster",
+          "label": "Re-cluster the library",
+          "when": "Every Sun at 04:00",
+          "env": "SCHEDULE_RECLUSTER",
+          "next": 1794740400.0,
+          "last": {
+            "id": 12,
+            "job": "playlist_job_recluster",
+            "started_at": 1794054650.5,
+            "seconds": 1.0,
+            "ok": true,
+            "counts": {
+              "analysed_pct": 60.0,
+              "log_ids": [],
+              "not_set_up": 0,
+              "push_failed": 0,
+              "push_failures": [],
+              "pushed": 0,
+              "saved": 0,
+              "skipped": 1
+            },
+            "note": "Re-cluster the library: skipped: only 60% of the library is analysed (waiting for 95%).",
+            "reason": "Scheduled: Re-cluster the library (at its time)",
+            "undo": "Nothing changed: nothing to undo."
+          }
+        }
+      ]
+    },
+    "gate": {
+      "cutover": "playlists",
+      "copied_at": "2026-11-06T19:00:05+00:00",
+      "week": true,
+      "passed": true,
+      "checks": [
+        {
+          "id": "week",
+          "passed": true,
+          "state": "owned",
+          "missed": 0,
+          "moved": [],
+          "error": null,
+          "days": 8.3
+        },
+        {
+          "id": "jobs",
+          "passed": true,
+          "rows": [
+            {
+              "job": "daily_mix",
+              "label": "Daily mix",
+              "every": "day",
+              "ok_days": [
+                "2026-11-07",
+                "2026-11-08",
+                "2026-11-09",
+                "2026-11-10",
+                "2026-11-11",
+                "2026-11-12",
+                "2026-11-13"
+              ],
+              "missing": [],
+              "failed": [],
+              "passed": true
+            },
+            {
+              "job": "this_day",
+              "label": "This day across the years",
+              "every": "day",
+              "ok_days": [
+                "2026-11-07",
+                "2026-11-08",
+                "2026-11-09",
+                "2026-11-10",
+                "2026-11-11",
+                "2026-11-12",
+                "2026-11-13"
+              ],
+              "missing": [],
+              "failed": [],
+              "passed": true
+            },
+            {
+              "job": "refresh",
+              "label": "Refresh kept-fresh playlists",
+              "every": "day",
+              "ok_days": [
+                "2026-11-07",
+                "2026-11-08",
+                "2026-11-09",
+                "2026-11-10",
+                "2026-11-11",
+                "2026-11-12",
+                "2026-11-13"
+              ],
+              "missing": [],
+              "failed": [],
+              "passed": true
+            },
+            {
+              "job": "weekly_mix",
+              "label": "Weekly mix",
+              "every": "week",
+              "ok_days": [
+                "2026-11-07"
+              ],
+              "missing": [],
+              "failed": [],
+              "passed": true
+            },
+            {
+              "job": "dig_mix",
+              "label": "Library dig",
+              "every": "week",
+              "ok_days": [
+                "2026-11-07"
+              ],
+              "missing": [],
+              "failed": [],
+              "passed": true
+            },
+            {
+              "job": "recluster",
+              "label": "Re-cluster the library",
+              "every": "week",
+              "ok_days": [
+                "2026-11-07"
+              ],
+              "missing": [],
+              "failed": [],
+              "passed": true
+            }
+          ],
+          "days": [
+            "2026-11-13",
+            "2026-11-12",
+            "2026-11-11",
+            "2026-11-10",
+            "2026-11-09",
+            "2026-11-08",
+            "2026-11-07"
+          ]
+        },
+        {
+          "id": "servers",
+          "passed": true,
+          "rows": [
+            {
+              "server": "plex",
+              "mixes_on": 2,
+              "job_pushes": 8,
+              "days": [
+                "2026-11-07",
+                "2026-11-08",
+                "2026-11-09",
+                "2026-11-10",
+                "2026-11-11",
+                "2026-11-12",
+                "2026-11-13"
+              ],
+              "missing": [],
+              "failed": [],
+              "passed": true
+            },
+            {
+              "server": "jellyfin",
+              "mixes_on": 1,
+              "job_pushes": 7,
+              "days": [
+                "2026-11-07",
+                "2026-11-08",
+                "2026-11-09",
+                "2026-11-10",
+                "2026-11-11",
+                "2026-11-12",
+                "2026-11-13"
+              ],
+              "missing": [],
+              "failed": [],
+              "passed": true
+            },
+            {
+              "server": "navidrome",
+              "mixes_on": 1,
+              "job_pushes": 7,
+              "days": [
+                "2026-11-07",
+                "2026-11-08",
+                "2026-11-09",
+                "2026-11-10",
+                "2026-11-11",
+                "2026-11-12",
+                "2026-11-13"
+              ],
+              "missing": [],
+              "failed": [],
+              "passed": true
+            }
+          ]
+        },
+        {
+          "id": "switches",
+          "passed": true,
+          "pushes": 23,
+          "wrong": 0,
+          "wrong_examples": []
+        },
+        {
+          "id": "undo",
+          "passed": true,
+          "pushes": 23,
+          "without_undo": 0,
+          "without_undo_examples": [],
+          "undone": 1,
+          "redone": 1,
+          "redone_examples": [
+            {
+              "pushed": 24,
+              "undone": 26,
+              "pushed_again": 27,
+              "server": "jellyfin",
+              "playlist_id": 4
+            }
+          ]
+        },
+        {
+          "id": "p5",
+          "passed": null,
+          "note": "The P5 gate on traqfreq's copy: run python scripts/p5_gate.py --url <traqfreq> --jimbodj <jimbo-dj> (it needs jimbo-dj running; not checked here)."
+        }
+      ],
+      "checked_at": "2026-11-15T03:00:01+00:00"
+    }
+  }
+}

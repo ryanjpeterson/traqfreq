@@ -77,6 +77,10 @@ class Settings:
     # in a header and is never shown, returned or logged.
     listenbrainz_user: str | None = None
     listenbrainz_token: str | None = field(default=None, repr=False)
+    # T39, cut-over 4: the six playlist jobs at jimbo-dj's times (its SCHEDULE_* variables) once playlists is owned;
+    # TRAQFREQ_PLAYLIST_JOBS=off turns the thread off (traqfreq-cutover job still runs one by hand). On by default from
+    # the environment; off for a Settings made in code (tests), so no thread starts there.
+    playlist_jobs: bool = False
 
     @classmethod
     def from_env(cls, env: dict[str, str] | None = None) -> "Settings":
@@ -110,4 +114,5 @@ class Settings:
             nightly=parse_nightly(env.get("TRAQFREQ_NIGHTLY", "02:00")),
             listenbrainz_user=(env.get("TRAQFREQ_LISTENBRAINZ_USER") or "").strip() or None,
             listenbrainz_token=(env.get("TRAQFREQ_LISTENBRAINZ_TOKEN") or "").strip() or None,
+            playlist_jobs=(env.get("TRAQFREQ_PLAYLIST_JOBS") or "on").strip().lower() not in ("0", "off", "false", "no"),
         )

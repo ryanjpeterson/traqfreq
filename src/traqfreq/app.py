@@ -12,7 +12,7 @@ from datetime import date, datetime
 from urllib.parse import urlencode
 from zoneinfo import ZoneInfo
 
-from . import __version__, analysis, ask, brand, c1_gate, c2_gate, c3_gate, counted, entities, history, identity, imports, junction, legacy, library, library_gate, matching, nightly, own, periods, playlog, plexsync, playlist_push, playlist_writes, playlists, playlists_compare, proposals, reach, reading, recap, servers, servers_gate, store, tagpages, tags, tags_gate
+from . import __version__, analysis, ask, brand, c1_gate, c2_gate, c3_gate, c4_gate, counted, entities, history, identity, imports, junction, legacy, library, library_gate, matching, nightly, own, periods, playlog, plexsync, playlist_jobs, playlist_push, playlist_writes, playlists, playlists_compare, proposals, reach, reading, recap, servers, servers_gate, store, tagpages, tags, tags_gate
 from .settings import CORE, MODULES, Settings
 
 
@@ -869,6 +869,33 @@ def create_app(settings: Settings | None = None, server_transport=None, ask_tran
         """Which switches wait for a push (on and never pushed, saved since, failed; off but still on the server)."""
         return _pw(lambda: playlist_push.due(settings))
 
+    # --- T39, cut-over 4: the six playlist jobs (mixes, On this day, Keep fresh, re-clustering) and the gate -----------
+    @app.get("/api/playlists/jobs")
+    def playlists_jobs() -> dict:
+        """Each job with jimbo-dj's label and time, its next and last run; whether the thread is on (TRAQFREQ_PLAYLIST_JOBS)."""
+        return playlist_jobs.state(settings)
+
+    @app.post("/api/playlists/jobs/runs/{run_id}/undo")
+    def playlists_job_undo(run_id: int, body: dict | None = None) -> dict:
+        """Undo one job run (``{reason}``): its saves, switches and pushes newest first, its mix rows, the cluster run."""
+        return _pw(lambda: playlist_jobs.undo_run(settings, run_id, _reason(body)))
+
+    @app.post("/api/playlists/jobs/{job}")
+    def playlists_job_run(job: str, body: dict | None = None) -> dict:
+        """Run one job now (``{reason}``): build and save on traqfreq's copy, then push what it saved as its switches say.
+        Re-clustering can take minutes on the whole library."""
+        return _pw(lambda: playlist_jobs.run(settings, job, _reason(body)))
+
+    @app.get("/api/playlists/gate")
+    def playlists_gate() -> dict:
+        """The gate of cut-over 4 (c4_gate): a week with jimbo-dj's playlist tables unmoved, the jobs every day, pushes
+        to all three servers every day, nothing pushed that a switch didn't name, every push undoable and one undone and
+        redone, and the P5 trees (scripts/p5_gate.py). Read-only. 409 before the copy."""
+        try:
+            return c4_gate.check(settings)
+        except LookupError as e:
+            raise HTTPException(409, str(e))
+
     @app.get("/api/playlists/{ref}/servers/{server}/preview")
     def playlists_push_preview(ref: str, server: str) -> dict:
         """What a push to this server would do (its switch decides: push or take off): found and missing tracks, the
@@ -1018,6 +1045,7 @@ def create_app(settings: Settings | None = None, server_transport=None, ask_tran
 
     plexsync.start_watcher(settings)  # T30: only when TRAQFREQ_WATCH=on; writes only once plex is owned
     nightly.start(settings)  # T31: at TRAQFREQ_NIGHTLY (02:00 by default); every step refuses until plex is owned
+    playlist_jobs.start(settings)  # T39: jimbo-dj's six playlist jobs at its times; nothing runs before copy playlists
 
     if (settings.web_dir / "index.html").is_file():
         app.mount("/", SPAStaticFiles(directory=settings.web_dir, html=True), name="web")

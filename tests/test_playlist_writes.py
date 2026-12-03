@@ -233,3 +233,19 @@ def test_undo_newest_first_and_a_new_save_taken_out(client, owned):
     assert client.get(f"/api/playlists/{slug}").status_code == 404
     assert _lib(owned, "SELECT COUNT(*) FROM playlist_servers WHERE playlist_id = ?", (out["playlist"]["id"],)) == [(0,)]
     assert [e["action"] for e in client.get("/api/playlists/log").json()["entries"]][:2] == ["undo", "undo"]
+
+
+def test_a_plex_switch_undone_seconds_later_lets_the_save_before_it_be_undone(client, owned, monkeypatch):
+    """T39: jimbo-dj's set_in_plex stamps updated_at; the switch's undo puts the stamp back, so the save's own check
+    (updated_at and keys as it left them) still holds however much later the undo runs."""
+    import time as _time
+    real, step = _time.time, [0.0]
+
+    def later():
+        step[0] += 3.0  # every call three seconds on: the stamps can't match by chance
+        return real() + step[0]
+    out = client.post("/api/junction/save", json={"query": TREE, "name": "Stamped", "reason": REASON}).json()
+    monkeypatch.setattr(_time, "time", later)
+    on = client.put(f"/api/playlists/{out['playlist']['id']}/servers/plex", json={"on": True, "reason": REASON}).json()
+    assert client.post(f"/api/playlists/log/{on['log_id']}/undo", json={"reason": REASON}).status_code == 200
+    assert client.post(f"/api/playlists/log/{out['log_id']}/undo", json={"reason": REASON}).status_code == 200

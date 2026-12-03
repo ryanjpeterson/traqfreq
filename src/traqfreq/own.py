@@ -618,7 +618,8 @@ def status(data_dir: Path, log_limit: int = 20, legacy_db: Path | None = None) -
 def main(argv: list[str] | None = None) -> int:
     """``traqfreq-cutover status | copy <name> --reason … | rollback <name> --reason … [--leave-pushes] | sync --reason … [--no-musicbrainz]
     | history --reason … | musicbrainz --reason … [--limit N] | upload <source> FILE… --reason … | imports
-    | undo <import> --reason … | redo <import> --reason … | listenbrainz --reason … | timezone <zone|default> --reason …``. Uses TRAQFREQ_DATA_DIR
+    | undo <import> --reason … | redo <import> --reason … | listenbrainz --reason … | timezone <zone|default> --reason … | job <name> --reason … [--force]
+    | job-undo <run id> --reason … | jobs``. Uses TRAQFREQ_DATA_DIR
     and TRAQFREQ_LEGACY_DB like the app. Run on the mini at deploy, never against real data in tests."""
     import argparse
 
@@ -646,6 +647,15 @@ def main(argv: list[str] | None = None) -> int:
     tzp = sub.add_parser("timezone", help="T34: the listening time zone (meta history_tz); 'default' goes back to TZ")
     tzp.add_argument("zone")
     tzp.add_argument("--reason", required=True)
+    jb = sub.add_parser("job", help="T39: run one playlist job now (daily_mix, weekly_mix, dig_mix, this_day, refresh, "
+                                    "recluster), then push what it saved as the switches say (only once playlists is owned)")
+    jb.add_argument("job", choices=("daily_mix", "weekly_mix", "dig_mix", "this_day", "refresh", "recluster"))
+    jb.add_argument("--reason", required=True)
+    jb.add_argument("--force", action="store_true", help="recluster only: don't wait for 95%% of the library analysed")
+    ju = sub.add_parser("job-undo", help="T39: undo one playlist job run (its runs id): saves, switches and pushes")
+    ju.add_argument("run_id", type=int)
+    ju.add_argument("--reason", required=True)
+    sub.add_parser("jobs", help="T39: the playlist jobs, their times and last runs")
     for cmd in ("undo", "redo"):
         p = sub.add_parser(cmd, help=f"T32: {cmd} one import (its history_imports id)")
         p.add_argument("import_id", type=int)
@@ -693,6 +703,15 @@ def main(argv: list[str] | None = None) -> int:
                 out = imports.listing(s)
             else:
                 out = getattr(imports, args.cmd)(s, args.import_id, args.reason)
+        elif args.cmd in ("job", "job-undo", "jobs"):
+            from . import playlist_jobs
+
+            if args.cmd == "jobs":
+                out = playlist_jobs.state(s)
+            elif args.cmd == "job":
+                out = playlist_jobs.run(s, args.job, args.reason, force=args.force)
+            else:
+                out = playlist_jobs.undo_run(s, args.run_id, args.reason)
         elif args.cmd == "copy":
             if s.legacy_db is None:
                 raise CutoverError("TRAQFREQ_LEGACY_DB is not set")
@@ -709,10 +728,10 @@ def main(argv: list[str] | None = None) -> int:
                                        f"was rolled back; the ones undone stay undone. Fix them and run it again, or "
                                        f"add --leave-pushes.")
             out |= rollback(s.data_dir, args.name, args.reason)
-    except (CutoverError, RuntimeError) as e:
+    except (CutoverError, RuntimeError, LookupError, ValueError) as e:
         print(f"refused: {e}")
         return 1
-    print(json.dumps(out, indent=2, sort_keys=True))
+    print(json.dumps(out, indent=2, sort_keys=True, default=str))
     return 0
 
 

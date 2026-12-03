@@ -4,7 +4,8 @@ is a stand-in that does nothing (the legacy database is read-only; jimbo-dj made
 
 T37 (cut-over 4) copies ``save`` and ``set_in_plex`` unchanged too: traqfreq.playlist_writes calls them on its own copy
 in library.sqlite (vendor/db.connect), only once the playlists cut-over is owned. T38 copies ``sync`` (the Plex push)
-unchanged: traqfreq.playlist_push calls it with no cover, and keeps traqfreq's playlist_servers in step beside it."""
+unchanged: traqfreq.playlist_push calls it with no cover, and keeps traqfreq's playlist_servers in step beside it. T39 copies ``mark_stale`` unchanged: re-clustering marks the
+clusters that are gone (traqfreq.playlist_jobs takes them off each server through playlist_push)."""
 from __future__ import annotations
 
 import json
@@ -14,7 +15,7 @@ import time
 from . import playlists, songs
 from .config import Settings
 
-VENDORED_FROM = "jimbo-dj 1d8a7cb src/jimbodj/store.py (SCHEMA, KINDS, _row, unique_slugs, slugs, resolve, get, by_title, listing; T37: save, set_in_plex; T38: sync)"
+VENDORED_FROM = "jimbo-dj 1d8a7cb src/jimbodj/store.py (SCHEMA, KINDS, _row, unique_slugs, slugs, resolve, get, by_title, listing; T37: save, set_in_plex; T38: sync; T39: mark_stale)"
 
 # --- src/jimbodj/store.py --------------------------------------------------------------------------------
 SCHEMA = """
@@ -157,6 +158,18 @@ def sync(con, server, s: Settings, pid: int, cover=None) -> dict:
 def set_in_plex(con, pid: int, on: bool) -> None:
     with con:
         con.execute("UPDATE saved_playlists SET in_plex=?, updated_at=? WHERE id=?", (int(on), int(time.time()), pid))
+
+
+# --- src/jimbodj/store.py (T39) ---------------------------------------------------------------------------
+def mark_stale(con, kind: str, keep_titles: set[str]) -> list[dict]:
+    """Saved playlists of a kind that the latest run didn't make again (a cluster that's gone)."""
+    ensure_schema(con)
+    rows = [dict(r) for r in con.execute("SELECT id, title, in_plex FROM saved_playlists WHERE kind=? AND stale=0", (kind,))
+            if r["title"] not in keep_titles]
+    with con:
+        for r in rows:
+            con.execute("UPDATE saved_playlists SET stale=1, stale_in_plex=? WHERE id=?", (r["in_plex"], r["id"]))
+    return rows
 
 
 # --- traqfreq's stand-ins, not vendored -------------------------------------------------------------------
