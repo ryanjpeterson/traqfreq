@@ -1,0 +1,785 @@
+{
+  "_tree": "b=decade:2010s~10&b=decade:2020s~10&n=8",
+  "_slug": "daily-mix",
+  "before": {
+    "page": {
+      "owner": "jimbo-dj",
+      "playlist": {
+        "id": 4,
+        "slug": "daily-mix",
+        "kind": "mix",
+        "kind_name": "Mix",
+        "title": "🎧 Daily mix",
+        "name": "Daily mix",
+        "summary": "3 tracks. Made by jimbo-dj.",
+        "tracks": 3,
+        "created_at": 1793757600,
+        "updated_at": 1793844230,
+        "stale": false,
+        "stale_in_plex": null,
+        "made_by": "mix",
+        "from": null,
+        "lines": 0,
+        "switches": [
+          {
+            "server": "plex",
+            "on": true,
+            "set_by": "jimbo-dj",
+            "pushed_at": 1793844230,
+            "plex_key": 9002,
+            "error": null,
+            "rule": "saved_playlists.in_plex",
+            "settable": false,
+            "copies": {
+              "count": 3,
+              "of": 3,
+              "missing": 0,
+              "reasons": {},
+              "snapshot": true,
+              "rule": "a live Plex copy: the stored rating key is in jimbo-dj's tracks and not removed",
+              "rows": "server=plex",
+              "missing_rows": "server=plex&missing=true"
+            }
+          },
+          {
+            "server": "jellyfin",
+            "on": false,
+            "set_by": null,
+            "from": "P6",
+            "settable": false,
+            "rule": "jimbo-dj has no Jellyfin playlists; traqfreq keeps this switch from P6",
+            "copies": {
+              "count": 0,
+              "of": 3,
+              "missing": 3,
+              "reasons": {
+                "no_snapshot": 3
+              },
+              "snapshot": false,
+              "rule": "the Plex copy is matched to an item in the stored Jellyfin snapshot (P3's matches)",
+              "rows": "server=jellyfin",
+              "missing_rows": "server=jellyfin&missing=true"
+            }
+          },
+          {
+            "server": "navidrome",
+            "on": false,
+            "set_by": null,
+            "from": "P6",
+            "settable": false,
+            "rule": "jimbo-dj has no Navidrome playlists; traqfreq keeps this switch from P6",
+            "copies": {
+              "count": 0,
+              "of": 3,
+              "missing": 3,
+              "reasons": {
+                "no_snapshot": 3
+              },
+              "snapshot": false,
+              "rule": "the Plex copy is matched to an item in the stored Navidrome snapshot (P3's matches)",
+              "rows": "server=navidrome",
+              "missing_rows": "server=navidrome&missing=true"
+            }
+          }
+        ]
+      },
+      "stored": {
+        "count": 3,
+        "live": 3,
+        "rows": [
+          {
+            "rating_key": 101,
+            "title": "Westkreuz",
+            "artist": "Kollektiv Nord",
+            "album": "Ringbahn",
+            "year": 2019,
+            "duration_ms": 312000,
+            "live": true
+          },
+          {
+            "rating_key": 103,
+            "title": "Harbour Lights",
+            "artist": "The Paper Lanterns",
+            "album": "Low Tide Radio",
+            "year": 2021,
+            "duration_ms": 221000,
+            "live": true
+          },
+          {
+            "rating_key": 104,
+            "title": "Static Gulls",
+            "artist": "The Paper Lanterns",
+            "album": "Low Tide Radio",
+            "year": 2021,
+            "duration_ms": 245000,
+            "live": true
+          }
+        ],
+        "limit": 50,
+        "offset": 0,
+        "rule": "saved_playlists.keys, the tracks jimbo-dj stored, in play order"
+      },
+      "tree": null,
+      "lines": null,
+      "lines_error": null
+    },
+    "log": {
+      "owned": false,
+      "entries": []
+    }
+  },
+  "junction": {
+    "n": 8,
+    "per_artist": 3,
+    "shuffle": 0,
+    "name": "2010s + 2020s",
+    "query": "b=decade:2010s~4&b=decade:2020s~4&n=8",
+    "lines": [
+      {
+        "id": "a",
+        "label": null,
+        "share": 4,
+        "words": "2010s",
+        "count": 2,
+        "match": {
+          "type": "group",
+          "words": "2010s",
+          "path": "",
+          "all": [
+            {
+              "type": "condition",
+              "f": "decade",
+              "v": "2010s",
+              "text": "2010s",
+              "count": 2,
+              "path": "all.0"
+            }
+          ],
+          "count": 2
+        },
+        "got": 2,
+        "available": 2,
+        "banned": 0
+      },
+      {
+        "id": "b",
+        "label": null,
+        "share": 4,
+        "words": "2020s",
+        "count": 3,
+        "match": {
+          "type": "group",
+          "words": "2020s",
+          "path": "",
+          "all": [
+            {
+              "type": "condition",
+              "f": "decade",
+              "v": "2020s",
+              "text": "2020s",
+              "count": 3,
+              "path": "all.0"
+            }
+          ],
+          "count": 3
+        },
+        "got": 3,
+        "available": 3,
+        "banned": 0
+      }
+    ],
+    "total": 5,
+    "library": 5,
+    "rules": {
+      "count": "the live tracks a line's conditions match (rules.branch_sets)",
+      "total": "the live tracks any line matches, each once",
+      "share": "the line's whole number of the playlist's n tracks (rules.quotas, largest remainder)",
+      "got": "the tracks the line took: lines take turns toward their shares in order, a track two lines share goes to the first, a song (artist and title) goes in once, at most per_artist each (rules.pick)",
+      "available": "the line's pool: its tracks most played first, up to max(6n, 400), less Never in mixes (rules.rank, make.details)",
+      "banned": "the line's tracks Never in mixes leaves out: a song, an artist or a style (bans.get), for tracks jimbo-dj's index knows, as make.details tests them",
+      "picked": "every track picked, each with the line that took it",
+      "minutes": "the picked tracks' length, rounded to minutes",
+      "order": "flow order: from the first picked track, each next one is the left track with the cheapest transition (Camelot keys, tempo with half and double time, loudness, danceability; flow.order)",
+      "met": "for each condition and group of the line that brought the track in: whether the track meets it, counted as the line's count is (rules.leaf_keys, rules.evaluate)",
+      "transition": "from the track before: steps around the Camelot wheel (0 the same key, 1 a neighbour) and the tempo gap as a share of this track's tempo, half and double time counting as the same (flow.describe); none for the first track, and none where a track has no key or tempo"
+    },
+    "summary": "5 tracks: 4 2010s, 4 2020s. Ordered so key and tempo flow. Made by jimbo-dj.",
+    "picked": {
+      "count": 5,
+      "minutes": 25,
+      "tracks": [
+        {
+          "rating_key": 101,
+          "title": "Westkreuz",
+          "artist": "Kollektiv Nord",
+          "album": "Ringbahn",
+          "year": 2019,
+          "duration_ms": 312000,
+          "camelot": "8A",
+          "bpm": 128.0,
+          "line": "a",
+          "live": true,
+          "transition": {},
+          "line_name": "2010s",
+          "met": {
+            "": true,
+            "all.0": true
+          }
+        },
+        {
+          "rating_key": 104,
+          "title": "Static Gulls",
+          "artist": "The Paper Lanterns",
+          "album": "Low Tide Radio",
+          "year": 2021,
+          "duration_ms": 245000,
+          "camelot": null,
+          "bpm": null,
+          "line": "b",
+          "live": true,
+          "transition": {
+            "key_steps": null,
+            "bpm_gap": null
+          },
+          "line_name": "2020s",
+          "met": {
+            "": true,
+            "all.0": true
+          }
+        },
+        {
+          "rating_key": 102,
+          "title": "Ostkreuz",
+          "artist": "Kollektiv Nord",
+          "album": "Ringbahn",
+          "year": 2019,
+          "duration_ms": 298000,
+          "camelot": null,
+          "bpm": null,
+          "line": "a",
+          "live": true,
+          "transition": {
+            "key_steps": null,
+            "bpm_gap": null
+          },
+          "line_name": "2010s",
+          "met": {
+            "": true,
+            "all.0": true
+          }
+        },
+        {
+          "rating_key": 103,
+          "title": "Harbour Lights",
+          "artist": "The Paper Lanterns",
+          "album": "Low Tide Radio",
+          "year": 2021,
+          "duration_ms": 221000,
+          "camelot": "5B",
+          "bpm": 104.0,
+          "line": "b",
+          "live": true,
+          "transition": {
+            "key_steps": null,
+            "bpm_gap": null
+          },
+          "line_name": "2020s",
+          "met": {
+            "": true,
+            "all.0": true
+          }
+        },
+        {
+          "rating_key": 105,
+          "title": "Coil",
+          "artist": "Ada Vey",
+          "album": "Quiet Engines",
+          "year": 2023,
+          "duration_ms": 402000,
+          "camelot": null,
+          "bpm": null,
+          "line": "b",
+          "live": true,
+          "transition": {
+            "key_steps": null,
+            "bpm_gap": null
+          },
+          "line_name": "2020s",
+          "met": {
+            "": true,
+            "all.0": true
+          }
+        }
+      ],
+      "order": "flow",
+      "seconds": 1.0
+    },
+    "bans": {
+      "songs": 0,
+      "artists": 1,
+      "styles": 0
+    },
+    "preview": {
+      "branches": [
+        {
+          "id": "a",
+          "count": 2,
+          "share": 4,
+          "got": 2,
+          "available": 2
+        },
+        {
+          "id": "b",
+          "count": 3,
+          "share": 4,
+          "got": 3,
+          "available": 3
+        }
+      ],
+      "total": 5,
+      "tracks": [
+        {
+          "rating_key": 101,
+          "branch": "a"
+        },
+        {
+          "rating_key": 104,
+          "branch": "b"
+        },
+        {
+          "rating_key": 102,
+          "branch": "a"
+        },
+        {
+          "rating_key": 103,
+          "branch": "b"
+        },
+        {
+          "rating_key": 105,
+          "branch": "b"
+        }
+      ]
+    },
+    "read_only": "A preview: nothing is saved, and nothing is pushed to Plex, Jellyfin or Navidrome."
+  },
+  "reach": {
+    "query": "b=decade:2010s~4&b=decade:2020s~4&n=8",
+    "name": "2010s + 2020s",
+    "stops": [
+      "rooted",
+      "ladder",
+      "movement",
+      "roaming"
+    ],
+    "lines": [
+      {
+        "id": "a",
+        "label": null,
+        "words": "2010s",
+        "follows": [],
+        "stops": []
+      },
+      {
+        "id": "b",
+        "label": null,
+        "words": "2020s",
+        "follows": [],
+        "stops": []
+      }
+    ],
+    "following": 0,
+    "movements": 5,
+    "rules": {
+      "follows": "a line follows the tag of each style condition it needs (in its all or any parts, not under a not), the condition's value through jimbo-dj's tag rules",
+      "rooted": "the tag alone: the line as it is, its count the Junction's",
+      "ladder": "and every tag under it on its ladder (TAGS)",
+      "movement": "and every tag of each movement (traqfreq's movements.json) naming one of those",
+      "roaming": "and their neighbours on the genre map: the tags one rung up or down from each, broad tags left out",
+      "count": "the live tracks the line matches at this stop, its followed conditions matching any of the stop's tags, each counted as jimbo-dj counts a style condition (a style score of at least 0.45)",
+      "added": "the live tracks this stop matches that the rooted line doesn't",
+      "preview": "A preview only: jimbo-dj's lines don't follow tags, nothing here is picked or saved, and the Junction's numbers stay as they are. Not part of the P5 gate."
+    }
+  },
+  "log_before": {
+    "owned": false,
+    "entries": []
+  },
+  "save_refused": {
+    "detail": "the playlists cut-over isn't owned by traqfreq (not copied), so jimbo-dj still saves and pushes its playlists. Run traqfreq-cutover copy playlists at deploy, after jimbo-dj's playlist jobs are switched off."
+  },
+  "owned": {
+    "page": {
+      "owner": "traqfreq",
+      "playlist": {
+        "id": 4,
+        "slug": "daily-mix",
+        "kind": "mix",
+        "kind_name": "Mix",
+        "title": "🎧 Daily mix",
+        "name": "Daily mix",
+        "summary": "3 tracks. Made by jimbo-dj.",
+        "tracks": 3,
+        "created_at": 1793757600,
+        "updated_at": 1793844230,
+        "stale": false,
+        "stale_in_plex": null,
+        "made_by": "mix",
+        "from": null,
+        "lines": 0,
+        "switches": [
+          {
+            "server": "plex",
+            "on": true,
+            "set_by": "jimbo-dj",
+            "set_at": 1793991620.0,
+            "pushed_at": 1793844230.0,
+            "server_key": "9002",
+            "error": null,
+            "settable": true,
+            "pushes_from": "T38",
+            "rule": "playlist_servers (traqfreq's, from cut-over 4); no row is off",
+            "plex_key": "9002",
+            "copies": {
+              "count": 3,
+              "of": 3,
+              "missing": 0,
+              "reasons": {},
+              "snapshot": true,
+              "rule": "a live Plex copy: the stored rating key is in jimbo-dj's tracks and not removed",
+              "rows": "server=plex",
+              "missing_rows": "server=plex&missing=true"
+            }
+          },
+          {
+            "server": "jellyfin",
+            "on": false,
+            "set_by": null,
+            "set_at": null,
+            "pushed_at": null,
+            "server_key": null,
+            "error": null,
+            "settable": true,
+            "pushes_from": "T38",
+            "rule": "playlist_servers (traqfreq's, from cut-over 4); no row is off",
+            "copies": {
+              "count": 0,
+              "of": 3,
+              "missing": 3,
+              "reasons": {
+                "no_snapshot": 3
+              },
+              "snapshot": false,
+              "rule": "the Plex copy is matched to an item in the stored Jellyfin snapshot (P3's matches)",
+              "rows": "server=jellyfin",
+              "missing_rows": "server=jellyfin&missing=true"
+            }
+          },
+          {
+            "server": "navidrome",
+            "on": false,
+            "set_by": null,
+            "set_at": null,
+            "pushed_at": null,
+            "server_key": null,
+            "error": null,
+            "settable": true,
+            "pushes_from": "T38",
+            "rule": "playlist_servers (traqfreq's, from cut-over 4); no row is off",
+            "copies": {
+              "count": 0,
+              "of": 3,
+              "missing": 3,
+              "reasons": {
+                "no_snapshot": 3
+              },
+              "snapshot": false,
+              "rule": "the Plex copy is matched to an item in the stored Navidrome snapshot (P3's matches)",
+              "rows": "server=navidrome",
+              "missing_rows": "server=navidrome&missing=true"
+            }
+          }
+        ]
+      },
+      "stored": {
+        "count": 3,
+        "live": 3,
+        "rows": [
+          {
+            "rating_key": 101,
+            "title": "Westkreuz",
+            "artist": "Kollektiv Nord",
+            "album": "Ringbahn",
+            "year": 2019,
+            "duration_ms": 312000,
+            "live": true
+          },
+          {
+            "rating_key": 103,
+            "title": "Harbour Lights",
+            "artist": "The Paper Lanterns",
+            "album": "Low Tide Radio",
+            "year": 2021,
+            "duration_ms": 221000,
+            "live": true
+          },
+          {
+            "rating_key": 104,
+            "title": "Static Gulls",
+            "artist": "The Paper Lanterns",
+            "album": "Low Tide Radio",
+            "year": 2021,
+            "duration_ms": 245000,
+            "live": true
+          }
+        ],
+        "limit": 50,
+        "offset": 0,
+        "rule": "saved_playlists.keys, the tracks jimbo-dj stored, in play order"
+      },
+      "tree": null,
+      "lines": null,
+      "lines_error": null
+    },
+    "log": {
+      "owned": true,
+      "entries": []
+    }
+  },
+  "log_owned": {
+    "owned": true,
+    "entries": []
+  },
+  "switched": {
+    "action": "on",
+    "log_id": 1,
+    "playlist": {
+      "switches": {
+        "plex": {
+          "pushed_at": 1793844230.0,
+          "server_key": "9002",
+          "error": null,
+          "set_at": 1793991620.0,
+          "set_by": "jimbo-dj",
+          "on": true
+        },
+        "jellyfin": {
+          "pushed_at": null,
+          "server_key": null,
+          "error": null,
+          "set_at": null,
+          "set_by": null,
+          "on": false
+        },
+        "navidrome": {
+          "pushed_at": null,
+          "server_key": null,
+          "error": null,
+          "set_at": 1793991628.0,
+          "set_by": "traqfreq",
+          "on": true
+        }
+      },
+      "id": 4
+    },
+    "note": "Nothing is pushed yet: pushing to Plex, Jellyfin and Navidrome comes in T38."
+  },
+  "after": {
+    "page": {
+      "owner": "traqfreq",
+      "playlist": {
+        "id": 4,
+        "slug": "daily-mix",
+        "kind": "mix",
+        "kind_name": "Mix",
+        "title": "🎧 Daily mix",
+        "name": "Daily mix",
+        "summary": "3 tracks. Made by jimbo-dj.",
+        "tracks": 3,
+        "created_at": 1793757600,
+        "updated_at": 1793844230,
+        "stale": false,
+        "stale_in_plex": null,
+        "made_by": "mix",
+        "from": null,
+        "lines": 0,
+        "switches": [
+          {
+            "server": "plex",
+            "on": true,
+            "set_by": "jimbo-dj",
+            "set_at": 1793991620.0,
+            "pushed_at": 1793844230.0,
+            "server_key": "9002",
+            "error": null,
+            "settable": true,
+            "pushes_from": "T38",
+            "rule": "playlist_servers (traqfreq's, from cut-over 4); no row is off",
+            "plex_key": "9002",
+            "copies": {
+              "count": 3,
+              "of": 3,
+              "missing": 0,
+              "reasons": {},
+              "snapshot": true,
+              "rule": "a live Plex copy: the stored rating key is in jimbo-dj's tracks and not removed",
+              "rows": "server=plex",
+              "missing_rows": "server=plex&missing=true"
+            }
+          },
+          {
+            "server": "jellyfin",
+            "on": false,
+            "set_by": null,
+            "set_at": null,
+            "pushed_at": null,
+            "server_key": null,
+            "error": null,
+            "settable": true,
+            "pushes_from": "T38",
+            "rule": "playlist_servers (traqfreq's, from cut-over 4); no row is off",
+            "copies": {
+              "count": 0,
+              "of": 3,
+              "missing": 3,
+              "reasons": {
+                "no_snapshot": 3
+              },
+              "snapshot": false,
+              "rule": "the Plex copy is matched to an item in the stored Jellyfin snapshot (P3's matches)",
+              "rows": "server=jellyfin",
+              "missing_rows": "server=jellyfin&missing=true"
+            }
+          },
+          {
+            "server": "navidrome",
+            "on": true,
+            "set_by": "traqfreq",
+            "set_at": 1793991628.0,
+            "pushed_at": null,
+            "server_key": null,
+            "error": null,
+            "settable": true,
+            "pushes_from": "T38",
+            "rule": "playlist_servers (traqfreq's, from cut-over 4); no row is off",
+            "copies": {
+              "count": 0,
+              "of": 3,
+              "missing": 3,
+              "reasons": {
+                "no_snapshot": 3
+              },
+              "snapshot": false,
+              "rule": "the Plex copy is matched to an item in the stored Navidrome snapshot (P3's matches)",
+              "rows": "server=navidrome",
+              "missing_rows": "server=navidrome&missing=true"
+            }
+          }
+        ]
+      },
+      "stored": {
+        "count": 3,
+        "live": 3,
+        "rows": [
+          {
+            "rating_key": 101,
+            "title": "Westkreuz",
+            "artist": "Kollektiv Nord",
+            "album": "Ringbahn",
+            "year": 2019,
+            "duration_ms": 312000,
+            "live": true
+          },
+          {
+            "rating_key": 103,
+            "title": "Harbour Lights",
+            "artist": "The Paper Lanterns",
+            "album": "Low Tide Radio",
+            "year": 2021,
+            "duration_ms": 221000,
+            "live": true
+          },
+          {
+            "rating_key": 104,
+            "title": "Static Gulls",
+            "artist": "The Paper Lanterns",
+            "album": "Low Tide Radio",
+            "year": 2021,
+            "duration_ms": 245000,
+            "live": true
+          }
+        ],
+        "limit": 50,
+        "offset": 0,
+        "rule": "saved_playlists.keys, the tracks jimbo-dj stored, in play order"
+      },
+      "tree": null,
+      "lines": null,
+      "lines_error": null
+    },
+    "log": {
+      "owned": true,
+      "entries": [
+        {
+          "id": 1,
+          "at": 1793991629.0,
+          "playlist_id": 4,
+          "action": "switch",
+          "server": "navidrome",
+          "reason": "For NaviBeat on the run",
+          "before": null,
+          "after": {
+            "error": null,
+            "on": 1,
+            "playlist_id": 4,
+            "pushed_at": null,
+            "server": "navidrome",
+            "server_key": null,
+            "set_at": 1793991628.0,
+            "set_by": "traqfreq"
+          },
+          "undoes": null,
+          "undone_by": null,
+          "can_undo": true
+        }
+      ]
+    }
+  },
+  "saved": {
+    "action": "saved",
+    "log_id": 2,
+    "switch_logs": [],
+    "playlist": {
+      "switches": {
+        "plex": {
+          "pushed_at": null,
+          "server_key": null,
+          "error": null,
+          "set_at": null,
+          "set_by": null,
+          "on": false
+        },
+        "jellyfin": {
+          "pushed_at": null,
+          "server_key": null,
+          "error": null,
+          "set_at": null,
+          "set_by": null,
+          "on": false
+        },
+        "navidrome": {
+          "pushed_at": null,
+          "server_key": null,
+          "error": null,
+          "set_at": null,
+          "set_by": null,
+          "on": false
+        }
+      },
+      "id": 11,
+      "title": "🧭 Teens",
+      "slug": "teens",
+      "tracks": 5
+    },
+    "note": "Nothing is pushed yet: pushing to Plex, Jellyfin and Navidrome comes in T38."
+  }
+}

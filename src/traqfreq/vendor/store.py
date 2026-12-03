@@ -1,14 +1,19 @@
 """jimbo-dj's saved playlists (store.py): how a row reads and how a slug finds it, copied unchanged at 1d8a7cb.
 Not copied: save, sync, rename, set_in_plex, mark_stale, revive, delete, adopt (they write). ``ensure_schema``
-is a stand-in that does nothing (the legacy database is read-only; jimbo-dj made the table)."""
+is a stand-in that does nothing (the legacy database is read-only; jimbo-dj made the table).
+
+T37 (cut-over 4) copies ``save`` and ``set_in_plex`` unchanged too: traqfreq.playlist_writes calls them on its own copy
+in library.sqlite (vendor/db.connect), only once the playlists cut-over is owned. ``sync`` (the push) waits for T38."""
 from __future__ import annotations
 
 import json
 import sqlite3
+import time
 
 from . import playlists, songs
+from .config import Settings
 
-VENDORED_FROM = "jimbo-dj 1d8a7cb src/jimbodj/store.py (SCHEMA, KINDS, _row, unique_slugs, slugs, resolve, get, by_title, listing)"
+VENDORED_FROM = "jimbo-dj 1d8a7cb src/jimbodj/store.py (SCHEMA, KINDS, _row, unique_slugs, slugs, resolve, get, by_title, listing; T37: save, set_in_plex)"
 
 # --- src/jimbodj/store.py --------------------------------------------------------------------------------
 SCHEMA = """
@@ -98,6 +103,36 @@ def listing(con, kind: str | None = None) -> list[dict]:
         d["preview"] = d.pop("keys")[:4]
         out.append(d)
     return out
+
+
+# --- src/jimbodj/store.py (T37) ---------------------------------------------------------------------------
+def save(con, s: Settings, kind: str, title: str, keys: list[int], summary: str = "", source: dict | None = None,
+         in_plex: bool | None = None, default_in_plex: bool = False) -> dict:
+    """Create or update by title. in_plex None keeps the current switch (new ones get default_in_plex)."""
+    ensure_schema(con)
+    title = playlists.full_title(s, title)
+    keys = [int(k) for k in keys]
+    if not keys:
+        raise ValueError("no tracks")
+    now = int(time.time())
+    old = con.execute("SELECT id, in_plex FROM saved_playlists WHERE title=?", (title,)).fetchone()
+    want = bool(old["in_plex"]) if (in_plex is None and old) else (default_in_plex if in_plex is None else in_plex)
+    with con:
+        if old:
+            con.execute("UPDATE saved_playlists SET kind=?, summary=?, keys=?, source=?, updated_at=?, in_plex=?, stale=0 WHERE id=?",
+                        (kind, summary, json.dumps(keys), json.dumps(source or {}), now, int(want), old["id"]))
+            pid = old["id"]
+        else:
+            pid = con.execute("INSERT INTO saved_playlists (kind, title, summary, keys, source, created_at, updated_at, in_plex) "
+                              "VALUES (?,?,?,?,?,?,?,?)",
+                              (kind, title, summary, json.dumps(keys), json.dumps(source or {}), now, now, int(want))).lastrowid
+    return get(con, pid)
+
+
+
+def set_in_plex(con, pid: int, on: bool) -> None:
+    with con:
+        con.execute("UPDATE saved_playlists SET in_plex=?, updated_at=? WHERE id=?", (int(on), int(time.time()), pid))
 
 
 # --- traqfreq's stand-ins, not vendored -------------------------------------------------------------------

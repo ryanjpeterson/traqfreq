@@ -138,7 +138,7 @@ def test_mismatch_rolls_back_whole_copy(legacy_db, data_dir, monkeypatch):
     lib = _rw(own.path(data_dir))
     tables = {r[0] for r in lib.execute("SELECT name FROM sqlite_master WHERE type='table'")}
     assert tables == {"meta", "cutovers", "cutover_log", "runs", "sqlite_sequence", "listens_import", "import_aside",
-                      "import_state", "analysis_log"}  # nothing half-copied
+                      "import_state", "analysis_log", "playlist_log"}  # nothing half-copied
     assert lib.execute("SELECT COUNT(*) FROM meta").fetchone()[0] == 0
     assert own.owned(data_dir) == ((), ())
     last = own.status(data_dir)["log"][0]
@@ -162,7 +162,7 @@ def test_reason_and_name_required(legacy_db, data_dir):
     with pytest.raises(own.CutoverError, match="reason"):
         own.copy(legacy_db, data_dir, "plex", " ")
     with pytest.raises(own.CutoverError, match="no cut-over"):
-        own.copy(legacy_db, data_dir, "playlists", "not registered until T37")
+        own.copy(legacy_db, data_dir, "tags", "not registered until T40")
 
 
 def test_rollback_puts_aside_and_copy_again(legacy_db, data_dir):

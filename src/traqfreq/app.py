@@ -12,7 +12,7 @@ from datetime import date, datetime
 from urllib.parse import urlencode
 from zoneinfo import ZoneInfo
 
-from . import __version__, analysis, ask, brand, c1_gate, c2_gate, c3_gate, counted, entities, history, identity, imports, junction, legacy, library, library_gate, matching, nightly, own, periods, playlog, plexsync, playlists, playlists_compare, proposals, reach, reading, recap, servers, servers_gate, store, tagpages, tags, tags_gate
+from . import __version__, analysis, ask, brand, c1_gate, c2_gate, c3_gate, counted, entities, history, identity, imports, junction, legacy, library, library_gate, matching, nightly, own, periods, playlog, plexsync, playlist_writes, playlists, playlists_compare, proposals, reach, reading, recap, servers, servers_gate, store, tagpages, tags, tags_gate
 from .settings import CORE, MODULES, Settings
 
 
@@ -824,6 +824,46 @@ def create_app(settings: Settings | None = None, server_transport=None, ask_tran
     def playlists_compare_tree(i: int) -> dict:
         """traqfreq's answer for gate tree i, in the shape of jimbo-dj's POST /api/rules/preview, with its tree."""
         return read_playlists(lambda c: playlists_compare.tree(c, i, settings.tz))
+
+    # --- T37, cut-over 4: saving from the Junction, the three switches, the log and undo ---------------------------
+    # Every write is refused (409) until the playlists cut-over is owned; a bad request is 400. Nothing is pushed (T38).
+    def _pw(fn):
+        try:
+            return fn()
+        except playlog.StepRefused as e:
+            raise HTTPException(409, str(e))
+        except playlist_writes.NotFound as e:
+            raise HTTPException(404, str(e))
+        except playlist_writes.BadRequest as e:
+            raise HTTPException(400, str(e))
+        except LookupError as e:
+            raise HTTPException(503, str(e))
+
+    @app.post("/api/junction/save")
+    def junction_save(body: dict | None = None) -> dict:
+        """Save what the Junction picks now (``{query, name?, n?, from?, servers?, reason}``): jimbo-dj's Make a
+        playlist for a rules tree, written to traqfreq's copy. The same name again replaces it, keeping its switches."""
+        return _pw(lambda: playlist_writes.save(settings, body or {}))
+
+    @app.get("/api/playlists/log")
+    def playlists_log(limit: int = 50) -> dict:
+        """The newest saves, switch changes and undos, each with its reason, before and after."""
+        return _pw(lambda: playlist_writes.log(settings, None, limit))
+
+    @app.post("/api/playlists/log/{log_id}/undo")
+    def playlists_undo(log_id: int, body: dict | None = None) -> dict:
+        """Undo one save or switch change (``{reason}``): the playlist or the switch as it was before."""
+        return _pw(lambda: playlist_writes.undo(settings, log_id, _reason(body)))
+
+    @app.put("/api/playlists/{ref}/servers/{server}")
+    def playlists_switch(ref: str, server: str, body: dict | None = None) -> dict:
+        """One of a playlist's or mix's three switches (``{on, reason}``), stored in playlist_servers. Not pushed yet."""
+        return _pw(lambda: playlist_writes.set_switch(settings, ref, server, bool((body or {}).get("on")),
+                                                      _reason(body)))
+
+    @app.get("/api/playlists/{ref}/log")
+    def playlists_one_log(ref: str, limit: int = 50) -> dict:
+        return _pw(lambda: playlist_writes.log(settings, ref, limit))
 
     @app.get("/api/playlists/{ref}")
     def playlists_one(ref: str, limit: int = 50, offset: int = 0) -> dict:

@@ -63,17 +63,37 @@ class _In:
 
 # --- the switches -----------------------------------------------------------------------------------------
 
-def switches(row: dict, copies: "Copies | None" = None) -> list[dict]:
-    """Ryan's three switches, read-only. Plex is jimbo-dj's; Jellyfin and Navidrome have no home until P6. With
-    ``copies``, each says how many of the stored tracks have a copy on that server (T25)."""
-    out = [
-        {"server": "plex", "on": bool(row["in_plex"]), "set_by": "jimbo-dj", "pushed_at": row.get("pushed_at"),
-         "plex_key": row.get("plex_key"), "error": row.get("plex_error"), "rule": "saved_playlists.in_plex"},
-        {"server": "jellyfin", "on": False, "set_by": None, "from": "P6",
-         "rule": "jimbo-dj has no Jellyfin playlists; traqfreq keeps this switch from P6"},
-        {"server": "navidrome", "on": False, "set_by": None, "from": "P6",
-         "rule": "jimbo-dj has no Navidrome playlists; traqfreq keeps this switch from P6"},
-    ]
+def owned_switches(conn: sqlite3.Connection) -> dict[tuple[int, str], dict] | None:
+    """traqfreq's switches (T37, ``playlist_servers`` in library.sqlite, seen through the reading connection) once
+    the playlists cut-over is owned: {(playlist id, server): row}. None before the copy (jimbo-dj's in_plex rules)."""
+    if not conn.execute("SELECT 1 FROM temp.sqlite_master WHERE type = 'view' AND name = 'playlist_servers'").fetchone():
+        return None
+    return {(r["playlist_id"], r["server"]): dict(r) for r in conn.execute("SELECT * FROM playlist_servers")}
+
+
+def switches(row: dict, copies: "Copies | None" = None, owned: dict | None = None) -> list[dict]:
+    """Ryan's three switches. Before cut-over 4 they're read-only: Plex is jimbo-dj's in_plex, Jellyfin and Navidrome
+    have no home. With ``owned`` (traqfreq's playlist_servers, T37) all three are traqfreq's and can be set; a server
+    without a row is off. With ``copies``, each says how many of the stored tracks have a copy on that server (T25)."""
+    if owned is not None:
+        out = []
+        for s in SERVERS:
+            r = owned.get((row["id"], s)) or {}
+            out.append({"server": s, "on": bool(r.get("on")), "set_by": r.get("set_by"), "set_at": r.get("set_at"),
+                        "pushed_at": r.get("pushed_at"), "server_key": r.get("server_key"), "error": r.get("error"),
+                        "settable": True, "pushes_from": "T38",
+                        "rule": "playlist_servers (traqfreq's, from cut-over 4); no row is off"}
+                       | ({"plex_key": r.get("server_key")} if s == "plex" else {}))
+    else:
+        out = [
+            {"server": "plex", "on": bool(row["in_plex"]), "set_by": "jimbo-dj", "pushed_at": row.get("pushed_at"),
+             "plex_key": row.get("plex_key"), "error": row.get("plex_error"), "rule": "saved_playlists.in_plex",
+             "settable": False},
+            {"server": "jellyfin", "on": False, "set_by": None, "from": "P6", "settable": False,
+             "rule": "jimbo-dj has no Jellyfin playlists; traqfreq keeps this switch from P6"},
+            {"server": "navidrome", "on": False, "set_by": None, "from": "P6", "settable": False,
+             "rule": "jimbo-dj has no Navidrome playlists; traqfreq keeps this switch from P6"},
+        ]
     if copies is not None:
         for s in out:
             s["copies"] = copies.count(s["server"], row["keys"])
@@ -146,7 +166,7 @@ def tree_of(row: dict) -> dict | None:
     return spec["rules"] if spec and spec.get("type") == "rules" else None
 
 
-def _public(row: dict, copies: Copies | None = None) -> dict:
+def _public(row: dict, copies: Copies | None = None, owned: dict | None = None) -> dict:
     tree = tree_of(row)
     spec = make.spec_of(row)
     src = row.get("source") or {}
@@ -157,7 +177,7 @@ def _public(row: dict, copies: Copies | None = None) -> dict:
         "stale": row["stale"], "stale_in_plex": row.get("stale_in_plex"),
         "made_by": spec["type"] if spec else ("mix" if src.get("mix") else "cluster" if src.get("cluster_id") else None),
         "from": src.get("from"), "lines": len(tree["branches"]) if tree else 0,
-        "switches": switches(row, copies),
+        "switches": switches(row, copies, owned),
     }
 
 
@@ -167,7 +187,8 @@ def listing(conn: sqlite3.Connection, data_dir=None, env_roots: tuple[str, ...] 
     _check(conn)
     copies = Copies(conn, data_dir, env_roots) if data_dir is not None else None
     keys = {i: json.loads(k or "[]") for i, k in conn.execute("SELECT id, keys FROM saved_playlists")} if copies else {}
-    rows = [_public(r | {"keys": keys.get(r["id"], [])}, copies) for r in store.listing(conn)]
+    sw = owned_switches(conn)
+    rows = [_public(r | {"keys": keys.get(r["id"], [])}, copies, sw) for r in store.listing(conn)]
     kinds = [{"kind": k, "name": store.KINDS.get(k, k), "count": sum(1 for r in rows if r["kind"] == k),
               "rows": [r for r in rows if r["kind"] == k]}
              for k in KIND_ORDER + tuple(sorted({r["kind"] for r in rows} - set(KIND_ORDER)))]
@@ -177,6 +198,7 @@ def listing(conn: sqlite3.Connection, data_dir=None, env_roots: tuple[str, ...] 
         "with_lines": sum(1 for r in rows if r["lines"]),
         "stale": sum(1 for r in rows if r["stale"]),
         "on": on,
+        "owner": "traqfreq" if sw is not None else "jimbo-dj",
         "rules": {"count": "every row of saved_playlists (jimbo-dj's store.listing)",
                   "with_lines": "make.spec_of reads a tree: a rules spec, an Explore filter, a genre blend",
                   "stale": "saved_playlists.stale = 1 (a cluster no longer in the current run, an old mix kind)",
@@ -308,7 +330,8 @@ def playlist(conn: sqlite3.Connection, ref: str, limit: int = 50, offset: int = 
     total, rows = _rows(conn, row["keys"], max(1, min(limit, 200)), max(0, offset), order=row["keys"])
     tree = tree_of(row)
     copies = Copies(conn, data_dir, env_roots) if data_dir is not None else None
-    out = {"playlist": _public(row, copies), "stored": {"count": len(row["keys"]), "live": sum(1 for _ in _live(conn, row["keys"])),
+    sw = owned_switches(conn)
+    out = {"owner": "traqfreq" if sw is not None else "jimbo-dj", "playlist": _public(row, copies, sw), "stored": {"count": len(row["keys"]), "live": sum(1 for _ in _live(conn, row["keys"])),
                                                 "rows": rows, "limit": limit, "offset": offset,
                                                 "rule": "saved_playlists.keys, the tracks jimbo-dj stored, in play order"},
            "tree": tree, "lines": None, "lines_error": None}
