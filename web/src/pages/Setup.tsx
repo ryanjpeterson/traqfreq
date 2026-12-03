@@ -17,10 +17,11 @@ import { ServersGateCard } from './ServersGate';
 import { PlaylistsGateCard } from './PlaylistsGate';
 import { CutoversCard } from './Cutovers';
 import { ImportsCard, ImportsGateCard } from './HistoryImports';
+import { AnalyzerCard, AnalyzerGateCard } from './Analyzer';
 import { Group, Note, Pad, Waiting } from './blocks';
 
-/** SETUP, read-only: what traqfreq can read from jimbo-dj's database, the cut-overs, the servers, every gate, and
- *  which modules are on. On jimbo-ui from T31d. */
+/** SETUP: what traqfreq can read from jimbo-dj's database, the cut-overs, the servers, every gate, and which modules
+ *  are on. On jimbo-ui from T31d. T36: the analyzer's progress and controls (each change with a reason). */
 export function Setup({ modules }: { modules: ModuleSwitch[] }) {
   const historyOn = modules.find((m) => m.id === 'H')?.on ?? false;
   const tagsOn = modules.find((m) => m.id === 'T')?.on ?? false;
@@ -80,6 +81,7 @@ export function Setup({ modules }: { modules: ModuleSwitch[] }) {
 
       <CutoversCard />
       {historyOn && <ImportsCard />}
+      <AnalyzerCard />
 
       <h2 className="h-section">{t('setup.gates')}</h2>
       <Columns>
@@ -89,6 +91,7 @@ export function Setup({ modules }: { modules: ModuleSwitch[] }) {
         {tagsOn && <TagsGateCard />}
         <PlaylistsGateCard />
         {historyOn && <ImportsGateCard />}
+        <AnalyzerGateCard />
       </Columns>
 
       <Columns>

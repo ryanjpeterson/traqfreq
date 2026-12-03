@@ -2,6 +2,12 @@
 
 ## Log
 
+### 2026-12-03 — The agent is pointed at traqfreq by one line in jimbo-dj's .env, not by `--api`
+- **Context:** the spec planned `--api http://localhost:4492` on the agent's launchd job, "the same install script, with the URL". Read at 1d8a7cb, `scripts/install-analyzer.sh` (through `install-schedule.sh`) takes no URL and writes the job with the agent alone, and the agent starts `jimbodj-analyze` with the settings' arguments, never `--api`.
+- **Decision (T36):** both find the web app through jimbo-dj's `config.native_api_url()`: `JIMBODJ_API` from the environment or jimbo-dj's `.env`, else `http://localhost:4490`. So Ryan adds `JIMBODJ_API=http://localhost:4492` to jimbo-dj's `.env` and runs its install script again, unchanged (it restarts the agent). Nothing else in jimbo-dj reads the variable. SETUP shows the line and the command (`point_agent` in `GET /api/analysis/control`).
+- **Alternatives:** `--api` added to the plist by hand (the agent would poll traqfreq while the analyzer it starts posted results to jimbo-dj, and the next run of the install script would drop it); a traqfreq copy of the install script (jimbo-dj's code is never edited, and two scripts would drift).
+- **Consequences:** switching back is taking the line out and running the script again. Before `copy analysis` the agent's polls get 409 and it waits, so the line can go in first.
+
 ### 2026-12-03 — The analyzer's endpoints keep jimbo-dj's paths; embeddings are checked by length, not by content
 - **Context:** cut-over 3 moves the analyzer's server side. The native agent and analyzer stay as they are (Ryan, 2026-11-27) and the copy holds about 600 MB of embeddings.
 - **Decision (T35):** traqfreq serves jimbo-dj's `/api/analysis/…` paths, bodies and replies with its code vendored unchanged, so pointing the agent at traqfreq is the only change on the mini. The copy compares `embeddings` by `EXCEPT` on every column but `vec`, then rows and `SUM(length(vec))` per kind (`own._blob_check`). The people's calls (Start, Stop, settings, pause) need a reason, which jimbo-dj's didn't; the agent's 20-second polls aren't logged, but each nightly window, each ended run and each batch of results (with what each track had before) are.

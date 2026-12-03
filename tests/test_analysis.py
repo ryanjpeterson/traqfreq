@@ -159,6 +159,10 @@ def test_refused_before_the_copy(plex_owned):
     # reads work, from jimbo-dj's copy
     ctl = c.get("/api/analysis/control").json()
     assert ctl["owner"] == "jimbo-dj" and ctl["settings"]["workers"] == 2
+    # T36: how the agent is pointed here (jimbo-dj's install script unchanged: one .env line)
+    assert ctl["point_agent"] == {"env": "JIMBODJ_API", "url": "http://localhost:4492",
+                                  "line": "JIMBODJ_API=http://localhost:4492", "back": "http://localhost:4490",
+                                  "log": "~/jimbo-dj-agent.log"}
     assert c.get("/api/analysis/status").json()["analysed"] == 3
 
 
