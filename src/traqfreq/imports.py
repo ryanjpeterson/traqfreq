@@ -16,6 +16,12 @@ in the meantime, from another import, is skipped and counted), takes out again w
 dedupe and rematch. The ``history_imports`` row stays as jimbo-dj wrote it; ``import_state`` says it's undone.
 
 Imports made before traqfreq kept a record (jimbo-dj's, copied at cut-over 1) have no exact undo, and say so.
+
+T34: the imports page runs the API imports too (``run``: ListenBrainz and Last.fm's API, through playlog's own
+functions, so the same refusals, ``runs`` row and undo), checks each upload against its files before they're deleted
+(``file_check``: every row jimbo-dj's reader read is a listen, or says why not; cut-over 2's gate reads it), and sets
+the listening time zone (``set_timezone``: jimbo-dj's ``set_listen_tz``, vendored, on library.sqlite's meta
+``history_tz``, logged with its reason and how to set it back).
 """
 from __future__ import annotations
 
@@ -31,7 +37,8 @@ from .playlog import StepRefused
 from .settings import Settings
 from .vendor import db, uploads
 from .sources import SOURCES  # T33: jimbo-dj's, with ListenBrainz
-from .vendor.playlog import EARLIEST, dedupe, rematch
+from .vendor.jimbodj_history import match_key
+from .vendor.playlog import EARLIEST, _title_part, dedupe, rematch
 
 UPLOADS = {"spotify": uploads.import_spotify, "applemusic": uploads.import_applemusic,
            "lastfm": uploads.import_lastfm_files}
@@ -42,6 +49,9 @@ IMPORT_JOBS = {**{v: k for k, v in JOBS.items()}, playlog.JOB_LASTFM: "lastfm", 
                playlog.JOB_LISTENBRAINZ: "listenbrainz"}
 MAX_BYTES = 512_000_000  # jimbo-dj's limit per file
 UNDONE, REDONE = "undone", "redone"
+# T34: imports from an API, run from the page like an upload (no files): POST /api/imports/<key>.
+API_SOURCES = {"listenbrainz": ("listenbrainz", playlog.JOB_LISTENBRAINZ), "lastfm_api": ("lastfm", playlog.JOB_LASTFM)}
+JOB_TZ = "listen_tz"
 # The listens an import can take out: Apple Music's day summary (_drop_covered_daily) and undated rows (dedupe).
 _MAY_GO = "(source = 'applemusic' AND uri LIKE 'daily:%') OR started_at < ?"
 
@@ -149,10 +159,143 @@ def upload(settings: Settings, source: str, reason: str, files: list[tuple[str, 
         files = [(f.name, f.read_bytes()) for f in paths]
     if not files:
         playlog._refuse(settings, job, t0, reason, f"nothing to import: upload the {SOURCES[source]} export files first")
-    r = playlog._import(settings, job, source, reason, lambda con: UPLOADS[source](con, files))
+    def work(con):
+        out = UPLOADS[source](con, files)
+        return {**out, "file_check": file_check(con, source, files)}
+
+    r = playlog._import(settings, job, source, reason, work)
     for f in paths:  # uploads hold IPs: gone once they're in (jimbo-dj's rule)
         f.unlink(missing_ok=True)
     return {**r, "files": [name for name, _ in files]}
+
+
+def _file_rows(con: sqlite3.Connection, source: str, files: list[tuple[str, bytes]]) -> list[dict]:
+    """The rows jimbo-dj's reader reads from ``files``, picked as its import picks them (read-only)."""
+    if source == "spotify":
+        return [r for name, raw in files if "Video" not in name and name.lower().endswith(".json")
+                for r in uploads.spotify_rows(json.loads(raw))]
+    if source == "lastfm":
+        return [r for name, raw in files for r in uploads.lastfm_rows(name, raw)]
+    activity, daily = [], []
+    for name, raw in files:
+        if name.lower().endswith(".csv"):
+            reader = uploads._csv(raw)
+            kind = uploads.applemusic_kind(reader.fieldnames or [])
+            if kind == "activity":
+                activity += list(uploads.applemusic_activity_rows(reader))
+            elif kind == "daily":
+                daily += list(uploads.applemusic_daily_rows(reader))
+    rows = activity or daily
+    uploads._fill_artists(con, rows)  # reads the library only: the artist jimbo-dj's import filled in
+    return rows
+
+
+def file_check(con: sqlite3.Connection, source: str, files: list[tuple[str, bytes]]) -> dict:
+    """After an upload, before its files are deleted: every row jimbo-dj's reader read from them is a listen of that
+    source in the library, by ``_insert``'s own rule (the same start second and title, or the same artist and title),
+    or the reason it isn't: dated before EARLIEST (never kept), or Apple Music's day summary on a day Play Activity
+    covers (taken out). ``rows`` is the file's count; cut-over 2's gate needs ``missing`` 0. Read-only."""
+    rows = _file_rows(con, source, files)
+    seen_t, seen_mk = set(), set()
+    for started, mk in con.execute("SELECT started_at, match_key FROM listens WHERE source = ?", (source,)):
+        seen_mk.add((started, mk))
+        if t := _title_part(mk):
+            seen_t.add((started, t))
+    out = {"rows": len(rows), "present": 0, "too_early": 0, "summary_taken_out": 0, "missing": 0, "missing_examples": []}
+    for r in rows:
+        if not r.get("started_at") or r["started_at"] < EARLIEST:
+            out["too_early"] += 1
+            continue
+        started, mk = int(r["started_at"]), match_key(r.get("artist"), r.get("title"))
+        t = _title_part(mk)
+        if (t and (started, t) in seen_t) or (started, mk) in seen_mk:
+            out["present"] += 1
+        elif str(r.get("uri") or "").startswith("daily:"):
+            out["summary_taken_out"] += 1
+        else:
+            out["missing"] += 1
+            if len(out["missing_examples"]) < 10:
+                out["missing_examples"].append({"started_at": started, "artist": r.get("artist"), "title": r.get("title")})
+    return out
+
+
+def run(settings: Settings, source: str, reason: str) -> dict:
+    """What the page's import button runs: an upload source imports its inbox; ``listenbrainz`` and ``lastfm_api``
+    read their API from the newest listen on (playlog's functions: refused when not set up)."""
+    if source == "listenbrainz":
+        return playlog.import_listenbrainz(settings, reason)
+    if source == "lastfm_api":
+        return playlog.import_lastfm(settings, reason)
+    return upload(settings, source, reason)
+
+
+# --- the listening time zone ----------------------------------------------------------------------------------
+def time_zone(settings: Settings) -> dict:
+    """The listening time zone: meta ``history_tz`` through the reading connection's rules (traqfreq's copy once plex is
+    owned), TZ when it isn't set, jimbo-dj's choices, and the newest change (from ``runs``). Read-only."""
+    from . import history, legacy
+
+    current = None
+    if own.record(settings.data_dir, playlog.CUTOVER)["state"] == own.OWNED:
+        con = sqlite3.connect(f"file:{quote(str(own.path(settings.data_dir).resolve()))}?mode=ro", uri=True)
+        try:
+            r = con.execute("SELECT value FROM meta WHERE key = 'history_tz'").fetchone()
+            current = r[0] if r and r[0] else None
+        finally:
+            con.close()
+    elif settings.legacy_db is not None:
+        try:
+            con = legacy.connect(settings.legacy_db)
+            try:
+                if "meta" in legacy.table_names(con):
+                    r = con.execute("SELECT value FROM meta WHERE key = 'history_tz'").fetchone()
+                    current = r[0] if r and r[0] else None
+            finally:
+                con.close()
+        except legacy.LegacyDBMissing:
+            pass
+    default = settings.tz or history.DEFAULT_TZ
+    last = next((r for r in own.runs(settings.data_dir, 50, JOB_TZ) if r["ok"]), None)  # the newest change made
+    return {"current": current, "default": default, "effective": current or default, "choices": uploads.TIMEZONES,
+            "last": last and {"at": last["started_at"], "reason": last["reason"], "note": last["note"],
+                              **{k: last["counts"].get(k) for k in ("before", "after")}}}
+
+
+def set_timezone(settings: Settings, name: str | None, reason: str) -> dict:
+    """Set the listening time zone (None or "" goes back to TZ) with jimbo-dj's ``set_listen_tz`` on library.sqlite,
+    only once plex is owned (before that jimbo-dj keeps it), with a reason. Stored plays never change: only how they're
+    read (hours, days, Wrapped). Logged in ``runs`` with how to set it back. Refused for an unknown zone."""
+    t0 = time.time()
+    playlog._check_owned(settings, JOB_TZ, t0, reason)
+    name = (name or "").strip() or None
+    if name:
+        try:
+            from zoneinfo import ZoneInfo
+
+            ZoneInfo(name)
+        except Exception:  # noqa: BLE001 - jimbo-dj answers 400 here; ours is a refusal with the name
+            playlog._refuse(settings, JOB_TZ, t0, reason, f"unknown time zone: {name}")
+    if not playlog._history_lock.acquire(blocking=False):
+        playlog._refuse(settings, JOB_TZ, t0, reason, "an import is running: set the time zone when it's done")
+    try:
+        con = db.connect(own.path(settings.data_dir))
+        try:
+            before = db.get_meta(con, "history_tz") or None
+            if before == name:
+                playlog._refuse(settings, JOB_TZ, t0, reason,
+                                f"the time zone is {name or 'the default (TZ)'} already")
+            effective = uploads.set_listen_tz(con, name)
+        finally:
+            con.close()
+    finally:
+        playlog._history_lock.release()
+    default = settings.tz or "TZ"
+    note = f"Listening time zone {before or f'default ({default})'} → {name or f'default ({default})'}"
+    undo = (f"Set it back on HISTORY's imports page, or PUT /api/imports/timezone {{\"timezone\": "
+            f"\"{before or ''}\", \"reason\": …}}. Stored plays never changed: only how they're read.")
+    counts = {"before": before, "after": name, "effective": effective}
+    run_id = own.log_run(settings.data_dir, JOB_TZ, t0, True, counts, note, reason, undo)
+    return {"ok": True, "job": JOB_TZ, "run": run_id, "note": note, "undo": undo, **counts}
 
 
 # --- undo and redo --------------------------------------------------------------------------------------------
@@ -296,7 +439,11 @@ def listing(settings: Settings, limit: int = 50) -> dict:
     """Every import in traqfreq's library.sqlite, newest first, with its state and whether it can be undone, and the
     files waiting in the inbox. Read-only (never creates the file). Before the copy: owned False, no imports."""
     out = {"owned": own.record(settings.data_dir, playlog.CUTOVER)["state"] == own.OWNED, "imports": [],
-           "waiting": waiting(settings), "sources": {k: SOURCES[k] for k in UPLOADS}}
+           "waiting": waiting(settings), "sources": {k: SOURCES[k] for k in UPLOADS},
+           "api_sources": {"listenbrainz": {"label": SOURCES["listenbrainz"], "set_up": bool(settings.listenbrainz_user)},
+                           "lastfm_api": {"label": SOURCES["lastfm"],
+                                          "set_up": bool(settings.lastfm_user and settings.lastfm_api_key)}},
+           "time_zone": time_zone(settings)}
     if not out["owned"]:
         return out
     con = sqlite3.connect(f"file:{quote(str(own.path(settings.data_dir).resolve()))}?mode=ro", uri=True)

@@ -11,7 +11,7 @@ from datetime import datetime
 from urllib.parse import urlencode
 from zoneinfo import ZoneInfo
 
-from . import __version__, ask, brand, c1_gate, counted, entities, history, identity, imports, junction, legacy, library, library_gate, matching, nightly, own, periods, playlog, plexsync, playlists, playlists_compare, proposals, reach, reading, servers, servers_gate, store, tagpages, tags, tags_gate
+from . import __version__, ask, brand, c1_gate, c2_gate, counted, entities, history, identity, imports, junction, legacy, library, library_gate, matching, nightly, own, periods, playlog, plexsync, playlists, playlists_compare, proposals, reach, reading, servers, servers_gate, store, tagpages, tags, tags_gate
 from .settings import CORE, MODULES, Settings
 
 
@@ -80,6 +80,16 @@ def create_app(settings: Settings | None = None, server_transport=None, ask_tran
         except LookupError as e:
             raise HTTPException(409, str(e))
 
+    @app.get("/api/imports/gate")
+    def imports_gate() -> dict:
+        """T34: the gate of cut-over 2 (c2_gate): a week with nothing new on jimbo-dj's side, each upload against its
+        files, ListenBrainz's count against its API, counted once, undo and redo (on the fixture, in CI). Read-only;
+        ListenBrainz with GET only. 409 before the copy. ``scripts/c2_gate.py --url`` prints it."""
+        try:
+            return c2_gate.check(settings)
+        except LookupError as e:
+            raise HTTPException(409, str(e))
+
     # --- T32, cut-over 2: history uploads and undo per import (traqfreq.imports) ---------------------------------
     def _step(fn):
         try:
@@ -108,11 +118,19 @@ def create_app(settings: Settings | None = None, server_transport=None, ask_tran
     def _reason(body: dict | None) -> str:
         return str((body or {}).get("reason") or "")
 
+    @app.put("/api/imports/timezone")
+    def imports_timezone(body: dict | None = None) -> dict:
+        """T34: the listening time zone (meta ``history_tz`` in library.sqlite, jimbo-dj's ``set_listen_tz``); body
+        ``{"timezone": "America/New_York" | "", "reason": …}`` ("" goes back to TZ). 409 when refused (before the copy,
+        no reason, an unknown zone, the same zone, an import running). Logged in ``runs`` with how to set it back."""
+        return _step(lambda: imports.set_timezone(settings, (body or {}).get("timezone"), _reason(body)))
+
     @app.post("/api/imports/{source}")
     def imports_run(source: str, body: dict | None = None) -> dict:
-        """Import what's waiting in the inbox for ``source`` (spotify, applemusic, lastfm) with jimbo-dj's code; body
-        ``{"reason": …}``. 409 when refused (before the copy, no reason, nothing waiting, another import running)."""
-        return _step(lambda: imports.upload(settings, source, _reason(body)))
+        """Import what's waiting in the inbox for ``source`` (spotify, applemusic, lastfm) with jimbo-dj's code, or
+        (T34) read ``listenbrainz`` or ``lastfm_api`` from the newest listen on; body ``{"reason": …}``. 409 when
+        refused (before the copy, no reason, nothing waiting, not set up, another import running), 422 when it failed."""
+        return _step(lambda: imports.run(settings, source, _reason(body)))
 
     @app.post("/api/imports/{import_id}/undo")
     def imports_undo(import_id: int, body: dict | None = None) -> dict:
