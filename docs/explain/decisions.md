@@ -2,6 +2,13 @@
 
 ## Log
 
+### 2026-12-02 — ListenBrainz comes last in the priority order, as a traqfreq extension
+- **Context:** cut-over 2 adds ListenBrainz, which jimbo-dj never had. "Nothing counts twice" rests on jimbo-dj's vendored `dedupe`, `PRIORITY` and `DEDUPE_SECONDS`, which are never edited.
+- **Decision (T33):** `src/traqfreq/sources.py` extends them: ListenBrainz last, with Last.fm's 300 s window. The importer is traqfreq's own (`listenbrainz.py`), writing through the vendored `_insert`/`_finish_import` and `playlog._import`; it runs right after Last.fm in each sync.
+- **Why:** ListenBrainz scrobbles the same plays as Last.fm, so it must lose to it; Plex, Spotify and Apple Music know more about a play (the track, the length played). Last with 300 s is also how the unchanged `dedupe` already handles a source it doesn't know, so the vendored code needs no change (a test holds the two together).
+- **Alternatives:** right after Last.fm (it would win over Plex, which knows the library track exactly); an edited copy of `dedupe` (breaks "vendored unchanged").
+- **Consequences:** a play only ListenBrainz has counts; a play it shares with any other source counts as that source's.
+
 ### 2026-12-02 — undo per import is a table beside `listens`, not a column in it
 - **Context:** cut-over 2 needs an undo per import (spec: each listen carries its import id). `listens` is jimbo-dj's table, copied with its own schema so every vendored reader and the copy's row-by-row checks work unchanged.
 - **Decision (T32):** traqfreq tables beside it in `library.sqlite`: `listens_import (listen_id, import_id)`, `import_aside` (an undone import's listens, and what an import took out) and `import_state`. Undo sets the listens aside instead of dropping them, so redo is exact; the `history_imports` row stays as jimbo-dj wrote it.
