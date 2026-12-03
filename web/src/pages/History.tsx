@@ -11,7 +11,7 @@ import { StatusBadge } from '@/components/StatusBadge';
 import { t, tf, type StringKey } from '@/copy/t';
 import { useGet } from '@/app/api';
 import { formatUtc } from '@/app/time';
-import { HISTORY_COUNTED, HISTORY_YEARS } from '@/app/route';
+import { HISTORY_COUNTED, HISTORY_IMPORTS, HISTORY_YEARS } from '@/app/route';
 import { topHref, wrappedHref, type Compare } from '@/app/periods';
 import {
   NOT_PLAYS, count, dayLabel, fmt, monthLabel, rowsHref, sourceName,
@@ -40,7 +40,8 @@ export function History() {
   const load = useGet<Overview>('/api/history/overview');
   return (
     <Page>
-      <ModuleHead module="H" screen={t('history.sub')} />
+      <ModuleHead module="H" screen={t('history.sub')}
+        actions={<Button asChild variant="secondary" size="sm"><Link to={HISTORY_IMPORTS}>{t('imports.open')}</Link></Button>} />
       {load.state === 'loading' && <Waiting text={t('history.loading')} />}
       {/* A 404 means jimbo-dj's database has no listens table: an empty state pointing to SETUP (D1). */}
       {load.state === 'failed' && (load.status === 404

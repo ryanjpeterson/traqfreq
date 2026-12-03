@@ -1,0 +1,337 @@
+{
+  "before": {
+    "owned": false,
+    "imports": [],
+    "waiting": {
+      "spotify": [],
+      "applemusic": [],
+      "lastfm": []
+    },
+    "sources": {
+      "spotify": "Spotify",
+      "applemusic": "Apple Music",
+      "lastfm": "Last.fm"
+    },
+    "api_sources": {
+      "listenbrainz": {
+        "label": "ListenBrainz",
+        "set_up": true
+      },
+      "lastfm_api": {
+        "label": "Last.fm",
+        "set_up": true
+      }
+    },
+    "time_zone": {
+      "current": null,
+      "default": "America/Denver",
+      "effective": "America/Denver",
+      "choices": {
+        "America/New_York": "Eastern",
+        "America/Chicago": "Central",
+        "America/Denver": "Mountain",
+        "America/Los_Angeles": "Pacific",
+        "UTC": "UTC"
+      },
+      "last": null
+    }
+  },
+  "gate_before": {
+    "detail": "the plex cut-over isn't owned yet (not copied): nothing to gate"
+  },
+  "waiting": {
+    "owned": true,
+    "imports": [
+      {
+        "id": 3,
+        "source": "spotify",
+        "at": 1793847900,
+        "rows": 0,
+        "added": 0,
+        "note": "file not found",
+        "label": "Spotify",
+        "state": "done",
+        "listens": 0,
+        "aside": 0,
+        "can_undo": false,
+        "can_redo": false,
+        "why_not": "added no listens"
+      },
+      {
+        "id": 2,
+        "source": "plex",
+        "at": 1793844300,
+        "rows": 80,
+        "added": 2,
+        "note": null,
+        "label": "Plex",
+        "state": "done",
+        "listens": 0,
+        "aside": 0,
+        "can_undo": false,
+        "can_redo": false,
+        "why_not": "made before traqfreq kept a record of its listens (by jimbo-dj, before the copy)"
+      },
+      {
+        "id": 1,
+        "source": "lastfm",
+        "at": 1793840400,
+        "rows": 120,
+        "added": 4,
+        "note": null,
+        "label": "Last.fm",
+        "state": "done",
+        "listens": 0,
+        "aside": 0,
+        "can_undo": false,
+        "can_redo": false,
+        "why_not": "made before traqfreq kept a record of its listens (by jimbo-dj, before the copy)"
+      }
+    ],
+    "waiting": {
+      "spotify": [
+        {
+          "name": "Streaming_History_Audio_2026.json",
+          "bytes": 1111
+        }
+      ],
+      "applemusic": [],
+      "lastfm": []
+    },
+    "sources": {
+      "spotify": "Spotify",
+      "applemusic": "Apple Music",
+      "lastfm": "Last.fm"
+    },
+    "api_sources": {
+      "listenbrainz": {
+        "label": "ListenBrainz",
+        "set_up": true
+      },
+      "lastfm_api": {
+        "label": "Last.fm",
+        "set_up": true
+      }
+    },
+    "time_zone": {
+      "current": null,
+      "default": "America/Denver",
+      "effective": "America/Denver",
+      "choices": {
+        "America/New_York": "Eastern",
+        "America/Chicago": "Central",
+        "America/Denver": "Mountain",
+        "America/Los_Angeles": "Pacific",
+        "UTC": "UTC"
+      },
+      "last": null
+    }
+  },
+  "undone": {
+    "ok": true,
+    "job": "import_undo",
+    "run": 3,
+    "note": "Import 4 (Spotify) undone: 2 listens set aside",
+    "import_id": 4,
+    "source": "spotify",
+    "removed": 2,
+    "put_back": 0,
+    "duplicates": 2,
+    "songs": 6,
+    "matched": 5
+  },
+  "refused": {
+    "detail": "import 1 (Last.fm) was made before traqfreq kept a record of its listens (by jimbo-dj, before the copy), so there's no exact undo"
+  },
+  "after": {
+    "owned": true,
+    "imports": [
+      {
+        "id": 5,
+        "source": "listenbrainz",
+        "at": 1794200400,
+        "rows": 1,
+        "added": 1,
+        "note": "user invented lb",
+        "label": "ListenBrainz",
+        "state": "done",
+        "listens": 1,
+        "aside": 0,
+        "can_undo": true,
+        "can_redo": false
+      },
+      {
+        "id": 4,
+        "source": "spotify",
+        "at": 1794200400,
+        "rows": 3,
+        "added": 2,
+        "note": "1 files",
+        "label": "Spotify",
+        "state": "undone",
+        "listens": 0,
+        "aside": 2,
+        "state_at": 1794200400.0,
+        "state_reason": "Wrong account",
+        "can_undo": false,
+        "can_redo": true
+      },
+      {
+        "id": 3,
+        "source": "spotify",
+        "at": 1793847900,
+        "rows": 0,
+        "added": 0,
+        "note": "file not found",
+        "label": "Spotify",
+        "state": "done",
+        "listens": 0,
+        "aside": 0,
+        "can_undo": false,
+        "can_redo": false,
+        "why_not": "added no listens"
+      },
+      {
+        "id": 2,
+        "source": "plex",
+        "at": 1793844300,
+        "rows": 80,
+        "added": 2,
+        "note": null,
+        "label": "Plex",
+        "state": "done",
+        "listens": 0,
+        "aside": 0,
+        "can_undo": false,
+        "can_redo": false,
+        "why_not": "made before traqfreq kept a record of its listens (by jimbo-dj, before the copy)"
+      },
+      {
+        "id": 1,
+        "source": "lastfm",
+        "at": 1793840400,
+        "rows": 120,
+        "added": 4,
+        "note": null,
+        "label": "Last.fm",
+        "state": "done",
+        "listens": 0,
+        "aside": 0,
+        "can_undo": false,
+        "can_redo": false,
+        "why_not": "made before traqfreq kept a record of its listens (by jimbo-dj, before the copy)"
+      }
+    ],
+    "waiting": {
+      "spotify": [],
+      "applemusic": [],
+      "lastfm": []
+    },
+    "sources": {
+      "spotify": "Spotify",
+      "applemusic": "Apple Music",
+      "lastfm": "Last.fm"
+    },
+    "api_sources": {
+      "listenbrainz": {
+        "label": "ListenBrainz",
+        "set_up": true
+      },
+      "lastfm_api": {
+        "label": "Last.fm",
+        "set_up": true
+      }
+    },
+    "time_zone": {
+      "current": "America/New_York",
+      "default": "America/Denver",
+      "effective": "America/New_York",
+      "choices": {
+        "America/New_York": "Eastern",
+        "America/Chicago": "Central",
+        "America/Denver": "Mountain",
+        "America/Los_Angeles": "Pacific",
+        "UTC": "UTC"
+      },
+      "last": {
+        "at": 1794200400.0,
+        "reason": "Moved east",
+        "note": "Listening time zone default (America/Denver) → America/New_York",
+        "before": null,
+        "after": "America/New_York"
+      }
+    }
+  },
+  "gate": {
+    "cutover": "imports",
+    "copied_at": "2026-11-09T05:00:00+00:00",
+    "week": false,
+    "passed": false,
+    "checks": [
+      {
+        "id": "week",
+        "passed": false,
+        "state": "owned",
+        "missed": 0,
+        "moved": [],
+        "error": null,
+        "first_import": "2026-11-09T05:00:00+00:00",
+        "days": 0.0
+      },
+      {
+        "id": "uploads",
+        "passed": false,
+        "rows": [
+          {
+            "source": "spotify",
+            "label": "Spotify",
+            "passed": false,
+            "note": "not uploaded yet"
+          },
+          {
+            "source": "applemusic",
+            "label": "Apple Music",
+            "passed": false,
+            "note": "not uploaded yet"
+          },
+          {
+            "source": "lastfm",
+            "label": "Last.fm",
+            "passed": false,
+            "note": "not uploaded yet"
+          }
+        ]
+      },
+      {
+        "id": "listenbrainz",
+        "passed": true,
+        "set_up": true,
+        "until": "2026-11-09T05:00:00+00:00",
+        "listenbrainz": 1,
+        "traqfreq": 1,
+        "after_last_import": 0
+      },
+      {
+        "id": "counted_once",
+        "passed": true,
+        "twice": 0,
+        "twice_examples": [],
+        "recorded_twice": 0
+      },
+      {
+        "id": "undo_redo",
+        "passed": null,
+        "live": [
+          {
+            "run": 3,
+            "job": "import_undo",
+            "import_id": 4,
+            "at": "2026-11-09T05:00:00+00:00"
+          }
+        ],
+        "note": "Checked on the fixture by the tests in CI (tests/test_imports.py, test_listenbrainz.py, test_c2_gate.py): every source imported, undone and redone with the library back exactly."
+      }
+    ],
+    "checked_at": "2026-11-09T05:00:00+00:00"
+  }
+}

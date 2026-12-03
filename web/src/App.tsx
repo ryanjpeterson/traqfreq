@@ -12,6 +12,7 @@ import type { ModuleId } from './app/modules';
 import { MODULE_PATH, parseRoute, usePath, type Route } from './app/route';
 import { History } from './pages/History';
 import { HistoryCompare } from './pages/HistoryCompare';
+import { HistoryImports } from './pages/HistoryImports';
 import { HistoryCounted } from './pages/HistoryCounted';
 import { HistoryRows } from './pages/HistoryRows';
 import { HistoryTop } from './pages/HistoryTop';
@@ -155,7 +156,7 @@ function TagsPage({ sub, entityKey, tag, query }: { sub?: string; entityKey?: nu
 }
 
 /** HISTORY's pages (jimbo-ui from T31e): the overview and its subpages (rows, Counted once, Years, Wrapped, Top,
- *  the P1 comparison). */
+ *  the P1 comparison; T34: the imports page). */
 function HistoryPage({ sub, query }: { sub?: string; query: string }) {
   if (sub === 'listens') return <HistoryRows query={query} />;
   if (sub === 'counted') return <HistoryCounted />;
@@ -163,6 +164,7 @@ function HistoryPage({ sub, query }: { sub?: string; query: string }) {
   if (sub === 'wrapped') return <HistoryWrapped query={query} />;
   if (sub === 'top') return <HistoryTop query={query} />;
   if (sub === 'compare') return <HistoryCompare />;
+  if (sub === 'imports') return <HistoryImports />;
   return <History />;
 }
 
