@@ -1,7 +1,7 @@
 {
   "version": "0.1.0",
   "docs": "docs/explain",
-  "synced": { "commit": "68e2fbf", "date": "2026-12-03" },
+  "synced": { "commit": "a047621", "date": "2026-12-03" },
   "facts": {
     "name": "traqfreq",
     "tagline": "jimbo-dj's successor, built beside it: listening history, library, servers, tags and playlists, every number showing its rows",
@@ -20,11 +20,11 @@
       { "name": "Last.fm", "kind": "service", "direction": "read", "required": false, "what": "T31: new scrobbles after each sync (jimbo-dj's import, vendored) and the cut-over 1 gate's weekly count; free API key" },
       { "name": "ListenBrainz", "kind": "service", "direction": "read", "required": false, "what": "T33: new listens after Last.fm in each sync (T34: also on request from the imports page; its listen-count for cut-over 2's gate) (traqfreq's own import, its free API, paged by max_ts, one request a second), counted once with Last.fm; optional token for private listens, never shown" },
       { "name": "MusicBrainz", "kind": "service", "direction": "read", "required": false, "what": "T31: genres, origins, release dates and labels by the IDs Plex gave (jimbo-dj's enricher, vendored), one request a second; free, keyless" },
-      { "name": "jimbo-dj's native analyzer", "kind": "jimbo", "direction": "write", "required": false, "what": "T35: jimbodj-analyze and its agent call traqfreq's /api/analysis/… (jimbo-dj's paths: poll, queue, results, heartbeat, pause); written only once the analysis cut-over is owned; T36 points the agent here" },
+      { "name": "jimbo-dj's native analyzer", "kind": "jimbo", "direction": "write", "required": false, "what": "T35: jimbodj-analyze and its agent call traqfreq's /api/analysis/… (jimbo-dj's paths: poll, queue, results, heartbeat, pause); written only once the analysis cut-over is owned; T36: pointed here by JIMBODJ_API in jimbo-dj's .env and its install script, unchanged" },
       { "name": "Tailscale", "kind": "self-hosted", "direction": "read", "required": true, "what": "the only way in" }
     ],
     "standards": ["jimbo-deploy", "jimbo-explain", "jimbo-ui"],
-    "now": ["PU, traqfreq onto jimbo-ui (T31b–T31f) done: every page on jimbo-ui 0.18.3, gates 1–3 pass; main deployed on the mini 2026-12-02, gate 4 waits for Ryan's look", "P6 cut-overs: cut-over 1 built on the fixture (T29–T31), its deploy steps are Ryan's; cut-over 2 built on the fixture (T32: history uploads and undo per import; T33: ListenBrainz; T34: the imports page, the listening time zone, the gate), its gate on live data next; cut-over 3 (the analyzer): T35 built the copy, the queue, the endpoints and the gate on the fixture, T36 points the agent here", "P5 PLAYLISTS passed its gate on live data (2026-11-26); traqfreq shows everything jimbo-dj shows, read-only"]
+    "now": ["PU, traqfreq onto jimbo-ui (T31b–T31f) done: every page on jimbo-ui 0.18.3, gates 1–3 pass; main deployed on the mini 2026-12-02, gate 4 waits for Ryan's look", "P6 cut-overs: cut-over 1 built on the fixture (T29–T31), its deploy steps are Ryan's; cut-over 2 built on the fixture (T32: history uploads and undo per import; T33: ListenBrainz; T34: the imports page, the listening time zone, the gate), its gate on live data next; cut-over 3 (the analyzer) built on the fixture (T35: the copy, the queue, the endpoints, the gate; T36: the agent pointed here, progress and controls on SETUP, the gate card), its live steps are Ryan's", "P5 PLAYLISTS passed its gate on live data (2026-11-26); traqfreq shows everything jimbo-dj shows, read-only"]
   },
   "files": {}
 }

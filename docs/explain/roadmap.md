@@ -21,14 +21,16 @@ The phases and sessions are planned in [docs/specs/README.md](../specs/README.md
   - T33 done: ListenBrainz (its free API, an optional token never shown), last in the priority order (a traqfreq extension), counted once with Last.fm, after Last.fm in each sync, with undo per import; `traqfreq-cutover listenbrainz`. On the fixture.
   - T34 done (cut-over 2 built): the imports page on HISTORY and its card on SETUP (uploads, ListenBrainz and Last.fm's API, undo and redo), the listening time zone, the gate (`c2_gate`, each upload checked against its files, ListenBrainz's count against its API). Its gate runs on live data after cut-over 1's deploy.
   - T35 done (cut-over 3 begins): the analysis copy (embeddings checked by rows and `length(vec)` sums per kind), jimbo-dj's queue and analyzer control vendored on its own paths (writing only once owned; every change, nightly window, run and batch of results logged), and cut-over 3's gate (`c3_gate`). On the fixture and the dev data.
+  - T36 done (cut-over 3 built): the agent pointed here by one `.env` line and jimbo-dj's install script (unchanged), the analyzer's progress and controls on SETUP (each change with a reason), cut-over 3's gate card, Ryan's live steps in HANDOFF. On the fixture.
 - **P5 PLAYLISTS, the Junction preview, T24–T28** ([spec](../specs/t24-playlists.md)): done, gate passed on live data 2026-11-26. With P5, traqfreq shows everything jimbo-dj shows, read-only.
 
 ## Next
 
 1. **Cut-over 1's deploy** (Ryan, steps in HANDOFF): `TRAQFREQ_PLEX_*` and `TRAQFREQ_LASTFM_*` in the mini's `.env`, jimbo-dj's sync off, `traqfreq-cutover copy plex`, the first sync, `TRAQFREQ_WATCH=on`, then the gate week (`scripts/c1_gate.py`).
 2. **Cut-over 2 on live data** (Ryan, after cut-over 1): each export uploaded once on the imports page, ListenBrainz imported, then a week and `scripts/c2_gate.py`.
-3. **T36**: the native agent pointed at traqfreq (Ryan reinstalls it with traqfreq's URL), the analyzer's progress and controls on SETUP, the gate card; then cut-over 3 on live data and a week of nights.
-4. Later, as phases of their own (Ryan, 2026-12-01): traqfreq onto jimbo-ui, keeping its name and subway theme.
+3. **Cut-over 3 on live data** (Ryan, after cut-overs 1 and 2; steps in HANDOFF): jimbo-dj's Analyzer stopped, `JIMBODJ_API` in jimbo-dj's `.env` and its install script run, `traqfreq-cutover copy analysis`, the nightly window back on in SETUP, then a week of nights and `scripts/c3_gate.py` with `scripts/p5_gate.py`.
+4. **T37** (cut-over 4, playlists): NaviBeat first, the copy, saving, the three switches stored.
+5. Later, as phases of their own (Ryan, 2026-12-01): traqfreq onto jimbo-ui, keeping its name and subway theme.
 
 ## Later
 

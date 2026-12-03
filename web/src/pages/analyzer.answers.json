@@ -1,0 +1,778 @@
+{
+  "before": {
+    "control": {
+      "settings": {
+        "workers": 2,
+        "priority": "low",
+        "clap": true,
+        "nightly": true,
+        "start": "02:30",
+        "stop": "08:00"
+      },
+      "agent": {
+        "online": false,
+        "host": null,
+        "cpus": null,
+        "seen_at": null,
+        "running": false
+      },
+      "start_requested": false,
+      "stop_requested": false,
+      "next_nightly": 1794043800.0,
+      "last_nightly": {
+        "window": "2026-11-05T02:30:00-07:00",
+        "at": 1793853000,
+        "started": true,
+        "note": null
+      },
+      "last_start": null,
+      "last_run": null,
+      "auto_workers": 2,
+      "install": {
+        "dir": null,
+        "command": "cd <your jimbo-dj checkout> && scripts/install-analyzer.sh"
+      },
+      "pause": {
+        "paused": false,
+        "since": null,
+        "until": null
+      },
+      "owner": "jimbo-dj",
+      "heartbeat": null,
+      "point_agent": {
+        "env": "JIMBODJ_API",
+        "url": "http://localhost:4492",
+        "line": "JIMBODJ_API=http://localhost:4492",
+        "back": "http://localhost:4490",
+        "log": "~/jimbo-dj-agent.log"
+      }
+    },
+    "status": {
+      "tracks": 5,
+      "analysed": 3,
+      "errors": 1,
+      "versions": {
+        "1": 1,
+        "2": 3
+      },
+      "avg_seconds_per_track": null,
+      "last_analyzed_at": 1793844000,
+      "recent_errors": [
+        {
+          "rating_key": 105,
+          "artist": "Ada Vey",
+          "title": "Coil",
+          "error": "decode failed"
+        }
+      ],
+      "progress": {
+        "version": 2,
+        "tracks": 5,
+        "analysed": 2,
+        "errors": 1,
+        "remaining": 2,
+        "pct": 60.0,
+        "running": false,
+        "last_result_at": 1793844000,
+        "rate": null,
+        "eta_seconds": null,
+        "last_sync": 1793844000
+      },
+      "owner": "jimbo-dj"
+    },
+    "log": {
+      "batches": []
+    },
+    "gate": {
+      "detail": "the analysis cut-over isn't owned yet (not copied): nothing to gate"
+    }
+  },
+  "idle": {
+    "control": {
+      "settings": {
+        "workers": 2,
+        "priority": "low",
+        "clap": true,
+        "nightly": true,
+        "start": "02:30",
+        "stop": "08:00"
+      },
+      "agent": {
+        "online": false,
+        "host": null,
+        "cpus": null,
+        "seen_at": null,
+        "running": false
+      },
+      "start_requested": false,
+      "stop_requested": false,
+      "next_nightly": 1794043800.0,
+      "last_nightly": {
+        "window": "2026-11-05T02:30:00-07:00",
+        "at": 1793853000,
+        "started": true,
+        "note": null
+      },
+      "last_start": null,
+      "last_run": null,
+      "auto_workers": 2,
+      "install": {
+        "dir": null,
+        "command": "cd <your jimbo-dj checkout> && scripts/install-analyzer.sh"
+      },
+      "pause": {
+        "paused": false,
+        "since": null,
+        "until": null
+      },
+      "owner": "traqfreq",
+      "heartbeat": null,
+      "point_agent": {
+        "env": "JIMBODJ_API",
+        "url": "http://localhost:4492",
+        "line": "JIMBODJ_API=http://localhost:4492",
+        "back": "http://localhost:4490",
+        "log": "~/jimbo-dj-agent.log"
+      }
+    },
+    "status": {
+      "tracks": 5,
+      "analysed": 3,
+      "errors": 1,
+      "versions": {
+        "1": 1,
+        "2": 3
+      },
+      "avg_seconds_per_track": null,
+      "last_analyzed_at": 1793844000,
+      "recent_errors": [
+        {
+          "rating_key": 105,
+          "artist": "Ada Vey",
+          "title": "Coil",
+          "error": "decode failed"
+        }
+      ],
+      "progress": {
+        "version": 2,
+        "tracks": 5,
+        "analysed": 2,
+        "errors": 1,
+        "remaining": 2,
+        "pct": 60.0,
+        "running": false,
+        "last_result_at": 1793844000,
+        "rate": null,
+        "eta_seconds": null,
+        "last_sync": 1793844000
+      },
+      "owner": "traqfreq"
+    },
+    "log": {
+      "batches": []
+    },
+    "gate": {
+      "cutover": "analysis",
+      "copied_at": "2026-11-06T19:00:12+00:00",
+      "week": false,
+      "passed": false,
+      "checks": [
+        {
+          "id": "week",
+          "passed": false,
+          "state": "owned",
+          "missed": 0,
+          "moved": [],
+          "error": null,
+          "days": 0.0
+        },
+        {
+          "id": "nights",
+          "passed": false,
+          "rows": [
+            {
+              "night": "2026-11-05",
+              "passed": false,
+              "note": "the window wasn't looked at (the agent was away?)"
+            },
+            {
+              "night": "2026-11-04",
+              "passed": false,
+              "note": "the window wasn't looked at (the agent was away?)"
+            },
+            {
+              "night": "2026-11-03",
+              "passed": false,
+              "note": "the window wasn't looked at (the agent was away?)"
+            },
+            {
+              "night": "2026-11-02",
+              "passed": false,
+              "note": "the window wasn't looked at (the agent was away?)"
+            },
+            {
+              "night": "2026-11-01",
+              "passed": false,
+              "note": "the window wasn't looked at (the agent was away?)"
+            },
+            {
+              "night": "2026-10-31",
+              "passed": false,
+              "note": "the window wasn't looked at (the agent was away?)"
+            },
+            {
+              "night": "2026-10-30",
+              "passed": false,
+              "note": "the window wasn't looked at (the agent was away?)"
+            }
+          ]
+        },
+        {
+          "id": "new_tracks",
+          "passed": true,
+          "new": 0,
+          "analysed": 0,
+          "errors": 0,
+          "waiting": 0,
+          "waiting_examples": [],
+          "remaining_all": 2,
+          "version": 2
+        },
+        {
+          "id": "numbers",
+          "passed": true,
+          "at_copy": {
+            "analysed": 3,
+            "embedded": 3,
+            "errors": 1,
+            "features": 3,
+            "versions": "1:1 2:3"
+          },
+          "now": {
+            "analysed": 3,
+            "errors": 1,
+            "versions": "1:1 2:3",
+            "features": 3,
+            "embedded": 3
+          },
+          "changed": 0,
+          "logged_tracks": 0,
+          "new_rows": 0,
+          "unexplained": 0,
+          "unexplained_examples": [],
+          "gone": 0,
+          "gone_examples": []
+        },
+        {
+          "id": "p5",
+          "passed": null,
+          "note": "Radio, the Ask box and flow order on the P5 trees: run python scripts/p5_gate.py --url <traqfreq> --jimbodj <jimbo-dj> (it needs jimbo-dj running; not checked here)."
+        }
+      ],
+      "checked_at": "2026-11-06T19:00:20+00:00"
+    }
+  },
+  "refused": {
+    "detail": "a reason is required"
+  },
+  "started": {
+    "settings": {
+      "workers": 2,
+      "priority": "low",
+      "clap": true,
+      "nightly": true,
+      "start": "02:30",
+      "stop": "08:00"
+    },
+    "agent": {
+      "online": false,
+      "host": null,
+      "cpus": null,
+      "seen_at": null,
+      "running": false
+    },
+    "start_requested": true,
+    "stop_requested": false,
+    "next_nightly": 1794043800.0,
+    "last_nightly": {
+      "window": "2026-11-05T02:30:00-07:00",
+      "at": 1793853000,
+      "started": true,
+      "note": null
+    },
+    "last_start": null,
+    "last_run": null,
+    "auto_workers": 2,
+    "install": {
+      "dir": null,
+      "command": "cd <your jimbo-dj checkout> && scripts/install-analyzer.sh"
+    },
+    "pause": {
+      "paused": false,
+      "since": null,
+      "until": null
+    },
+    "owner": "traqfreq",
+    "heartbeat": null,
+    "point_agent": {
+      "env": "JIMBODJ_API",
+      "url": "http://localhost:4492",
+      "line": "JIMBODJ_API=http://localhost:4492",
+      "back": "http://localhost:4490",
+      "log": "~/jimbo-dj-agent.log"
+    }
+  },
+  "running": {
+    "control": {
+      "settings": {
+        "workers": 2,
+        "priority": "low",
+        "clap": true,
+        "nightly": true,
+        "start": "02:30",
+        "stop": "08:00"
+      },
+      "agent": {
+        "online": true,
+        "host": "mini",
+        "cpus": 8,
+        "seen_at": 1793991642.0,
+        "running": true
+      },
+      "start_requested": false,
+      "stop_requested": false,
+      "next_nightly": 1794043800.0,
+      "last_nightly": {
+        "window": "2026-11-05T02:30:00-07:00",
+        "at": 1793853000,
+        "started": true,
+        "note": null
+      },
+      "last_start": {
+        "reason": "manual",
+        "at": 1793991633.0
+      },
+      "last_run": null,
+      "auto_workers": 6,
+      "install": {
+        "dir": null,
+        "command": "cd <your jimbo-dj checkout> && scripts/install-analyzer.sh"
+      },
+      "pause": {
+        "paused": false,
+        "since": null,
+        "until": null
+      },
+      "owner": "traqfreq",
+      "heartbeat": {
+        "run_id": "r1",
+        "host": "mini",
+        "state": "running",
+        "done": 1,
+        "total": 2,
+        "errors": 0,
+        "rate": 0.5,
+        "eta_seconds": 2,
+        "workers": 2,
+        "clap": true,
+        "started_at": 1793991635.0,
+        "now": 1793991636.0,
+        "at": 1793991637.0,
+        "stopping": false,
+        "paused": false
+      },
+      "point_agent": {
+        "env": "JIMBODJ_API",
+        "url": "http://localhost:4492",
+        "line": "JIMBODJ_API=http://localhost:4492",
+        "back": "http://localhost:4490",
+        "log": "~/jimbo-dj-agent.log"
+      }
+    },
+    "status": {
+      "tracks": 5,
+      "analysed": 4,
+      "errors": 1,
+      "versions": {
+        "1": 1,
+        "2": 4
+      },
+      "avg_seconds_per_track": 3.2,
+      "last_analyzed_at": 1793991639,
+      "recent_errors": [
+        {
+          "rating_key": 105,
+          "artist": "Ada Vey",
+          "title": "Coil",
+          "error": "decode failed"
+        }
+      ],
+      "progress": {
+        "version": 2,
+        "tracks": 5,
+        "analysed": 3,
+        "errors": 1,
+        "remaining": 1,
+        "pct": 80.0,
+        "running": true,
+        "last_result_at": 1793991639,
+        "rate": null,
+        "eta_seconds": null,
+        "last_sync": 1793844000
+      },
+      "owner": "traqfreq"
+    },
+    "log": {
+      "batches": [
+        {
+          "id": 1,
+          "at": 1793991640.0,
+          "saved": 1,
+          "errors": 0,
+          "host": "mini",
+          "tracks": [
+            [
+              104,
+              "ok",
+              2,
+              null,
+              null
+            ]
+          ]
+        }
+      ]
+    },
+    "gate": {
+      "cutover": "analysis",
+      "copied_at": "2026-11-06T19:00:12+00:00",
+      "week": false,
+      "passed": false,
+      "checks": [
+        {
+          "id": "week",
+          "passed": false,
+          "state": "owned",
+          "missed": 0,
+          "moved": [],
+          "error": null,
+          "days": 0.0
+        },
+        {
+          "id": "nights",
+          "passed": false,
+          "rows": [
+            {
+              "night": "2026-11-05",
+              "passed": false,
+              "note": "the window wasn't looked at (the agent was away?)"
+            },
+            {
+              "night": "2026-11-04",
+              "passed": false,
+              "note": "the window wasn't looked at (the agent was away?)"
+            },
+            {
+              "night": "2026-11-03",
+              "passed": false,
+              "note": "the window wasn't looked at (the agent was away?)"
+            },
+            {
+              "night": "2026-11-02",
+              "passed": false,
+              "note": "the window wasn't looked at (the agent was away?)"
+            },
+            {
+              "night": "2026-11-01",
+              "passed": false,
+              "note": "the window wasn't looked at (the agent was away?)"
+            },
+            {
+              "night": "2026-10-31",
+              "passed": false,
+              "note": "the window wasn't looked at (the agent was away?)"
+            },
+            {
+              "night": "2026-10-30",
+              "passed": false,
+              "note": "the window wasn't looked at (the agent was away?)"
+            }
+          ]
+        },
+        {
+          "id": "new_tracks",
+          "passed": true,
+          "new": 0,
+          "analysed": 0,
+          "errors": 0,
+          "waiting": 0,
+          "waiting_examples": [],
+          "remaining_all": 2,
+          "version": 2
+        },
+        {
+          "id": "numbers",
+          "passed": true,
+          "at_copy": {
+            "analysed": 3,
+            "embedded": 3,
+            "errors": 1,
+            "features": 3,
+            "versions": "1:1 2:3"
+          },
+          "now": {
+            "analysed": 4,
+            "errors": 1,
+            "versions": "1:1 2:4",
+            "features": 4,
+            "embedded": 4
+          },
+          "changed": 1,
+          "logged_tracks": 1,
+          "new_rows": 1,
+          "unexplained": 0,
+          "unexplained_examples": [],
+          "gone": 0,
+          "gone_examples": []
+        },
+        {
+          "id": "p5",
+          "passed": null,
+          "note": "Radio, the Ask box and flow order on the P5 trees: run python scripts/p5_gate.py --url <traqfreq> --jimbodj <jimbo-dj> (it needs jimbo-dj running; not checked here)."
+        }
+      ],
+      "checked_at": "2026-11-06T19:00:49+00:00"
+    }
+  },
+  "after": {
+    "control": {
+      "settings": {
+        "workers": 4,
+        "priority": "low",
+        "clap": true,
+        "nightly": true,
+        "start": "02:30",
+        "stop": "08:00"
+      },
+      "agent": {
+        "online": true,
+        "host": "mini",
+        "cpus": 8,
+        "seen_at": 1793991660.0,
+        "running": false
+      },
+      "start_requested": false,
+      "stop_requested": false,
+      "next_nightly": 1794043800.0,
+      "last_nightly": {
+        "window": "2026-11-05T02:30:00-07:00",
+        "at": 1793853000,
+        "started": true,
+        "note": null
+      },
+      "last_start": {
+        "reason": "manual",
+        "at": 1793991633.0
+      },
+      "last_run": {
+        "exit": 0,
+        "ok": true,
+        "started_at": 1793991635.0,
+        "ended_at": 1793991659.0,
+        "reason": "manual",
+        "headline": null,
+        "meaning": "finished",
+        "tail": [
+          "analysed 1 track"
+        ]
+      },
+      "auto_workers": 6,
+      "install": {
+        "dir": null,
+        "command": "cd <your jimbo-dj checkout> && scripts/install-analyzer.sh"
+      },
+      "pause": {
+        "paused": true,
+        "since": 1793991668.0,
+        "until": 1793998868.0
+      },
+      "owner": "traqfreq",
+      "heartbeat": {
+        "run_id": "r1",
+        "host": "mini",
+        "state": "running",
+        "done": 1,
+        "total": 2,
+        "errors": 0,
+        "rate": 0.5,
+        "eta_seconds": 2,
+        "workers": 2,
+        "clap": true,
+        "started_at": 1793991635.0,
+        "now": 1793991636.0,
+        "at": 1793991637.0,
+        "stopping": false,
+        "paused": false
+      },
+      "point_agent": {
+        "env": "JIMBODJ_API",
+        "url": "http://localhost:4492",
+        "line": "JIMBODJ_API=http://localhost:4492",
+        "back": "http://localhost:4490",
+        "log": "~/jimbo-dj-agent.log"
+      }
+    },
+    "status": {
+      "tracks": 5,
+      "analysed": 4,
+      "errors": 1,
+      "versions": {
+        "1": 1,
+        "2": 4
+      },
+      "avg_seconds_per_track": 3.2,
+      "last_analyzed_at": 1793991639,
+      "recent_errors": [
+        {
+          "rating_key": 105,
+          "artist": "Ada Vey",
+          "title": "Coil",
+          "error": "decode failed"
+        }
+      ],
+      "progress": {
+        "version": 2,
+        "tracks": 5,
+        "analysed": 3,
+        "errors": 1,
+        "remaining": 1,
+        "pct": 80.0,
+        "running": true,
+        "last_result_at": 1793991639,
+        "rate": null,
+        "eta_seconds": null,
+        "last_sync": 1793844000
+      },
+      "owner": "traqfreq"
+    },
+    "log": {
+      "batches": [
+        {
+          "id": 1,
+          "at": 1793991640.0,
+          "saved": 1,
+          "errors": 0,
+          "host": "mini",
+          "tracks": [
+            [
+              104,
+              "ok",
+              2,
+              null,
+              null
+            ]
+          ]
+        }
+      ]
+    },
+    "gate": {
+      "cutover": "analysis",
+      "copied_at": "2026-11-06T19:00:12+00:00",
+      "week": false,
+      "passed": false,
+      "checks": [
+        {
+          "id": "week",
+          "passed": false,
+          "state": "owned",
+          "missed": 0,
+          "moved": [],
+          "error": null,
+          "days": 0.0
+        },
+        {
+          "id": "nights",
+          "passed": false,
+          "rows": [
+            {
+              "night": "2026-11-05",
+              "passed": false,
+              "note": "the window wasn't looked at (the agent was away?)"
+            },
+            {
+              "night": "2026-11-04",
+              "passed": false,
+              "note": "the window wasn't looked at (the agent was away?)"
+            },
+            {
+              "night": "2026-11-03",
+              "passed": false,
+              "note": "the window wasn't looked at (the agent was away?)"
+            },
+            {
+              "night": "2026-11-02",
+              "passed": false,
+              "note": "the window wasn't looked at (the agent was away?)"
+            },
+            {
+              "night": "2026-11-01",
+              "passed": false,
+              "note": "the window wasn't looked at (the agent was away?)"
+            },
+            {
+              "night": "2026-10-31",
+              "passed": false,
+              "note": "the window wasn't looked at (the agent was away?)"
+            },
+            {
+              "night": "2026-10-30",
+              "passed": false,
+              "note": "the window wasn't looked at (the agent was away?)"
+            }
+          ]
+        },
+        {
+          "id": "new_tracks",
+          "passed": true,
+          "new": 0,
+          "analysed": 0,
+          "errors": 0,
+          "waiting": 0,
+          "waiting_examples": [],
+          "remaining_all": 2,
+          "version": 2
+        },
+        {
+          "id": "numbers",
+          "passed": true,
+          "at_copy": {
+            "analysed": 3,
+            "embedded": 3,
+            "errors": 1,
+            "features": 3,
+            "versions": "1:1 2:3"
+          },
+          "now": {
+            "analysed": 4,
+            "errors": 1,
+            "versions": "1:1 2:4",
+            "features": 4,
+            "embedded": 4
+          },
+          "changed": 1,
+          "logged_tracks": 1,
+          "new_rows": 1,
+          "unexplained": 0,
+          "unexplained_examples": [],
+          "gone": 0,
+          "gone_examples": []
+        },
+        {
+          "id": "p5",
+          "passed": null,
+          "note": "Radio, the Ask box and flow order on the P5 trees: run python scripts/p5_gate.py --url <traqfreq> --jimbodj <jimbo-dj> (it needs jimbo-dj running; not checked here)."
+        }
+      ],
+      "checked_at": "2026-11-06T19:01:18+00:00"
+    }
+  }
+}

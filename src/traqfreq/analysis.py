@@ -286,7 +286,22 @@ def control_state(settings: Settings) -> dict:
         conn.close()
     out["owner"] = "traqfreq" if is_owned(settings) else "jimbo-dj"
     out["heartbeat"] = dict(_heartbeat) or None
+    out["point_agent"] = point_agent(settings)
     return out
+
+
+AGENT_ENV = "JIMBODJ_API"
+
+
+def point_agent(settings: Settings) -> dict:
+    """T36: how the native agent is pointed at traqfreq, with jimbo-dj's install script unchanged. The agent and the
+    analyzer it starts both find the web app through jimbo-dj's ``config.native_api_url()``: ``JIMBODJ_API`` from the
+    environment or jimbo-dj's ``.env``, else ``http://localhost:4490`` (and the agent passes no ``--api`` to the
+    analyzer). So one line in jimbo-dj's ``.env``, then ``scripts/install-analyzer.sh`` (which restarts the agent),
+    points both here; taking the line out and running it again points them back. Nothing else reads the variable."""
+    url = f"http://localhost:{settings.port}"
+    return {"env": AGENT_ENV, "url": url, "line": f"{AGENT_ENV}={url}",
+            "back": "http://localhost:4490", "log": "~/jimbo-dj-agent.log"}
 
 
 def pause_state(settings: Settings) -> dict:
