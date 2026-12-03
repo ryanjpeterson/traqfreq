@@ -19,17 +19,19 @@ The phases and sessions are planned in [docs/specs/README.md](../specs/README.md
   - T31 done: the play log (Last.fm API, Plex history, dedupe, rematch) and MusicBrainz (jimbo-dj's, vendored), the nightly sync and imports, the gate script, and Ryan's deploy steps in HANDOFF. On the fixture with stand-ins; nothing copied or switched off live.
   - T32 done (cut-over 2 begins): Spotify, Apple Music and Last.fm uploads (jimbo-dj's readers, vendored) into `library.sqlite`, and undo and redo per import (each import's listens recorded in traqfreq tables beside jimbo-dj's). API and `traqfreq-cutover upload | undo | redo`; the imports page is T34's. On the fixture.
   - T33 done: ListenBrainz (its free API, an optional token never shown), last in the priority order (a traqfreq extension), counted once with Last.fm, after Last.fm in each sync, with undo per import; `traqfreq-cutover listenbrainz`. On the fixture.
+  - T34 done (cut-over 2 built): the imports page on HISTORY and its card on SETUP (uploads, ListenBrainz and Last.fm's API, undo and redo), the listening time zone, the gate (`c2_gate`, each upload checked against its files, ListenBrainz's count against its API). Its gate runs on live data after cut-over 1's deploy.
 - **P5 PLAYLISTS, the Junction preview, T24–T28** ([spec](../specs/t24-playlists.md)): done, gate passed on live data 2026-11-26. With P5, traqfreq shows everything jimbo-dj shows, read-only.
 
 ## Next
 
 1. **Cut-over 1's deploy** (Ryan, steps in HANDOFF): `TRAQFREQ_PLEX_*` and `TRAQFREQ_LASTFM_*` in the mini's `.env`, jimbo-dj's sync off, `traqfreq-cutover copy plex`, the first sync, `TRAQFREQ_WATCH=on`, then the gate week (`scripts/c1_gate.py`).
-2. **T34**: the imports page on HISTORY and SETUP, the listening time zone, cut-over 2's gate (each source once on live data, ListenBrainz's count against its API).
-3. Later, as phases of their own (Ryan, 2026-12-01): traqfreq onto jimbo-ui, keeping its name and subway theme.
+2. **Cut-over 2 on live data** (Ryan, after cut-over 1): each export uploaded once on the imports page, ListenBrainz imported, then a week and `scripts/c2_gate.py`.
+3. **T35**: cut-over 3, the analyzer: the copy, the queue, the agent's endpoints.
+4. Later, as phases of their own (Ryan, 2026-12-01): traqfreq onto jimbo-ui, keeping its name and subway theme.
 
 ## Later
 
-- **P6, cut-overs 2–7** (T33–T44): ListenBrainz and the imports page, analyzer, playlists (three switches pushing), Fix in Plex, jobs and log, backups.
+- **P6, cut-overs 3–7** (T35–T44): analyzer, playlists (three switches pushing), Fix in Plex, jobs and log, backups.
 - **P7 new modules** (~30): DISCOVER, MIXES, FETCH, the language loop.
 - **P8** retire jimbo-dj; the other nine design directions ship as skins.
 

@@ -14,12 +14,12 @@ One required: jimbo-dj's database, read-only. Jellyfin and Navidrome are optiona
 | Navidrome | self-hosted | P3: map each song to its Navidrome song over Subsonic; ping, music folders, scan status, every album and song, the user's play counts (T18) | read | no | user and password (`TRAQFREQ_NAVIDROME_USER`, `TRAQFREQ_NAVIDROME_PASSWORD`), token auth; optional `TRAQFREQ_NAVIDROME_ROOTS`; Report Real Path for file matching |
 | jimbodj-text | jimbo | T28's Ask box: jimbo-dj's CLAP text server (native on the mini, :4491) turns words into a vector to compare with the tracks' CLAP vectors; `POST /embed`, which reads and changes nothing | read | no | none (`TRAQFREQ_TEXT_URL`) |
 | Ollama | self-hosted | T28's Ask box, optional and off by default: reads words into styles, moods and decades the library has; `POST /api/chat` with a JSON schema | read | no | none (`TRAQFREQ_OLLAMA_URL`, `TRAQFREQ_OLLAMA_MODEL`) |
-| ListenBrainz | service | T33: new listens after Last.fm in each sync (`GET /1/user/<user>/listens`, paged by `max_ts` from the newest one there is, one request a second, honouring its rate-limit headers), traqfreq's own code; counted once with Last.fm (ListenBrainz last in the priority order). Only once `plex` is owned | read | no | `TRAQFREQ_LISTENBRAINZ_USER`; optional token (`TRAQFREQ_LISTENBRAINZ_TOKEN`, for private listens, in a header only, never shown or logged) |
+| ListenBrainz | service | T34: also on request from the imports page, and `GET /1/user/<user>/listen-count` for cut-over 2's gate. T33: new listens after Last.fm in each sync (`GET /1/user/<user>/listens`, paged by `max_ts` from the newest one there is, one request a second, honouring its rate-limit headers), traqfreq's own code; counted once with Last.fm (ListenBrainz last in the priority order). Only once `plex` is owned | read | no | `TRAQFREQ_LISTENBRAINZ_USER`; optional token (`TRAQFREQ_LISTENBRAINZ_TOKEN`, for private listens, in a header only, never shown or logged) |
 | Last.fm | service | T31: new scrobbles after each sync (`user.getrecenttracks` from the newest one there is), jimbo-dj's import vendored; and the gate's weekly count. Only once `plex` is owned | read | no (without it only Plex's plays are read) | API key (`TRAQFREQ_LASTFM_API_KEY`, never shown or logged), `TRAQFREQ_LASTFM_USER` |
 | MusicBrainz | service | T31: genres, origins, release dates and labels for the artists and albums Plex gave an ID, jimbo-dj's enricher vendored, one request a second, into `mb_artists`/`mb_releases`. Only once `plex` is owned | read | no (`TRAQFREQ_MUSICBRAINZ=0` turns it off) | none, a User-Agent naming traqfreq |
 | Tailscale | self-hosted | the only way in | read | yes | tailnet |
 
-Later phases add ListenBrainz (cut-over 2), setlist.fm, the local language server and ntfy (planned in `.env.example`); all free.
+Later phases add setlist.fm, the local language server and ntfy (planned in `.env.example`); all free.
 
 ## jimbo standards
 

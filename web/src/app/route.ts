@@ -24,10 +24,12 @@ export const HISTORY_YEARS = '/history/years';
 export const HISTORY_WRAPPED = '/history/wrapped';
 export const HISTORY_TOP = '/history/top';
 export const HISTORY_COMPARE = '/history/compare';
-export type HistorySub = 'listens' | 'counted' | 'years' | 'wrapped' | 'top' | 'compare';
+/** T34: the imports page (P6 cut-over 2): uploads, API imports, undo and redo, the listening time zone, the gate. */
+export const HISTORY_IMPORTS = '/history/imports';
+export type HistorySub = 'listens' | 'counted' | 'years' | 'wrapped' | 'top' | 'compare' | 'imports';
 const HISTORY_SUBS: Record<string, HistorySub> = {
   [HISTORY_LISTENS]: 'listens', [HISTORY_COUNTED]: 'counted', [HISTORY_YEARS]: 'years',
-  [HISTORY_WRAPPED]: 'wrapped', [HISTORY_TOP]: 'top', [HISTORY_COMPARE]: 'compare',
+  [HISTORY_WRAPPED]: 'wrapped', [HISTORY_TOP]: 'top', [HISTORY_COMPARE]: 'compare', [HISTORY_IMPORTS]: 'imports',
 };
 
 /** LIBRARY's rows page (T10): the tracks behind a number (query string = the filters of /api/library/tracks). */

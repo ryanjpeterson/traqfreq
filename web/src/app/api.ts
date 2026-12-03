@@ -40,9 +40,20 @@ export function useGet<T>(url: string, reload = 0): Load<T> {
 export type Posted<T> = { ok: true; data: T } | { ok: false; status: number; message: string | null };
 
 /** POST to traqfreq's own API (never to a media server: traqfreq reads those with GET only). */
-export async function post<T>(url: string): Promise<Posted<T>> {
+export async function post<T>(url: string, body?: unknown): Promise<Posted<T>> {
+  return send<T>('POST', url, body);
+}
+
+/** T34: POST, PUT or DELETE to traqfreq's own API, with a JSON body (or a file, sent as it is). */
+export async function send<T>(method: 'POST' | 'PUT' | 'DELETE', url: string, payload?: unknown): Promise<Posted<T>> {
   try {
-    const r = await fetch(url, { method: 'POST' });
+    const init: RequestInit = { method };
+    if (payload instanceof Blob) init.body = payload;
+    else if (payload !== undefined) {
+      init.headers = { 'Content-Type': 'application/json' };
+      init.body = JSON.stringify(payload);
+    }
+    const r = await fetch(url, init);
     const body = await r.json().catch(() => null);
     if (r.ok) return { ok: true, data: body as T };
     const d = body?.detail;

@@ -16,6 +16,7 @@ import { ServersCard } from './Servers';
 import { ServersGateCard } from './ServersGate';
 import { PlaylistsGateCard } from './PlaylistsGate';
 import { CutoversCard } from './Cutovers';
+import { ImportsCard, ImportsGateCard } from './HistoryImports';
 import { Group, Note, Pad, Waiting } from './blocks';
 
 /** SETUP, read-only: what traqfreq can read from jimbo-dj's database, the cut-overs, the servers, every gate, and
@@ -78,6 +79,7 @@ export function Setup({ modules }: { modules: ModuleSwitch[] }) {
       </Columns>
 
       <CutoversCard />
+      {historyOn && <ImportsCard />}
 
       <h2 className="h-section">{t('setup.gates')}</h2>
       <Columns>
@@ -86,6 +88,7 @@ export function Setup({ modules }: { modules: ModuleSwitch[] }) {
         <ServersGateCard />
         {tagsOn && <TagsGateCard />}
         <PlaylistsGateCard />
+        {historyOn && <ImportsGateCard />}
       </Columns>
 
       <Columns>

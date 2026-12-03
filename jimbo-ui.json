@@ -1,5 +1,5 @@
 {
-  "$comment": "traqfreq on jimbo-ui (PU, docs/specs/t31b-jimbo-ui.md). The only record of this app for jimbo-ui; keep it current. From T31f every page is on jimbo-ui alone: the old Berlin kit (web/src/components/kit), its tokens (tokens/berlin.json, scripts/build-tokens.mjs) and the .oldkit scope are gone. T31c moved the shell, the map home, Search, Not found, the D/M/F module pages and /jimbo-ui; T31d SETUP and LIBRARY; T31e HISTORY; T31f TAGS and PLAYLISTS.",
+  "$comment": "traqfreq on jimbo-ui (PU, docs/specs/t31b-jimbo-ui.md). The only record of this app for jimbo-ui; keep it current. From T31f every page is on jimbo-ui alone: the old Berlin kit (web/src/components/kit), its tokens (tokens/berlin.json, scripts/build-tokens.mjs) and the .oldkit scope are gone. T31c moved the shell, the map home, Search, Not found, the D/M/F module pages and /jimbo-ui; T31d SETUP and LIBRARY; T31e HISTORY; T31f TAGS and PLAYLISTS. T34 (HISTORY's imports page) adds jimbo-ui's file-drop, select-field and toast; nothing pending.",
   "version": "0.18.3",
   "webRoot": "web",
   "auth": "none",
@@ -59,7 +59,10 @@
       "stepper",
       "text-field",
       "condition-group",
-      "track-row"
+      "track-row",
+      "file-drop",
+      "select-field",
+      "toast"
     ],
     "local": [
       {

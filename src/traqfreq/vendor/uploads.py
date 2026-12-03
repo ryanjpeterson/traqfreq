@@ -2,7 +2,8 @@
 (``spotify_rows``, ``import_spotify``), Apple Music's privacy export (``applemusic_kind``, ``applemusic_activity_rows``,
 ``applemusic_daily_rows``, ``_fill_artists``, ``_drop_covered_daily``, ``import_applemusic``, ``fix_applemusic_utc``,
 ``APPLEMUSIC_NOT_MUSIC``) and Last.fm exports (``lastfm_rows``, ``import_lastfm_files``), with the helpers they use
-(``_iso``, ``_int``, ``_csv``, ``TIMEZONES``, ``listen_tz``), copied unchanged from jimbo-dj's history.py at 1d8a7cb.
+(``_iso``, ``_int``, ``_csv``, ``TIMEZONES``, ``listen_tz``) and, from T34, ``set_listen_tz`` (the listening time zone
+setting; it calls vendor/playlog.py's ``_bump``), copied unchanged from jimbo-dj's history.py at 1d8a7cb.
 Never edit the copies; copy them again when jimbo-dj changes.
 
 What they call comes from the copies already here (vendor/playlog.py: ``_insert``, ``_finish_import``, ``dedupe``,
@@ -27,9 +28,9 @@ from collections.abc import Iterable
 from zoneinfo import ZoneInfo
 
 from .jimbodj_history import norm_title
-from .playlog import _finish_import, _insert, dedupe, ensure_schema, rematch
+from .playlog import _bump, _finish_import, _insert, dedupe, ensure_schema, rematch
 
-VENDORED_FROM = ("jimbo-dj 1d8a7cb src/jimbodj/history.py (TIMEZONES, listen_tz, APPLEMUSIC_NOT_MUSIC, "
+VENDORED_FROM = ("jimbo-dj 1d8a7cb src/jimbodj/history.py (TIMEZONES, listen_tz, set_listen_tz, APPLEMUSIC_NOT_MUSIC, "
                  "fix_applemusic_utc, _iso, spotify_rows, import_spotify, lastfm_rows, import_lastfm_files, _int, _csv, "
                  "applemusic_kind, applemusic_activity_rows, applemusic_daily_rows, _fill_artists, _drop_covered_daily, "
                  "import_applemusic); src/jimbodj/schedule.py (tz)")
@@ -63,6 +64,21 @@ def listen_tz(con: sqlite3.Connection):
         except Exception:  # noqa: BLE001 - a bad value falls back to TZ
             pass
     return schedule.tz()
+
+
+def set_listen_tz(con: sqlite3.Connection, name: str | None) -> str:
+    """Pick the listening time zone (None or "" goes back to TZ). Every history summary is worked out again."""
+    from zoneinfo import ZoneInfo
+    from .db import set_meta
+    if name:
+        ZoneInfo(name)  # raises for an unknown zone
+    with con:
+        if name:
+            set_meta(con, "history_tz", name)
+        else:
+            con.execute("DELETE FROM meta WHERE key='history_tz'")
+    _bump(con)
+    return str(listen_tz(con))
 
 
 # Apple Music things that aren't music: sleep sounds and Apple's own radio shows (approved 2026-11-12).
