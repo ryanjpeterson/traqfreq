@@ -131,7 +131,7 @@ describe('HISTORY by period (T8)', () => {
     const artists = screen.getByRole('group', { name: 'Top artists' });
     const cards = within(artists).getAllByRole('link');
     expect(cards[0].getAttribute('href'))
-      .toBe('/history/listens?status=play&start=1767250800&end=1798786799&artist=paperlanterns&name=The+Paper+Lanterns');
+      .toBe('/history/listens?status=play&start=1767250800&end=1798786799&artist_tag=paperlanterns&name=The+Paper+Lanterns');
     expect(within(artists).getByText('1 play · 1 play in 2025, number 1')).toBeTruthy();
     expect(within(artists).getByText('2 plays · Not played in 2025')).toBeTruthy();
     expect(screen.getAllByText('Up 300 % on 2025')).toHaveLength(3); // hours, artists and days with plays

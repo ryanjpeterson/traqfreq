@@ -66,6 +66,8 @@ export type RowsFilter = {
   of?: string; gap?: string; start?: number; end?: number;
   /** T8: one song (its match_key), one album (Top's key, artist|album normalised), an hour 0-23 or weekday 0-6. */
   song?: string; album?: string; hour?: number; weekday?: number;
+  /** One artist by the artist tag (the track's own artist, not the album artist): the Years recap's artists. */
+  artist_tag?: string;
   /** The artist's, song's or album's one name (Names), for the rows page heading only; the API filters by its key. */
   name?: string;
 };
