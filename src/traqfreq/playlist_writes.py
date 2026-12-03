@@ -11,7 +11,8 @@
   keeps its switches, as in jimbo-dj.
 - **The switches** are traqfreq's own ``playlist_servers`` rows (Plex, Jellyfin, Navidrome, each on its own; a mix is
   a saved playlist of kind mix, so it has them too). Plex's switch also sets jimbo-dj's ``in_plex`` with its own
-  ``store.set_in_plex``, so the copy still reads the way jimbo-dj's code expects. Nothing is pushed: that is T38.
+  ``store.set_in_plex``, so the copy still reads the way jimbo-dj's code expects. Nothing is pushed here: a push is
+  its own step, previewed first (traqfreq.playlist_push, T38).
 - **Logged with an undo.** Each save and switch change is a ``playlist_log`` row with its reason and the playlist (or
   the switch) before and after; ``undo`` puts the before back, refused if the playlist changed since. Each is a
   ``runs`` row too, for SETUP's runs list.
@@ -32,7 +33,8 @@ CUTOVER = "playlists"
 SERVERS = own.PLAYLIST_SERVER_NAMES
 JOB_SAVE, JOB_SWITCH, JOB_UNDO = "playlist_save", "playlist_switch", "playlist_undo"
 JOBS = (JOB_SAVE, JOB_SWITCH, JOB_UNDO)
-NOT_PUSHED = "Nothing is pushed yet: pushing to Plex, Jellyfin and Navidrome comes in T38."
+NOT_PUSHED = ("Kept in traqfreq: each server whose switch is on gets it when you push it from the playlist's page, "
+              "after a preview (T38).")
 ROW_COLUMNS = ("kind", "title", "summary", "keys", "source", "created_at", "updated_at", "in_plex", "plex_key",
                "pushed_at", "plex_error", "stale", "stale_in_plex")
 
@@ -210,7 +212,7 @@ def _pid(con, ref: str) -> int:
 
 
 def set_switch(settings: Settings, ref: str, server: str, on: bool, reason: str) -> dict:
-    """Turn one of a playlist's (or mix's) three switches on or off. Stored only: nothing is pushed until T38."""
+    """Turn one of a playlist's (or mix's) three switches on or off. Stored only: the push is its own step (T38)."""
     t0 = time.time()
     _needs_reason(reason)
     if server not in SERVERS:
@@ -249,6 +251,10 @@ def _public_log(r: sqlite3.Row) -> dict:
     for side in ("before", "after"):  # the stored track list is long: its length is enough here
         if isinstance(d[side], dict) and "keys" in d[side]:
             d[side] = {k: v for k, v in d[side].items() if k != "keys"} | {"tracks": len(json.loads(d[side]["keys"]))}
+        if isinstance(d[side], dict):  # T38: a push's server lists and missing tracks, as counts
+            for k in ("items", "missing"):
+                if isinstance(d[side].get(k), list):
+                    d[side][k] = len(d[side][k])
     d["can_undo"] = d["undone_by"] is None and d["action"] != "undo"
     return d
 
@@ -284,6 +290,9 @@ when it was undone already, or when the playlist or switch no longer reads as th
                 raise StepRefused("an undo isn't undone: save again or set the switch again")
             if e["undone_by"] is not None:
                 raise StepRefused(f"already undone (log entry {e['undone_by']})")
+            if e["action"] == "push":  # T38: the server's list put back (playlist_push), newest first per server
+                from . import playlist_push
+                return playlist_push.undo_entry(settings, con, e, reason.strip())
             pid, before, after = e["playlist_id"], json.loads(e["before"] or "null"), json.loads(e["after"] or "null")
             newer = con.execute("SELECT id FROM playlist_log WHERE playlist_id = ? AND id > ? AND action != 'undo' "
                                 "AND undone_by IS NULL ORDER BY id DESC LIMIT 1", (pid, log_id)).fetchone()

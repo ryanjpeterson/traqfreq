@@ -91,7 +91,8 @@ class Cutover:
 # --- T37, cut-over 4: traqfreq's three switches per playlist and mix -----------------------------------------
 # One row per (playlist, server) that has ever been set; a server without a row is off. Plex's rows are taken from
 # jimbo-dj's one switch at the copy (in_plex, plex_key, pushed_at, plex_error), so its emoji playlists in Plex are
-# taken over as they are, by plex_key. "on" is quoted: it's an SQL keyword. Nothing is pushed from it until T38.
+# taken over as they are, by plex_key. "on" is quoted: it's an SQL keyword. T38's push (playlist_push) reads it and keeps
+# pushed_at, server_key and error.
 PLAYLIST_SERVERS = """
 CREATE TABLE playlist_servers (
     playlist_id INTEGER NOT NULL, server TEXT NOT NULL, "on" INTEGER NOT NULL DEFAULT 0, pushed_at REAL,
@@ -154,7 +155,8 @@ CUTOVERS: dict[str, Cutover] = {
     # and Never in mixes (traqfreq.playlist_writes). saved_playlists is required; the others are made by jimbo-dj
     # the first time they're used, so they're copied when there. meta: the current cluster run, the bans' version,
     # when jimbo-dj adopted Plex's playlists and the cover style. The per-playlist ``poster:<key>`` digests stay
-    # behind: they only spare re-uploading a cover, which T38's push decides. After plex: saving picks from tracks.
+    # behind: they belong to jimbo-dj's cover images, and T38's push uploads no cover (a later cover writer uploads
+    # once). After plex: saving picks from tracks.
     "playlists": Cutover(
         title="Playlists",
         tables=("saved_playlists",),
@@ -614,7 +616,7 @@ def status(data_dir: Path, log_limit: int = 20, legacy_db: Path | None = None) -
 
 
 def main(argv: list[str] | None = None) -> int:
-    """``traqfreq-cutover status | copy <name> --reason … | rollback <name> --reason … | sync --reason … [--no-musicbrainz]
+    """``traqfreq-cutover status | copy <name> --reason … | rollback <name> --reason … [--leave-pushes] | sync --reason … [--no-musicbrainz]
     | history --reason … | musicbrainz --reason … [--limit N] | upload <source> FILE… --reason … | imports
     | undo <import> --reason … | redo <import> --reason … | listenbrainz --reason … | timezone <zone|default> --reason …``. Uses TRAQFREQ_DATA_DIR
     and TRAQFREQ_LEGACY_DB like the app. Run on the mini at deploy, never against real data in tests."""
@@ -652,6 +654,9 @@ def main(argv: list[str] | None = None) -> int:
         p = sub.add_parser(cmd)
         p.add_argument("name", choices=sorted(CUTOVERS))
         p.add_argument("--reason", required=True)
+        if cmd == "rollback":  # T38: rollback playlists undoes every push first
+            p.add_argument("--leave-pushes", action="store_true",
+                           help="playlists only: hand back without undoing traqfreq's pushes (servers left as they are)")
     args = ap.parse_args(argv)
     s = Settings.from_env()
     try:
@@ -693,7 +698,17 @@ def main(argv: list[str] | None = None) -> int:
                 raise CutoverError("TRAQFREQ_LEGACY_DB is not set")
             out = copy(s.legacy_db, s.data_dir, args.name, args.reason)
         else:
-            out = rollback(s.data_dir, args.name, args.reason)
+            out = {}
+            if args.name == "playlists" and not args.leave_pushes and record(s.data_dir, "playlists")["state"] == OWNED:
+                from . import playlist_push  # T38: every push undone from the log, newest first, before handing back
+
+                out["pushes"] = playlist_push.undo_all(s, args.reason)
+                if out["pushes"]["failed"]:
+                    print(json.dumps(out, indent=2, sort_keys=True))
+                    raise CutoverError(f"{len(out['pushes']['failed'])} pushes couldn't be undone (above), so nothing "
+                                       f"was rolled back; the ones undone stay undone. Fix them and run it again, or "
+                                       f"add --leave-pushes.")
+            out |= rollback(s.data_dir, args.name, args.reason)
     except (CutoverError, RuntimeError) as e:
         print(f"refused: {e}")
         return 1

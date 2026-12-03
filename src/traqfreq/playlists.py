@@ -81,7 +81,7 @@ def switches(row: dict, copies: "Copies | None" = None, owned: dict | None = Non
             r = owned.get((row["id"], s)) or {}
             out.append({"server": s, "on": bool(r.get("on")), "set_by": r.get("set_by"), "set_at": r.get("set_at"),
                         "pushed_at": r.get("pushed_at"), "server_key": r.get("server_key"), "error": r.get("error"),
-                        "settable": True, "pushes_from": "T38",
+                        "settable": True,
                         "rule": "playlist_servers (traqfreq's, from cut-over 4); no row is off"}
                        | ({"plex_key": r.get("server_key")} if s == "plex" else {}))
     else:

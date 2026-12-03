@@ -13,6 +13,7 @@ One session = one 5-hour window = one pushed branch. P0–P5 (T1–T28) give a f
 | P6 | Cut-overs, one writer at a time | T29–T44 | Each switched off in jimbo-dj for a week, nothing missed |
 | PU | traqfreq on jimbo-ui (between cut-overs 1 and 2) | T31b–T31f | Same app, jimbo-ui look: nothing lost, no binding break |
 | P7 | DISCOVER, MIXES, FETCH, language loop | ~30 | Per module |
+| PX | Every number and tag opens its own page (Ryan, 2026-12-03; after P6, place to be set) | not planned yet | Every metric and tag in the app clickable, each page compiling it and its related items |
 | P8 | Retire jimbo-dj; other nine directions as skins | ~5 | jimbo-dj off for a week |
 
 ## P0 Shell
@@ -68,12 +69,15 @@ Spec: [t29-cutovers.md](t29-cutovers.md). Order confirmed by Ryan 2026-11-27. Ea
   - **T31d** SETUP and LIBRARY. **T31e** HISTORY. **T31f** TAGS and PLAYLISTS; old kit, tokens and brand checks removed; gate.
 - **2. History imports:** **T32** uploads with undo per import; **T33** ListenBrainz; **T34** imports page, time zone, gate.
 - **3. Analyzer:** **T35** copy, queue, the agent's endpoints; **T36** the agent pointed at :4492, progress, gate.
-- **4. Playlists:** **T37** NaviBeat first, copy, saving, the three switches stored; **T38** push to Plex, Jellyfin, Navidrome (preview, log, undo); **T39** scheduled mixes, Keep fresh, re-cluster, gate.
+- **4. Playlists:** **T37** NaviBeat first, copy, saving, the three switches stored; **T38** push to Plex, Jellyfin, Navidrome (preview, log, undo; done); **T39** scheduled mixes, Keep fresh, re-cluster, gate.
 - **5. Fix in Plex:** **T40** copy, plan, apply, undo; **T41** files too, file tags job, gate.
 - **6. Jobs and log:** **T42** the scheduler and its tables; **T43** the log page, leftover jobs.
 - **7. Backups:** **T44** nightly online backups, restore check, jimbo-backup job, gate.
 ## P7 New modules
 DISCOVER, MIXES, FETCH, language loop.
+## PX Every number and tag opens its own page
+Asked by Ryan on 2026-12-03, a phase of its own (or future sessions), not planned yet. Every metric and every tag anywhere in the app is clickable and opens a page that compiles what is known about it: its rows and how it is counted, where else it turns up, and its related items (neighbouring tags on the ladder and the genre map, the artists, albums, playlists and periods it touches). It builds on the product rule that every number can show its rows. Its spec and sessions come when it is placed (after P6; before or with P7 is Ryan's call).
+
 ## P8 Retire jimbo-dj
 The other nine design directions ship as skins.
 

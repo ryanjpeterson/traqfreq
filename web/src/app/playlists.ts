@@ -230,7 +230,7 @@ export const PLAYLIST_LOG_API = '/api/playlists/log';
 export const playlistLogApi = (ref?: string) =>
   ref ? `/api/playlists/${encodeURIComponent(ref)}/log?limit=20` : `${PLAYLIST_LOG_API}?limit=20`;
 export type LogEntry = {
-  id: number; at: number; playlist_id: number; action: 'save' | 'switch' | 'undo'; server: Server | null; reason: string;
+  id: number; at: number; playlist_id: number; action: 'save' | 'switch' | 'undo' | 'push'; server: Server | null; reason: string;
   before: Record<string, unknown> | null; after: Record<string, unknown> | null; undoes: number | null;
   undone_by: number | null; can_undo: boolean;
 };
@@ -249,8 +249,35 @@ export const saveTree = (query: string, name: string, n: number | null, reason: 
 export const undoChange = (id: number, reason: string) => send<unknown>('POST', `/api/playlists/log/${id}/undo`, { reason });
 /** A log entry in words: what changed (a save, a switch on or off, an undo of entry n). */
 export function changeText(e: LogEntry): string {
-  if (e.action === 'undo') return tf('playlists.change.undo', { n: e.undoes ?? 0 });
+  if (e.action === 'undo') return tf(e.server && e.before && 'items' in e.before ? 'playlists.change.undoPush' : 'playlists.change.undo', { n: e.undoes ?? 0 });
   if (e.action === 'save') return t(e.before ? 'playlists.change.replaced' : 'playlists.change.saved');
+  if (e.action === 'push') {
+    const what = (e.after as { action?: string } | null)?.action ?? 'updated';
+    return tf(`playlists.change.push.${what}` as StringKey, { name: serverName(e.server ?? 'plex') });
+  }
   const on = Boolean(e.after && (e.after as { on?: number }).on);
   return tf(on ? 'playlists.change.on' : 'playlists.change.off', { name: serverName(e.server ?? 'plex') });
 }
+
+// --- T38, cut-over 4: pushing to each server, previewed, logged and undone ----------------------------------------
+
+export type PushTrack = { rating_key: number; id?: string; title: string | null; artist: string | null; reason?: string };
+export type ServerItem = { id: string; title: string | null; artist: string | null };
+export type PushPreview = {
+  server: Server; name: string; playlist: { id: number; title: string; slug: string };
+  on: boolean; server_key: string | null; pushed_at: number | null; error: string | null;
+  found: { count: number; rows: PushTrack[] };
+  missing: { count: number; rows: PushTrack[]; reasons: Record<string, number> };
+  now: { key: string; title: string; items: ServerItem[] } | null;
+  read_error: string | null; action: 'push' | 'remove' | 'none' | null; digest: string | null;
+  takes_out?: { count: number; rows: ServerItem[] }; adds?: { count: number }; same?: boolean;
+  rules: Record<string, unknown>;
+};
+export type Pushed = {
+  action: 'created' | 'updated' | 'removed'; log_id: number; server: Server; sent: number; missing: number;
+  took_out: number; server_key: string | null; on_server: number;
+};
+export const pushPreviewApi = (ref: string, server: Server) =>
+  `/api/playlists/${encodeURIComponent(ref)}/servers/${server}/preview`;
+export const pushPlaylist = (ref: string, server: Server, digest: string, reason: string) =>
+  send<Pushed>('POST', `/api/playlists/${encodeURIComponent(ref)}/servers/${server}/push`, { digest, reason });

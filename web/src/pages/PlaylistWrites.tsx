@@ -4,20 +4,22 @@ import { Section, SwitchRow } from '@/components/ui/kit';
 import { TextField } from '@/components/ui/forms';
 import { toast } from '@/components/ui/feedback';
 import { StatusBadge } from '@/components/StatusBadge';
-import { t, tf } from '@/copy/t';
+import { t, tf, tMaybe } from '@/copy/t';
 import { useGet, type Posted } from '@/app/api';
 import { failure } from '@/app/imports';
 import { formatUtc } from '@/app/time';
 import {
-  PLAYLIST_LOG_API, changeText, playlistHref, playlistLogApi, saveTree, serverName, setSwitch, undoChange,
-  type PlaylistLog, type Saved, type Switch,
+  PLAYLIST_LOG_API, changeText, copiesHref, playlistHref, playlistLogApi, pushPlaylist, pushPreviewApi, saveTree,
+  serverName, setSwitch, undoChange,
+  type PlaylistLog, type PushPreview, type Pushed, type Saved, type Server, type Switch,
 } from '@/app/playlists';
-import { Line, Note, Onward, Pad, Rows, Waiting } from './blocks';
+import { Line, Links, Note, Onward, Pad, Rows, Waiting } from './blocks';
 
 /** T37: PLAYLISTS' writes (P6 cut-over 4), on jimbo-ui only (SwitchRow, TextField, Button, toast, List). Once cut-over
  *  4 is copied traqfreq keeps the three switches per playlist and mix and saves from the Junction; each change takes
  *  the reason typed above it, is logged and can be undone, newest first. Before the copy the server refuses each
- *  change (409) with its own words, shown inline and in a toast. Nothing is pushed: that is T38. */
+ *  change (409) with its own words, shown inline and in a toast. T38: each server's push is previewed first (found
+ *  and missing tracks, the server's list now, what goes out), then pushed with the same reason, logged and undoable. */
 
 type Said = { ok: boolean; text: string } | null;
 const at = (s: number) => formatUtc(new Date(s * 1000).toISOString());
@@ -79,13 +81,106 @@ export function SwitchControls({ switches, slug, done }: { switches: Switch[]; s
           onChange={(on) => act(s.server, () => tf(on ? 'playlists.change.on' : 'playlists.change.off', { name: serverName(s.server) }),
             () => setSwitch(slug, s.server, on, why))} />
       ))}
-      <Pad><Note>{t('playlists.write.notPushed')}</Note></Pad>
+      <Pushes switches={switches} slug={slug} reason={why} busy={busy} act={act} reload={reload} />
       <Changes url={playlistLogApi(slug)} reload={reload} reason={why} busy={busy} act={act} />
     </Section>
   );
 }
 
 type Act = ReturnType<typeof useAct>['act'];
+
+const pushKey = (server: Server) => `push-${server}`;
+
+/** T38: one Preview per server; the preview says what a push does and holds the Push button. */
+function Pushes({ switches, slug, reason, busy, act, reload }: {
+  switches: Switch[]; slug: string; reason: string; busy: string | null; act: Act; reload: number;
+}) {
+  const [open, setOpen] = useState<Server | null>(null);
+  const doPush = (server: Server, p: PushPreview) => act<Pushed>(pushKey(server), (r) => {
+    setOpen(null);
+    return tf(`playlists.push.done.${r.action}`, { name: serverName(server), n: r.sent });
+  }, () => pushPlaylist(slug, server, p.digest ?? '', reason));
+  return (
+    <Rows label={t('playlists.push.title')}>
+      <Pad><Note>{t('playlists.push.lede')}</Note></Pad>
+      {switches.map((s) => (
+        <div key={s.server}>
+          <Line label={serverName(s.server)} hint={t(s.on ? 'playlists.push.whenOn' : 'playlists.push.whenOff')}>
+            <Button size="sm" variant="secondary" aria-expanded={open === s.server}
+              onClick={() => setOpen(open === s.server ? null : s.server)}>
+              {t(open === s.server ? 'playlists.push.close' : 'playlists.push.preview')}
+              <span className="sr-only">{`, ${serverName(s.server)}`}</span>
+            </Button>
+          </Line>
+          {open === s.server && (
+            <PushCard slug={slug} server={s.server} reason={reason} busy={busy} reload={reload}
+              push={(p) => doPush(s.server, p)} />
+          )}
+        </div>
+      ))}
+    </Rows>
+  );
+}
+
+const named = (r: { title: string | null; artist: string | null; id?: string }) =>
+  [r.artist, r.title].filter(Boolean).join(' – ') || r.id || '?';
+
+function PushCard({ slug, server, reason, busy, reload, push }: {
+  slug: string; server: Server; reason: string; busy: string | null; reload: number; push: (p: PushPreview) => void;
+}) {
+  const load = useGet<PushPreview>(pushPreviewApi(slug, server), reload);
+  if (load.state === 'loading') return <Pad><Waiting text={t('playlists.push.reading')} /></Pad>;
+  if (load.state === 'failed') return <Pad><Note>{t('playlists.push.readFailed')}</Note></Pad>;
+  const p = load.data;
+  const name = serverName(server);
+  const what = p.action === 'push'
+    ? tf(p.now ? (p.same ? 'playlists.push.willSame' : 'playlists.push.willReplace') : 'playlists.push.willMake',
+      { name, n: p.found.count, had: p.now?.items.length ?? 0 })
+    : p.action === 'remove' ? tf('playlists.push.willRemove', { name, had: p.now?.items.length ?? 0 })
+      : p.action === 'none' ? tf('playlists.push.nothing', { name }) : null;
+  return (
+    <div className="space-y-3 px-4 pb-4">
+      {p.read_error && (
+        <div role="status" className="flex min-w-0 flex-wrap items-center gap-2">
+          <StatusBadge state="needs" label={t('playlists.push.cant')} />
+          <span className="min-w-0 break-words text-sm">{p.read_error}</span>
+        </div>
+      )}
+      {what && <p className="text-15 font-semibold break-words">{what}</p>}
+      <Links>
+        <span>{tf('playlists.push.found', { n: p.found.count })}</span>
+        <span>{tf('playlists.push.missing', { n: p.missing.count })}</span>
+        {p.now && <span>{tf('playlists.push.now', { n: p.now.items.length })}</span>}
+        {p.takes_out && p.takes_out.count > 0 && <span>{tf('playlists.push.takesOut', { n: p.takes_out.count })}</span>}
+      </Links>
+      {p.missing.count > 0 && (
+        <div className="space-y-1">
+          <p className="meta">{t('playlists.push.missingTitle')}</p>
+          <ul className="space-y-1 text-sm">
+            {p.missing.rows.slice(0, 5).map((m) => (
+              <li key={m.rating_key} className="break-words">{`${named(m)} · ${tMaybe(`playlists.reason.${m.reason}`) ?? m.reason}`}</li>
+            ))}
+          </ul>
+          <Onward to={copiesHref(slug, server, true)} label={t('playlists.push.missingRows')} of={name} />
+        </div>
+      )}
+      {p.takes_out && p.takes_out.count > 0 && (
+        <div className="space-y-1">
+          <p className="meta">{t('playlists.push.takesOutTitle')}</p>
+          <ul className="space-y-1 text-sm">
+            {p.takes_out.rows.slice(0, 5).map((i) => <li key={i.id} className="break-words">{named(i)}</li>)}
+          </ul>
+        </div>
+      )}
+      {p.digest && p.action !== 'none' && (
+        <Button size="sm" disabled={reason === '' || busy !== null} loading={busy === pushKey(server)} onClick={() => push(p)}>
+          {tf(p.action === 'remove' ? 'playlists.push.removeButton' : 'playlists.push.button', { name })}
+        </Button>
+      )}
+      {p.digest && reason === '' && <Note>{t('playlists.push.needsReason')}</Note>}
+    </div>
+  );
+}
 
 /** The newest changes of one playlist (or all), each with its reason and an Undo while it's the newest standing. */
 function Changes({ url, reload, reason, busy, act }: { url: string; reload: number; reason: string; busy: string | null; act: Act }) {
@@ -140,7 +235,7 @@ export function SaveCard({ tree, name }: { tree: string; name: string }) {
       </Button>
       <Said said={said} />
       {saved && <div><Onward to={playlistHref(saved.playlist.slug)} label={t('playlists.save.open')} of={saved.playlist.title} /></div>}
-      <Note>{t('playlists.write.notPushed')}</Note>
+      <Note>{t('playlists.save.pushNote')}</Note>
       </div>
     </Section>
   );

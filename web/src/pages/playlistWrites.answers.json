@@ -436,7 +436,6 @@
             "server_key": "9002",
             "error": null,
             "settable": true,
-            "pushes_from": "T38",
             "rule": "playlist_servers (traqfreq's, from cut-over 4); no row is off",
             "plex_key": "9002",
             "copies": {
@@ -459,7 +458,6 @@
             "server_key": null,
             "error": null,
             "settable": true,
-            "pushes_from": "T38",
             "rule": "playlist_servers (traqfreq's, from cut-over 4); no row is off",
             "copies": {
               "count": 0,
@@ -483,7 +481,6 @@
             "server_key": null,
             "error": null,
             "settable": true,
-            "pushes_from": "T38",
             "rule": "playlist_servers (traqfreq's, from cut-over 4); no row is off",
             "copies": {
               "count": 0,
@@ -581,7 +578,7 @@
       },
       "id": 4
     },
-    "note": "Nothing is pushed yet: pushing to Plex, Jellyfin and Navidrome comes in T38."
+    "note": "Kept in traqfreq: each server whose switch is on gets it when you push it from the playlist's page, after a preview (T38)."
   },
   "after": {
     "page": {
@@ -612,7 +609,6 @@
             "server_key": "9002",
             "error": null,
             "settable": true,
-            "pushes_from": "T38",
             "rule": "playlist_servers (traqfreq's, from cut-over 4); no row is off",
             "plex_key": "9002",
             "copies": {
@@ -635,7 +631,6 @@
             "server_key": null,
             "error": null,
             "settable": true,
-            "pushes_from": "T38",
             "rule": "playlist_servers (traqfreq's, from cut-over 4); no row is off",
             "copies": {
               "count": 0,
@@ -659,7 +654,6 @@
             "server_key": null,
             "error": null,
             "settable": true,
-            "pushes_from": "T38",
             "rule": "playlist_servers (traqfreq's, from cut-over 4); no row is off",
             "copies": {
               "count": 0,
@@ -780,6 +774,6 @@
       "slug": "teens",
       "tracks": 5
     },
-    "note": "Nothing is pushed yet: pushing to Plex, Jellyfin and Navidrome comes in T38."
+    "note": "Kept in traqfreq: each server whose switch is on gets it when you push it from the playlist's page, after a preview (T38)."
   }
 }

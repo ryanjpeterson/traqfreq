@@ -3,7 +3,8 @@ Not copied: save, sync, rename, set_in_plex, mark_stale, revive, delete, adopt (
 is a stand-in that does nothing (the legacy database is read-only; jimbo-dj made the table).
 
 T37 (cut-over 4) copies ``save`` and ``set_in_plex`` unchanged too: traqfreq.playlist_writes calls them on its own copy
-in library.sqlite (vendor/db.connect), only once the playlists cut-over is owned. ``sync`` (the push) waits for T38."""
+in library.sqlite (vendor/db.connect), only once the playlists cut-over is owned. T38 copies ``sync`` (the Plex push)
+unchanged: traqfreq.playlist_push calls it with no cover, and keeps traqfreq's playlist_servers in step beside it."""
 from __future__ import annotations
 
 import json
@@ -13,7 +14,7 @@ import time
 from . import playlists, songs
 from .config import Settings
 
-VENDORED_FROM = "jimbo-dj 1d8a7cb src/jimbodj/store.py (SCHEMA, KINDS, _row, unique_slugs, slugs, resolve, get, by_title, listing; T37: save, set_in_plex)"
+VENDORED_FROM = "jimbo-dj 1d8a7cb src/jimbodj/store.py (SCHEMA, KINDS, _row, unique_slugs, slugs, resolve, get, by_title, listing; T37: save, set_in_plex; T38: sync)"
 
 # --- src/jimbodj/store.py --------------------------------------------------------------------------------
 SCHEMA = """
@@ -128,6 +129,29 @@ def save(con, s: Settings, kind: str, title: str, keys: list[int], summary: str 
                               (kind, title, summary, json.dumps(keys), json.dumps(source or {}), now, now, int(want))).lastrowid
     return get(con, pid)
 
+
+def sync(con, server, s: Settings, pid: int, cover=None) -> dict:
+    """Make Plex match the switch: push the tracks when on (and the cover, if given a callable
+    cover(con, server, s, plex_key)), remove the playlist from Plex when off."""
+    p = get(con, pid)
+    try:
+        if p["in_plex"]:
+            r = playlists.push(server, s, p["title"], p["keys"], p["summary"] or "")
+            if cover:
+                r["cover"] = cover(con, server, s, r["rating_key"])
+            with con:
+                con.execute("UPDATE saved_playlists SET plex_key=?, pushed_at=?, plex_error=NULL WHERE id=?",
+                            (r["rating_key"], int(time.time()), pid))
+        else:
+            gone = playlists.delete(server, s, p["title"])
+            r = {"title": p["title"], "action": "removed" if gone else "not in Plex"}
+            with con:
+                con.execute("UPDATE saved_playlists SET plex_key=NULL, plex_error=NULL WHERE id=?", (pid,))
+        return r
+    except Exception as e:
+        with con:
+            con.execute("UPDATE saved_playlists SET plex_error=? WHERE id=?", (str(e)[:500], pid))
+        raise
 
 
 def set_in_plex(con, pid: int, on: bool) -> None:
