@@ -15,9 +15,9 @@ FROM ghcr.io/astral-sh/uv:python3.12-bookworm-slim
 WORKDIR /app
 ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_NO_DEV=1 PYTHONUNBUFFERED=1
 COPY pyproject.toml uv.lock ./
-RUN uv sync --locked --no-dev --no-install-project
+RUN uv sync --locked --no-dev --extra cluster --no-install-project
 COPY src src
-RUN uv sync --locked --no-dev
+RUN uv sync --locked --no-dev --extra cluster
 COPY --from=web /app/web/dist web/dist
 
 # jimbo-dj's data directory is mounted read-only at /legacy (the whole folder, so SQLite sees -wal and -shm).

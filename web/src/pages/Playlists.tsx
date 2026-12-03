@@ -21,6 +21,7 @@ import {
 } from '@/app/playlists';
 import { AskBox } from './JunctionAsk';
 import { SaveCard, SwitchControls } from './PlaylistWrites';
+import { PlaylistJobsCard, PlaylistJobsGateCard } from './PlaylistJobs';
 import { Line, Note, Onward, Pad, Problem, Rows, Waiting } from './blocks';
 
 /** T24: PLAYLISTS (P5), the Junction preview: jimbo-dj's saved playlists, their three switches and their lines,
@@ -152,6 +153,8 @@ function ListBody({ p }: { p: PlaylistList }) {
           </Rows>
         </Section>
       ))}
+      <PlaylistJobsCard />
+      <PlaylistJobsGateCard />
     </>
   );
 }

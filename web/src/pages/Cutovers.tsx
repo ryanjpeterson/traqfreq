@@ -143,7 +143,10 @@ function SwitchOffPart({ s }: { s: SwitchOff }) {
 
 const JOBS = ['plex_sync', 'lastfm_import', 'listenbrainz_import', 'plex_history', 'musicbrainz', 'spotify_upload', 'applemusic_upload',
   'lastfm_upload', 'import_undo', 'import_redo', 'listen_tz',
-  'analysis_start', 'analysis_stop', 'analysis_settings', 'analysis_pause', 'analysis_run', 'analysis_nightly'];
+  'analysis_start', 'analysis_stop', 'analysis_settings', 'analysis_pause', 'analysis_run', 'analysis_nightly',
+  'playlist_save', 'playlist_switch', 'playlist_undo', 'playlist_push', 'playlist_push_undo',
+  'playlist_job_daily_mix', 'playlist_job_weekly_mix', 'playlist_job_dig_mix', 'playlist_job_this_day',
+  'playlist_job_refresh', 'playlist_job_recluster', 'playlist_job_undo'];
 
 function RunRow({ r }: { r: Run }) {
   const job = JOBS.includes(r.job) ? t(`cutover.job.${r.job}` as StringKey) : r.job;

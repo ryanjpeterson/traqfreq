@@ -180,10 +180,15 @@ def _is_on(con, pid: int, server: str) -> bool:
 
 
 def _set(con, pid: int, server: str, on: bool, reason: str, undoes: int | None = None,
-         restore: dict | None = None) -> int:
+         restore: dict | None = None, restore_updated: int | None = None) -> int:
     """One switch to ``on``, or (an undo) back to ``restore``: the row it had, or {} for none (off). Plex's switch
-    sets jimbo-dj's in_plex the same way (store.set_in_plex). Logged with the switch before and after."""
+    sets jimbo-dj's in_plex the same way (store.set_in_plex), which also stamps the playlist's updated_at: the log keeps
+    the stamp from before (``playlist_updated_at``) and the undo puts it back (``restore_updated``), so a save before
+    the switch can still be undone after the switch's undo. Logged with the switch before and after."""
     before = _switch(con, pid, server)
+    stamp = None
+    if server == "plex":
+        stamp = con.execute("SELECT updated_at FROM saved_playlists WHERE id = ?", (pid,)).fetchone()[0]
     with con:
         if restore is not None:
             con.execute("DELETE FROM playlist_servers WHERE playlist_id = ? AND server = ?", (pid, server))
@@ -199,8 +204,12 @@ def _set(con, pid: int, server: str, on: bool, reason: str, undoes: int | None =
                         (pid, server, int(on), time.time()))
     if server == "plex":
         store.set_in_plex(con, pid, on)
+        if restore_updated is not None:
+            with con:
+                con.execute("UPDATE saved_playlists SET updated_at = ? WHERE id = ?", (restore_updated, pid))
+    logged = {**(before or {}), PLAYLIST_STAMP: stamp} if server == "plex" else before
     with con:
-        return _log(con, pid, "undo" if undoes else "switch", reason, before, _switch(con, pid, server),
+        return _log(con, pid, "undo" if undoes else "switch", reason, logged, _switch(con, pid, server),
                     server=server, undoes=undoes)
 
 
@@ -233,6 +242,23 @@ def set_switch(settings: Settings, ref: str, server: str, on: bool, reason: str)
                 "note": NOT_PUSHED}
     finally:
         con.close()
+
+
+PLAYLIST_STAMP = "playlist_updated_at"  # T39: in a Plex switch log entry's before, not a switch field
+SWITCH_FIELDS = ("on", "set_at", "set_by")  # the switch's own; pushed_at, server_key and error are the push's (T38)
+
+
+def _own_fields(row: dict | None) -> dict:
+    return {k: (row or {}).get(k) for k in SWITCH_FIELDS}
+
+
+def _restore(before: dict | None, cur: dict | None) -> dict:
+    """T39: a switch's undo puts back only the switch (on, set_at, set_by). What the pushes left (pushed_at, server_key,
+    error) stays as the server is now: a push undone since may have made the playlist again under a new id, and a switch
+    turned back off must still know the playlist is there."""
+    if not (cur and (cur.get("server_key") or cur.get("pushed_at") or cur.get("error"))):
+        return before or {}
+    return {**cur, **_own_fields(before)} if before else {**cur, "on": 0}
 
 
 def switches_of(con: sqlite3.Connection, pid: int) -> dict:
@@ -315,9 +341,13 @@ when it was undone already, or when the playlist or switch no longer reads as th
                         new = _log(con, pid, "undo", reason.strip(), now, _row(con, pid), undoes=log_id)
             else:
                 server = e["server"]
-                if _switch(con, pid, server) != after:
+                cur = _switch(con, pid, server)
+                if _own_fields(cur) != _own_fields(after):
                     raise StepRefused("the switch changed since: undo the newer change first")
-                new = _set(con, pid, server, False, reason.strip(), undoes=log_id, restore=before or {})
+                before = dict(before or {})
+                stamp = before.pop(PLAYLIST_STAMP, None)
+                new = _set(con, pid, server, False, reason.strip(), undoes=log_id, restore=_restore(before or None, cur),
+                           restore_updated=stamp)
             with con:
                 con.execute("UPDATE playlist_log SET undone_by = ? WHERE id = ?", (new, log_id))
         own.log_run(settings.data_dir, JOB_UNDO, t0, True, {"log_id": log_id},

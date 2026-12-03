@@ -33,6 +33,7 @@ Docker compose on the Mac mini (service `web`, port 4492), deployed with jimbo-d
 | httpx | >=0.27 | the GET-only server client (T16) and FastAPI's test client; the Ask box's calls to jimbodj-text and Ollama (T28) |
 | requests | >=2.31 | T31: jimbo-dj's Last.fm import and MusicBrainz enricher, vendored unchanged, use it (tests block every real call) |
 | numpy | >=1.26 | the Ask box (T28): a CLAP text vector against every track's CLAP vector, as jimbo-dj's prompt Radio does |
+| scikit-learn, umap-learn (extra `cluster`) | >=1.3, >=0.5 | T39: re-clustering (jimbo-dj's `clusters.run`, UMAP + HDBSCAN), installed in the image, not in tests |
 | pytest (dev) | >=8 | tests |
 
 ### Web (`web/package.json`)
