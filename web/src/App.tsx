@@ -160,7 +160,7 @@ function TagsPage({ sub, entityKey, tag, query }: { sub?: string; entityKey?: nu
 function HistoryPage({ sub, query }: { sub?: string; query: string }) {
   if (sub === 'listens') return <HistoryRows query={query} />;
   if (sub === 'counted') return <HistoryCounted />;
-  if (sub === 'years') return <HistoryYears />;
+  if (sub === 'years') return <HistoryYears query={query} />;
   if (sub === 'wrapped') return <HistoryWrapped query={query} />;
   if (sub === 'top') return <HistoryTop query={query} />;
   if (sub === 'compare') return <HistoryCompare />;

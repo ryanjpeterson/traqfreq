@@ -12,7 +12,7 @@
     "stack": ["Python", "FastAPI", "React", "TypeScript", "SQLite", "Tailwind CSS", "shadcn/ui (via jimbo-ui)"],
     "integrations": [
       { "name": "jimbo-dj", "kind": "jimbo", "direction": "read", "required": true, "what": "its database: library, listening history, stored stats; for local dev, its online backup (GET /api/backup) over Tailscale (T31b)" },
-      { "name": "Plex", "kind": "self-hosted", "direction": "read", "required": true, "what": "the library and Plex plays through jimbo-dj's sync; from T30–T31 traqfreq's own sync, watcher and play history import (GET only), live from cut-over 1" },
+      { "name": "Plex", "kind": "self-hosted", "direction": "read", "required": true, "what": "the library and Plex plays through jimbo-dj's sync; from T30–T31 traqfreq's own sync, watcher and play history import (GET only), live from cut-over 1; album covers for the Years cards (GET)" },
       { "name": "Jellyfin", "kind": "self-hosted", "direction": "read", "required": false, "what": "one song across servers (P3)" },
       { "name": "Navidrome", "kind": "self-hosted", "direction": "read", "required": false, "what": "one song across servers (P3)" },
       { "name": "jimbodj-text", "kind": "jimbo", "direction": "read", "required": false, "what": "the Ask box (T28): jimbo-dj's CLAP text server turns words into a vector" },

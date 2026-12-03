@@ -1,28 +1,152 @@
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { BarChart, List, Page, Section } from '@/components/ui/kit';
+import {
+  Badge, BarChart, HeroSection, List, MediaCard, MediaGrid, Page, PillTabs, Section, StatGrid, StatTile, TrendChart,
+} from '@/components/ui/kit';
 import { KeyValue } from '@/components/ui/kit';
 import { ModuleHead } from '@/components/ModuleHead';
-import { t, tf } from '@/copy/t';
+import { t, tf, type StringKey } from '@/copy/t';
 import { useGet } from '@/app/api';
-import { count, dayLabel, fmt, rowsHref, sourceName } from '@/app/history';
-import { topHref, wrappedHref, type Daily, type OnThisDay } from '@/app/periods';
+import { count, dayLabel, fmt, rowsHref, sourceName, type RowsFilter } from '@/app/history';
+import {
+  RECAP_KINDS, recapLabel, topHref, wrappedHref, yearsHref,
+  type Change, type Daily, type OnThisDay, type Recap, type RecapEntry, type RecapKind,
+} from '@/app/periods';
 import { Failed, hours } from './HistoryWrapped';
 import { CacheNote, RowsLink } from './History';
 import { Group, Line, Note, Pad, Rows, Waiting } from './blocks';
 
-/** Years (T8): every year's plays and hours, on this day in earlier years, and the overview's highlights.
- *  On jimbo-ui from T31e. */
-export function HistoryYears() {
-  const load = useGet<Daily>('/api/history/years');
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+type TopKey = 'artists' | 'albums' | 'songs';
+const FILTER: Record<TopKey, 'artist' | 'album' | 'song'> = { artists: 'artist', albums: 'album', songs: 'song' };
+
+/** Years (T8; Wrapped-style from T36): a year, month, week or day of listening against the one before, its number
+ *  ones and top fives as cards, the period split up now and before; then every year, on this day and the highlights.
+ *  The URL holds the choice (?kind=&at=). */
+export function HistoryYears({ query = '' }: { query?: string }) {
+  const q = new URLSearchParams(query);
+  const kind = (RECAP_KINDS as string[]).includes(q.get('kind') ?? '') ? (q.get('kind') as RecapKind) : 'year';
+  const at = DAY.test(q.get('at') ?? '') ? q.get('at') : null;
+  const recap = useGet<Recap>(recapUrl(kind, at));
+  const years = useGet<Daily>('/api/history/years');
+  const navigate = useNavigate();
   return (
     <Page>
       <ModuleHead module="H" screen={t('years.title')} back
         actions={<Button asChild variant="secondary" size="sm"><Link to={topHref({})}>{t('years.top')}</Link></Button>} />
-      {load.state === 'loading' && <Waiting text={t('history.loading')} />}
-      {load.state === 'failed' && <Failed />}
-      {load.state === 'ok' && <YearsBody d={load.data} />}
+      <nav aria-label={t('recap.kinds')}>
+        <PillTabs<RecapKind> value={kind} onChange={(k) => navigate(yearsHref(k, at))}
+          options={RECAP_KINDS.map((k) => ({ value: k, label: t(`recap.kind.${k}` as StringKey) }))} />
+      </nav>
+      {recap.state === 'loading' && <Waiting text={t('history.loading')} />}
+      {recap.state === 'failed' && <Failed />}
+      {recap.state === 'ok' && <RecapBody r={recap.data} />}
+      {years.state === 'ok' && <YearsBody d={years.data} />}
     </Page>
+  );
+}
+
+/** "Up 40 % on 2025", "Down 12 % on October 2026 so far", "Same as …", "None in …". */
+export function changeText(c: Change, before: string): string {
+  if (c.before === 0) return c.now === 0 ? tf('recap.same', { before }) : tf('recap.none', { before });
+  const pct = Math.round(((c.now - c.before) / c.before) * 100);
+  if (pct === 0) return tf('recap.same', { before });
+  return tf(pct > 0 ? 'recap.up' : 'recap.down', { pct: fmt(Math.abs(pct)), before });
+}
+
+const recapUrl = (kind: RecapKind, at: string | null) => `/api/history/period?${new URLSearchParams(at ? { kind, at } : { kind })}`;
+const art = (e: RecapEntry) => (e.album_key ? `/api/history/art/${e.album_key}` : null);
+
+function RecapBody({ r }: { r: Recap }) {
+  const label = recapLabel(r.kind, r.first, r.last);
+  const before = recapLabel(r.kind, r.before.first, r.before.last) + (r.before.so_far ? t('recap.soFar') : '');
+  const span: RowsFilter = { status: 'play', start: r.start, end: r.end - 1 };
+  const n = r.numbers;
+  const entryHref = (k: TopKey, e: RecapEntry) => rowsHref({ ...span, [FILTER[k]]: e.key, name: e.name ?? undefined });
+  const was = (e: RecapEntry) => (e.before
+    ? tf('recap.was', { plays: count(e.before.plays, 'play'), before, rank: fmt(e.before.rank) })
+    : tf('recap.fresh', { before }));
+  const ones = (['artists', 'albums', 'songs'] as TopKey[]).filter((k) => r.top[k].length > 0);
+  return (
+    <>
+      <HeroSection pullUp={false} align="center" tone="highlight"
+        eyebrow={tf(r.running ? 'recap.eyebrowRunning' : 'recap.eyebrow', { period: label })}
+        title={count(n.plays.now, 'play')}
+        actions={<>
+          <Button asChild variant="secondary" size="sm"><Link to={yearsHref(r.kind, r.prev_at)}>{t('recap.earlier')}</Link></Button>
+          {n.plays.now > 0 && <Button asChild size="sm"><Link to={rowsHref(span)}>{t('recap.rows')}</Link></Button>}
+          {r.next_at && <Button asChild variant="secondary" size="sm"><Link to={yearsHref(r.kind, r.next_at)}>{t('recap.later')}</Link></Button>}
+        </>}>
+        {`${hours(n.hours.now)} · ${changeText(n.plays, before)}`}
+      </HeroSection>
+
+      {n.plays.now === 0 ? (
+        <Section title={label}><Pad><p>{tf('recap.empty', { period: label })}</p></Pad></Section>
+      ) : (
+        <>
+          <Section title={t('recap.numberOnes')}>
+            <MediaGrid size="lg">
+              {ones.map((k) => {
+                const e = r.top[k][0];
+                return (
+                  <MediaCard key={k} to={entryHref(k, e)} name={e.name ?? t('recap.unknown')} imageUrl={art(e)} aspect="square"
+                    badge={<Badge tone="accent">{t(`recap.one.${k}` as StringKey)}</Badge>}
+                    sub={e.sub ?? undefined} meta={`${count(e.plays, 'play')} · ${was(e)}`} />
+                );
+              })}
+            </MediaGrid>
+          </Section>
+
+          <Section title={tf('recap.numbers', { before })}>
+            <StatGrid>
+              <StatTile label={t('recap.stat.hours')} value={hours(n.hours.now)} accent="accent" sub={changeText(n.hours, before)} />
+              <StatTile label={t('recap.stat.artists')} value={fmt(n.artists.now)} sub={changeText(n.artists, before)} />
+              <StatTile label={t('recap.stat.albums')} value={fmt(n.albums.now)} sub={changeText(n.albums, before)} />
+              <StatTile label={t('recap.stat.songs')} value={fmt(n.songs.now)} sub={changeText(n.songs, before)} />
+              <StatTile label={t('recap.stat.new')} value={fmt(n.new_artists.now)} accent="highlight" sub={changeText(n.new_artists, before)} />
+              {r.kind !== 'day' && (
+                <StatTile label={t('recap.stat.days')} value={fmt(n.days_played.now)} accent="support" sub={changeText(n.days_played, before)} />
+              )}
+            </StatGrid>
+          </Section>
+
+          {(['artists', 'albums', 'songs'] as TopKey[]).map((k) => r.top[k].length > 0 && (
+            <Section key={k} title={t(`recap.top.${k}` as StringKey)}>
+              <Group label={t(`recap.top.${k}` as StringKey)}>
+                <MediaGrid size="sm">
+                  {r.top[k].map((e) => (
+                    <MediaCard key={e.key} to={entryHref(k, e)} name={e.name ?? t('recap.unknown')} imageUrl={art(e)} aspect="square"
+                      badge={<Badge tone={e.rank === 1 ? 'accent' : 'muted'}>{fmt(e.rank)}</Badge>}
+                      sub={e.sub ?? undefined} meta={`${count(e.plays, 'play')} · ${was(e)}`} />
+                  ))}
+                </MediaGrid>
+              </Group>
+            </Section>
+          ))}
+
+          <Section title={tf(`recap.parts.${r.kind}` as StringKey, { before })}>
+            <Pad>
+              <TrendChart title={tf(`recap.parts.${r.kind}` as StringKey, { before })} format={(v) => fmt(v)}
+                labels={r.parts.map((p) => p.label)}
+                series={[{ label, values: r.parts.map((p) => p.plays) }, { label: before, values: r.parts.map((p) => p.before) }]} />
+              {r.peak && <Note>{tf('recap.peak', { part: r.peak.label, plays: count(r.peak.plays, 'play') })}</Note>}
+            </Pad>
+          </Section>
+
+          <Section title={t('recap.more')} flush>
+            <List bare>
+              <KeyValue label={t('recap.newNames')} hint={n.new_artists.now > r.new_artist_names.length ? tf('recap.andMore', { n: fmt(n.new_artists.now - r.new_artist_names.length) }) : undefined}>
+                {r.new_artist_names.length ? r.new_artist_names.join(', ') : t('recap.noneNew')}
+              </KeyValue>
+              <KeyValue label={t('recap.sources')}>
+                {r.sources.map((s) => `${sourceName(s.source)} ${fmt(s.plays)}`).join(' · ')}
+              </KeyValue>
+            </List>
+          </Section>
+        </>
+      )}
+      <Pad><Note>{tf('recap.rule', { tz: r.timezone })}</Note></Pad>
+    </>
   );
 }
 
@@ -40,13 +164,13 @@ function YearsBody({ d }: { d: Daily }) {
               peak: peak ? tf('years.peak', { year: peak.year, plays: count(peak.plays, 'play') }) : '',
             })}
           </p>
-          <BarChart title={t('years.list')} format={(n) => fmt(n)}
-            items={latest.map((y) => ({ id: String(y.year), label: String(y.year), value: y.plays, to: y.plays ? rowsHref({ status: 'play', year: y.year }) : undefined }))} />
+          <BarChart title={t('years.list')} format={(n) => fmt(n)} direction="vertical"
+            items={d.years.map((y) => ({ id: String(y.year), label: String(y.year), value: y.plays, to: y.plays ? yearsHref('year', `${y.year}-01-01`) : undefined }))} />
         </Pad>
         <Rows label={t('years.list')}>
           {latest.map((y) => (
             <Line key={y.year}
-              label={<Link className="link-action" to={wrappedHref(String(y.year))}>{String(y.year)}<span className="sr-only">{`, ${t('years.wrapped')}`}</span></Link>}
+              label={<span className="flex gap-3"><Link className="link-action" to={yearsHref('year', `${y.year}-01-01`)}>{String(y.year)}</Link><Link className="link-action" to={wrappedHref(String(y.year))}>{t('years.wrapped')}<span className="sr-only">{`, ${y.year}`}</span></Link></span>}
               hint={[hours(y.hours), Object.entries(y.by_source).map(([s, n]) => `${sourceName(s)} ${fmt(n)}`).join(' · ')].join(' · ')}>
               <RowsLink n={y.plays} unit="play" filter={{ status: 'play', year: y.year }} />
             </Line>
