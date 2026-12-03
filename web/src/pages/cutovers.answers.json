@@ -34,6 +34,32 @@
         "check": null,
         "note": null,
         "switch_off": null
+      },
+      {
+        "name": "analysis",
+        "title": "Analyzer",
+        "tables": [
+          "analysis",
+          "features",
+          "embeddings",
+          "retagged"
+        ],
+        "optional": [],
+        "meta": [
+          "analyzer_settings",
+          "analyzer_command",
+          "analyzer_agent",
+          "analyzer_nightly",
+          "analyzer_last_start",
+          "analyzer_last_run",
+          "analysis_pause"
+        ],
+        "state": "not_copied",
+        "copied_at": null,
+        "stamp": null,
+        "check": null,
+        "note": null,
+        "switch_off": null
       }
     ],
     "log": [],
@@ -365,6 +391,32 @@
             }
           }
         }
+      },
+      {
+        "name": "analysis",
+        "title": "Analyzer",
+        "tables": [
+          "analysis",
+          "features",
+          "embeddings",
+          "retagged"
+        ],
+        "optional": [],
+        "meta": [
+          "analyzer_settings",
+          "analyzer_command",
+          "analyzer_agent",
+          "analyzer_nightly",
+          "analyzer_last_start",
+          "analyzer_last_run",
+          "analysis_pause"
+        ],
+        "state": "not_copied",
+        "copied_at": null,
+        "stamp": null,
+        "check": null,
+        "note": null,
+        "switch_off": null
       }
     ],
     "log": [
@@ -965,6 +1017,32 @@
             }
           }
         }
+      },
+      {
+        "name": "analysis",
+        "title": "Analyzer",
+        "tables": [
+          "analysis",
+          "features",
+          "embeddings",
+          "retagged"
+        ],
+        "optional": [],
+        "meta": [
+          "analyzer_settings",
+          "analyzer_command",
+          "analyzer_agent",
+          "analyzer_nightly",
+          "analyzer_last_start",
+          "analyzer_last_run",
+          "analysis_pause"
+        ],
+        "state": "not_copied",
+        "copied_at": null,
+        "stamp": null,
+        "check": null,
+        "note": null,
+        "switch_off": null
       }
     ],
     "log": [

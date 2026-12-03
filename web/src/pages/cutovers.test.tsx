@@ -28,6 +28,9 @@ const card = async () => {
   return within(label.closest('section') as HTMLElement);
 };
 
+/** One cut-over's row (a Check), by its title. */
+const row = (title: string) => document.querySelector(`[data-check="${title}"]`) as HTMLElement;
+
 beforeEach(() => { window.scrollTo = vi.fn() as unknown as typeof window.scrollTo; });
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
@@ -46,8 +49,13 @@ describe('the cut-overs card on SETUP', () => {
     open();
     const c = await card();
     expect(await c.findByText('Plex scan and play log')).toBeTruthy();
-    expect(c.getByText('Not copied')).toBeTruthy();
-    expect(c.getByText(/jimbo-dj still writes these tables/)).toBeTruthy();
+    const plex = within(row('Plex scan and play log'));
+    expect(plex.getByText('Not copied')).toBeTruthy();
+    expect(plex.getByText(/jimbo-dj still writes these tables/)).toBeTruthy();
+    // T35: cut-over 3, the analyzer, is registered: its tables, not copied yet
+    const an = within(row('Analyzer'));
+    expect(an.getByText('Not copied')).toBeTruthy();
+    expect(an.getByText('analysis, features, embeddings, retagged')).toBeTruthy();
     expect(c.queryByText('Switch-off check')).toBeNull();
     expect(c.getByText('Nothing has run in traqfreq yet.')).toBeTruthy();
     expect(c.getByText('Off unless TRAQFREQ_WATCH=on.')).toBeTruthy();
@@ -74,6 +82,7 @@ describe('the cut-overs card on SETUP', () => {
     open();
     const c = await card();
     expect(await c.findByText('traqfreq writes')).toBeTruthy();
+    expect(within(row('Analyzer')).getByText('Not copied')).toBeTruthy();  // T35: plex's copy, not the analyzer's
     expect(c.getByText('Nothing missed')).toBeTruthy();
     const runs = within(c.getByRole('list', { name: 'Runs' }));
     // newest first: MusicBrainz, Plex plays, ListenBrainz (T33, right after Last.fm), Last.fm, the sync
@@ -102,6 +111,20 @@ describe('the cut-overs card on SETUP', () => {
     expect(runs.getAllByRole('listitem').map((li) => li.dataset.check?.split(' · ')[0]).slice(0, 5))
       .toEqual(['Import redone', 'Import undone', 'Apple Music upload', 'Last.fm upload', 'Spotify upload']);
     expect(runs.getByText('Import 6 (Spotify) undone: 2 listens set aside')).toBeTruthy();
+  });
+
+  it('T35: names the analyzer\'s runs', async () => {
+    const run = (id: number, job: string, note: string) => ({ ...A.clean.runs[0], id, job, note });
+    api({ ...A.clean, runs: [run(14, 'analysis_run', 'The analyzer finished. Stored 2 results and 1 errors in 1 batches (analysis_log).'),
+      run(13, 'analysis_stop', 'Told the analyzer to stop after the tracks it\'s on.'),
+      run(12, 'analysis_pause', 'Resumed the analysis.'), run(11, 'analysis_settings', 'Changed workers.'),
+      run(10, 'analysis_start', 'Asked the agent to start a run now.'), ...A.clean.runs] });
+    open();
+    const c = await card();
+    const runs = within(await c.findByRole('list', { name: 'Runs' }));
+    expect(runs.getAllByRole('listitem').map((li) => li.dataset.check?.split(' · ')[0]).slice(0, 5))
+      .toEqual(['Analyzer run', 'Analyzer stopped', 'Analysis paused or resumed', 'Analyzer settings', 'Analyzer started']);
+    expect(runs.getByText(/Stored 2 results and 1 errors/)).toBeTruthy();
   });
 
   it('after jimbo-dj wrote: names the new rows and the moved marks', async () => {
