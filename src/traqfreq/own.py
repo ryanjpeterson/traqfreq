@@ -16,7 +16,7 @@ from __future__ import annotations
 import json
 import sqlite3
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from urllib.parse import quote
 
@@ -49,10 +49,16 @@ CREATE INDEX IF NOT EXISTS import_aside_by ON import_aside(import_id, kind);
 CREATE TABLE IF NOT EXISTS import_state (
     import_id INTEGER PRIMARY KEY, state TEXT NOT NULL, at REAL NOT NULL, reason TEXT NOT NULL
 );
+-- T35, cut-over 3: every batch of results the analyzer posted (traqfreq.analysis), with each track's analysis before
+-- it (its version and status, or none), so every analysed number can show its rows.
+CREATE TABLE IF NOT EXISTS analysis_log (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, at REAL NOT NULL, saved INTEGER NOT NULL, errors INTEGER NOT NULL,
+    host TEXT, tracks TEXT NOT NULL
+);
 """
 OWNED, ROLLED_BACK = "owned", "rolled_back"
 TRAQFREQ_TABLES = frozenset({"meta", "cutovers", "cutover_log", "runs", "listens_import", "import_aside",
-                             "import_state"})
+                             "import_state", "analysis_log"})
 
 
 @dataclass(frozen=True)
@@ -61,6 +67,12 @@ class Cutover:
     tables: tuple[str, ...]  # must be in jimbo-dj's database
     optional: tuple[str, ...] = ()  # copied when present (a table jimbo-dj only makes once it's used)
     meta: tuple[str, ...] = ()  # meta keys this cut-over owns
+    requires: tuple[str, ...] = ()  # cut-overs that must be owned first (T35: the analyzer's queue reads tracks)
+    # T35: tables compared by (key column, blob column): EXCEPT both ways on every other column, then per key the
+    # rows and the sum of length(blob), never EXCEPT on the blobs (embeddings: about 600 MB).
+    blobs: dict[str, tuple[str, str]] = field(default_factory=dict)
+    # T35: the cut-over's own numbers, compared on both sides like legacy.MEASURES: (id, table, SQL on that table).
+    measures: tuple[tuple[str, str, str], ...] = ()
 
 
 # The registry. Later sessions add theirs (analysis T35, playlists T37, tags T40) when their writer is built,
@@ -73,6 +85,24 @@ CUTOVERS: dict[str, Cutover] = {
         optional=("mb_artist_names",),
         meta=("last_sync", "server", "history_version", "match_version", "plex_history_version", "history_tz",
               "applemusic_utc", "watch_fingerprint"),  # watch_fingerprint: the watcher's (T30)
+    ),
+    # T35, cut-over 3: the server side of jimbo-dj's analyzer (traqfreq.analysis). meta: analyzer_control's state
+    # and settings, and pause's switch. After plex: the queue is _NEEDS_WORK against traqfreq's tracks.
+    "analysis": Cutover(
+        title="Analyzer",
+        tables=("analysis", "features", "embeddings", "retagged"),
+        meta=("analyzer_settings", "analyzer_command", "analyzer_agent", "analyzer_nightly", "analyzer_last_start",
+              "analyzer_last_run", "analysis_pause"),
+        requires=("plex",),
+        blobs={"embeddings": ("kind", "vec")},
+        measures=(
+            ("analysed", "analysis", "SELECT COUNT(*) FROM analysis WHERE status = 'ok'"),
+            ("errors", "analysis", "SELECT COUNT(*) FROM analysis WHERE status = 'error'"),
+            ("versions", "analysis", "SELECT group_concat(v || ':' || n, ' ') FROM (SELECT version AS v, COUNT(*) AS n "
+                                     "FROM analysis GROUP BY version ORDER BY version)"),
+            ("features", "features", "SELECT COUNT(*) FROM features"),
+            ("embedded", "embeddings", "SELECT COUNT(DISTINCT rating_key) FROM embeddings"),
+        ),
     ),
 }
 
@@ -146,20 +176,23 @@ def _measure_sql(sql: str, table: str, schema: str) -> str:
 
 
 def _stamp(conn: sqlite3.Connection, schema: str, tables: list[str]) -> dict:
-    """What a copy was taken from (or what jimbo-dj's side holds now): each table's rows, the highest listen id,
-    jimbo-dj's last sync and its newest history import."""
+    """What a copy was taken from (or what jimbo-dj's side holds now): each table's rows and the marks of the
+    cut-over's tables: the highest listen id, jimbo-dj's newest history import and last sync (plex); its newest
+    analysis (analysis, T35)."""
     def one(sql):
         r = conn.execute(sql).fetchone()
         return r[0] if r else None
 
     have = _tables_in(conn, schema)
     out: dict = {"rows": {t: one(f'SELECT COUNT(*) FROM {schema}."{t}"') for t in tables if t in have}}
-    if "listens" in have:
+    if "listens" in have and "listens" in tables:
         out["max_listen_id"] = one(f"SELECT MAX(id) FROM {schema}.listens")
-    if "history_imports" in have:
+    if "history_imports" in have and "history_imports" in tables:
         out["last_import_at"] = one(f"SELECT MAX(at) FROM {schema}.history_imports")
-    if "meta" in have:
+    if "meta" in have and "tracks" in tables:
         out["last_sync"] = one(f"SELECT value FROM {schema}.meta WHERE key = 'last_sync'")
+    if "analysis" in have and "analysis" in tables:
+        out["last_analyzed_at"] = one(f"SELECT MAX(analyzed_at) FROM {schema}.analysis")
     return out
 
 
@@ -181,6 +214,13 @@ def copy(legacy_db: Path, data_dir: Path, name: str, reason: str) -> dict:
             msg = f"{name} is already owned by traqfreq: a second copy would overwrite traqfreq's own writes"
             _log(conn, name, "refused", reason, {"why": msg})
             raise CutoverError(msg)
+        for need in c.requires:
+            r = conn.execute("SELECT state FROM cutovers WHERE name = ?", (need,)).fetchone()
+            if not r or r["state"] != OWNED:
+                state = (r["state"] if r else "not_copied").replace("_", " ")
+                msg = f"{name} needs the {need} cut-over owned first ({state}): run traqfreq-cutover copy {need} first"
+                _log(conn, name, "refused", reason, {"why": msg})
+                raise CutoverError(msg)
         legacy.attach(conn, legacy_db, "legacy")
         t0 = time.time()
         problems: list[str] = []
@@ -206,15 +246,25 @@ def copy(legacy_db: Path, data_dir: Path, name: str, reason: str) -> dict:
                 conn.execute(f'INSERT INTO main."{t}" SELECT * FROM legacy."{t}"')
                 n_legacy = conn.execute(f'SELECT COUNT(*) FROM legacy."{t}"').fetchone()[0]
                 n_own = conn.execute(f'SELECT COUNT(*) FROM main."{t}"').fetchone()[0]
+                cols = "*"
+                if t in c.blobs:  # every column but the blob, then the blobs by their lengths per key (_blob_check)
+                    cols = ", ".join(f'"{r[1]}"' for r in conn.execute(f'PRAGMA legacy.table_info("{t}")')
+                                     if r[1] != c.blobs[t][1])
                 only_legacy = conn.execute(
-                    f'SELECT COUNT(*) FROM (SELECT * FROM legacy."{t}" EXCEPT SELECT * FROM main."{t}")').fetchone()[0]
+                    f'SELECT COUNT(*) FROM (SELECT {cols} FROM legacy."{t}" EXCEPT SELECT {cols} FROM main."{t}")'
+                ).fetchone()[0]
                 only_own = conn.execute(
-                    f'SELECT COUNT(*) FROM (SELECT * FROM main."{t}" EXCEPT SELECT * FROM legacy."{t}")').fetchone()[0]
+                    f'SELECT COUNT(*) FROM (SELECT {cols} FROM main."{t}" EXCEPT SELECT {cols} FROM legacy."{t}")'
+                ).fetchone()[0]
                 counts[t] = {"jimbodj": n_legacy, "traqfreq": n_own, "only_jimbodj": only_legacy,
                              "only_traqfreq": only_own}
                 if n_legacy != n_own or only_legacy or only_own:
                     problems.append(f"{t}: {n_legacy} rows in jimbo-dj, {n_own} copied, "
                                     f"{only_legacy} only in jimbo-dj, {only_own} only in the copy")
+                if t in c.blobs:
+                    counts[t]["by"] = by = _blob_check(conn, t, *c.blobs[t])
+                    problems += [f"{t} {k}: {v['jimbodj']} in jimbo-dj, {v['traqfreq']} in the copy"
+                                 for k, v in by.items() if v["jimbodj"] != v["traqfreq"]]
             meta: dict[str, dict] = {}
             if "meta" in in_legacy:
                 for k in c.meta:
@@ -230,6 +280,12 @@ def copy(legacy_db: Path, data_dir: Path, name: str, reason: str) -> dict:
             for mid, table, sql, _stored in legacy.MEASURES:
                 if table not in tables:
                     continue
+                a = conn.execute(_measure_sql(sql, table, "legacy")).fetchone()[0]
+                b = conn.execute(_measure_sql(sql, table, "main")).fetchone()[0]
+                measures[mid] = {"jimbodj": a, "traqfreq": b}
+                if a != b:
+                    problems.append(f"{mid}: jimbo-dj counts {a}, the copy {b}")
+            for mid, table, sql in c.measures:
                 a = conn.execute(_measure_sql(sql, table, "legacy")).fetchone()[0]
                 b = conn.execute(_measure_sql(sql, table, "main")).fetchone()[0]
                 measures[mid] = {"jimbodj": a, "traqfreq": b}
@@ -263,6 +319,17 @@ def copy(legacy_db: Path, data_dir: Path, name: str, reason: str) -> dict:
     return record(data_dir, name)
 
 
+def _blob_check(conn: sqlite3.Connection, table: str, key: str, blob: str) -> dict:
+    """Per ``key`` (embeddings: each kind), the rows and the sum of ``length(blob)`` on both sides: how the copy of a
+    table of blobs is checked, instead of EXCEPT on the blobs themselves."""
+    def side(schema):
+        return {str(k): {"rows": n, "bytes": b} for k, n, b in conn.execute(
+            f'SELECT "{key}", COUNT(*), COALESCE(SUM(length("{blob}")), 0) FROM {schema}."{table}" GROUP BY "{key}"')}
+
+    a, b = side("legacy"), side("main")
+    return {k: {"jimbodj": a.get(k), "traqfreq": b.get(k)} for k in sorted(set(a) | set(b))}
+
+
 def _check_reader(legacy_db: Path, data_dir: Path, name: str, check: dict) -> None:
     """After the commit: the reading connection must show the copy, not jimbo-dj's side (which may already have
     moved on, so the copy's own numbers are the yardstick). If it doesn't, the cut-over is rolled back."""
@@ -273,7 +340,7 @@ def _check_reader(legacy_db: Path, data_dir: Path, name: str, check: dict) -> No
             got = conn.execute(f'SELECT COUNT(*) FROM "{t}"').fetchone()[0]
             if got != n["traqfreq"]:
                 bad.append(f"{t}: the reading connection sees {got}, the copy has {n['traqfreq']}")
-        for mid, table, sql, _stored in legacy.MEASURES:
+        for mid, sql in [(m[0], m[2]) for m in legacy.MEASURES] + [(m[0], m[2]) for m in CUTOVERS[name].measures]:
             if mid in check["measures"]:
                 got = conn.execute(sql).fetchone()[0]
                 if got != check["measures"][mid]["traqfreq"]:
@@ -340,8 +407,12 @@ NEW_ROWS: dict[str, tuple[str, str, str]] = {
     "mb_artists": ("fetched_at > ?", "copied_at", "mbid, name, fetched_at"),
     "mb_releases": ("fetched_at > ?", "copied_at", "mbid, title, fetched_at"),
     "mb_artist_names": ("fetched_at > ?", "copied_at", "name, mbid, fetched_at"),
+    # T35, cut-over 3: jimbo-dj's analyzer stores a result with analyzed_at (embeddings and features with it, so
+    # they're compared by count); retagged rows carry their own time.
+    "analysis": ("analyzed_at > ?", "last_analyzed_at", "rating_key, version, status, analyzed_at, host"),
+    "retagged": ("at > ?", "copied_at", "rating_key, analysed_size, new_size, at"),
 }
-MARKS = ("last_sync", "max_listen_id", "last_import_at")
+MARKS = ("last_sync", "max_listen_id", "last_import_at", "last_analyzed_at")
 EXAMPLES = 10
 
 

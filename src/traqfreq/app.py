@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import Body, FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
@@ -11,7 +11,7 @@ from datetime import datetime
 from urllib.parse import urlencode
 from zoneinfo import ZoneInfo
 
-from . import __version__, ask, brand, c1_gate, c2_gate, counted, entities, history, identity, imports, junction, legacy, library, library_gate, matching, nightly, own, periods, playlog, plexsync, playlists, playlists_compare, proposals, reach, reading, servers, servers_gate, store, tagpages, tags, tags_gate
+from . import __version__, analysis, ask, brand, c1_gate, c2_gate, c3_gate, counted, entities, history, identity, imports, junction, legacy, library, library_gate, matching, nightly, own, periods, playlog, plexsync, playlists, playlists_compare, proposals, reach, reading, servers, servers_gate, store, tagpages, tags, tags_gate
 from .settings import CORE, MODULES, Settings
 
 
@@ -140,6 +140,90 @@ def create_app(settings: Settings | None = None, server_transport=None, ask_tran
     @app.post("/api/imports/{import_id}/redo")
     def imports_redo(import_id: int, body: dict | None = None) -> dict:
         return _step(lambda: imports.redo(settings, import_id, _reason(body)))
+
+    # --- T35, cut-over 3: the server side of jimbo-dj's analyzer (traqfreq.analysis) ---------------------------------
+    # The native agent and analyzer call these as they call jimbo-dj's (same paths, same bodies, same replies). Every
+    # write is refused (409) until the analysis cut-over is owned; a bad request is 400, as in jimbo-dj.
+    def _analysis(fn):
+        try:
+            return fn()
+        except playlog.StepRefused as e:
+            raise HTTPException(409, str(e))
+        except analysis.BadRequest as e:
+            raise HTTPException(400, str(e))
+        except LookupError as e:
+            raise HTTPException(503, str(e))
+
+    @app.get("/api/analysis/todo")
+    def analysis_todo(version: int, limit: int = 100, order: str = "plays", retry_errors: bool = False) -> dict:
+        """The queue: tracks to (re)analyse, jimbo-dj's _NEEDS_WORK against traqfreq's tracks, and how many."""
+        return _analysis(lambda: analysis.todo(settings, version, limit, order, retry_errors))
+
+    @app.post("/api/analysis/results")
+    def analysis_results(results: list[dict] = Body(...)) -> dict:
+        """A batch of results, stored with jimbo-dj's analysis_store.save (all or none) and logged (analysis_log)."""
+        return _analysis(lambda: analysis.results(settings, results))
+
+    @app.post("/api/analysis/heartbeat")
+    def analysis_heartbeat(data: dict = Body(...)) -> dict:
+        """The analyzer's progress; the reply tells it whether to pause or stop, and the workers to use."""
+        return _analysis(lambda: analysis.heartbeat(settings, data))
+
+    @app.post("/api/analysis/agent")
+    def analysis_agent(body: dict = Body(...)) -> dict:
+        """The native agent's poll: whether to start a run (and with what), stop it, or wait."""
+        return _analysis(lambda: analysis.agent(settings, body))
+
+    @app.post("/api/analysis/start")
+    def analysis_start(body: dict | None = None) -> dict:
+        """Start a run now (body ``{"reason": …}``): the agent picks it up within about 20 s. Logged in runs."""
+        return _analysis(lambda: analysis.start(settings, _reason(body)))
+
+    @app.post("/api/analysis/stop")
+    def analysis_stop(body: dict | None = None) -> dict:
+        """Stop the running analyzer (body ``{"reason": …}``): it finishes the tracks it's on, posts them and exits."""
+        return _analysis(lambda: analysis.stop(settings, _reason(body)))
+
+    @app.get("/api/analysis/pause")
+    def analysis_pause_get() -> dict:
+        return _analysis(lambda: analysis.pause_state(settings))
+
+    @app.put("/api/analysis/pause")
+    def analysis_pause_put(body: dict | None = None) -> dict:
+        """``{"paused": true, "hours": 2, "reason": …}`` (hours optional: without it the pause lasts until resumed)."""
+        b = body or {}
+        return _analysis(lambda: analysis.set_pause(settings, bool(b.get("paused")), b.get("hours"), _reason(b)))
+
+    @app.get("/api/analysis/control")
+    def analysis_control() -> dict:
+        """The analyzer's settings, its agent, the nightly window, the pause, whose copy it is and the last heartbeat."""
+        return _analysis(lambda: analysis.control_state(settings))
+
+    @app.put("/api/analysis/settings")
+    def analysis_settings(body: dict | None = None) -> dict:
+        """{workers (null: automatic), priority (normal, low, background), clap, nightly, start, stop ("HH:MM" or ""),
+        reason}. Logged in runs with the settings before."""
+        return _analysis(lambda: analysis.set_settings(settings, body or {}, _reason(body)))
+
+    @app.get("/api/analysis/status")
+    def analysis_status(version: int | None = None) -> dict:
+        """jimbo-dj's Analysis numbers (done, errors, versions) and its progress, from the reading connection."""
+        return _analysis(lambda: analysis.status(settings, version))
+
+    @app.get("/api/analysis/gate")
+    def analysis_gate() -> dict:
+        """T35: the gate of cut-over 3 (c3_gate): a week with jimbo-dj's analyzer tables unmoved, a nightly run every
+        night, every track new since cut-over 1 analysed, the Analysis numbers explained by the logged results, and
+        the P5 trees (scripts/p5_gate.py). Read-only. 409 before the copy. ``scripts/c3_gate.py --url`` prints it."""
+        try:
+            return c3_gate.check(settings)
+        except LookupError as e:
+            raise HTTPException(409, str(e))
+
+    @app.get("/api/analysis/log")
+    def analysis_log(limit: int = 20) -> dict:
+        """The newest batches of results: each track, its status and what it had before."""
+        return {"batches": analysis.log(settings, min(max(limit, 1), 200))}
 
     @app.get("/api/legacy/activity")
     def legacy_activity() -> dict:
