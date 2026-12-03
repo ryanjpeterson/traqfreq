@@ -21,7 +21,7 @@ type TopKey = 'artists' | 'albums' | 'songs';
 const FILTER: Record<TopKey, 'artist' | 'album' | 'song'> = { artists: 'artist', albums: 'album', songs: 'song' };
 
 /** Years (T8; Wrapped-style from T36): a year, month, week or day of listening against the one before, its number
- *  ones and top fives as cards, the period split up now and before; then every year, on this day and the highlights.
+ *  ones and top twenties as cards, the period split up now and before; then every year, on this day and the highlights.
  *  The URL holds the choice (?kind=&at=). */
 export function HistoryYears({ query = '' }: { query?: string }) {
   const q = new URLSearchParams(query);
@@ -55,7 +55,11 @@ export function changeText(c: Change, before: string): string {
 }
 
 const recapUrl = (kind: RecapKind, at: string | null) => `/api/history/period?${new URLSearchParams(at ? { kind, at } : { kind })}`;
-const art = (e: RecapEntry) => (e.album_key ? `/api/history/art/${e.album_key}` : null);
+/** The card's picture: an artist's photo (its top album's cover when Plex has none), else the album's cover. */
+const art = (k: TopKey, e: RecapEntry) => {
+  if (k === 'artists' && e.artist_key) return `/api/history/art/${e.artist_key}${e.album_key ? `?or=${e.album_key}` : ''}`;
+  return e.album_key ? `/api/history/art/${e.album_key}` : null;
+};
 
 function RecapBody({ r }: { r: Recap }) {
   const label = recapLabel(r.kind, r.first, r.last);
@@ -89,7 +93,7 @@ function RecapBody({ r }: { r: Recap }) {
               {ones.map((k) => {
                 const e = r.top[k][0];
                 return (
-                  <MediaCard key={k} to={entryHref(k, e)} name={e.name ?? t('recap.unknown')} imageUrl={art(e)} aspect="square"
+                  <MediaCard key={k} to={entryHref(k, e)} name={e.name ?? t('recap.unknown')} imageUrl={art(k, e)} aspect="square"
                     badge={<Badge tone="accent">{t(`recap.one.${k}` as StringKey)}</Badge>}
                     sub={e.sub ?? undefined} meta={`${count(e.plays, 'play')} · ${was(e)}`} />
                 );
@@ -113,9 +117,9 @@ function RecapBody({ r }: { r: Recap }) {
           {(['artists', 'albums', 'songs'] as TopKey[]).map((k) => r.top[k].length > 0 && (
             <Section key={k} title={t(`recap.top.${k}` as StringKey)}>
               <Group label={t(`recap.top.${k}` as StringKey)}>
-                <MediaGrid size="sm">
+                <MediaGrid size="sm" columns={5}>
                   {r.top[k].map((e) => (
-                    <MediaCard key={e.key} to={entryHref(k, e)} name={e.name ?? t('recap.unknown')} imageUrl={art(e)} aspect="square"
+                    <MediaCard key={e.key} to={entryHref(k, e)} name={e.name ?? t('recap.unknown')} imageUrl={art(k, e)} aspect="square"
                       badge={<Badge tone={e.rank === 1 ? 'accent' : 'muted'}>{fmt(e.rank)}</Badge>}
                       sub={e.sub ?? undefined} meta={`${count(e.plays, 'play')} · ${was(e)}`} />
                   ))}

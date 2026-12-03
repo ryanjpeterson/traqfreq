@@ -26,7 +26,7 @@ Read-only views of jimbo-dj's data on jimbo-ui in its Berlin look, each number w
 | Overview | Plays, hours, matched %, year heatmap, top artists, sources; every HISTORY page on jimbo-ui from T31e (the kit's `Heatmap` with the server's levels, `RankedList`, `BarChart`, `TrackRow`, `Pager`) | `/history`, `src/traqfreq/history.py` | stable |
 | Listens | The plays behind any number, filtered by source, year, status | `/history/listens` | stable |
 | Counted once | Duplicates and held bursts with their reasons; read-only bot checks | `/history/counted`, `src/traqfreq/counted.py` | stable |
-| Years and On this day | A Wrapped-style recap of any year, month, week or day against the one before (number ones and top fives as cover cards, stats with their change, the period by month, day or hour), every year, this day in earlier years, highlights | `/history/years` | stable |
+| Years and On this day | A Wrapped-style recap of any year, month, week or day against the one before (number ones and top twenties as cover cards and artist photos, stats with their change, the period by month, day or hour), every year, this day in earlier years, highlights | `/history/years` | stable |
 | Wrapped | A year, month or day: totals, sources, tops, by hour and weekday | `/history/wrapped` | stable |
 | Top | Artists, songs, albums for all time, 30 days, 12 months, a year or month, by plays or minutes | `/history/top`, `src/traqfreq/periods.py` | stable |
 | P1 gate | Every stored overview and Wrapped field next to traqfreq's; `scripts/p1_gate.py` | `/history/compare` | stable |
