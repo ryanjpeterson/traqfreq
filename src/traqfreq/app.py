@@ -281,14 +281,15 @@ def create_app(settings: Settings | None = None, server_transport=None, ask_tran
                         period: str | None = None, artist: str | None = None, matched: bool | None = None,
                         of: str | None = None, gap: str | None = None, start: int | None = None,
                         end: int | None = None, song: str | None = None, album: str | None = None,
-                        hour: int | None = None, weekday: int | None = None, limit: int = 50, offset: int = 0) -> dict:
+                        hour: int | None = None, weekday: int | None = None, artist_tag: str | None = None,
+                        limit: int = 50, offset: int = 0) -> dict:
         """The rows behind each HISTORY number (status play, too_short, repeat or duplicate; optional source,
         year, period YYYY / YYYY-MM / YYYY-MM-DD, artist key, matched, of = dup_of, gap a-b / none, start and
         end in UTC epoch seconds; T8: song = match_key, album = Top's album key, hour 0-23, weekday 0-6)."""
         return read_history(lambda c: history.listens(c, status, source or None, year, limit, offset, settings.tz,
                                                       period or None, artist or None, matched, of or None,
                                                       gap or None, start, end, song or None, album or None,
-                                                      hour, weekday))
+                                                      hour, weekday, artist_tag or None))
 
     # --- T8: Years, On this day, Wrapped, Top, and the P1 gate ---------------------------------------------
 

@@ -18,7 +18,8 @@ import { Group, Line, Note, Pad, Rows, Waiting } from './blocks';
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 type TopKey = 'artists' | 'albums' | 'songs';
-const FILTER: Record<TopKey, 'artist' | 'album' | 'song'> = { artists: 'artist', albums: 'album', songs: 'song' };
+// Artists go by the artist tag (the track's own artist), as the recap counts them.
+const FILTER: Record<TopKey, 'artist_tag' | 'album' | 'song'> = { artists: 'artist_tag', albums: 'album', songs: 'song' };
 
 /** Years (T8; Wrapped-style from T36): a year, month, week or day of listening against the one before, its number
  *  ones and top twenties as cards, the period split up now and before; then every year, on this day and the highlights.
