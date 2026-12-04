@@ -1,15 +1,15 @@
 import { useNavigate } from 'react-router-dom';
-import { List, Page, Pager, SectionMark } from '@/components/ui/kit';
-import { TrackRow } from '@/components/ui/kit';
+import { Page, Pager } from '@/components/ui/kit';
 import { ModuleHead } from '@/components/ModuleHead';
 import { t, tf, type StringKey } from '@/copy/t';
 import { useGet } from '@/app/api';
-import { MODULE_SECTION, badge } from '@/app/modules';
+import { trackHref } from '@/app/entities';
 import {
   count, dayLabel, duration, fmt, localTime, monthLabel, rowsHref, sourceName,
   type ListenRow, type ListenStatus, type Listens, type RowsFilter,
 } from '@/app/history';
 import { Note, Problem, Waiting } from './blocks';
+import { TrackItems, thumbWhy, trackArt, useTrackLayout } from './TrackItems';
 
 type Props = { query: string };
 
@@ -55,17 +55,16 @@ function periodLabel(p: string): string {
   return p.length === 10 ? dayLabel(p) : p.length === 7 ? monthLabel(p) : p;
 }
 
-/** Why a listen is (or isn't) a play, in one line (B3's "why it's here", for rows behind a number). */
-function why(r: ListenRow, tz: string): string {
-  const parts = [sourceName(r.source)];
-  if (r.started_at) parts.push(`${localTime(r.started_at, tz)} ${tz}`);
+/** Why a listen isn't a play (T7's counted once), for the repeat, duplicate and too-short lists only: how long it
+ *  played, what it repeats or duplicates and how far apart. A play needs no why: its row shows its time. */
+function notPlayWhy(r: ListenRow, tz: string): string {
+  const parts: string[] = [sourceName(r.source)];
   if (r.ms_played != null) {
     const s = Math.round(r.ms_played / 1000);
     parts.push(tf('rows.why.played', { min: Math.floor(s / 60), s: s % 60 }));
   } else {
     parts.push(t('rows.why.noLength'));
   }
-  parts.push(r.rating_key != null ? tf('rows.why.track', { rk: r.rating_key }) : t('rows.why.noTrack'));
   if (r.dup_of && r.dup_of === r.source) parts.push(t('rows.why.repeat'));
   else if (r.dup_of) parts.push(tf('rows.why.dupOf', { source: sourceName(r.dup_of) }));
   if (r.of === null) parts.push(t('rows.why.ofNone'));
@@ -112,24 +111,28 @@ export function HistoryRows({ query }: Props) {
 
 function RowsBody({ l, f }: { l: Listens; f: RowsFilter }) {
   const navigate = useNavigate();
+  const [layout, layoutSwitch] = useTrackLayout('history-listens');
   const a = l.total ? l.offset + 1 : 0;
   const b = l.offset + l.rows.length;
   return (
     <>
       <div className="space-y-1">
-        <p className="text-15">{tf('rows.total', { n: count(l.total, 'listen'), a: fmt(a), b: fmt(b) })}</p>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-15">{tf('rows.total', { n: count(l.total, 'listen'), a: fmt(a), b: fmt(b) })}</p>
+          {l.rows.length > 0 && layoutSwitch}
+        </div>
         <Note>{`${t('rows.rule')}: ${l.rule}${l.params.length ? ` [${l.params.join(', ')}]` : ''}`}</Note>
       </div>
       {l.rows.length === 0 ? <p>{t('rows.none')}</p> : (
-        <List>
-          {l.rows.map((r, i) => (
-            <TrackRow key={r.id} position={l.offset + i + 1}
-              mark={<SectionMark section={MODULE_SECTION.H} code={badge('H')} size="sm" />}
-              title={r.title || t('rows.untitled')}
-              subtitle={[r.artist || t('rows.unknown'), r.album].filter(Boolean).join(' · ')}
-              detail={why(r, l.timezone)} showLabel={t('kit.why.show')} hideLabel={t('kit.why.hide')} />
-          ))}
-        </List>
+        <TrackItems layout={layout} items={l.rows.map((r: ListenRow, i) => ({
+          key: r.id, position: l.offset + i + 1, title: r.title || t('rows.untitled'),
+          subtitle: [r.artist || t('rows.unknown'), r.album].filter(Boolean).join(' · '),
+          facts: r.started_at ? localTime(r.started_at, l.timezone) : t('rows.noTime'),
+          imageUrl: trackArt(r.rating_key), to: r.rating_key != null ? trackHref(r.rating_key) : undefined,
+          tileTo: rowsHref({ ...f, matched: false, offset: undefined }),
+          ...(f.status && f.status !== 'play'
+            ? { detail: notPlayWhy(r, l.timezone), ...thumbWhy } : {}),
+        }))} />
       )}
       <Pager page={Math.floor(l.offset / l.limit) + 1} totalPages={Math.ceil(l.total / l.limit)} total={l.total} pageSize={l.limit}
         onPage={(p) => navigate(rowsHref({ ...f, offset: (p - 1) * l.limit }))} />

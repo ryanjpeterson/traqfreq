@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { Columns, List, Page, Section, SectionMark } from '@/components/ui/kit';
 import { ProgressBar, Stepper } from '@/components/ui/feedback';
 import { ConditionGroup, type ConditionChip, type ConditionRow } from '@/components/ui/forms';
-import { TrackRow } from '@/components/ui/kit';
+import { TrackRow } from '@/components/jimbo-pending/TrackRow';
 import { JunctionDrawing } from '@/components/JunctionDrawing';
 import { ModuleHead } from '@/components/ModuleHead';
 import { NumLink } from '@/components/NumLink';
@@ -23,6 +23,7 @@ import { AskBox } from './JunctionAsk';
 import { SaveCard, SwitchControls } from './PlaylistWrites';
 import { PlaylistJobsCard, PlaylistJobsGateCard } from './PlaylistJobs';
 import { Line, Note, Onward, Pad, Problem, Rows, Waiting } from './blocks';
+import { TrackItems, thumbWhy, trackArt, useTrackLayout } from './TrackItems';
 
 /** T24: PLAYLISTS (P5), the Junction preview: jimbo-dj's saved playlists, their three switches and their lines,
  *  read-only. Every count opens its rows (W3). T25: what the lines pick now (the Junction: its drawing, list view and
@@ -36,8 +37,6 @@ export function Failed({ why }: { why?: string }) {
 }
 
 /** LIBRARY's mark, for PLAYLISTS' numbered rows. */
-const libraryMark = () => <SectionMark section={MODULE_SECTION.L} code={badge('L')} size="sm" />;
-const why = { showLabel: t('kit.why.show'), hideLabel: t('kit.why.hide') };
 /** A count with nothing behind it is plain text; any other opens its rows (F1). */
 const Count = ({ n, to, text, of }: { n: number; to: string; text?: string; of?: string }) =>
   <NumLink to={n > 0 ? to : null} text={text ?? count(n, 'track')} of={of} />;
@@ -269,22 +268,30 @@ function Stored({ p }: { p: PlaylistPage }) {
     <Section title={`${t('playlists.stored')} · ${count(s.count, 'track')}`} plain>
       <div className="space-y-3">
         <Note>{`${tf('playlists.storedNote', { live: count(s.live, 'track') })}${s.count > s.rows.length ? ` ${tf('playlists.storedMore', { n: s.rows.length })}` : ''}`}</Note>
-        <TrackList rows={s.rows} why={(i) => tf('playlists.storedWhy', { n: s.offset + i + 1 })} />
+        <TrackList rows={s.rows} />
       </div>
     </Section>
   );
 }
 
-export function TrackList({ rows, why: whyOf }: { rows: TrackRowData[]; why: (i: number) => string }) {
+/** A playlist's tracks (or the rows behind a Junction number): each with its cover, as rows or tiles (remembered).
+ *  `facts`: a short fact per row (the Ask box's closeness); `why`: only where the row needs it to make sense (whether a
+ *  server has a copy, and why not). */
+export function TrackList({ rows, facts: factsOf, why: whyOf }: {
+  rows: TrackRowData[]; facts?: (i: number) => string; why?: (i: number) => string;
+}) {
+  const [layout, layoutSwitch] = useTrackLayout('playlist-tracks');
   if (rows.length === 0) return null;
   return (
-    <List>
-      {rows.map((r, i) => (
-        <TrackRow key={`${r.rating_key}-${i}`} position={i + 1} mark={libraryMark()} title={r.title} subtitle={r.artist}
-          to={r.live ? trackHref(r.rating_key) : undefined}
-          detail={r.live ? whyOf(i) : `${whyOf(i)} ${t('playlists.removed')}.`} {...why} />
-      ))}
-    </List>
+    <div className="space-y-3">
+      <div className="flex justify-end">{layoutSwitch}</div>
+      <TrackItems layout={layout} items={rows.map((r, i) => ({
+        key: `${r.rating_key}-${i}`, position: i + 1, title: r.title, subtitle: [r.artist, r.album].filter(Boolean).join(' · '),
+        facts: [factsOf?.(i), r.live ? null : t('playlists.removed')].filter(Boolean).join(' · ') || undefined,
+        imageUrl: trackArt(r.rating_key), to: r.live ? trackHref(r.rating_key) : undefined, tileTo: trackHref(r.rating_key),
+        ...(whyOf ? { detail: whyOf(i), ...thumbWhy } : {}),
+      }))} />
+    </div>
   );
 }
 
@@ -374,9 +381,9 @@ function JunctionView({ l, src }: { l: Lines; src: Source }) {
           <Note>{t('junction.flowOrder')}</Note>
           <List>
             {p.tracks.map((tr, i) => (
-              <TrackRow key={`${tr.rating_key}-${i}`} position={i + 1} mark={libraryMark()} title={tr.title} subtitle={tr.artist}
+              <TrackRow key={`${tr.rating_key}-${i}`} position={i + 1} imageUrl={trackArt(tr.rating_key)} title={tr.title} subtitle={tr.artist}
                 to={trackHref(tr.rating_key)} facts={facts(tr)}
-                detail={<PickedWhy tr={tr} first={i === 0} line={l.lines.find((x) => x.id === tr.line)} />} {...why} />
+                detail={<PickedWhy tr={tr} first={i === 0} line={l.lines.find((x) => x.id === tr.line)} />} {...thumbWhy} />
             ))}
           </List>
           {l.read_only && <Note>{l.read_only}</Note>}
@@ -555,7 +562,7 @@ export function ReachRows({ query }: { query: string }) {
         <>
           <RowsHead text={[tf('playlists.line', { id: load.data.line }), load.data.words, stopName(load.data.stop), count(load.data.count, 'track')].join(' · ')}
             note={`${t('playlists.rule')}: ${load.data.rule}.`} />
-          <TrackList rows={load.data.rows} why={() => tf('reach.rows.why', { stop: stopName(load.data.stop) })} />
+          <TrackList rows={load.data.rows} />
         </>
       )}
     </Page>
@@ -583,11 +590,7 @@ export function PlaylistRows({ query }: { query: string }) {
           <RowsHead text={[load.data.line && tf('playlists.line', { id: load.data.line }), load.data.words, count(load.data.count, 'track')].filter(Boolean).join(' · ')}
             note={which === 'count' ? t('playlists.rows.note') : `${t('playlists.rule')}: ${load.data.rule}.`} />
           <TrackList rows={load.data.rows}
-            why={(i) => {
-              const line = load.data.rows[i].line;
-              if (line) return tf('junction.why', { line: tf('playlists.line', { id: line }) });
-              return load.data.words ? tf('playlists.rows.why', { words: load.data.words }) : load.data.rule;
-            }} />
+            facts={(i) => (load.data.rows[i].line ? tf('playlists.line', { id: load.data.rows[i].line! }) : '')} />
         </>
       )}
     </Page>

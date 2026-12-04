@@ -72,8 +72,9 @@ describe('the Ask box', () => {
   it('lists the nearest tracks with their scores', async () => {
     open('/library/junction/ask?q=frozen+forest+at+night');
     expect(await screen.findByText('“frozen forest at night” · 4 tracks')).toBeTruthy();
-    expect(screen.getAllByText(/^Score [0-9.]+ for “frozen forest at night”\.$/)).toHaveLength(4);
-    expect(screen.getAllByText('Score 1 for “frozen forest at night”.').length).toBeGreaterThan(0);
+    // Each row's score is its facts: after the title, and under the subtitle on phones (TrackRow draws both).
+    expect(screen.getAllByText(/^Score [0-9.]+$/)).toHaveLength(8);
+    expect(screen.getAllByText('Score 1').length).toBeGreaterThan(0);
   });
 });
 
