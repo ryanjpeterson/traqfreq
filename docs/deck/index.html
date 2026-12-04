@@ -137,6 +137,27 @@ addEventListener('resize', fit); fit();
 <aside>This is the slide that changes most: after each session, its phase’s Done count goes up and the status moves from Not started to In progress to Done. The counter in the yellow bar is sessions done out of the 48 through P6, the end of the cut-overs (43, plus PU’s five; T43 was folded into T42).</aside>
 </section></div>
 <p class="notes">This is the slide that changes most: after each session, its phase’s Done count goes up and the status moves from Not started to In progress to Done. The counter in the yellow bar is sessions done out of the 48 through P6, the end of the cut-overs (43, plus PU’s five; T43 was folded into T42).</p>
+<div class="frame"><section id="deployed">
+<div class="bar"></div>
+<p class="barlabel">Deployed · main 6df21a3 on the Mac mini, 2026-12-04</p>
+<div class="barcode"><p>6df21a3</p></div>
+<h2 class="head">Deployed, and what comes next</h2>
+<table class="tbl">
+<tr class="hd"><th style="width:30%">Area</th><th style="width:19%">State</th><th style="width:51%">Next step (Ryan’s, in HANDOFF)</th></tr>
+<tr><td>P0–P5: the read-only app</td><td>Live, gates passed</td><td>—</td></tr>
+<tr><td>PU: traqfreq on jimbo-ui</td><td>Live since 12-02</td><td>Gate 4: a look at the deployed app</td></tr>
+<tr class="now"><td>Cut-over 1: Plex scan, play log</td><td>Not switched over</td><td>.env, sync off in jimbo-dj, copy plex, first sync, a week</td></tr>
+<tr><td>Cut-over 2: history imports</td><td>Not switched over</td><td>After 1: each export uploaded once, a week, the gate</td></tr>
+<tr><td>Cut-over 3: analyzer</td><td>Not switched over</td><td>Analyzer off in jimbo-dj, JIMBODJ_API, copy, a week</td></tr>
+<tr><td>Cut-over 4: playlists</td><td>Not switched over</td><td>Jobs off in jimbo-dj, copy playlists, a week, one undo</td></tr>
+<tr><td>Cut-over 5: Fix in Plex</td><td>Not switched over</td><td>file_tags off in jimbo-dj, copy tags, one batch undone, a week</td></tr>
+<tr><td>Cut-over 6: jobs and log</td><td>Not switched over</td><td>After 1, 4 and 5: JIMBODJ_SCHEDULER=off, a week, the gate</td></tr>
+</table>
+<p class="txt"><b>Still to build:</b> T44, cut-over 7 (nightly backups), which ends P6 · P7: DISCOVER, MIXES, FETCH, the language loop (~30 sessions) · PX: every number and tag opens its own page · P8: retire jimbo-dj.</p>
+<div class="foot"><p class="label">traqfreq · build phases</p><p class="pg"></p></div>
+<aside>What runs on the Mac mini now: main at 6df21a3, deployed 2026-12-04, with the code for cut-overs 1 to 6. Code being deployed does not switch anything over: every writer refuses until its copy has run, so jimbo-dj still does every write. No cut-over’s live steps are recorded as done yet. Each one’s steps are in HANDOFF.md, in this order: 1, then 2; 3, 4 and 5; 6 last, after 1, 4 and 5.</aside>
+</section></div>
+<p class="notes">What runs on the Mac mini now: main at 6df21a3, deployed 2026-12-04, with the code for cut-overs 1 to 6. Code being deployed does not switch anything over: every writer refuses until its copy has run, so jimbo-dj still does every write. No cut-over’s live steps are recorded as done yet. Each one’s steps are in HANDOFF.md, in this order: 1, then 2; 3, 4 and 5; 6 last, after 1, 4 and 5.</p>
 <div class="frame"><section id="features">
 <div class="bar"></div>
 <p class="barlabel">Features · P0–P2 done</p>
@@ -360,6 +381,7 @@ addEventListener('resize', fit); fit();
 <table class="tbl">
 <tr class="hd"><th style="width:16%">Date</th><th style="width:16%">Session</th><th style="width:68%">What</th></tr>
 <tr class="now"><td>Next</td><td>T44</td><td>T44: cut-over 7, nightly backups of traqfreq’s databases (7 daily, 4 weekly, a restore check), a job of the scheduler. Ryan: cut-over 6 on live data (after cut-overs 1, 4 and 5: JIMBODJ_SCHEDULER=off in jimbo-dj’s .env, a week of runs on SETUP → Log, the gate). Ryan: cut-over 5 on live data (jimbo-dj’s file_tags job off, no Fix in Plex there, MUSIC_DIR_N in traqfreq’s .env and MUSIC_MOUNT_MODE=rw only for the files too, copy tags, one batch previewed, applied and undone, a week of reads, the gate). Ryan: cut-over 4 on live data (jimbo-dj’s six playlist jobs and push clusters off, the Jellyfin user and Navidrome account in .env, copy playlists, a week of jobs, one push undone and redone, the gate). Later, a phase of its own: every number and tag opens a page compiling it and its related items. Ryan: cut-over 3 on live data (jimbo-dj’s Analyzer stopped, the JIMBODJ_API line and the install script, the copy, a week of nights), a look at the deployed app for PU’s gate 4, cut-over 1’s deploy steps, then cut-over 2 on live data (each export uploaded once, a week, the gate)</td></tr>
+<tr><td>2026-12-04</td><td>Deploy</td><td>main 6df21a3 (T41, T42 and the track lists) deployed on the Mac mini by Ryan: the code for cut-overs 1–6 now runs there. None is switched over yet; each waits on its live steps.</td></tr>
 <tr><td>2026-12-04</td><td>T42</td><td>Branch claude/t42-jobs-log: cut-over 6 built (T43 folded in). One scheduler thread (TRAQFREQ_SCHEDULER) runs every taken-over job in jimbo-dj’s order at its times, one at a time under one lock shared with Run now, in place of the nightly, playlist-jobs and file_tags threads; the jobs table (each switch with when and why, last start; a missed run runs once); on or off and Run now each with a reason and logged; jimbo-dj’s scheduler read-only; releases, journey and stats named for P7; SETUP → Log with every run, its reason and undo; cut-over 6’s gate (c6_gate) with its card on SETUP; 490 API and 224 web tests</td></tr>
 <tr><td>2026-12-03</td><td>T41</td><td>Branch claude/t41-files-gate: cut-over 5 built. The files’ genre tags through jimbo-dj’s tagwrite and filetags (vendored whole), only with MUSIC_MOUNT_MODE=rw (compose mounts the music at /music/N, read-only by default): each file previewed (in the digest) and read again first, written by a guarded writer (only the previewed file and genres, only the genre tag), retagged kept, undone with Plex and each undo checked to read as before; jimbo-dj’s file_tags read on traqfreq’s copy (reads files, writes only the database, refused over an empty mount) on its own thread at 02:45 until T42; cut-over 5’s gate (c5_gate) with cards on SETUP and TAGS; tested on tiny FLAC files made in the tests; 470 API and 219 web tests</td></tr>
 <tr><td>2026-12-03</td><td>T40</td><td>Branch claude/t40-fix-in-plex: cut-over 5 begins. The tags copy (tag_edits, tag_file_edits, file_tags, after plex; the batch logs made with jimbo-dj’s schema when it has none) with its switch-off rules; Fix in Plex for albums’ genre fields through jimbo-dj’s tagwrite (vendored whole) over a Plex client that can send nothing but one album’s genre field: previewed with a digest, each album read again and skipped if changed, the field locked, each batch logged with its reason (tag_log) and undone newest first per album; rollback tags undoes every batch first; on TAGS’ proposals page (kinds, preview, apply, batches, undo); files untouched until T41; 447 API and 215 web tests</td></tr>

@@ -1,0 +1,20 @@
+<section id="deployed">
+<div class="bar"></div>
+<p class="barlabel">Deployed · main 6df21a3 on the Mac mini, 2026-12-04</p>
+<div class="barcode"><p>6df21a3</p></div>
+<h2 class="head">Deployed, and what comes next</h2>
+<table class="tbl">
+<tr class="hd"><th style="width:30%">Area</th><th style="width:19%">State</th><th style="width:51%">Next step (Ryan’s, in HANDOFF)</th></tr>
+<tr><td>P0–P5: the read-only app</td><td>Live, gates passed</td><td>—</td></tr>
+<tr><td>PU: traqfreq on jimbo-ui</td><td>Live since 12-02</td><td>Gate 4: a look at the deployed app</td></tr>
+<tr class="now"><td>Cut-over 1: Plex scan, play log</td><td>Not switched over</td><td>.env, sync off in jimbo-dj, copy plex, first sync, a week</td></tr>
+<tr><td>Cut-over 2: history imports</td><td>Not switched over</td><td>After 1: each export uploaded once, a week, the gate</td></tr>
+<tr><td>Cut-over 3: analyzer</td><td>Not switched over</td><td>Analyzer off in jimbo-dj, JIMBODJ_API, copy, a week</td></tr>
+<tr><td>Cut-over 4: playlists</td><td>Not switched over</td><td>Jobs off in jimbo-dj, copy playlists, a week, one undo</td></tr>
+<tr><td>Cut-over 5: Fix in Plex</td><td>Not switched over</td><td>file_tags off in jimbo-dj, copy tags, one batch undone, a week</td></tr>
+<tr><td>Cut-over 6: jobs and log</td><td>Not switched over</td><td>After 1, 4 and 5: JIMBODJ_SCHEDULER=off, a week, the gate</td></tr>
+</table>
+<p class="txt"><b>Still to build:</b> T44, cut-over 7 (nightly backups), which ends P6 · P7: DISCOVER, MIXES, FETCH, the language loop (~30 sessions) · PX: every number and tag opens its own page · P8: retire jimbo-dj.</p>
+<div class="foot"><p class="label">traqfreq · build phases</p><p class="pg"></p></div>
+<aside>What runs on the Mac mini now: main at 6df21a3, deployed 2026-12-04, with the code for cut-overs 1 to 6. Code being deployed does not switch anything over: every writer refuses until its copy has run, so jimbo-dj still does every write. No cut-over’s live steps are recorded as done yet. Each one’s steps are in HANDOFF.md, in this order: 1, then 2; 3, 4 and 5; 6 last, after 1, 4 and 5.</aside>
+</section>
