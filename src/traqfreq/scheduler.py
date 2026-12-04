@@ -300,7 +300,7 @@ def set_enabled(settings: Settings, job: str, on: bool, reason: str) -> dict:
     word, back = ("on", "off") if on else ("off", "on")
     note = f"{label(job)}: switched {word}" + ("" if was != bool(on) else f" (it was already {word})") + "."
     run_id = own.log_run(settings.data_dir, JOB_SWITCH, t0, True, {"job": job, "enabled": bool(on), "was": was}, note,
-                         reason, f"Switch it {back} again: SETUP → Jobs, or POST /api/jobs/{job} "
+                         reason, f"Switch it {back} again: SETUP → Scheduled jobs, or POST /api/jobs/{job} "
                                  f"{{\"enabled\": {json.dumps(was)}, \"reason\": …}}.")
     return {"job": job, "enabled": bool(on), "was": was, "run_id": run_id, "note": note}
 

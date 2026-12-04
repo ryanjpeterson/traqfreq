@@ -859,7 +859,7 @@
           },
           "note": "Re-cluster the library: switched off.",
           "reason": "Not enough of the library analysed yet",
-          "undo": "Switch it on again: SETUP → Jobs, or POST /api/jobs/recluster {\"enabled\": true, \"reason\": …}."
+          "undo": "Switch it on again: SETUP → Scheduled jobs, or POST /api/jobs/recluster {\"enabled\": true, \"reason\": …}."
         },
         {
           "id": 39,

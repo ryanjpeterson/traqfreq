@@ -10,6 +10,7 @@ import { t, tf, type StringKey } from '@/copy/t';
 import { useGet, type Posted } from '@/app/api';
 import { unixUtc } from '@/app/cutovers';
 import { failure } from '@/app/imports';
+import { count } from '@/app/history';
 import {
   JOBS_API, JOBS_GATE_API, SETUP_LOG, runJob, runsUrl, switchJob,
   type C6Check, type C6Gate, type C6JobRow, type C6OwnedRow, type JobsState, type RunsLog, type SchedJob,
@@ -57,7 +58,7 @@ export function JobsCard() {
           </Pad>
           <Rows label={t('c6.jobs')}>
             {s.jobs.map((j) => (
-              <JobLine key={j.id} j={j} canAct={Boolean(why) && busy === null && !s.scheduler.running}
+              <JobLine key={j.id} j={j} ticking={s.scheduler.enabled} canAct={Boolean(why) && busy === null && !s.scheduler.running}
                 onSwitch={(on) => act(`switch-${j.id}`, (r: { note: string }) => r.note, () => switchJob(j.id, on, why))}
                 onRun={() => act(`run-${j.id}`, () => tf('c6.jobs.started', { job: j.label }), () => runJob(j.id, why))} />
             ))}
@@ -77,15 +78,15 @@ export function JobsCard() {
   );
 }
 
-function JobLine({ j, canAct, onSwitch, onRun }: {
-  j: SchedJob; canAct: boolean; onSwitch: (on: boolean) => void; onRun: () => void;
+function JobLine({ j, ticking, canAct, onSwitch, onRun }: {
+  j: SchedJob; ticking: boolean; canAct: boolean; onSwitch: (on: boolean) => void; onRun: () => void;
 }) {
   const hint = [
     tf('c6.jobs.when', { when: j.when, env: j.when_env }),
     !j.owned ? tf('c6.jobs.waits', { cutover: j.cutover }) : null,
     !j.env_on ? tf('c6.jobs.envOff', { env: j.env }) : null,
     !j.enabled && j.set_reason ? tf('c6.jobs.offWhy', { why: j.set_reason, at: utc(j.set_at) }) : null,
-    j.on && j.next ? tf('c6.jobs.next', { at: utc(j.next) }) : null,
+    ticking && j.on && j.next ? tf('c6.jobs.next', { at: utc(j.next) }) : null,
     j.last ? tf('c6.jobs.last', { at: utc(j.last.started_at), note: j.last.note }) : t('c6.jobs.never'),
   ].filter(Boolean).join(' · ');
   return (
@@ -151,7 +152,7 @@ function GateLine({ c }: { c: C6Check }) {
     for (const r of (c.recent as { label: string; at: string }[] | undefined) ?? []) lines.push(tf('c6.gate.jimbodjRecent', { job: r.label, at: r.at }));
   } else if (c.id === 'owned') {
     for (const r of (c.rows as C6OwnedRow[] | undefined) ?? []) {
-      lines.push(tf('c6.gate.ownedRow', { cutover: r.cutover, state: t(r.passed ? 'c6.gate.owned.yes' : 'c6.gate.owned.no'), n: n(r.jobs.length) }));
+      lines.push(tf('c6.gate.ownedRow', { cutover: r.cutover, state: t(r.passed ? 'c6.gate.owned.yes' : 'c6.gate.owned.no'), jobs: r.jobs.join(', ') }));
     }
   } else if (c.id === 'runs') {
     for (const r of (c.rows as C6JobRow[] | undefined) ?? []) {
@@ -196,7 +197,7 @@ export function SetupLog() {
     <Page>
       <ModuleHead module="S" screen={t('log.title')} back={{ to: '/setup', label: t('log.back') }} lede={t('log.lede')} />
       <Section title={t('log.runs')} flush
-        action={log ? <StatusBadge state="off" label={tf('log.total', { n: n(log.total) })} /> : undefined}>
+        action={log ? <StatusBadge state="off" label={count(log.total, 'run')} /> : undefined}>
         <Pad>
           <SelectField label={t('log.job')} value={job} options={options} onChange={(v) => { setJob(v); setOffset(0); }} />
         </Pad>

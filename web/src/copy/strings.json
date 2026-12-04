@@ -1627,6 +1627,8 @@
   "p5gate.feature.listened": "listened",
   "unit.tree.one": "tree",
   "unit.tree.other": "trees",
+  "unit.run.one": "run",
+  "unit.run.other": "runs",
   "ask.sound.onNear": "on {m} of the {n} nearest tracks",
   "jimbo.title": "Look and style guide",
   "jimbo.link": "Look and style guide",
@@ -2050,7 +2052,7 @@
   "c5.gate.p4Failed": "Not passed: {checks}.",
   "c5.gate.p4Ok": "All three checks pass.",
   "c5.gate.source": "python scripts/c5_gate.py --url <traqfreq> prints the same. Live: preview, apply and undo one batch on the proposals page of TAGS.",
-  "c6.jobs": "Jobs",
+  "c6.jobs": "Scheduled jobs",
   "c6.jobs.on": "Scheduler on",
   "c6.jobs.off": "Scheduler off",
   "c6.jobs.loading": "Reading the jobs…",
@@ -2100,7 +2102,7 @@
   "c6.gate.jimbodjRecent": "Ran this week: {job}, {at}.",
   "c6.gate.owned": "The jobs' cut-overs owned",
   "c6.gate.owned.rule": "plex, playlists and tags are owned, so with jimbo-dj's scheduler off every job still runs, here.",
-  "c6.gate.ownedRow": "{cutover}: {state} ({n} jobs)",
+  "c6.gate.ownedRow": "{cutover}: {state} ({jobs})",
   "c6.gate.owned.yes": "owned",
   "c6.gate.owned.no": "not owned",
   "c6.gate.runs": "None missed",
@@ -2119,7 +2121,6 @@
   "log.back": "SETUP",
   "log.lede": "Every change traqfreq made by itself or from a page: each job, sync, import, push, fix and switch, with its reason and how to undo it.",
   "log.runs": "Runs",
-  "log.total": "{n} runs",
   "log.job": "Job",
   "log.allJobs": "Every job",
   "log.jobOption": "{job} ({n})",
@@ -2129,5 +2130,5 @@
   "log.failed": "The log couldn't be read.",
   "log.none": "Nothing has run in traqfreq yet.",
   "log.noneHere": "No run matches.",
-  "log.source": "From the runs table in traqfreq's library.sqlite, newest first. Each undo says where it's made (a playlist's page, the imports page, Fix in Plex's batches) or that there's nothing to undo."
+  "log.source": "From the runs table in traqfreq's library.sqlite, newest first. Each undo says where it's made (a playlist's page, the imports page, the batches on the proposals page of TAGS) or that there's nothing to undo."
 }
