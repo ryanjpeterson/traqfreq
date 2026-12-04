@@ -344,6 +344,31 @@ addEventListener('resize', fit); fit();
 <aside>Each cut-over is one release of each app: traqfreq gains the write and jimbo-dj turns its version off. If a cut-over goes wrong, roll it back in traqfreq (its tables go aside, reads return to jimbo-dj’s copy) and switch jimbo-dj’s back on; jimbo-dj’s data hasn’t been touched. jimbodj-text and the native analyzer stay as they are.</aside>
 </section></div>
 <p class="notes">Each cut-over is one release of each app: traqfreq gains the write and jimbo-dj turns its version off. If a cut-over goes wrong, roll it back in traqfreq (its tables go aside, reads return to jimbo-dj’s copy) and switch jimbo-dj’s back on; jimbo-dj’s data hasn’t been touched. jimbodj-text and the native analyzer stay as they are.</p>
+<div class="frame"><section id="px">
+<div class="bar"></div>
+<p class="barlabel">Phase PX · Every number and tag opens its own page</p>
+<div class="barcode"><p>0 / 5</p></div>
+<div class="row"><div class="badge"><p>PX</p></div><h2 class="head">Every number shows its rows, and more</h2></div>
+<div class="cols2">
+<table class="tbl">
+<tr class="hd"><th style="width:14%">Session</th><th style="width:70%">Work</th><th style="width:16%">Status</th></tr>
+<tr><td>Spec</td><td>What links today and the gaps; one shape for a number’s page and a tag’s page; the gate; TX1–TX5 (PR #64)</td><td>Done</td></tr>
+<tr><td>TX1</td><td>The number registry, its API and the number page; every HISTORY number linked; the crawl test</td><td>Next</td></tr>
+<tr><td>TX2</td><td>LIBRARY and PLAYLISTS numbers; what’s in the rows for tracks, albums, artists</td><td>To do</td></tr>
+<tr><td>TX3</td><td>TAGS, SERVERS and SETUP numbers and every gate card; numbers with no rows say why</td><td>To do</td></tr>
+<tr><td>TX4</td><td>Every tag a page (genre, style, mood, spelling) with related tags, artists, albums, playlists, periods</td><td>To do</td></tr>
+<tr><td>TX5</td><td>The last gaps, px_gate.py, a live run on the Mac mini</td><td>To do</td></tr>
+</table>
+<div class="stack" style="gap:28px">
+<div class="card Y"><p class="k">GATE</p><p class="txt">Every number and tag on every page is a link that resolves; every number equals its rows; every tag has a page.</p></div>
+<div class="card"><p class="k">A NUMBER’S PAGE</p><p class="txt">Its value, how it’s counted, its rows, over time, what’s in its rows, where else it turns up.</p></div>
+<div class="card"><p class="k">READ-ONLY</p><p class="txt">No count or rule changes; related items only from data traqfreq already reads.</p></div>
+</div>
+</div>
+<div class="foot"><p class="label">traqfreq · build phases</p><p class="pg"></p></div>
+<aside>Asked for by Ryan on 2026-12-03 and planned on 2026-12-04, between P6 and P7. It is read-only, so it can be built while the cut-overs’ live weeks run. Spec: docs/specs/px-every-number.md.</aside>
+</section></div>
+<p class="notes">Asked for by Ryan on 2026-12-03 and planned on 2026-12-04, between P6 and P7. It is read-only, so it can be built while the cut-overs’ live weeks run. Spec: docs/specs/px-every-number.md.</p>
 <div class="frame"><section id="p7">
 <div class="bar"></div>
 <p class="barlabel">Phase P7 · New modules</p>
@@ -382,7 +407,7 @@ addEventListener('resize', fit); fit();
 <table class="tbl">
 <tr class="hd"><th style="width:16%">Date</th><th style="width:16%">Session</th><th style="width:68%">What</th></tr>
 <tr class="now"><td>Next</td><td>TX1, live steps</td><td>TX1: the number registry and API, the number page, every HISTORY number linked, the crawl test. P6’s code is done. Ryan: cut-over 7 on live data (Back up now once on SETUP, the two jimbo-backup job files and the hook copied into jimbo-backup’s jobs, a week of nights, then scripts/c7_gate.py on the laptop). Ryan: cut-over 6 on live data (after cut-overs 1, 4 and 5: JIMBODJ_SCHEDULER=off in jimbo-dj’s .env, a week of runs on SETUP → Log, the gate). Ryan: cut-over 5 on live data (jimbo-dj’s file_tags job off, no Fix in Plex there, MUSIC_DIR_N in traqfreq’s .env and MUSIC_MOUNT_MODE=rw only for the files too, copy tags, one batch previewed, applied and undone, a week of reads, the gate). Ryan: cut-over 4 on live data (jimbo-dj’s six playlist jobs and push clusters off, the Jellyfin user and Navidrome account in .env, copy playlists, a week of jobs, one push undone and redone, the gate). Ryan: cut-over 3 on live data (jimbo-dj’s Analyzer stopped, the JIMBODJ_API line and the install script, the copy, a week of nights), a look at the deployed app for PU’s gate 4, cut-over 1’s deploy steps, then cut-over 2 on live data (each export uploaded once, a week, the gate)</td></tr>
-<tr><td>2026-12-04</td><td>PX spec</td><td>Branch claude/px-spec: PX planned, Ryan’s phase after P6. What links today (about 40 NumLinks and jimbo-ui’s linked tiles and charts, 18 rows pages) and the gaps (Years’ recap, Wrapped’s hours, every compare and SETUP count; every tag outside TAGS). A number’s page (/&lt;module&gt;/n/&lt;metric&gt;, one registry over the functions the pages already call: value, rule, rows, over time, what’s in the rows, elsewhere) and a tag’s page for genres, styles, moods and spellings (related tags by ladder, movement and shared albums; artists, albums, playlists, periods), all from data traqfreq already reads. Gate: the crawl, every number equal to its rows, every tag a page. Sessions TX1–TX5; docs only</td></tr>
+<tr><td>2026-12-04</td><td>PX spec</td><td>PR #64 on branch claude/px-spec (merged): PX planned, Ryan’s phase after P6. What links today (about 40 NumLinks and jimbo-ui’s linked tiles and charts, 18 rows pages) and the gaps (Years’ recap, Wrapped’s hours, every compare and SETUP count; every tag outside TAGS). A number’s page (/&lt;module&gt;/n/&lt;metric&gt;, one registry over the functions the pages already call: value, rule, rows, over time, what’s in the rows, elsewhere) and a tag’s page for genres, styles, moods and spellings (related tags by ladder, movement and shared albums; artists, albums, playlists, periods), all from data traqfreq already reads. Gate: the crawl, every number equal to its rows, every tag a page. Sessions TX1–TX5; docs only</td></tr>
 <tr><td>2026-12-04</td><td>T44</td><td>Branch claude/t44-backups: cut-over 7 built, the last of P6. A nightly SQLite online backup of library.sqlite and traqfreq.sqlite into data/backups/&lt;day&gt; (TRAQFREQ_BACKUP, 01:30, a job of the scheduler with no cut-over, due once library.sqlite exists), each copy checked before it’s kept (integrity_check, every table’s rows against the live file read in the same transaction), with a manifest; 7 daily and 4 weekly; the jimbo-backup jobs and hook in deploy/jimbo-backup (only the backups folder, the run failed when the last backup is missing, old or didn’t check); SETUP → Backups and cut-over 7’s gate (c7_gate), whose script restores last night’s backup on the laptop and compares the P1–P5 numbers with the live ones; 514 API and 228 web tests</td></tr>
 <tr><td>2026-12-04</td><td>Deploy</td><td>main 6df21a3 (T41, T42 and the track lists) deployed on the Mac mini by Ryan: the code for cut-overs 1–6 now runs there. None is switched over yet; each waits on its live steps.</td></tr>
 <tr><td>2026-12-04</td><td>T42</td><td>Branch claude/t42-jobs-log: cut-over 6 built (T43 folded in). One scheduler thread (TRAQFREQ_SCHEDULER) runs every taken-over job in jimbo-dj’s order at its times, one at a time under one lock shared with Run now, in place of the nightly, playlist-jobs and file_tags threads; the jobs table (each switch with when and why, last start; a missed run runs once); on or off and Run now each with a reason and logged; jimbo-dj’s scheduler read-only; releases, journey and stats named for P7; SETUP → Log with every run, its reason and undo; cut-over 6’s gate (c6_gate) with its card on SETUP; 490 API and 224 web tests</td></tr>
