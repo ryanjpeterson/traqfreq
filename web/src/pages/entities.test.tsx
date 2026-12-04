@@ -5,7 +5,6 @@ import { Shell } from '../App';
 import { CORE_ONLY } from '../app/api';
 import { parseRoute } from '../app/route';
 import { listHref, parseListQuery, playsHref } from '../app/entities';
-import { pageTrackWhy } from './LibraryEntities';
 import ANSWERS from './entities.answers.json';
 import { barLabels, chart, findSection, listRows, rowTitle, section, trackRows } from '../test/find';
 
@@ -220,13 +219,5 @@ describe('links from T10', () => {
     open('/library/tracks?artist_key=301&name=Kollektiv+Nord');
     expect((await screen.findByRole('link', { name: 'Westkreuz' })).getAttribute('href')).toBe('/library/track/101');
     expect(screen.getByRole('link', { name: 'Artist page' }).getAttribute('href')).toBe('/library/artist/301');
-  });
-});
-
-describe('why', () => {
-  it('a top song says its plays across copies', () => {
-    const tr = { ...A['/api/library/artist/302'].top_tracks[0], plays: 5, versions: 2, albums: 2 };
-    expect(pageTrackWhy(tr, true)).toMatch(/^5 plays across 2 copies on 2 albums · 4 min 5 s/);
-    expect(pageTrackWhy({ ...tr, versions: 1 })).toMatch(/^5 plays \(Plex 2, or the history's if more\)/);
   });
 });

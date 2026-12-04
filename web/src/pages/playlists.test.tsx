@@ -185,7 +185,7 @@ describe('T25 the Junction', () => {
     expect(within(rows[3]).getByText('From the track before: 4 steps round the Camelot wheel, tempo 23.1 % apart.')).toBeTruthy();
     expect(within(rows[2]).getAllByText('8A · 128 BPM')[0].textContent).toBe('Key 8A · 128 BPM'); // Westkreuz's key and tempo
     // Behind the toggle, as every StationRow's why is.
-    const why = within(rows[3]).getByRole('button', { name: "Why it's here" });
+    const why = within(rows[3]).getByRole('button', { name: 'Why' });
     await user.click(why);
     expect(why.getAttribute('aria-expanded')).toBe('true');
   });
@@ -257,7 +257,7 @@ describe('T26 rooted to roaming', () => {
     open(`/library/junction/reach?${DOOM}&line=a&stop=movement&which=added`);
     expect(await screen.findByRole('heading', { level: 1, name: 'Tracks a stop adds' })).toBeTruthy();
     expect(screen.getAllByRole('link').filter((x) => x.getAttribute('href')?.startsWith('/library/track/')).map((x) => x.textContent)).toEqual(['Westkreuz']);
-    expect(screen.getByText('Matched at Movement.')).toBeTruthy();
+    expect(document.querySelector('img[src^="/api/history/art/"]')).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Back to the Junction' }).getAttribute('href')).toBe(`/library/junction?${DOOM}`);
   });
 });

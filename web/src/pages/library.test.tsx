@@ -5,7 +5,7 @@ import { Shell } from '../App';
 import { CORE_ONLY } from '../app/api';
 import { parseRoute } from '../app/route';
 import { parseTrackFilter, trackQuery, tracksHref } from '../app/library';
-import { filterTitle, trackWhy } from './LibraryRows';
+import { filterTitle } from './LibraryRows';
 import { barLabels, findSection, section, trackRows } from '../test/find';
 
 // Invented numbers, shaped like the fixture's /api/library/stats answer (never real data).
@@ -216,7 +216,7 @@ describe('LIBRARY page', () => {
 });
 
 describe('LIBRARY rows page', () => {
-  it('lists tracks with key and BPM where analysed, the rule and the why (B3, W3)', async () => {
+  it('lists tracks with their cover, key and BPM where analysed, and the rule (B3, W3)', async () => {
     const f = api({ '/api/modules': MODULES, '/api/library/tracks?played=true&sort=plex_plays': tracks([ROW, UNANALYSED]) });
     open('/library/tracks?played=true&sort=plex_plays');
     expect(await screen.findByText('Westkreuz')).toBeTruthy();
@@ -228,13 +228,27 @@ describe('LIBRARY rows page', () => {
     expect(items[0].textContent).toContain('8A');
     expect(items[0].textContent).toContain('128 BPM');
     expect(items[1].textContent).not.toContain('BPM');
-    await userEvent.click(within(items[0]).getByRole('button', { name: "Why it's here" }));
-    expect(within(items[0]).getByText(/3 plays: Plex 3, history 1, the larger counts/)).toBeTruthy();
+    expect(items[0].querySelector('img')?.getAttribute('src')).toBe(`/api/history/art/${ROW.rating_key}`);
+    expect(within(items[0]).queryByRole('button', { name: 'Why' })).toBeNull();
     const order = screen.getByRole('navigation', { name: 'Order' });
     expect(within(order).getByRole('button', { name: 'Most Plex plays' }).getAttribute('aria-pressed')).toBe('true');
     expect(screen.getByRole('link', { name: 'Back to LIBRARY' }).getAttribute('href')).toBe('/library');
     await userEvent.click(within(order).getByRole('button', { name: 'By artist' }));
     expect(window.location.pathname + window.location.search).toBe('/library/tracks?played=true');
+  });
+
+  it('shows the tracks as tiles too, and remembers the choice (jimbo-ui LayoutSwitch)', async () => {
+    localStorage.clear();
+    api({ '/api/modules': MODULES, '/api/library/tracks?played=true&sort=plex_plays': tracks([ROW, UNANALYSED]) });
+    open('/library/tracks?played=true&sort=plex_plays');
+    expect(await screen.findByText('Westkreuz')).toBeTruthy();
+    await userEvent.click(screen.getByRole('tab', { name: 'Tiles' }));
+    expect(trackRows()).toHaveLength(0);
+    expect(screen.getByRole('link', { name: /Westkreuz/ }).getAttribute('href')).toBe(`/library/track/${ROW.rating_key}`);
+    expect(localStorage.getItem('traqfreq.layout.library-tracks')).toBe('tiles');
+    await userEvent.click(screen.getByRole('tab', { name: 'List' }));
+    expect(trackRows()).toHaveLength(2);
+    localStorage.clear();
   });
 
   it('pages through 50 at a time', async () => {
@@ -281,17 +295,5 @@ describe('LIBRARY filters', () => {
     expect(filterTitle({ removed: true })).toBe('Removed tracks');
     expect(filterTitle({ artist_key: 301, name: 'Kollektiv Nord', played: true })).toBe('Tracks · played in Plex · Kollektiv Nord');
     expect(filterTitle({ analysis: 'error' })).toBe("Tracks · jimbo-dj's analyzer failed");
-  });
-
-  it('gives each track its file facts and plays_of in the why', () => {
-    expect(trackWhy(ROW)).toBe('flac · 1,011 kbps · 39.4 MB · 5 min 12 s · file /srv/music/Kollektiv Nord/Ringbahn/01 Westkreuz.flac'
-      + ' · Plex sonic analysis · analysed by jimbo-dj, version 2 · 3 plays: Plex 3, history 1, the larger counts'
-      + ' · last played 1 Nov 2026 · added 1 Mar 2025');
-    const w = trackWhy(UNANALYSED);
-    expect(w).toContain('no bitrate');
-    expect(w).toContain('2 parts');
-    expect(w).toContain('not mapped, Plex has /music/Ada Vey/Quiet Engines/01 Coil.flac');
-    expect(w).toContain("jimbo-dj's analyzer failed, version 2");
-    expect(w).toContain('1 play: Plex 0, history 1');
   });
 });

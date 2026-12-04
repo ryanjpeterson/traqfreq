@@ -1,5 +1,5 @@
 {
-  "$comment": "traqfreq on jimbo-ui (PU, docs/specs/t31b-jimbo-ui.md). The only record of this app for jimbo-ui; keep it current. From T31f every page is on jimbo-ui alone: the old Berlin kit (web/src/components/kit), its tokens (tokens/berlin.json, scripts/build-tokens.mjs) and the .oldkit scope are gone. T31c moved the shell, the map home, Search, Not found, the D/M/F module pages and /jimbo-ui; T31d SETUP and LIBRARY; T31e HISTORY; T31f TAGS and PLAYLISTS. T34 (HISTORY's imports page) adds jimbo-ui's file-drop, select-field and toast; T36 (SETUP's analyzer card) adds job-tile, switch-row and code-block; nothing pending.",
+  "$comment": "traqfreq on jimbo-ui (PU, docs/specs/t31b-jimbo-ui.md). The only record of this app for jimbo-ui; keep it current. From T31f every page is on jimbo-ui alone: the old Berlin kit (web/src/components/kit), its tokens (tokens/berlin.json, scripts/build-tokens.mjs) and the .oldkit scope are gone. T31c moved the shell, the map home, Search, Not found, the D/M/F module pages and /jimbo-ui; T31d SETUP and LIBRARY; T31e HISTORY; T31f TAGS and PLAYLISTS. T34 (HISTORY's imports page) adds jimbo-ui's file-drop, select-field and toast; T36 (SETUP's analyzer card) adds job-tile, switch-row and code-block; the track lists add layout-switch, media-grid and media-card (list ⇄ tiles) and a pending TrackRow with a cover thumb (jimbo-ui PR 16).",
   "version": "0.18.3",
   "webRoot": "web",
   "auth": "none",
@@ -65,7 +65,10 @@
       "toast",
       "job-tile",
       "switch-row",
-      "code-block"
+      "code-block",
+      "layout-switch",
+      "media-grid",
+      "media-card"
     ],
     "local": [
       {
@@ -125,6 +128,13 @@
         "why": "wiring only: passes traqfreq's domain components into the Style guide (styleGuide → StyleGuidePanel more); the look is saved on traqfreq's server (/api/theme)"
       }
     ],
-    "pending": []
+    "pending": [
+      {
+        "name": "TrackRow",
+        "path": "src/components/jimbo-pending/TrackRow.tsx",
+        "pr": "https://github.com/ryanjpeterson/jimbo-ui/pull/16",
+        "why": "TrackRow with imageUrl (a cover thumb) for every track and listen list (HISTORY rows, LIBRARY tracks and plays, PLAYLISTS, the Junction, TAGS); remove on the release that brings the PR"
+      }
+    ]
   }
 }

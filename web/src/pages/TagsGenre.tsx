@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Columns, List, Page, Section, SectionMark, ViewSwitch } from '@/components/ui/kit';
-import { TrackRow } from '@/components/ui/kit';
+import { Columns, Page, Section, ViewSwitch } from '@/components/ui/kit';
 import { LineMap } from '@/components/LineMap';
 import { ModuleHead } from '@/components/ModuleHead';
 import { NumLink } from '@/components/NumLink';
@@ -18,6 +17,7 @@ import {
 } from '@/app/tags';
 import { Label, Line, Links, MoreToggle, Note, Pad, Rows, Waiting } from './blocks';
 import { Failed, OffsetPager, tagsMark } from './Tags';
+import { TrackItems, trackArt, useTrackLayout } from './TrackItems';
 
 /** T23 on jimbo-ui (T31f): a page per tag, the genre map with its movements, the tracks behind a tag. The P4 gate
  *  card is `gates.tsx`'s, shared with SETUP. */
@@ -202,6 +202,7 @@ export function TagTrackRows({ query }: { query: string }) {
   const offset = Number(p.get('offset') ?? 0) || 0;
   const load = useGet<TagTracksPage>(tagTracksApi(tag, sort, offset));
   const d = load.state === 'ok' ? load.data : null;
+  const [layout, layoutSwitch] = useTrackLayout('tag-tracks');
   return (
     <Page>
       <ModuleHead module="T" screen={d ? tf('tags.tracksPage.title', { tag: d.tag.name }) : t('tags.tracksPage.sub')}
@@ -215,18 +216,18 @@ export function TagTrackRows({ query }: { query: string }) {
               options={(['plays', 'album'] as const).map((s) => ({ to: tagTracksHref(d.tag.key, s), label: t(`tags.tracksPage.sort.${s}` as StringKey) }))} />
           </nav>
           <div className="space-y-1">
-            <p className="text-15">{tf('tags.tracksPage.total', { n: count(d.total, 'track'), p: count(d.plays, 'play') })}</p>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-15">{tf('tags.tracksPage.total', { n: count(d.total, 'track'), p: count(d.plays, 'play') })}</p>
+              {d.items.length > 0 && layoutSwitch}
+            </div>
             <Note>{`${t('rows.rule')}: ${d.rule}. ${d.plays_rule}.`}</Note>
           </div>
           {d.items.length === 0 ? <p>{t('tags.rows.none')}</p> : (
-            <List>
-              {d.items.map((r, i) => (
-                <TrackRow key={r.rating_key} position={d.offset + i + 1} mark={tagsMark()} title={r.title || t('rows.untitled')} to={trackHref(r.rating_key)}
-                  subtitle={[r.artist || t('rows.unknown'), r.album, count(r.plays, 'play')].filter(Boolean).join(' · ')}
-                  detail={tf('tags.tracksPage.why', { n: count(r.plays, 'play'), tag: d.tag.name })}
-                  showLabel={t('kit.why.show')} hideLabel={t('kit.why.hide')} />
-              ))}
-            </List>
+            <TrackItems layout={layout} items={d.items.map((r, i) => ({
+              key: r.rating_key, position: d.offset + i + 1, title: r.title || t('rows.untitled'), to: trackHref(r.rating_key),
+              subtitle: [r.artist || t('rows.unknown'), r.album].filter(Boolean).join(' · '), facts: count(r.plays, 'play'),
+              imageUrl: trackArt(r.rating_key),
+            }))} />
           )}
           {d.items.some((r) => r.plays > 0) && (
             <Links>

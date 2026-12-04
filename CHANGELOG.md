@@ -3,6 +3,9 @@
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions are CalVer (`YYYY.MM.N`).
 
 ## [Unreleased]
+### Changed
+- Every track and listen list (HISTORY's listen rows, LIBRARY's tracks, an album's and artist's tracks and plays, PLAYLISTS' tracks, the Junction's reach and Ask rows, TAGS' tracks) shows each track's cover (Plex's picture through `/api/history/art`, initials when there's none) and its listen time or short facts instead of the section mark and "Why it's here", and can be shown as a list or as tiles (jimbo-ui's `LayoutSwitch` and `MediaGrid`, remembered per list). The why stays where the row needs it: listens that aren't plays (repeats, duplicates, too short), the Junction's picks and a playlist's copies on each server. `TrackRow imageUrl` is pending in `web/src/components/jimbo-pending/` until jimbo-ui#16 is released.
+
 ### Added
 - T42 (P6, cut-over 6; T43 folded in): one scheduler in traqfreq's process (`TRAQFREQ_SCHEDULER`, on by default) runs every job taken over from jimbo-dj at jimbo-dj's times, one at a time: the nightly sync, the six playlist jobs and the file_tags read, each only once its cut-over is owned; a missed run runs once. It replaces the three stand-in threads.
 - T42: the `jobs` table in `library.sqlite`: each job on or off (with a reason, logged as `job_switch` with how to switch back) and its last scheduled start. Run now. `GET /api/jobs`, `POST /api/jobs/{job}`, `POST /api/jobs/{job}/run`, `traqfreq-cutover schedule | schedule-switch | schedule-run`.

@@ -18,6 +18,7 @@ import {
 } from '@/app/entities';
 import { TracksLink } from './Library';
 import { LibraryTrackRow } from './LibraryRows';
+import { TrackItems, trackArt, useTrackLayout } from './TrackItems';
 import { OnServers } from './Servers';
 import { Note, Pad, Problem, Waiting } from './blocks';
 
@@ -107,18 +108,6 @@ function Listens({ h, query, label, rules }: { h: Summary; query: string; label:
       </Pad>
     </Section>
   );
-}
-
-/** Why a page's track is there (B3): its plays (plays_of), its copies, key and moods. */
-export function pageTrackWhy(tr: PageTrack, top = false): string {
-  const parts = [top && tr.versions && tr.versions > 1
-    ? tf('entity.why.copies', { n: count(tr.plays, 'play'), v: fmt(tr.versions), a: count(tr.albums ?? 1, 'album') })
-    : tf('entity.why.plays', { n: count(tr.plays, 'play'), plex: fmt(tr.view_count ?? 0) })];
-  if (!top && tr.versions && tr.versions > 1) parts.push(tf('entity.why.versions', { n: fmt(tr.versions) }));
-  parts.push(len(tr.duration_ms));
-  if (tr.key) parts.push(tf('entity.why.key', { k: `${tr.key} ${tr.scale ?? ''}`.trim() }));
-  if (tr.moods.length) parts.push(tf('entity.why.moods', { m: tr.moods.join(', ') }));
-  return parts.join(' · ');
 }
 
 // --- Lists ---------------------------------------------------------------------------------------------
@@ -239,7 +228,7 @@ function AlbumBody({ a }: { a: Album }) {
             <LibraryTrackRow key={tr.rating_key} position={tr.track_no ?? i + 1} title={tr.title || t('rows.untitled')}
               subtitle={[discs > 1 && tf('entity.disc', { n: tr.disc ?? 1 }), tr.track_artist && tr.track_artist !== tr.artist ? tr.track_artist : null]
                 .filter(Boolean).join(' · ') || (tr.artist ?? t('rows.unknown'))}
-              musicalKey={tr.camelot} bpm={tr.bpm} why={pageTrackWhy(tr)} to={trackHref(tr.rating_key)} />
+              musicalKey={tr.camelot} bpm={tr.bpm} ratingKey={tr.rating_key} to={trackHref(tr.rating_key)} />
           ))}
         </List>
         <Pad><Note>{`${rule(a.rules.tracks)}. ${t('library.rows.plays')}: ${a.rules.plays}. ${tf('entity.versionsRule', { r: a.rules.versions })}`}</Note></Pad>
@@ -304,7 +293,7 @@ function ArtistBody({ a }: { a: Artist }) {
           <List bare>
             {a.top_tracks.map((tr, i) => (
               <LibraryTrackRow key={tr.rating_key} position={i + 1} title={tr.title || t('rows.untitled')} subtitle={tr.album ?? ''}
-                musicalKey={tr.camelot} bpm={tr.bpm} why={pageTrackWhy(tr, true)} to={trackHref(tr.rating_key)} />
+                musicalKey={tr.camelot} bpm={tr.bpm} ratingKey={tr.rating_key} to={trackHref(tr.rating_key)} />
             ))}
           </List>
         )}
@@ -465,6 +454,7 @@ export function LibraryPlays({ query }: { query: string }) {
 
 function PlaysBody({ l, baseQ, source }: { l: Plays; baseQ: string; source?: string }) {
   const navigate = useNavigate();
+  const [layout, layoutSwitch] = useTrackLayout('library-plays');
   const a = l.total ? l.offset + 1 : 0;
   const b = l.offset + l.rows.length;
   return (
@@ -475,21 +465,19 @@ function PlaysBody({ l, baseQ, source }: { l: Plays; baseQ: string; source?: str
             options={[{ value: '', label: t('entity.plays.all') }, ...l.sources.map((s) => ({ value: s, label: sourceName(s) }))]} />
         </nav>
       )}
-      <p className="text-15">{tf('rows.total', { n: count(l.total, 'play'), a: fmt(a), b: fmt(b) })}</p>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-15">{tf('rows.total', { n: count(l.total, 'play'), a: fmt(a), b: fmt(b) })}</p>
+        {l.rows.length > 0 && layoutSwitch}
+      </div>
       <Note>{`${t('rows.rule')}: ${l.rule}. ${tf('entity.hist.zone', { tz: l.timezone })}`}</Note>
       {l.rows.length === 0 ? <p>{t('rows.none')}</p> : (
-        <List>
-          {l.rows.map((r, i) => (
-            <LibraryTrackRow key={`${r.started_at}-${r.source}-${i}`} position={l.offset + i + 1} title={r.title || t('rows.untitled')}
-              subtitle={[r.artist || t('rows.unknown'), r.album].filter(Boolean).join(' · ')}
-              why={[
-                r.started_at ? localTime(r.started_at, l.timezone) : '',
-                sourceName(r.source),
-                r.rating_key != null ? tf('rows.why.track', { rk: r.rating_key }) : t('rows.why.noTrack'),
-              ].filter(Boolean).join(' · ')}
-              to={r.rating_key != null ? trackHref(r.rating_key) : undefined} />
-          ))}
-        </List>
+        <TrackItems layout={layout} items={l.rows.map((r, i) => ({
+          key: `${r.started_at}-${r.source}-${i}`, position: l.offset + i + 1, title: r.title || t('rows.untitled'),
+          subtitle: [r.artist || t('rows.unknown'), r.album].filter(Boolean).join(' · '),
+          facts: r.started_at ? localTime(r.started_at, l.timezone) : t('rows.noTime'),
+          imageUrl: trackArt(r.rating_key), to: r.rating_key != null ? trackHref(r.rating_key) : undefined,
+          tileTo: playsHref(baseQ, { source }),
+        }))} />
       )}
       <Pager page={Math.floor(l.offset / l.limit) + 1} totalPages={Math.ceil(l.total / l.limit)} total={l.total} pageSize={l.limit}
         onPage={(p) => navigate(playsHref(baseQ, { source, offset: (p - 1) * l.limit || undefined }))} />
