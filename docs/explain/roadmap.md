@@ -28,6 +28,7 @@ The phases and sessions are planned in [docs/specs/README.md](../specs/README.md
   - T40 done (cut-over 5 begins): `traqfreq-cutover copy tags` (`tag_edits`, `tag_file_edits`, `file_tags`, the logs made with jimbo-dj's schema when it has none), Fix in Plex for albums' genre fields through jimbo-dj's `tagwrite` (vendored whole) over a client that can write only an album's genre field: previewed with a digest, each album checked and locked, each batch logged with its reason and undone newest first, rollback undoing every batch first; on TAGS' proposals page. On the fixture.
   - T41 done (cut-over 5 built): the files' genre tags through jimbo-dj's `tagwrite` and `filetags` (vendored whole) with a guarded writer, only with `MUSIC_MOUNT_MODE=rw` (compose mounts the music `:ro` by default), previewed per file and checked before writing, undone with Plex; jimbo-dj's `file_tags` read on its own thread at 02:45 until T42; cut-over 5's gate (`c5_gate`, script, cards on SETUP and TAGS); Ryan's live steps in HANDOFF. On the fixture with temporary FLAC files.
   - T42 done (cut-over 6 built, T43 folded in): one scheduler in the process (`scheduler.py`, `TRAQFREQ_SCHEDULER`) and its `jobs` table take over the nightly, playlist-jobs and file_tags threads at jimbo-dj's times (a missed run once), each job on or off with a reason and Run now, the log page (SETUP → Log, from `runs`), `releases`, `journey` and `stats` named for P7, cut-over 6's gate (`c6_gate`, script, card on SETUP).
+  - T44 done (cut-over 7 built; P6's code done): the nightly online backup of `library.sqlite` and `traqfreq.sqlite` (`backups.py`, a job of the scheduler, `TRAQFREQ_BACKUP`), checked against the live file, 7 daily and 4 weekly; the jimbo-backup jobs and hook (`deploy/jimbo-backup/`); cut-over 7's gate (`c7_gate`, a card, `scripts/c7_gate.py` restoring last night's backup on the laptop and comparing P1–P5).
 - **P5 PLAYLISTS, the Junction preview, T24–T28** ([spec](../specs/t24-playlists.md)): done, gate passed on live data 2026-11-26. With P5, traqfreq shows everything jimbo-dj shows, read-only.
 
 ## Next
@@ -38,12 +39,11 @@ The phases and sessions are planned in [docs/specs/README.md](../specs/README.md
 4. **Cut-over 4 on live data** (Ryan, steps in HANDOFF): jimbo-dj's six playlist jobs and push clusters off, no more Push to Plex or playlist changes there, `TRAQFREQ_JELLYFIN_USER` and the Navidrome account in `.env`, `traqfreq-cutover copy playlists`, then a week of jobs, one push undone and redone, and `scripts/c4_gate.py` with `scripts/p5_gate.py`.
 5. **Cut-over 5 on live data** (Ryan, steps in HANDOFF): jimbo-dj's `file_tags` job off, no more Fix in Plex there, `MUSIC_DIR_N` in traqfreq's `.env` (and `MUSIC_MOUNT_MODE=rw` only for the files too), `traqfreq-cutover copy tags`, one batch previewed, applied and undone, then a week of reads and `scripts/c5_gate.py`.
 6. **Cut-over 6 on live data** (Ryan, steps in HANDOFF, after cut-overs 1, 4 and 5): `JIMBODJ_SCHEDULER=off` in jimbo-dj's `.env` and a restart, then a week and `scripts/c6_gate.py`.
-7. **T44** (cut-over 7, backups): the nightly online backup of `library.sqlite` and `traqfreq.sqlite`, 7 daily and 4 weekly, the restore check, a scheduler job.
+7. **Cut-over 7 on live data** (Ryan, steps in HANDOFF): Back up now once, the two jimbo-backup job files and the hook copied into jimbo-backup's `jobs/`, then a week of nights and `scripts/c7_gate.py` on the laptop.
 8. Later, as phases of their own (Ryan, 2026-12-01): traqfreq onto jimbo-ui, keeping its name and subway theme.
 
 ## Later
 
-- **P6, cut-over 7** (T44): backups.
 - **P7:** jimbo-dj's `releases`, `journey` and `stats` jobs move with DISCOVER and the caches they write (named on SETUP since T42).
 - **Every number and tag opens its own page** (Ryan, 2026-12-03; a phase of its own, after P6, sessions not planned yet): every metric and every tag anywhere in the app is clickable and opens a page that compiles what is known about it (its rows, how it is counted, where else it turns up) and its related items (neighbouring tags, the artists, albums, playlists and periods it touches). Builds on "every number can show its rows".
 - **P7 new modules** (~30): DISCOVER, MIXES, FETCH, the language loop.
