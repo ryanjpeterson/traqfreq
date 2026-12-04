@@ -664,7 +664,7 @@ def main(argv: list[str] | None = None) -> int:
     """``traqfreq-cutover status | copy <name> --reason … | rollback <name> --reason … [--leave-pushes | --leave-batches] | sync --reason … [--no-musicbrainz]
     | history --reason … | musicbrainz --reason … [--limit N] | upload <source> FILE… --reason … | imports
     | undo <import> --reason … | redo <import> --reason … | listenbrainz --reason … | timezone <zone|default> --reason … | job <name> --reason … [--force]
-    | job-undo <run id> --reason … | jobs``. Uses TRAQFREQ_DATA_DIR
+    | job-undo <run id> --reason … | jobs | file-tags --reason …``. Uses TRAQFREQ_DATA_DIR
     and TRAQFREQ_LEGACY_DB like the app. Run on the mini at deploy, never against real data in tests."""
     import argparse
 
@@ -701,6 +701,9 @@ def main(argv: list[str] | None = None) -> int:
     ju.add_argument("run_id", type=int)
     ju.add_argument("--reason", required=True)
     sub.add_parser("jobs", help="T39: the playlist jobs, their times and last runs")
+    ft = sub.add_parser("file-tags", help="T41: read the files' genre tags into file_tags now (only once tags is owned; "
+                                           "reads the files, writes only the database)")
+    ft.add_argument("--reason", required=True)
     for cmd in ("undo", "redo"):
         p = sub.add_parser(cmd, help=f"T32: {cmd} one import (its history_imports id)")
         p.add_argument("import_id", type=int)
@@ -759,6 +762,10 @@ def main(argv: list[str] | None = None) -> int:
                 out = playlist_jobs.run(s, args.job, args.reason, force=args.force)
             else:
                 out = playlist_jobs.undo_run(s, args.run_id, args.reason)
+        elif args.cmd == "file-tags":
+            from . import file_tags
+
+            out = file_tags.run(s, args.reason)
         elif args.cmd == "copy":
             if s.legacy_db is None:
                 raise CutoverError("TRAQFREQ_LEGACY_DB is not set")
@@ -775,7 +782,7 @@ def main(argv: list[str] | None = None) -> int:
                                        f"was rolled back; the ones undone stay undone. Fix them and run it again, or "
                                        f"add --leave-pushes.")
             if args.name == "tags" and not args.leave_batches and record(s.data_dir, "tags")["state"] == OWNED:
-                from . import tagfix  # T40: every batch traqfreq applied undone, newest first, before handing back
+                from . import tagfix  # T40/T41: every batch traqfreq applied (Plex and files) undone first
 
                 out["batches"] = tagfix.undo_all(s, args.reason)
                 if out["batches"]["failed"]:

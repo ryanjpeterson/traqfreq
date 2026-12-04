@@ -5,13 +5,13 @@ Fix in Plex writes albums' genre tags to Plex and logs each batch in ``tag_edits
 T40 (P6 cut-over 5, ``tags``) copies the rest unchanged: ``SCHEMA``, ``ensure``, ``apply``, ``undo``, ``batches``
 and the file parts. traqfreq calls them only from ``traqfreq.tagfix``, on library.sqlite once the ``tags`` cut-over
 is owned, over ``push_clients.PlexAlbumGenres`` (a stand-in for the plexapi album that can write nothing but an
-album's genre field), and always with ``files=False`` and a reader and writer that refuse: the files' genre tags
-come in T41, and audio files stay read-only until then.
+album's genre field). Since T41 a batch can change the files' genre tags too (``files=True``), only with the music
+mount read and write (``MUSIC_MOUNT_MODE=rw``), the files previewed and checked first, through ``tagfix``'s guarded
+writer (only a file and the genres its preview named); otherwise the reader and writer refuse.
 
 One line differs from jimbo-dj: the import. jimbo-dj's ``from .tags import KINDS, norm`` is its tags.py, which is
 vendor/jimbodj_tags.py here (vendor/tags.py is only the stand-in ``get``). ``from . import filetags`` inside the
-copies is vendor/filetags.py, which holds only its read-only parts: ``filetags.remember`` (used only when a file
-is written) isn't there, so a file write can't happen even by mistake.
+copies is vendor/filetags.py, jimbo-dj's whole filetags.py since T41.
 """
 from __future__ import annotations
 

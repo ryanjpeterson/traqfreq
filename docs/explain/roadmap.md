@@ -26,6 +26,7 @@ The phases and sessions are planned in [docs/specs/README.md](../specs/README.md
   - T38 done: pushing to Plex (jimbo-dj's `store.sync`, `playlists.push`/`delete`, vendored, over a stand-in that writes only `/playlists`), Jellyfin and Navidrome (in place, NaviBeat's rules) per the switches; each push previewed (found and missing from P3's matches, the server's list now, what goes out) with a digest, logged with the server's list before it and undone; `rollback playlists` undoes every push first. On the fixture with stand-in servers.
   - T39 done (cut-over 4 built): jimbo-dj's six playlist jobs (daily, weekly, dig and this-day mixes, Keep fresh, re-clustering; vendored unchanged) on traqfreq's copy, each saving then pushing through T38's preview and push to the servers whose switch is on, logged and undoable as a run; a thread at jimbo-dj's times until T42; stale clusters taken off through the same push; cut-over 4's gate (`c4_gate`) with its cards on SETUP and PLAYLISTS. On the fixture with stand-in servers.
   - T40 done (cut-over 5 begins): `traqfreq-cutover copy tags` (`tag_edits`, `tag_file_edits`, `file_tags`, the logs made with jimbo-dj's schema when it has none), Fix in Plex for albums' genre fields through jimbo-dj's `tagwrite` (vendored whole) over a client that can write only an album's genre field: previewed with a digest, each album checked and locked, each batch logged with its reason and undone newest first, rollback undoing every batch first; on TAGS' proposals page. On the fixture.
+  - T41 done (cut-over 5 built): the files' genre tags through jimbo-dj's `tagwrite` and `filetags` (vendored whole) with a guarded writer, only with `MUSIC_MOUNT_MODE=rw` (compose mounts the music `:ro` by default), previewed per file and checked before writing, undone with Plex; jimbo-dj's `file_tags` read on its own thread at 02:45 until T42; cut-over 5's gate (`c5_gate`, script, cards on SETUP and TAGS); Ryan's live steps in HANDOFF. On the fixture with temporary FLAC files.
 - **P5 PLAYLISTS, the Junction preview, T24–T28** ([spec](../specs/t24-playlists.md)): done, gate passed on live data 2026-11-26. With P5, traqfreq shows everything jimbo-dj shows, read-only.
 
 ## Next
@@ -34,12 +35,13 @@ The phases and sessions are planned in [docs/specs/README.md](../specs/README.md
 2. **Cut-over 2 on live data** (Ryan, after cut-over 1): each export uploaded once on the imports page, ListenBrainz imported, then a week and `scripts/c2_gate.py`.
 3. **Cut-over 3 on live data** (Ryan, after cut-overs 1 and 2; steps in HANDOFF): jimbo-dj's Analyzer stopped, `JIMBODJ_API` in jimbo-dj's `.env` and its install script run, `traqfreq-cutover copy analysis`, the nightly window back on in SETUP, then a week of nights and `scripts/c3_gate.py` with `scripts/p5_gate.py`.
 4. **Cut-over 4 on live data** (Ryan, steps in HANDOFF): jimbo-dj's six playlist jobs and push clusters off, no more Push to Plex or playlist changes there, `TRAQFREQ_JELLYFIN_USER` and the Navidrome account in `.env`, `traqfreq-cutover copy playlists`, then a week of jobs, one push undone and redone, and `scripts/c4_gate.py` with `scripts/p5_gate.py`.
-5. **T41** (cut-over 5, Fix in Plex): the files' genre tags too (only with `MUSIC_MOUNT_MODE=rw`), the `file_tags` job, the gate. Cut-over 5's live steps come with it.
-6. Later, as phases of their own (Ryan, 2026-12-01): traqfreq onto jimbo-ui, keeping its name and subway theme.
+5. **Cut-over 5 on live data** (Ryan, steps in HANDOFF): jimbo-dj's `file_tags` job off, no more Fix in Plex there, `MUSIC_DIR_N` in traqfreq's `.env` (and `MUSIC_MOUNT_MODE=rw` only for the files too), `traqfreq-cutover copy tags`, one batch previewed, applied and undone, then a week of reads and `scripts/c5_gate.py`.
+6. **T42** (cut-over 6, jobs and log): traqfreq's scheduler and `jobs` table, taking over the nightly, playlist-jobs and file_tags threads.
+7. Later, as phases of their own (Ryan, 2026-12-01): traqfreq onto jimbo-ui, keeping its name and subway theme.
 
 ## Later
 
-- **P6, cut-overs 5–7** (T40–T44): Fix in Plex, jobs and log, backups.
+- **P6, cut-overs 6–7** (T42–T44): jobs and log, backups.
 - **Every number and tag opens its own page** (Ryan, 2026-12-03; a phase of its own, after P6, sessions not planned yet): every metric and every tag anywhere in the app is clickable and opens a page that compiles what is known about it (its rows, how it is counted, where else it turns up) and its related items (neighbouring tags, the artists, albums, playlists and periods it touches). Builds on "every number can show its rows".
 - **P7 new modules** (~30): DISCOVER, MIXES, FETCH, the language loop.
 - **P8** retire jimbo-dj; the other nine design directions ship as skins.

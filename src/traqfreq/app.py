@@ -12,7 +12,7 @@ from datetime import date, datetime
 from urllib.parse import urlencode
 from zoneinfo import ZoneInfo
 
-from . import __version__, analysis, ask, brand, c1_gate, c2_gate, c3_gate, c4_gate, counted, entities, history, identity, imports, junction, legacy, library, library_gate, matching, nightly, own, periods, playlog, plexsync, playlist_jobs, playlist_push, playlist_writes, playlists, playlists_compare, proposals, reach, reading, recap, servers, servers_gate, store, tagfix, tagpages, tags, tags_gate
+from . import __version__, analysis, ask, brand, c1_gate, c2_gate, c3_gate, c4_gate, c5_gate, counted, entities, file_tags, history, identity, imports, junction, legacy, library, library_gate, matching, nightly, own, periods, playlog, plexsync, playlist_jobs, playlist_push, playlist_writes, playlists, playlists_compare, proposals, reach, reading, recap, servers, servers_gate, store, tagfix, tagpages, tags, tags_gate
 from .settings import CORE, MODULES, Settings
 
 
@@ -743,15 +743,18 @@ def create_app(settings: Settings | None = None, server_transport=None, ask_tran
             raise HTTPException(404, f"jimbo-dj's database has no tag tables ({e})")
 
     @app.get("/api/tags/fix/plan")
-    def tags_fix_plan(kinds: str = "", albums: str = "") -> dict:
+    def tags_fix_plan(kinds: str = "", albums: str = "", files: str = "") -> dict:
         """Fix in Plex's preview (jimbo-dj's tagwrite.plan): every album these kinds of fix would change (only the
-        albums named, if any), its Plex genres now and after, each change, and the digest Apply needs. Read-only."""
-        return read_tags(lambda c: tagfix.plan(c, settings, kinds or None, albums or None))
+        albums named, if any), its Plex genres now and after, each change, and the digest Apply needs. T41: with
+        ``files=1`` also each track file whose genre tag would change (as the last file_tags read saw it), and whether
+        the files can be written (MUSIC_MOUNT_MODE=rw). Read-only."""
+        return read_tags(lambda c: tagfix.plan(c, settings, kinds or None, albums or None, files))
 
     @app.post("/api/tags/fix/apply")
     def tags_fix_apply(body: dict | None = None) -> dict:
-        """Apply the preview (``{kinds, albums?, digest, reason}``): only once the tags cut-over is owned, only while
-        the plan still has the digest. Each album checked in Plex, its genre field changed and locked; one batch."""
+        """Apply the preview (``{kinds, albums?, files?, digest, reason}``): only once the tags cut-over is owned, only
+        while the plan still has the digest. Each album checked in Plex, its genre field changed and locked; with
+        ``files`` (only with MUSIC_MOUNT_MODE=rw) each previewed file checked and its genre tag changed; one batch."""
         return _tf(lambda: tagfix.apply(settings, body or {}))
 
     @app.get("/api/tags/fix/batches")
@@ -763,6 +766,38 @@ def create_app(settings: Settings | None = None, server_transport=None, ask_tran
     def tags_fix_undo(batch: str, body: dict | None = None) -> dict:
         """Undo one batch (``{reason}``): its albums' genres and lock put back, newest first per album."""
         return _tf(lambda: tagfix.undo(settings, batch, _reason(body)))
+
+    # --- T41: the file_tags read and cut-over 5's gate ---------------------------------------------------------
+
+    @app.get("/api/tags/files")
+    def tags_files() -> dict:
+        """The file_tags read (file_tags.state): its time (jimbo-dj's SCHEDULE_FILE_TAGS), next and last runs, what
+        traqfreq's file_tags holds, and whether the files can be written (MUSIC_MOUNT_MODE)."""
+        return file_tags.state(settings)
+
+    @app.post("/api/tags/files/run")
+    def tags_files_run(body: dict | None = None) -> dict:
+        """Read the files' genre tags now (``{reason}``): only once tags is owned and the music is mounted; reads the
+        files, writes only file_tags. 409 when refused. Logged in ``runs``."""
+        return _tf(lambda: file_tags.run(settings, _reason(body)))
+
+    @app.get("/api/tags/gate")
+    def tags_gate_c5() -> dict:
+        """The gate of cut-over 5 (c5_gate): a week with jimbo-dj's tag tables unmoved, a file_tags read every day,
+        one batch previewed, applied and undone with Plex the same afterwards, and the P4 gate. Read-only. 409 before
+        the copy."""
+        def p4(conn):
+            return tags_gate.compare(ladder_value(conn)["check"], tracks_value(conn), proposals_value(conn)["check"])
+        if not tagfix.is_owned(settings):
+            raise HTTPException(409, f"the {tagfix.CUTOVER} cut-over isn't owned yet: nothing to gate")
+        try:
+            result = read_tags(p4)
+        except HTTPException as e:
+            result = {"passed": False, "checks": [{"check": "p4", "passed": False, "error": str(e.detail)}]}
+        try:
+            return c5_gate.check(settings, p4_result=result)
+        except LookupError as e:
+            raise HTTPException(409, str(e))
 
     # --- T23: a page per tag, the genre map, movements, and the P4 gate ---------------------------------------
 
@@ -1086,6 +1121,7 @@ def create_app(settings: Settings | None = None, server_transport=None, ask_tran
 
     plexsync.start_watcher(settings)  # T30: only when TRAQFREQ_WATCH=on; writes only once plex is owned
     nightly.start(settings)  # T31: at TRAQFREQ_NIGHTLY (02:00 by default); every step refuses until plex is owned
+    file_tags.start(settings)  # T41: the file_tags read at jimbo-dj's time (02:45); nothing runs before copy tags
     playlist_jobs.start(settings)  # T39: jimbo-dj's six playlist jobs at its times; nothing runs before copy playlists
 
     if (settings.web_dir / "index.html").is_file():

@@ -13,14 +13,15 @@ import { formatUtc } from '@/app/time';
 import { fixInPlexHref, type Inbox } from '@/app/tags';
 import {
   FIX_BATCHES_API, applyFix, fixPlanApi, undoBatch,
-  type Applied, type Batch, type Batches, type FixItem, type FixKind, type FixPlan, type Undone,
+  type Applied, type Batch, type Batches, type FixFile, type FixItem, type FixKind, type FixPlan, type Undone,
 } from '@/app/tagFix';
 import { Line, MoreToggle, Note, Pad, Rows, Waiting } from './blocks';
 import { changeWords } from './TagsProposals';
 
-/** T40 (P6 cut-over 5): Fix in Plex on TAGS' proposals inbox, on jimbo-ui only (SwitchRow, TextField, Button, toast).
- *  Pick the kinds of fix, preview what each album's genre field would become, apply with a reason, then the batches
- *  with their undo. Before the copy the preview still works and Apply says it waits (the server refuses it, 409). */
+/** T40–T41 (P6 cut-over 5): Fix in Plex on TAGS' proposals inbox, on jimbo-ui only (SwitchRow, TextField, Button, toast).
+ *  Pick the kinds of fix and whether the files too, preview what each album's genre field (and each file's genre tag)
+ *  would become, apply with a reason, then the batches with their undo. Before the copy the preview still works and
+ *  Apply says it waits (the server refuses it, 409); Files too waits for MUSIC_MOUNT_MODE=rw, with the server's reason. */
 
 type Said = { ok: boolean; text: string } | null;
 const FIRST = 15;
@@ -41,7 +42,14 @@ function SaidLine({ said }: { said: Said }) {
   );
 }
 
-function appliedText(r: Applied): string {
+const fileName = (f: { path: string }) => f.path.split('/').pop() || f.path;
+
+function appliedText(r: Applied, files: boolean): string {
+  const base = albumsText(r);
+  return files && r.applied ? `${base} ${tf('tags.fix.filesDone', { n: count(r.files, 'file') })}${r.files_error ? ` ${r.files_error}` : ''}` : base;
+}
+
+function albumsText(r: Applied): string {
   const n = count(r.applied, 'album');
   if (!r.applied) return tf('tags.fix.doneNone', { why: whys([...r.skipped, ...r.failed]) });
   if (r.failed.length) return tf('tags.fix.doneFailed', { n, m: count(r.failed.length, 'album'), why: whys(r.failed) });
@@ -51,6 +59,7 @@ function appliedText(r: Applied): string {
 
 function undoneText(r: Undone): string {
   const n = count(r.undone, 'album');
+  if (!r.failed.length && r.files) return tf('tags.fix.undoneFiles', { n, f: count(r.files, 'file') });
   return r.failed.length ? tf('tags.fix.undoneFailed', { n, m: count(r.failed.length, 'album'), why: whys(r.failed) })
     : tf('tags.fix.undoneDone', { n });
 }
@@ -61,6 +70,8 @@ export function FixInPlex({ f, fixable, defaults }: {
 }) {
   const [picked, setPicked] = useState<FixKind[]>(defaults.filter((k): k is FixKind => fixable.some((x) => x.kind === k)));
   const [asked, setAsked] = useState<FixKind[] | null>(null);
+  const [files, setFiles] = useState(false);
+  const [askedFiles, setAskedFiles] = useState(false);
   const [reason, setReason] = useState('');
   const [reload, setReload] = useState(0);
   const [busy, setBusy] = useState<string | null>(null);
@@ -100,11 +111,12 @@ export function FixInPlex({ f, fixable, defaults }: {
           <SwitchRow key={k.kind} label={k.label} hint={tf('tags.fix.kindHint', { n: count(k.albums, 'album') })}
             checked={picked.includes(k.kind as FixKind)} onChange={(on) => pick(k.kind as FixKind, on)} disabled={busy !== null} />
         ))}
+        <SwitchRow label={t('tags.fix.files')} hint={t('tags.fix.filesHint')} checked={files} onChange={setFiles} disabled={busy !== null} />
       </Rows>
       <Pad>
         <div className="flex flex-wrap items-center gap-3">
           <Button size="sm" variant="secondary" disabled={picked.length === 0 || busy !== null}
-            onClick={() => { setAsked(picked); setSaid(null); setReload((n) => n + 1); }}>
+            onClick={() => { setAsked(picked); setAskedFiles(files); setSaid(null); setReload((n) => n + 1); }}>
             {t(asked ? 'tags.fix.previewAgain' : 'tags.fix.preview')}
           </Button>
           {picked.length === 0 && <Note>{t('tags.fix.pickOne')}</Note>}
@@ -113,8 +125,8 @@ export function FixInPlex({ f, fixable, defaults }: {
         <SaidLine said={said} />
       </Pad>
       {asked && (
-        <Preview kinds={asked} reload={reload} reason={why} busy={busy}
-          apply={(p) => act<Applied>('apply', appliedText, () => applyFix(p.kinds, p.digest ?? '', why))} />
+        <Preview kinds={asked} files={askedFiles} reload={reload} reason={why} busy={busy}
+          apply={(p) => act<Applied>('apply', (r) => appliedText(r, askedFiles), () => applyFix(p.kinds, p.digest ?? '', why, askedFiles))} />
       )}
       <BatchList reload={reload} reason={why} busy={busy}
         undo={(b) => act<Undone>(undoKey(b), undoneText, () => undoBatch(b.batch, why))} />
@@ -122,20 +134,36 @@ export function FixInPlex({ f, fixable, defaults }: {
   );
 }
 
+const fileWords = (f: FixFile) => (f.before === null
+  ? tf('tags.fix.fileUnreadLine', { file: fileName(f) })
+  : tf('tags.fix.fileLine', { file: fileName(f), before: tagList(f.before), after: tagList(f.after ?? []) }));
+
 function ItemLine({ a }: { a: FixItem }) {
   return (
     <Line label={albumName(a)}
       hint={<>
         <span className="block break-words">{tf('tags.fix.beforeAfter', { before: tagList(a.before), after: tagList(a.after) })}</span>
         <span className="block break-words">{a.changes.map(changeWords).join('; ')}</span>
+        {(a.files ?? []).map((f) => <span key={f.rating_key} className="block break-words">{fileWords(f)}</span>)}
       </>} />
   );
 }
 
-function Preview({ kinds, reload, reason, busy, apply }: {
-  kinds: FixKind[]; reload: number; reason: string; busy: string | null; apply: (p: FixPlan) => void;
+function FilesNotes({ p }: { p: FixPlan }) {
+  if (!p.files_asked) return p.files_note ? <Note>{p.files_note}</Note> : null;
+  return (
+    <>
+      <Note>{p.file_count ? tf('tags.fix.filesWrite', { n: count(p.file_count, 'file') }) : t('tags.fix.filesNone')}</Note>
+      {p.files_unread > 0 && <Note>{tf('tags.fix.filesUnread', { n: count(p.files_unread, 'file') })}</Note>}
+      {!p.files.writable && p.files.why && <Note>{tf('tags.fix.filesCant', { why: p.files.why })}</Note>}
+    </>
+  );
+}
+
+function Preview({ kinds, files, reload, reason, busy, apply }: {
+  kinds: FixKind[]; files: boolean; reload: number; reason: string; busy: string | null; apply: (p: FixPlan) => void;
 }) {
-  const load = useGet<FixPlan>(fixPlanApi(kinds), reload);
+  const load = useGet<FixPlan>(fixPlanApi(kinds, files), reload);
   const [open, setOpen] = useState(false);
   if (load.state === 'loading') return <Pad><Waiting text={t('tags.fix.reading')} /></Pad>;
   if (load.state === 'failed') return <Pad><Note>{t('tags.fix.readFailed')}</Note></Pad>;
@@ -153,7 +181,7 @@ function Preview({ kinds, reload, reason, busy, apply }: {
         {p.items.length > FIRST && (
           <div><MoreToggle open={open} onToggle={() => setOpen(!open)} label={open ? t('tags.fix.fewer') : tf('tags.fix.all', { n: p.items.length })} /></div>
         )}
-        <Note>{p.files}</Note>
+        <FilesNotes p={p} />
         {!p.owned && <Note>{t('tags.fix.notOwned')}</Note>}
         {p.set_up.length > 0 && <Note>{tf('tags.fix.notSetUp', { s: p.set_up.join(', ') })}</Note>}
         {p.too_many && <Note>{tf('tags.fix.tooMany', { n: p.max_albums })}</Note>}
@@ -172,9 +200,12 @@ function Preview({ kinds, reload, reason, busy, apply }: {
 }
 
 function batchHint(b: Batch): string {
-  const state = b.standing === 0 ? t('tags.fix.undoneAll') : b.undone ? tf('tags.fix.undoneSome', { n: b.undone }) : '';
+  const state = b.standing === 0 && b.files_standing === 0 ? t('tags.fix.undoneAll')
+    : b.undone ? tf('tags.fix.undoneSome', { n: b.undone }) : '';
+  const files = b.files ? `${t('tags.fix.withFiles')}: ${count(b.files, 'file')}${b.files_standing && b.files_standing !== b.files
+    ? ` (${tf('tags.fix.standingFiles', { n: b.files_standing })})` : ''}` : '';
   return [at(b.applied_at), t(b.by === 'traqfreq' ? 'tags.fix.byTraqfreq' : 'tags.fix.byJimbodj'), b.reason,
-    b.items.slice(0, 3).map(albumName).join(', '), b.files - b.files_undone > 0 ? t('tags.fix.withFiles') : '', state]
+    b.items.slice(0, 3).map(albumName).join(', '), files, state]
     .filter(Boolean).join(' · ');
 }
 
@@ -191,7 +222,7 @@ function BatchList({ reload, reason, busy, undo }: {
       {rows.length === 0 && <Pad><Note>{t('tags.fix.noBatches')}</Note></Pad>}
       {rows.map((b) => (
         <Line key={b.batch} label={tf('tags.fix.batch', { n: count(b.albums, 'album'), kinds: kindWords(b) })} hint={batchHint(b)}>
-          {b.standing > 0 && b.files - b.files_undone === 0 && (
+          {(b.standing > 0 || b.files_standing > 0) && (
             <Button size="sm" variant="secondary" disabled={reason === '' || busy !== null} loading={busy === undoKey(b)}
               onClick={() => undo(b)}>
               {t('tags.fix.undo')}

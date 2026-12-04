@@ -303,11 +303,11 @@ def test_undo_newest_first_per_album(owned, plex):
     assert plex.albums[202]["genres"] == PLEX[202] and not plex.albums[202]["locked"]
 
 
-def test_jimbodj_batch_with_files_isnt_undone(base, plex):
+def test_jimbodj_batch_with_files_isnt_undone_on_a_read_only_mount(base, plex):
     _jd_batch(base.legacy_db, files=True)
     own.copy(base.legacy_db, base.data_dir, "plex", REASON)
     own.copy(base.legacy_db, base.data_dir, "tags", REASON)
-    with pytest.raises(StepRefused, match="T41"):
+    with pytest.raises(StepRefused, match="MUSIC_MOUNT_MODE=ro"):
         tagfix.undo(base, "jd0001", REASON)
     b = tagfix.batches(base)["batches"]
     assert b[0]["by"] == "jimbo-dj" and b[0]["files"] == 1
@@ -353,7 +353,7 @@ def test_rollback_refuses_when_a_batch_cant_be_undone(owned, plex, monkeypatch, 
 def test_api(owned, plex):
     c = TestClient(create_app(owned))
     p = c.get("/api/tags/fix/plan", params={"kinds": ALL}).json()
-    assert p["owned"] and p["can_apply"] and p["albums"] == 2 and "T41" in p["files"]
+    assert p["owned"] and p["can_apply"] and p["albums"] == 2 and p["files"]["writable"] is False
     assert c.get("/api/tags/fix/plan", params={"kinds": "niche"}).status_code == 400
     assert c.post("/api/tags/fix/apply", json={"kinds": ALL, "digest": "stale", "reason": "x"}).status_code == 409
     r = c.post("/api/tags/fix/apply", json={"kinds": ALL, "digest": p["digest"], "reason": "from the page"}).json()

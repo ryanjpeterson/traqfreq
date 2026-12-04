@@ -48,9 +48,21 @@ services:
       # T39: once the playlists cut-over is owned, jimbo-dj's six playlist jobs run here at jimbo-dj's times in TZ
       # (its SCHEDULE_* variables, if set, move them); off = none (run one by hand with traqfreq-cutover job).
       TRAQFREQ_PLAYLIST_JOBS: ${TRAQFREQ_PLAYLIST_JOBS:-on}
+      # T41, cut-over 5: the file_tags read at jimbo-dj's time (SCHEDULE_FILE_TAGS, 02:45 in TZ) once tags is owned (off =
+      # none), and how the music folders below are mounted. ro (the default) keeps every audio file read-only; rw lets
+      # Fix in Plex with "the files too" write a file's genre tag and nothing else (as jimbo-dj's MUSIC_MOUNT_MODE).
+      TRAQFREQ_FILE_TAGS: ${TRAQFREQ_FILE_TAGS:-on}
+      MUSIC_MOUNT_MODE: ${MUSIC_MOUNT_MODE:-ro}
     ports:
       - "${TRAQFREQ_PORT:-4492}:4492"
     volumes:
       - ${TRAQFREQ_DATA_DIR:-./data}:/data
       # The whole folder, not just the file: SQLite needs jimbodj.sqlite-wal and -shm next to it.
       - ${JIMBODJ_DATA_DIR:-../jimbo-dj/data}:/legacy:ro
+      # T41: the music folders where jimbo-dj mounts them (/music/N, so the tracks' paths are the same), from the same
+      # MUSIC_DIR_N as jimbo-dj's .env. Read-only unless MUSIC_MOUNT_MODE=rw. Unset, an empty folder: the file_tags read
+      # refuses (nothing mounted) and nothing is written.
+      - ${MUSIC_DIR_1:-./data/no-music}:/music/1:${MUSIC_MOUNT_MODE:-ro}
+      - ${MUSIC_DIR_2:-${MUSIC_DIR_1:-./data/no-music}}:/music/2:${MUSIC_MOUNT_MODE:-ro}
+      - ${MUSIC_DIR_3:-${MUSIC_DIR_1:-./data/no-music}}:/music/3:${MUSIC_MOUNT_MODE:-ro}
+      - ${MUSIC_DIR_4:-${MUSIC_DIR_1:-./data/no-music}}:/music/4:${MUSIC_MOUNT_MODE:-ro}
