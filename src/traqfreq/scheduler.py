@@ -20,6 +20,9 @@ cut-over 5's file_tags read). This module replaces all three with one scheduler,
   ``runs`` row (``job_switch``) with what it was and how to switch it back. The environment can still turn a group off
   (``TRAQFREQ_NIGHTLY=off``, ``TRAQFREQ_PLAYLIST_JOBS=off``, ``TRAQFREQ_FILE_TAGS=off``); the switch can't override it.
 - **Run now** runs one job at once in the background with the reason given (409 while another job is running).
+- **traqfreq's own jobs** (T44): ``backup`` (traqfreq.backups) has no jimbo-dj counterpart and no cut-over to wait
+  for: it is due once ``library.sqlite`` exists, at ``TRAQFREQ_BACKUP`` (01:30 by default), after jimbo-dj's jobs in
+  ``ORDER``. ``MOVED`` is jimbo-dj's jobs only (cut-over 6's gate counts those).
 - **What's left of jimbo-dj's list** (``releases``, ``journey``, ``stats``) is named for P7 with the reason: each
   writes a cache or a DISCOVER table traqfreq doesn't own (``P7``).
 
@@ -37,7 +40,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from urllib.parse import quote
 
-from . import file_tags, legacy, nightly, own, playlist_jobs, plexsync
+from . import backups, file_tags, legacy, nightly, own, playlist_jobs, plexsync
 from .playlog import StepFailed, StepRefused
 from .playlist_writes import BadRequest, NotFound
 from .settings import Settings
@@ -57,7 +60,7 @@ class Busy(RuntimeError):
 @dataclass(frozen=True)
 class Job:
     id: str  # jimbo-dj's schedule id
-    cutover: str  # the cut-over that moved it to traqfreq
+    cutover: str | None  # the cut-over that moved it to traqfreq (None: traqfreq's own job, T44)
     logs: str  # the runs.job its run is logged as
     env: str  # the environment variable that can turn it off
     prefix: str = "Scheduled"  # how a scheduled run's reason starts
@@ -67,8 +70,11 @@ TAKEN: dict[str, Job] = {
     "sync": Job("sync", plexsync.CUTOVER, plexsync.JOB, "TRAQFREQ_NIGHTLY", "Nightly"),
     **{j: Job(j, playlist_jobs.pw.CUTOVER, playlist_jobs.RUN_JOB[j], "TRAQFREQ_PLAYLIST_JOBS") for j in playlist_jobs.JOBS},
     "file_tags": Job("file_tags", file_tags.CUTOVER, file_tags.JOB, "TRAQFREQ_FILE_TAGS"),
+    "backup": Job("backup", None, backups.JOB, "TRAQFREQ_BACKUP"),
 }
-ORDER = tuple(j for j in schedule.JOBS if j in TAKEN)  # jimbo-dj's order
+OWN = ("backup",)  # traqfreq's own jobs (no jimbo-dj counterpart, no cut-over), after jimbo-dj's
+MOVED = tuple(j for j in schedule.JOBS if j in TAKEN)  # jimbo-dj's jobs, in jimbo-dj's order
+ORDER = MOVED + OWN
 
 # What's left of jimbo-dj's job list, and why each waits for P7 (spec: "Not in P6").
 P7 = {
@@ -88,16 +94,22 @@ _start_lock = threading.Lock()
 
 # --- each job's time ------------------------------------------------------------------------------------------
 def label(job: str) -> str:
-    return schedule.JOBS[job][0]
+    return backups.LABEL if job == "backup" else schedule.JOBS[job][0]
 
 
 def when_env(job: str) -> str:
-    return "TRAQFREQ_NIGHTLY" if job == "sync" else schedule.JOBS[job][1]
+    return {"sync": "TRAQFREQ_NIGHTLY", "backup": "TRAQFREQ_BACKUP"}.get(job) or schedule.JOBS[job][1]
+
+
+def _daily(job: str, settings: Settings) -> str | None:
+    """The "HH:MM" of a job traqfreq times itself (the sync, the backup), or None when it's off."""
+    return settings.nightly if job == "sync" else settings.backup
 
 
 def when(settings: Settings, job: str) -> str:
-    if job == "sync":
-        return f"Every day at {settings.nightly}" if settings.nightly else "Off (TRAQFREQ_NIGHTLY=off)"
+    if job in ("sync", "backup"):
+        at = _daily(job, settings)
+        return f"Every day at {at}" if at else f"Off ({when_env(job)}=off)"
     return schedule.describe(job)
 
 
@@ -106,8 +118,9 @@ def tz(settings: Settings) -> str:
 
 
 def next_after(settings: Settings, job: str, after: float) -> float | None:
-    if job == "sync":
-        return nightly.next_after(settings.nightly, after, nightly.zone(settings)) if settings.nightly else None
+    if job in ("sync", "backup"):
+        at = _daily(job, settings)
+        return nightly.next_after(at, after, nightly.zone(settings)) if at else None
     return schedule.next_after(job, after)
 
 
@@ -116,13 +129,15 @@ def env_on(settings: Settings, job: str) -> bool:
         return bool(settings.nightly)
     if job == "file_tags":
         return bool(settings.file_tags)
+    if job == "backup":
+        return bool(settings.backup)
     return bool(settings.playlist_jobs)
 
 
 def scheduled_reason(settings: Settings, job: str) -> str:
     if job == "sync":
         return nightly.REASON.format(at=settings.nightly)
-    return SCHEDULED.format(label=label(job), when=schedule.describe(job))
+    return SCHEDULED.format(label=label(job), when=when(settings, job) if job == "backup" else schedule.describe(job))
 
 
 # --- the jobs table -------------------------------------------------------------------------------------------
@@ -146,7 +161,13 @@ def enabled(row: dict | None) -> bool:
 
 
 def _owned(settings: Settings, job: str) -> dict:
-    return own.record(settings.data_dir, TAKEN[job].cutover)
+    """The job's cut-over record; for traqfreq's own jobs, "owned" once library.sqlite exists (there's something to
+    back up), with no copy time."""
+    name = TAKEN[job].cutover
+    if name is None:
+        return {"name": None, "state": own.OWNED if own.path(settings.data_dir).is_file() else "not_copied",
+                "copied_at": None}
+    return own.record(settings.data_dir, name)
 
 
 def _last_from_runs(settings: Settings, job: str) -> float | None:
@@ -207,6 +228,8 @@ def _call(settings: Settings, job: str, reason: str, transport=None) -> dict:
             return {"job": job, "ok": bool(out.get("ok")), "note": (out.get("sync") or {}).get("note") or "", "out": out}
         if job == "file_tags":
             out = file_tags.run(settings, reason)
+        elif job == "backup":
+            out = backups.run(settings, reason)
         else:
             out = playlist_jobs.run(settings, job, reason)
         return {"job": job, "ok": bool(out.get("ok")), "note": out.get("note") or "", "run_id": out.get("run_id")}

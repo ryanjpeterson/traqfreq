@@ -1,0 +1,649 @@
+{
+  "before": {
+    "backups": {
+      "dir": "backups",
+      "keep": {
+        "daily": 7,
+        "weekly": 4
+      },
+      "files": [
+        "library.sqlite",
+        "traqfreq.sqlite"
+      ],
+      "backups": [],
+      "latest": null,
+      "restore": null,
+      "ready": false,
+      "job": {
+        "id": "backup",
+        "label": "Back up traqfreq's databases",
+        "when": "Every day at 01:30",
+        "when_env": "TRAQFREQ_BACKUP",
+        "cutover": null,
+        "owned": false,
+        "env": "TRAQFREQ_BACKUP",
+        "env_on": true,
+        "enabled": true,
+        "on": true,
+        "set_at": null,
+        "set_reason": null,
+        "last_scheduled": null,
+        "next": null,
+        "logs": "backup",
+        "last": null,
+        "running": false
+      }
+    },
+    "gate": {
+      "passed": false,
+      "week": false,
+      "checks": [
+        {
+          "id": "week",
+          "when": "Every day at 01:30",
+          "on": true,
+          "env": "TRAQFREQ_BACKUP",
+          "passed": false,
+          "due": 7,
+          "ran": 0,
+          "days": 0,
+          "week": false,
+          "first": null,
+          "missing": [
+            "2026-11-10T08:30:00+00:00",
+            "2026-11-11T08:30:00+00:00",
+            "2026-11-12T08:30:00+00:00",
+            "2026-11-13T08:30:00+00:00",
+            "2026-11-14T08:30:00+00:00",
+            "2026-11-15T08:30:00+00:00",
+            "2026-11-16T08:30:00+00:00"
+          ],
+          "missing_n": 7,
+          "failed": []
+        },
+        {
+          "id": "kept",
+          "passed": false,
+          "rows": [],
+          "newest": null,
+          "due": "2026-11-16T08:30:00+00:00",
+          "fresh": false,
+          "bad": [],
+          "extra": [],
+          "keep": {
+            "daily": 7,
+            "weekly": 4
+          }
+        },
+        {
+          "id": "check",
+          "passed": false,
+          "note": "no backup yet",
+          "backup": null,
+          "files": {}
+        },
+        {
+          "id": "restore",
+          "passed": false,
+          "restores": 0,
+          "newest": null,
+          "note": "no restore on the laptop recorded this week: run scripts/c7_gate.py"
+        }
+      ],
+      "checked_at": "2026-11-16T16:00:00+00:00",
+      "tz": "America/Denver",
+      "gates": {
+        "P1": "/api/history/compare",
+        "P2": "/api/library/compare",
+        "P3": "/api/servers/compare",
+        "P4": "/api/tags/compare",
+        "P5": "/api/playlists/compare"
+      }
+    }
+  },
+  "after": {
+    "backups": {
+      "dir": "backups",
+      "keep": {
+        "daily": 7,
+        "weekly": 4
+      },
+      "files": [
+        "library.sqlite",
+        "traqfreq.sqlite"
+      ],
+      "backups": [
+        {
+          "id": "2026-11-16",
+          "at": 1794817803.0,
+          "ok": true,
+          "kept": "daily",
+          "bytes": 196608,
+          "files": {
+            "library.sqlite": {
+              "bytes": 167936,
+              "differ": {},
+              "integrity": "ok",
+              "ok": true,
+              "rows": 49,
+              "sha256": "8a10457bd9dabd34fd1e56fdcb74649690a5d4974afb2eb6fd612f50bba87c39",
+              "tables": 19
+            },
+            "traqfreq.sqlite": {
+              "bytes": 28672,
+              "differ": {},
+              "integrity": "ok",
+              "ok": true,
+              "rows": 0,
+              "sha256": "02ac9f459712e18b8c7bb9a75607b1e8b564dbf4ddf041b2b6db81ee1030de53",
+              "tables": 3
+            }
+          }
+        },
+        {
+          "id": "2026-11-15",
+          "at": 1794731403.0,
+          "ok": true,
+          "kept": "daily",
+          "bytes": 192512,
+          "files": {
+            "library.sqlite": {
+              "bytes": 163840,
+              "differ": {},
+              "integrity": "ok",
+              "ok": true,
+              "rows": 48,
+              "sha256": "4e97d28836fcb08bc2355353091ab89d499d4231b309a573f190851951fb65d5",
+              "tables": 19
+            },
+            "traqfreq.sqlite": {
+              "bytes": 28672,
+              "differ": {},
+              "integrity": "ok",
+              "ok": true,
+              "rows": 0,
+              "sha256": "02ac9f459712e18b8c7bb9a75607b1e8b564dbf4ddf041b2b6db81ee1030de53",
+              "tables": 3
+            }
+          }
+        },
+        {
+          "id": "2026-11-14",
+          "at": 1794645003.0,
+          "ok": true,
+          "kept": "daily",
+          "bytes": 192512,
+          "files": {
+            "library.sqlite": {
+              "bytes": 163840,
+              "differ": {},
+              "integrity": "ok",
+              "ok": true,
+              "rows": 47,
+              "sha256": "6b0b2d8d186571e0e409559be39a5a8be9a83b8ae1f874587403b6022297375d",
+              "tables": 19
+            },
+            "traqfreq.sqlite": {
+              "bytes": 28672,
+              "differ": {},
+              "integrity": "ok",
+              "ok": true,
+              "rows": 0,
+              "sha256": "02ac9f459712e18b8c7bb9a75607b1e8b564dbf4ddf041b2b6db81ee1030de53",
+              "tables": 3
+            }
+          }
+        },
+        {
+          "id": "2026-11-13",
+          "at": 1794558603.0,
+          "ok": true,
+          "kept": "daily",
+          "bytes": 192512,
+          "files": {
+            "library.sqlite": {
+              "bytes": 163840,
+              "differ": {},
+              "integrity": "ok",
+              "ok": true,
+              "rows": 46,
+              "sha256": "217963f624778b0cb1a1fb2eab62fb45fd531e53174083ab76a55b3fbbdcacdf",
+              "tables": 19
+            },
+            "traqfreq.sqlite": {
+              "bytes": 28672,
+              "differ": {},
+              "integrity": "ok",
+              "ok": true,
+              "rows": 0,
+              "sha256": "02ac9f459712e18b8c7bb9a75607b1e8b564dbf4ddf041b2b6db81ee1030de53",
+              "tables": 3
+            }
+          }
+        },
+        {
+          "id": "2026-11-12",
+          "at": 1794472203.0,
+          "ok": true,
+          "kept": "daily",
+          "bytes": 184320,
+          "files": {
+            "library.sqlite": {
+              "bytes": 155648,
+              "differ": {},
+              "integrity": "ok",
+              "ok": true,
+              "rows": 45,
+              "sha256": "fda4c28924c76b67e2e8c27efad5748d2c1e732b2bc0f31d904dd71a6b584042",
+              "tables": 19
+            },
+            "traqfreq.sqlite": {
+              "bytes": 28672,
+              "differ": {},
+              "integrity": "ok",
+              "ok": true,
+              "rows": 0,
+              "sha256": "02ac9f459712e18b8c7bb9a75607b1e8b564dbf4ddf041b2b6db81ee1030de53",
+              "tables": 3
+            }
+          }
+        },
+        {
+          "id": "2026-11-11",
+          "at": 1794385803.0,
+          "ok": true,
+          "kept": "daily",
+          "bytes": 184320,
+          "files": {
+            "library.sqlite": {
+              "bytes": 155648,
+              "differ": {},
+              "integrity": "ok",
+              "ok": true,
+              "rows": 44,
+              "sha256": "6583c94710a7c4de3a03e9da5579cd17996e41768d059b64601d75373e4af23e",
+              "tables": 19
+            },
+            "traqfreq.sqlite": {
+              "bytes": 28672,
+              "differ": {},
+              "integrity": "ok",
+              "ok": true,
+              "rows": 0,
+              "sha256": "02ac9f459712e18b8c7bb9a75607b1e8b564dbf4ddf041b2b6db81ee1030de53",
+              "tables": 3
+            }
+          }
+        },
+        {
+          "id": "2026-11-10",
+          "at": 1794299403.0,
+          "ok": true,
+          "kept": "daily",
+          "bytes": 184320,
+          "files": {
+            "library.sqlite": {
+              "bytes": 155648,
+              "differ": {},
+              "integrity": "ok",
+              "ok": true,
+              "rows": 43,
+              "sha256": "5b6f88f7b4c01076ee64a015f82aee9622fff1336bea9792a2c0bbb6115124e7",
+              "tables": 19
+            },
+            "traqfreq.sqlite": {
+              "bytes": 28672,
+              "differ": {},
+              "integrity": "ok",
+              "ok": true,
+              "rows": 0,
+              "sha256": "02ac9f459712e18b8c7bb9a75607b1e8b564dbf4ddf041b2b6db81ee1030de53",
+              "tables": 3
+            }
+          }
+        },
+        {
+          "id": "2026-11-09",
+          "at": 1794213003.0,
+          "ok": true,
+          "kept": "weekly",
+          "bytes": 184320,
+          "files": {
+            "library.sqlite": {
+              "bytes": 155648,
+              "differ": {},
+              "integrity": "ok",
+              "ok": true,
+              "rows": 42,
+              "sha256": "616a906b20daeb66f822d86a3831c239bbbd474c9646e42d3a9d02f0374152b9",
+              "tables": 19
+            },
+            "traqfreq.sqlite": {
+              "bytes": 28672,
+              "differ": {},
+              "integrity": "ok",
+              "ok": true,
+              "rows": 0,
+              "sha256": "02ac9f459712e18b8c7bb9a75607b1e8b564dbf4ddf041b2b6db81ee1030de53",
+              "tables": 3
+            }
+          }
+        },
+        {
+          "id": "2026-11-08",
+          "at": 1794126603.0,
+          "ok": true,
+          "kept": "weekly",
+          "bytes": 184320,
+          "files": {
+            "library.sqlite": {
+              "bytes": 155648,
+              "differ": {},
+              "integrity": "ok",
+              "ok": true,
+              "rows": 41,
+              "sha256": "423206517f73cdeac71b2a579a22f6b0255dba20766886e6cd0e772907dec4d8",
+              "tables": 19
+            },
+            "traqfreq.sqlite": {
+              "bytes": 28672,
+              "differ": {},
+              "integrity": "ok",
+              "ok": true,
+              "rows": 0,
+              "sha256": "02ac9f459712e18b8c7bb9a75607b1e8b564dbf4ddf041b2b6db81ee1030de53",
+              "tables": 3
+            }
+          }
+        }
+      ],
+      "latest": {
+        "at": 1794817803.0,
+        "id": "2026-11-16",
+        "note": "Backed up 2026-11-16: library.sqlite 49 rows in 19 tables, integrity ok, counts equal to the live file; traqfreq.sqlite 0 rows in 3 tables, integrity ok, counts equal to the live file. Kept 9 (7 daily, 2 weekly).",
+        "ok": true,
+        "run_id": 9
+      },
+      "restore": {
+        "id": 10,
+        "job": "backup_restore",
+        "started_at": 1794841200.0,
+        "seconds": 0.0,
+        "ok": true,
+        "counts": {
+          "backup": "2026-11-16",
+          "equal": true,
+          "gates": {
+            "P1": {
+              "differ": [],
+              "differ_n": 0,
+              "equal": true,
+              "numbers": 12
+            },
+            "P2": {
+              "differ": [],
+              "differ_n": 0,
+              "equal": true,
+              "numbers": 12
+            },
+            "P3": {
+              "differ": [],
+              "differ_n": 0,
+              "equal": true,
+              "numbers": 12
+            },
+            "P4": {
+              "differ": [],
+              "differ_n": 0,
+              "equal": true,
+              "numbers": 12
+            },
+            "P5": {
+              "differ": [],
+              "differ_n": 0,
+              "equal": true,
+              "numbers": 12
+            }
+          },
+          "newest": "2026-11-16",
+          "restore": {
+            "ok": true
+          }
+        },
+        "note": "Restore of 2026-11-16 on laptop: restore check ok; P1–P5 numbers equal (P1, P2, P3, P4, P5).",
+        "reason": "Restore of last night's backup on the laptop (scripts/c7_gate.py)",
+        "undo": "Nothing to undo: a restore on the laptop changes nothing here (this is its record)."
+      },
+      "ready": true,
+      "job": {
+        "id": "backup",
+        "label": "Back up traqfreq's databases",
+        "when": "Every day at 01:30",
+        "when_env": "TRAQFREQ_BACKUP",
+        "cutover": null,
+        "owned": true,
+        "env": "TRAQFREQ_BACKUP",
+        "env_on": true,
+        "enabled": true,
+        "on": true,
+        "set_at": null,
+        "set_reason": null,
+        "last_scheduled": 1794817803.0,
+        "next": 1794904200.0,
+        "logs": "backup",
+        "last": {
+          "id": 9,
+          "job": "backup",
+          "started_at": 1794817803.0,
+          "seconds": 0.0,
+          "ok": true,
+          "counts": {
+            "error": null,
+            "files": {
+              "library.sqlite": {
+                "bytes": 167936,
+                "differ": {},
+                "integrity": "ok",
+                "ok": true,
+                "rows": 49,
+                "sha256": "8a10457bd9dabd34fd1e56fdcb74649690a5d4974afb2eb6fd612f50bba87c39",
+                "tables": 19
+              },
+              "traqfreq.sqlite": {
+                "bytes": 28672,
+                "differ": {},
+                "integrity": "ok",
+                "ok": true,
+                "rows": 0,
+                "sha256": "02ac9f459712e18b8c7bb9a75607b1e8b564dbf4ddf041b2b6db81ee1030de53",
+                "tables": 3
+              }
+            },
+            "id": "2026-11-16",
+            "kept": {
+              "2026-11-08": "weekly",
+              "2026-11-09": "weekly",
+              "2026-11-10": "daily",
+              "2026-11-11": "daily",
+              "2026-11-12": "daily",
+              "2026-11-13": "daily",
+              "2026-11-14": "daily",
+              "2026-11-15": "daily",
+              "2026-11-16": "daily"
+            },
+            "removed": []
+          },
+          "note": "Backed up 2026-11-16: library.sqlite 49 rows in 19 tables, integrity ok, counts equal to the live file; traqfreq.sqlite 0 rows in 3 tables, integrity ok, counts equal to the live file. Kept 9 (7 daily, 2 weekly).",
+          "reason": "Scheduled: Back up traqfreq's databases (Every day at 01:30)",
+          "undo": "Nothing to undo: a backup only adds backups/2026-11-16 (replacing that day's earlier one once the new one checked) and removes the backups past 7 daily and 4 weekly (none removed this time)."
+        },
+        "running": false
+      }
+    },
+    "gate": {
+      "passed": true,
+      "week": true,
+      "checks": [
+        {
+          "id": "week",
+          "when": "Every day at 01:30",
+          "on": true,
+          "env": "TRAQFREQ_BACKUP",
+          "passed": true,
+          "due": 7,
+          "ran": 7,
+          "days": 8.3,
+          "week": true,
+          "first": "2026-11-08T08:30:03+00:00",
+          "missing": [],
+          "missing_n": 0,
+          "failed": []
+        },
+        {
+          "id": "kept",
+          "passed": true,
+          "rows": [
+            {
+              "id": "2026-11-16",
+              "at": "2026-11-16T08:30:03+00:00",
+              "ok": true,
+              "kept": "daily"
+            },
+            {
+              "id": "2026-11-15",
+              "at": "2026-11-15T08:30:03+00:00",
+              "ok": true,
+              "kept": "daily"
+            },
+            {
+              "id": "2026-11-14",
+              "at": "2026-11-14T08:30:03+00:00",
+              "ok": true,
+              "kept": "daily"
+            },
+            {
+              "id": "2026-11-13",
+              "at": "2026-11-13T08:30:03+00:00",
+              "ok": true,
+              "kept": "daily"
+            },
+            {
+              "id": "2026-11-12",
+              "at": "2026-11-12T08:30:03+00:00",
+              "ok": true,
+              "kept": "daily"
+            },
+            {
+              "id": "2026-11-11",
+              "at": "2026-11-11T08:30:03+00:00",
+              "ok": true,
+              "kept": "daily"
+            },
+            {
+              "id": "2026-11-10",
+              "at": "2026-11-10T08:30:03+00:00",
+              "ok": true,
+              "kept": "daily"
+            },
+            {
+              "id": "2026-11-09",
+              "at": "2026-11-09T08:30:03+00:00",
+              "ok": true,
+              "kept": "weekly"
+            },
+            {
+              "id": "2026-11-08",
+              "at": "2026-11-08T08:30:03+00:00",
+              "ok": true,
+              "kept": "weekly"
+            }
+          ],
+          "newest": "2026-11-16",
+          "due": "2026-11-16T08:30:00+00:00",
+          "fresh": true,
+          "bad": [],
+          "extra": [],
+          "keep": {
+            "daily": 7,
+            "weekly": 4
+          }
+        },
+        {
+          "id": "check",
+          "passed": true,
+          "backup": "2026-11-16",
+          "at": "2026-11-16T08:30:03+00:00",
+          "files": {
+            "library.sqlite": {
+              "ok": true,
+              "integrity": "ok",
+              "tables": 19,
+              "rows": 49,
+              "differ": {},
+              "sha256_same": true
+            },
+            "traqfreq.sqlite": {
+              "ok": true,
+              "integrity": "ok",
+              "tables": 3,
+              "rows": 0,
+              "differ": {},
+              "sha256_same": true
+            }
+          },
+          "error": null
+        },
+        {
+          "id": "restore",
+          "passed": true,
+          "restores": 1,
+          "newest": {
+            "run": 10,
+            "at": "2026-11-16T15:00:00+00:00",
+            "ok": true,
+            "note": "Restore of 2026-11-16 on laptop: restore check ok; P1–P5 numbers equal (P1, P2, P3, P4, P5).",
+            "backup": "2026-11-16",
+            "was_newest": true,
+            "restore_ok": true,
+            "gates": {
+              "P1": {
+                "equal": true,
+                "differ_n": 0,
+                "error": null
+              },
+              "P2": {
+                "equal": true,
+                "differ_n": 0,
+                "error": null
+              },
+              "P3": {
+                "equal": true,
+                "differ_n": 0,
+                "error": null
+              },
+              "P4": {
+                "equal": true,
+                "differ_n": 0,
+                "error": null
+              },
+              "P5": {
+                "equal": true,
+                "differ_n": 0,
+                "error": null
+              }
+            }
+          }
+        }
+      ],
+      "checked_at": "2026-11-16T16:00:00+00:00",
+      "tz": "America/Denver",
+      "gates": {
+        "P1": "/api/history/compare",
+        "P2": "/api/library/compare",
+        "P3": "/api/servers/compare",
+        "P4": "/api/tags/compare",
+        "P5": "/api/playlists/compare"
+      }
+    }
+  }
+}

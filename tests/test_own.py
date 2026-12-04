@@ -224,7 +224,8 @@ def test_every_get_endpoint_answers_the_same_from_the_copy(legacy_db, tmp_path):
     paths = sorted({r.path for r in a.app.routes if "GET" in getattr(r, "methods", set())
                     and r.path.startswith("/api/") and "{" not in r.path
                     and r.path not in ("/api/cutovers", "/api/cutovers/gate", "/api/imports", "/api/imports/gate",
-                                       "/api/jobs", "/api/jobs/gate", "/api/runs")})  # about the copy itself
+                                       "/api/jobs", "/api/jobs/gate", "/api/runs", "/api/backups",
+                                       "/api/backups/gate")})  # about the copy itself
     assert len(paths) > 30
     checked = 0
     for p in paths:

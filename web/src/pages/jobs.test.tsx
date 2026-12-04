@@ -43,7 +43,7 @@ describe("traqfreq's scheduler (T42)", () => {
     api({ [JOBS_API]: J.before.jobs, [JOBS_GATE_API]: J.before.gate });
     render(<MemoryRouter><JobsCard /><JobsGateCard /></MemoryRouter>);
     const list = await screen.findByRole('list', { name: 'Scheduled jobs' });
-    expect(within(list).getAllByRole('listitem')).toHaveLength(8);
+    expect(within(list).getAllByRole('listitem')).toHaveLength(9); // T44: the backup after jimbo-dj's eight
     expect(within(list).getAllByText(/Waits for the playlists cut-over: jimbo-dj still runs it/)).toHaveLength(6);
     expect(within(list).getByText(/Every day at 02:00 \(TRAQFREQ_NIGHTLY\) · Waits for the plex cut-over/)).toBeTruthy();
     expect(screen.getByText('Scheduler off')).toBeTruthy(); // a Settings made in code: TRAQFREQ_SCHEDULER off

@@ -12,7 +12,7 @@ from datetime import date, datetime
 from urllib.parse import urlencode
 from zoneinfo import ZoneInfo
 
-from . import __version__, analysis, ask, brand, c1_gate, c2_gate, c3_gate, c4_gate, c5_gate, c6_gate, counted, entities, file_tags, history, identity, imports, junction, legacy, library, library_gate, matching, nightly, own, periods, playlog, plexsync, playlist_jobs, playlist_push, playlist_writes, playlists, playlists_compare, proposals, reach, reading, recap, scheduler, servers, servers_gate, store, tagfix, tagpages, tags, tags_gate
+from . import __version__, analysis, ask, backups, brand, c1_gate, c2_gate, c3_gate, c4_gate, c5_gate, c6_gate, c7_gate, counted, entities, file_tags, history, identity, imports, junction, legacy, library, library_gate, matching, nightly, own, periods, playlog, plexsync, playlist_jobs, playlist_push, playlist_writes, playlists, playlists_compare, proposals, reach, reading, recap, scheduler, servers, servers_gate, store, tagfix, tagpages, tags, tags_gate
 from .settings import CORE, MODULES, Settings
 
 
@@ -1164,6 +1164,41 @@ def create_app(settings: Settings | None = None, server_transport=None, ask_tran
         """The log page: every run in ``runs`` (each job, sync, import, push, fix, switch and undo), newest first,
         ``limit`` at a time from ``offset``, one ``job``'s or only the ``failed`` ones; with each job's count."""
         return scheduler.runs_log(settings, limit=limit, offset=offset, job=job or None, failed=failed)
+
+    # --- T44, cut-over 7: the nightly backups, their restore check, the restore on the laptop and the gate ----------
+    @app.get("/api/backups")
+    def backups_list() -> dict:
+        """Every kept backup (newest first, why it's kept, each file's size and check), the newest run (latest.json)
+        and the newest restore on the laptop; the backup job as the scheduler shows it."""
+        return backups.listing(settings) | {"job": scheduler.job_state(settings, "backup")}
+
+    @app.get("/api/backups/gate")
+    def backups_gate() -> dict:
+        """The gate of cut-over 7 (c7_gate): a week of backups, kept as planned, last night's checking again, and a
+        restore on the laptop with the P1–P5 numbers equal. Read-only. ``scripts/c7_gate.py --url`` prints it."""
+        return c7_gate.check(settings)
+
+    @app.post("/api/backups/restores")
+    def backups_restored(body: dict | None = None) -> dict:
+        """The record of a restore on the laptop (``scripts/c7_gate.py``): ``{backup, restore, gates, reason, host}``,
+        logged as a ``backup_restore`` run. It changes nothing else."""
+        return _step(lambda: backups.record_restore(settings, body or {}))
+
+    @app.get("/api/backups/{bid}/check")
+    def backups_check(bid: str) -> dict:
+        """The restore check again on one kept backup: sha256, integrity and counts as its manifest says."""
+        if backups.manifest(settings.data_dir, bid) is None:
+            raise HTTPException(404, f"no backup {bid!r}")
+        return backups.check(settings.data_dir, bid)
+
+    @app.get("/api/backups/{bid}/{name}")
+    def backups_file(bid: str, name: str):
+        """One kept backup's file (library.sqlite, traqfreq.sqlite or manifest.json), for a restore on the laptop
+        over Tailscale (a closed file: nothing opens the live databases)."""
+        p = backups.file_path(settings.data_dir, bid, name)
+        if p is None:
+            raise HTTPException(404, f"no {name!r} in backup {bid!r}")
+        return FileResponse(p, filename=f"traqfreq-{bid}-{name}")
 
     plexsync.start_watcher(settings)  # T30: only when TRAQFREQ_WATCH=on; writes only once plex is owned
     # T42: one scheduler for every job traqfreq has taken over (the nightly sync, the six playlist jobs, file_tags), at

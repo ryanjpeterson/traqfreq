@@ -671,7 +671,8 @@ def main(argv: list[str] | None = None) -> int:
     | history --reason … | musicbrainz --reason … [--limit N] | upload <source> FILE… --reason … | imports
     | undo <import> --reason … | redo <import> --reason … | listenbrainz --reason … | timezone <zone|default> --reason … | job <name> --reason … [--force]
     | job-undo <run id> --reason … | jobs | file-tags --reason … | schedule | schedule-run <job> --reason …
-    | schedule-switch <job> on|off --reason …``. Uses TRAQFREQ_DATA_DIR
+    | schedule-switch <job> on|off --reason … | backup --reason … | backups | backup-check <day>
+    | backup-restore <backup folder> <empty folder>``. Uses TRAQFREQ_DATA_DIR
     and TRAQFREQ_LEGACY_DB like the app. Run on the mini at deploy, never against real data in tests."""
     import argparse
 
@@ -720,6 +721,16 @@ def main(argv: list[str] | None = None) -> int:
     ss.add_argument("job")
     ss.add_argument("state", choices=("on", "off"))
     ss.add_argument("--reason", required=True)
+    bk = sub.add_parser("backup", help="T44: back up library.sqlite and traqfreq.sqlite into backups/ now, checked, "
+                                       "keeping 7 daily and 4 weekly")
+    bk.add_argument("--reason", required=True)
+    sub.add_parser("backups", help="T44: every kept backup, its check, the newest run and restore")
+    bc = sub.add_parser("backup-check", help="T44: the restore check again on one kept backup (its day)")
+    bc.add_argument("day")
+    br = sub.add_parser("backup-restore", help="T44: restore a backup folder into an empty data folder, checked "
+                                               "(on the laptop: never into a live data folder)")
+    br.add_argument("src", type=Path)
+    br.add_argument("dest", type=Path)
     for cmd in ("undo", "redo"):
         p = sub.add_parser(cmd, help=f"T32: {cmd} one import (its history_imports id)")
         p.add_argument("import_id", type=int)
@@ -787,6 +798,20 @@ def main(argv: list[str] | None = None) -> int:
                 out = scheduler.run_now(s, args.job, args.reason, wait=True)
             else:
                 out = scheduler.set_enabled(s, args.job, args.state == "on", args.reason)
+        elif args.cmd in ("backup", "backups", "backup-check", "backup-restore"):
+            from . import backups
+
+            if args.cmd == "backup":
+                out = backups.run(s, args.reason)
+            elif args.cmd == "backups":
+                out = backups.listing(s)
+            elif args.cmd == "backup-check":
+                out = backups.check(s.data_dir, args.day)
+            else:
+                out = backups.restore(args.src, args.dest)
+            if args.cmd != "backups" and not out["ok"]:
+                print(json.dumps(out, indent=2, sort_keys=True, default=str))
+                raise CutoverError("the backup didn't check (above)")
         elif args.cmd == "file-tags":
             from . import file_tags
 

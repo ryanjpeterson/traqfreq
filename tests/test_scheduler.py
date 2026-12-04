@@ -68,10 +68,12 @@ def _jd_meta(legacy_db, key, value):
 # --- the registry ----------------------------------------------------------------------------------------------------
 
 def test_registry_takes_over_the_three_threads_and_names_the_rest_for_p7():
-    assert scheduler.ORDER == ("sync", "daily_mix", "weekly_mix", "recluster", "dig_mix", "this_day", "refresh", "file_tags")
-    assert set(scheduler.ORDER) | set(scheduler.P7) == set(schedule.JOBS)  # every jimbo-dj job: taken over or P7
+    assert scheduler.MOVED == ("sync", "daily_mix", "weekly_mix", "recluster", "dig_mix", "this_day", "refresh", "file_tags")
+    assert scheduler.ORDER == scheduler.MOVED + ("backup",)  # T44: traqfreq's own job after jimbo-dj's
+    assert set(scheduler.MOVED) | set(scheduler.P7) == set(schedule.JOBS)  # every jimbo-dj job: taken over or P7
     assert set(scheduler.P7) == {"releases", "journey", "stats"}
-    assert {scheduler.TAKEN[j].cutover for j in scheduler.ORDER} == {"plex", "playlists", "tags"}
+    assert {scheduler.TAKEN[j].cutover for j in scheduler.MOVED} == {"plex", "playlists", "tags"}
+    assert scheduler.TAKEN["backup"].cutover is None and scheduler.TAKEN["backup"].logs == "backup"
     assert scheduler.TAKEN["sync"].logs == "plex_sync" and scheduler.TAKEN["file_tags"].logs == "file_tags"
     assert scheduler.TAKEN["daily_mix"].logs == playlist_jobs.RUN_JOB["daily_mix"]
     for name in ("nightly", "file_tags", "playlist_jobs"):  # the stand-in threads are gone
@@ -233,7 +235,7 @@ def test_api(owned):
     c = TestClient(create_app(owned))
     st = c.get("/api/jobs").json()
     assert [j["id"] for j in st["jobs"]] == list(scheduler.ORDER) and all(j["owned"] for j in st["jobs"])
-    assert all(j["next"] for j in st["jobs"])
+    assert all(j["next"] for j in st["jobs"] if j["id"] in scheduler.MOVED)  # the backup is off here (TRAQFREQ_BACKUP)
     assert c.post("/api/jobs/file_tags", json={"reason": REASON}).status_code == 400  # enabled missing
     assert c.post("/api/jobs/file_tags", json={"enabled": False}).status_code == 409  # no reason
     assert c.post("/api/jobs/releases", json={"enabled": False, "reason": REASON}).status_code == 400

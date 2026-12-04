@@ -44,10 +44,10 @@ def jimbodj(js: dict, now: float) -> dict:
 # --- 2 --------------------------------------------------------------------------------------------------------
 def owned(settings) -> dict:
     rows = []
-    for name in dict.fromkeys(j.cutover for j in scheduler.TAKEN.values()):
+    for name in dict.fromkeys(j.cutover for j in scheduler.TAKEN.values() if j.cutover):
         rec = own.record(settings.data_dir, name)
         rows.append({"cutover": name, "state": rec["state"], "copied_at": _when(rec["copied_at"]),
-                     "jobs": [j for j in scheduler.ORDER if scheduler.TAKEN[j].cutover == name],
+                     "jobs": [j for j in scheduler.MOVED if scheduler.TAKEN[j].cutover == name],
                      "passed": rec["state"] == own.OWNED})
     return {"id": "owned", "passed": all(r["passed"] for r in rows), "rows": rows}
 
@@ -68,7 +68,7 @@ def missed(settings, now: float, runs: list[dict] | None = None) -> dict:
     rows_by_id = scheduler._rows(settings.data_dir)
     every = runs if runs is not None else own.runs(settings.data_dir, 100_000)
     rows = []
-    for j in scheduler.ORDER:
+    for j in scheduler.MOVED:  # jimbo-dj's jobs (the backup is cut-over 7's gate)
         job = scheduler.TAKEN[j]
         row = rows_by_id.get(j)
         on = scheduler.env_on(settings, j) and scheduler.enabled(row)

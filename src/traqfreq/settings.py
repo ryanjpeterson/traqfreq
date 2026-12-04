@@ -28,14 +28,15 @@ def parse_modules(raw: str | None) -> frozenset[str]:
     return frozenset(on)
 
 
-def parse_nightly(raw: str | None) -> str | None:
-    """TRAQFREQ_NIGHTLY: "HH:MM" (jimbo-dj's sync time, 02:00, by default), or off/0/false/no/empty for none."""
+def parse_nightly(raw: str | None, name: str = "TRAQFREQ_NIGHTLY") -> str | None:
+    """TRAQFREQ_NIGHTLY (or TRAQFREQ_BACKUP): "HH:MM" (jimbo-dj's sync time, 02:00, by default), or off/0/false/no/empty
+    for none."""
     v = (raw or "").strip().lower()
     if v in ("", "0", "off", "false", "no"):
         return None
     h, _, m = v.partition(":")
     if not (h.isdigit() and m.isdigit() and int(h) < 24 and int(m) < 60):
-        raise ValueError(f"TRAQFREQ_NIGHTLY must be HH:MM or off, not {raw!r}")
+        raise ValueError(f"{name} must be HH:MM or off, not {raw!r}")
     return f"{int(h):02d}:{int(m):02d}"
 
 
@@ -91,6 +92,10 @@ class Settings:
     # times; TRAQFREQ_SCHEDULER=off stops it, as JIMBODJ_SCHEDULER=off stops jimbo-dj's. On by default from the
     # environment; off for a Settings made in code (tests), so no thread starts there.
     scheduler: bool = False
+    # T44, cut-over 7: the nightly backup of library.sqlite and traqfreq.sqlite (traqfreq.backups), a job of the
+    # scheduler at TRAQFREQ_BACKUP ("HH:MM" in TZ, 01:30 by default from the environment, before jimbo-backup's 03:00);
+    # off/None for a Settings made in code (tests).
+    backup: str | None = None
 
     @classmethod
     def from_env(cls, env: dict[str, str] | None = None) -> "Settings":
@@ -128,4 +133,5 @@ class Settings:
             music_mount_mode=(env.get("MUSIC_MOUNT_MODE") or "ro").strip().lower(),
             file_tags=(env.get("TRAQFREQ_FILE_TAGS") or "on").strip().lower() not in ("0", "off", "false", "no"),
             scheduler=(env.get("TRAQFREQ_SCHEDULER") or "on").strip().lower() not in ("0", "off", "false", "no"),
+            backup=parse_nightly(env.get("TRAQFREQ_BACKUP", "01:30"), "TRAQFREQ_BACKUP"),
         )

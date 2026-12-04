@@ -10,7 +10,7 @@ export const RUNS_API = '/api/runs';
 export const SETUP_LOG = '/setup/log';
 
 export type SchedJob = {
-  id: string; label: string; when: string; when_env: string; cutover: string; owned: boolean; env: string; env_on: boolean;
+  id: string; label: string; when: string; when_env: string; cutover: string | null; owned: boolean; env: string; env_on: boolean;
   enabled: boolean; on: boolean; set_at: number | null; set_reason: string | null; last_scheduled: number | null;
   next: number | null; logs: string; last: Run | null; running: boolean;
 };
