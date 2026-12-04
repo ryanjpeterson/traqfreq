@@ -15,6 +15,7 @@ import {
 import { Line, MoreToggle, Note, Pad, Rows, Waiting } from './blocks';
 import { Failed, OffsetPager, tagsMark } from './Tags';
 import { FixInPlex } from './TagsFix';
+import { TagFilesCard, TagsFixGateCard } from './TagFiles';
 
 /** T22 on jimbo-ui (T31f): the proposals inbox and the albums behind its numbers. T40: Fix in Plex on top of it
  *  (TagsFix.tsx), applied once cut-over 5 is copied. */
@@ -185,6 +186,8 @@ function InboxBody({ d }: { d: Inbox }) {
   return (
     <>
       <FixInPlex f={d.fix_in_plex} fixable={d.fixable} defaults={d.default} />
+      <TagFilesCard />
+      <TagsFixGateCard />
       <Section title={t('tags.prop.sum.label')} flush>
         <Rows label={t('tags.prop.sum.label')}>
           <Line label={<NumLink to={proposalsHref('all')} text={tf('tags.prop.sum.proposed', { n: count(s.proposed, 'album') })} />} />

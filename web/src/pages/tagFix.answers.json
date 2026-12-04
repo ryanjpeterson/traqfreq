@@ -87,18 +87,33 @@
       }
     ],
     "digest": "b31d6bac117d053e",
+    "files_asked": false,
+    "file_count": 0,
+    "files_unread": 0,
     "owned": false,
     "set_up": [],
     "albums_asked": null,
     "too_many": false,
     "max_albums": 500,
-    "files": "The files' genre tags aren't changed: that comes in T41, and only with the music mount read and write (MUSIC_MOUNT_MODE=rw).",
+    "files": {
+      "mode": "ro",
+      "env": "MUSIC_MOUNT_MODE",
+      "writable": false,
+      "why": "the music folders are mounted read-only (MUSIC_MOUNT_MODE=ro), so the files' genre tags can't be written. Plex can still be fixed. To write the files too, set MUSIC_MOUNT_MODE=rw in traqfreq's .env and redeploy (the only thing traqfreq ever writes into a file is its genre tag).",
+      "read": {
+        "read": 4,
+        "failed": 1,
+        "last": 1793845800
+      }
+    },
+    "files_note": "The files' genre tags aren't changed (Files too is off).",
     "rule": {
       "plan": "jimbo-dj's Fix in Plex preview (tagwrite.plan): every album whose Plex genres these kinds of fix would change, with its genres now (the last sync), after, and each change",
       "digest": "a hash of the preview's albums, their genres before and after; Apply is refused unless the plan still has it",
       "check": "before each album is changed, Plex is read again: an album whose genres aren't the ones the preview saw is skipped (sync, then look again)",
       "lock": "the genre field is locked after the change, so a Plex metadata refresh doesn't undo it; an undo puts the lock back as it was",
-      "writes": "only the album's genre field in Plex (and albums.genres in traqfreq's copy); never another field, a track, an artist or a file",
+      "writes": "only the album's genre field in Plex (and albums.genres in traqfreq's copy); never another field, a track or an artist. With Files too, each previewed track file's genre tag and nothing else in it",
+      "files": "only with the music mount read and write (MUSIC_MOUNT_MODE=rw) and the analysis cut-over owned; every file read by the file_tags read first, and read again before the batch: one that changed since is refused (read the files again, then preview again). A file's other genres stay (jimbo-dj's file_after)",
       "undo": "jimbo-dj's undo: what the batch added comes out, what it took out goes back, the lock as it was; other changes made in Plex since stay. Newest first per album.",
       "fixable": "the kinds jimbo-dj's Fix in Plex can fix (tagwrite.FIXABLE); niche and untagged need a person"
     },
@@ -112,7 +127,8 @@
       "digest": "a hash of the preview's albums, their genres before and after; Apply is refused unless the plan still has it",
       "check": "before each album is changed, Plex is read again: an album whose genres aren't the ones the preview saw is skipped (sync, then look again)",
       "lock": "the genre field is locked after the change, so a Plex metadata refresh doesn't undo it; an undo puts the lock back as it was",
-      "writes": "only the album's genre field in Plex (and albums.genres in traqfreq's copy); never another field, a track, an artist or a file",
+      "writes": "only the album's genre field in Plex (and albums.genres in traqfreq's copy); never another field, a track or an artist. With Files too, each previewed track file's genre tag and nothing else in it",
+      "files": "only with the music mount read and write (MUSIC_MOUNT_MODE=rw) and the analysis cut-over owned; every file read by the file_tags read first, and read again before the batch: one that changed since is refused (read the files again, then preview again). A file's other genres stay (jimbo-dj's file_after)",
       "undo": "jimbo-dj's undo: what the batch added comes out, what it took out goes back, the lock as it was; other changes made in Plex since stay. Newest first per album.",
       "fixable": "the kinds jimbo-dj's Fix in Plex can fix (tagwrite.FIXABLE); niche and untagged need a person"
     }
@@ -205,18 +221,33 @@
       }
     ],
     "digest": "b31d6bac117d053e",
+    "files_asked": false,
+    "file_count": 0,
+    "files_unread": 0,
     "owned": true,
     "set_up": [],
     "albums_asked": null,
     "too_many": false,
     "max_albums": 500,
-    "files": "The files' genre tags aren't changed: that comes in T41, and only with the music mount read and write (MUSIC_MOUNT_MODE=rw).",
+    "files": {
+      "mode": "ro",
+      "env": "MUSIC_MOUNT_MODE",
+      "writable": false,
+      "why": "the music folders are mounted read-only (MUSIC_MOUNT_MODE=ro), so the files' genre tags can't be written. Plex can still be fixed. To write the files too, set MUSIC_MOUNT_MODE=rw in traqfreq's .env and redeploy (the only thing traqfreq ever writes into a file is its genre tag).",
+      "read": {
+        "read": 4,
+        "failed": 1,
+        "last": 1793845800
+      }
+    },
+    "files_note": "The files' genre tags aren't changed (Files too is off).",
     "rule": {
       "plan": "jimbo-dj's Fix in Plex preview (tagwrite.plan): every album whose Plex genres these kinds of fix would change, with its genres now (the last sync), after, and each change",
       "digest": "a hash of the preview's albums, their genres before and after; Apply is refused unless the plan still has it",
       "check": "before each album is changed, Plex is read again: an album whose genres aren't the ones the preview saw is skipped (sync, then look again)",
       "lock": "the genre field is locked after the change, so a Plex metadata refresh doesn't undo it; an undo puts the lock back as it was",
-      "writes": "only the album's genre field in Plex (and albums.genres in traqfreq's copy); never another field, a track, an artist or a file",
+      "writes": "only the album's genre field in Plex (and albums.genres in traqfreq's copy); never another field, a track or an artist. With Files too, each previewed track file's genre tag and nothing else in it",
+      "files": "only with the music mount read and write (MUSIC_MOUNT_MODE=rw) and the analysis cut-over owned; every file read by the file_tags read first, and read again before the batch: one that changed since is refused (read the files again, then preview again). A file's other genres stay (jimbo-dj's file_after)",
       "undo": "jimbo-dj's undo: what the batch added comes out, what it took out goes back, the lock as it was; other changes made in Plex since stay. Newest first per album.",
       "fixable": "the kinds jimbo-dj's Fix in Plex can fix (tagwrite.FIXABLE); niche and untagged need a person"
     },
@@ -326,18 +357,33 @@
       }
     ],
     "digest": "ab3d4e2ab062558b",
+    "files_asked": false,
+    "file_count": 0,
+    "files_unread": 0,
     "owned": true,
     "set_up": [],
     "albums_asked": null,
     "too_many": false,
     "max_albums": 500,
-    "files": "The files' genre tags aren't changed: that comes in T41, and only with the music mount read and write (MUSIC_MOUNT_MODE=rw).",
+    "files": {
+      "mode": "ro",
+      "env": "MUSIC_MOUNT_MODE",
+      "writable": false,
+      "why": "the music folders are mounted read-only (MUSIC_MOUNT_MODE=ro), so the files' genre tags can't be written. Plex can still be fixed. To write the files too, set MUSIC_MOUNT_MODE=rw in traqfreq's .env and redeploy (the only thing traqfreq ever writes into a file is its genre tag).",
+      "read": {
+        "read": 4,
+        "failed": 1,
+        "last": 1793845800
+      }
+    },
+    "files_note": "The files' genre tags aren't changed (Files too is off).",
     "rule": {
       "plan": "jimbo-dj's Fix in Plex preview (tagwrite.plan): every album whose Plex genres these kinds of fix would change, with its genres now (the last sync), after, and each change",
       "digest": "a hash of the preview's albums, their genres before and after; Apply is refused unless the plan still has it",
       "check": "before each album is changed, Plex is read again: an album whose genres aren't the ones the preview saw is skipped (sync, then look again)",
       "lock": "the genre field is locked after the change, so a Plex metadata refresh doesn't undo it; an undo puts the lock back as it was",
-      "writes": "only the album's genre field in Plex (and albums.genres in traqfreq's copy); never another field, a track, an artist or a file",
+      "writes": "only the album's genre field in Plex (and albums.genres in traqfreq's copy); never another field, a track or an artist. With Files too, each previewed track file's genre tag and nothing else in it",
+      "files": "only with the music mount read and write (MUSIC_MOUNT_MODE=rw) and the analysis cut-over owned; every file read by the file_tags read first, and read again before the batch: one that changed since is refused (read the files again, then preview again). A file's other genres stay (jimbo-dj's file_after)",
       "undo": "jimbo-dj's undo: what the batch added comes out, what it took out goes back, the lock as it was; other changes made in Plex since stay. Newest first per album.",
       "fixable": "the kinds jimbo-dj's Fix in Plex can fix (tagwrite.FIXABLE); niche and untagged need a person"
     },
@@ -351,13 +397,14 @@
       "digest": "a hash of the preview's albums, their genres before and after; Apply is refused unless the plan still has it",
       "check": "before each album is changed, Plex is read again: an album whose genres aren't the ones the preview saw is skipped (sync, then look again)",
       "lock": "the genre field is locked after the change, so a Plex metadata refresh doesn't undo it; an undo puts the lock back as it was",
-      "writes": "only the album's genre field in Plex (and albums.genres in traqfreq's copy); never another field, a track, an artist or a file",
+      "writes": "only the album's genre field in Plex (and albums.genres in traqfreq's copy); never another field, a track or an artist. With Files too, each previewed track file's genre tag and nothing else in it",
+      "files": "only with the music mount read and write (MUSIC_MOUNT_MODE=rw) and the analysis cut-over owned; every file read by the file_tags read first, and read again before the batch: one that changed since is refused (read the files again, then preview again). A file's other genres stay (jimbo-dj's file_after)",
       "undo": "jimbo-dj's undo: what the batch added comes out, what it took out goes back, the lock as it was; other changes made in Plex since stay. Newest first per album.",
       "fixable": "the kinds jimbo-dj's Fix in Plex can fix (tagwrite.FIXABLE); niche and untagged need a person"
     }
   },
   "applied": {
-    "batch": "fa66b98b994a",
+    "batch": "acaecd29e62f",
     "applied": 2,
     "skipped": [],
     "failed": [],
@@ -372,15 +419,15 @@
       "failed": 0,
       "plex_requests": 10
     },
-    "note": "Fix in Plex: 2 of 2 albums' genres changed and locked. The files' genre tags aren't changed: that comes in T41, and only with the music mount read and write (MUSIC_MOUNT_MODE=rw).",
-    "files_note": "The files' genre tags aren't changed: that comes in T41, and only with the music mount read and write (MUSIC_MOUNT_MODE=rw).",
-    "undo": "POST /api/tags/fix/batches/fa66b98b994a/undo with a reason (TAGS → Proposals → Fix in Plex's batches)."
+    "note": "Fix in Plex: 2 of 2 albums' genres changed and locked. The files' genre tags aren't changed (Files too is off).",
+    "files_note": "The files' genre tags aren't changed (Files too is off).",
+    "undo": "POST /api/tags/fix/batches/acaecd29e62f/undo with a reason (TAGS → Proposals → Fix in Plex's batches)."
   },
   "batches_after": {
     "owned": true,
     "batches": [
       {
-        "batch": "fa66b98b994a",
+        "batch": "acaecd29e62f",
         "applied_at": 1793991624,
         "albums": 2,
         "undone": 0,
@@ -445,7 +492,8 @@
           }
         ],
         "standing": 2,
-        "undo": "POST /api/tags/fix/batches/fa66b98b994a/undo with a reason (TAGS → Proposals → Fix in Plex's batches)."
+        "files_standing": 0,
+        "undo": "POST /api/tags/fix/batches/acaecd29e62f/undo with a reason (TAGS → Proposals → Fix in Plex's batches)."
       }
     ],
     "rule": {
@@ -453,7 +501,8 @@
       "digest": "a hash of the preview's albums, their genres before and after; Apply is refused unless the plan still has it",
       "check": "before each album is changed, Plex is read again: an album whose genres aren't the ones the preview saw is skipped (sync, then look again)",
       "lock": "the genre field is locked after the change, so a Plex metadata refresh doesn't undo it; an undo puts the lock back as it was",
-      "writes": "only the album's genre field in Plex (and albums.genres in traqfreq's copy); never another field, a track, an artist or a file",
+      "writes": "only the album's genre field in Plex (and albums.genres in traqfreq's copy); never another field, a track or an artist. With Files too, each previewed track file's genre tag and nothing else in it",
+      "files": "only with the music mount read and write (MUSIC_MOUNT_MODE=rw) and the analysis cut-over owned; every file read by the file_tags read first, and read again before the batch: one that changed since is refused (read the files again, then preview again). A file's other genres stay (jimbo-dj's file_after)",
       "undo": "jimbo-dj's undo: what the batch added comes out, what it took out goes back, the lock as it was; other changes made in Plex since stay. Newest first per album.",
       "fixable": "the kinds jimbo-dj's Fix in Plex can fix (tagwrite.FIXABLE); niche and untagged need a person"
     }
@@ -496,25 +545,40 @@
     "albums": 0,
     "items": [],
     "digest": null,
+    "files_asked": false,
+    "file_count": 0,
+    "files_unread": 0,
     "owned": true,
     "set_up": [],
     "albums_asked": null,
     "too_many": false,
     "max_albums": 500,
-    "files": "The files' genre tags aren't changed: that comes in T41, and only with the music mount read and write (MUSIC_MOUNT_MODE=rw).",
+    "files": {
+      "mode": "ro",
+      "env": "MUSIC_MOUNT_MODE",
+      "writable": false,
+      "why": "the music folders are mounted read-only (MUSIC_MOUNT_MODE=ro), so the files' genre tags can't be written. Plex can still be fixed. To write the files too, set MUSIC_MOUNT_MODE=rw in traqfreq's .env and redeploy (the only thing traqfreq ever writes into a file is its genre tag).",
+      "read": {
+        "read": 4,
+        "failed": 1,
+        "last": 1793845800
+      }
+    },
+    "files_note": "The files' genre tags aren't changed (Files too is off).",
     "rule": {
       "plan": "jimbo-dj's Fix in Plex preview (tagwrite.plan): every album whose Plex genres these kinds of fix would change, with its genres now (the last sync), after, and each change",
       "digest": "a hash of the preview's albums, their genres before and after; Apply is refused unless the plan still has it",
       "check": "before each album is changed, Plex is read again: an album whose genres aren't the ones the preview saw is skipped (sync, then look again)",
       "lock": "the genre field is locked after the change, so a Plex metadata refresh doesn't undo it; an undo puts the lock back as it was",
-      "writes": "only the album's genre field in Plex (and albums.genres in traqfreq's copy); never another field, a track, an artist or a file",
+      "writes": "only the album's genre field in Plex (and albums.genres in traqfreq's copy); never another field, a track or an artist. With Files too, each previewed track file's genre tag and nothing else in it",
+      "files": "only with the music mount read and write (MUSIC_MOUNT_MODE=rw) and the analysis cut-over owned; every file read by the file_tags read first, and read again before the batch: one that changed since is refused (read the files again, then preview again). A file's other genres stay (jimbo-dj's file_after)",
       "undo": "jimbo-dj's undo: what the batch added comes out, what it took out goes back, the lock as it was; other changes made in Plex since stay. Newest first per album.",
       "fixable": "the kinds jimbo-dj's Fix in Plex can fix (tagwrite.FIXABLE); niche and untagged need a person"
     },
     "can_apply": false
   },
   "undone": {
-    "batch": "fa66b98b994a",
+    "batch": "acaecd29e62f",
     "undone": 2,
     "files": 0,
     "failed": [],
@@ -524,14 +588,24 @@
       "albums": 2,
       "undone": 2,
       "failed": 0,
-      "plex_requests": 14
+      "plex_requests": 16,
+      "same": true,
+      "albums_same": 2,
+      "albums_differ": []
+    },
+    "afterwards": {
+      "albums_same": 2,
+      "albums_differ": [],
+      "files_same": 0,
+      "files_differ": [],
+      "same": true
     }
   },
   "batches_undone": {
     "owned": true,
     "batches": [
       {
-        "batch": "fa66b98b994a",
+        "batch": "acaecd29e62f",
         "applied_at": 1793991624,
         "albums": 2,
         "undone": 2,
@@ -596,19 +670,23 @@
           },
           {
             "id": 2,
-            "at": 1793991657.0,
+            "at": 1793991659.0,
             "action": "undo",
             "reason": "Back as it was",
             "run_id": 2,
             "counts": {
               "albums": 2,
+              "albums_differ": [],
+              "albums_same": 2,
               "failed": 0,
-              "plex_requests": 14,
+              "plex_requests": 16,
+              "same": true,
               "undone": 2
             }
           }
         ],
         "standing": 0,
+        "files_standing": 0,
         "undo": null
       }
     ],
@@ -617,7 +695,8 @@
       "digest": "a hash of the preview's albums, their genres before and after; Apply is refused unless the plan still has it",
       "check": "before each album is changed, Plex is read again: an album whose genres aren't the ones the preview saw is skipped (sync, then look again)",
       "lock": "the genre field is locked after the change, so a Plex metadata refresh doesn't undo it; an undo puts the lock back as it was",
-      "writes": "only the album's genre field in Plex (and albums.genres in traqfreq's copy); never another field, a track, an artist or a file",
+      "writes": "only the album's genre field in Plex (and albums.genres in traqfreq's copy); never another field, a track or an artist. With Files too, each previewed track file's genre tag and nothing else in it",
+      "files": "only with the music mount read and write (MUSIC_MOUNT_MODE=rw) and the analysis cut-over owned; every file read by the file_tags read first, and read again before the batch: one that changed since is refused (read the files again, then preview again). A file's other genres stay (jimbo-dj's file_after)",
       "undo": "jimbo-dj's undo: what the batch added comes out, what it took out goes back, the lock as it was; other changes made in Plex since stay. Newest first per album.",
       "fixable": "the kinds jimbo-dj's Fix in Plex can fix (tagwrite.FIXABLE); niche and untagged need a person"
     }

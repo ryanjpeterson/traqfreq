@@ -1,0 +1,1188 @@
+{
+  "before": {
+    "files": {
+      "owned": false,
+      "enabled": true,
+      "started": false,
+      "env": "TRAQFREQ_FILE_TAGS",
+      "label": "Read the files' genre tags",
+      "when": "Every day at 02:45",
+      "when_env": "SCHEDULE_FILE_TAGS",
+      "tz": "America/Denver",
+      "next": null,
+      "runs": [],
+      "status": null,
+      "files": {
+        "mode": "ro",
+        "env": "MUSIC_MOUNT_MODE",
+        "writable": false,
+        "why": "the music folders are mounted read-only (MUSIC_MOUNT_MODE=ro), so the files' genre tags can't be written. Plex can still be fixed. To write the files too, set MUSIC_MOUNT_MODE=rw in traqfreq's .env and redeploy (the only thing traqfreq ever writes into a file is its genre tag)."
+      },
+      "rule": {
+        "reads": "jimbo-dj's filetags.scan: every live track's file whose size or modification time changed since the last read is read again (mutagen, read-only); a file gone from the library loses its row",
+        "writes": "only the file_tags table in traqfreq's library.sqlite; never a file",
+        "mount": "refused when none of up to 50 files spread across the library is where its path says (the music folders aren't mounted): nothing written",
+        "when": "until T42's scheduler: jimbo-dj's time for its file_tags job (SCHEDULE_FILE_TAGS, in TZ), on a thread of its own; TRAQFREQ_FILE_TAGS=off stops it"
+      },
+      "undo": "Nothing to undo: the run only records what the files hold (no file is written), and the next run reads a changed file again."
+    },
+    "gate": {
+      "status": 409
+    }
+  },
+  "plan_ro": {
+    "kinds": [
+      "broad",
+      "spelling",
+      "case",
+      "split",
+      "junk"
+    ],
+    "fixable": [
+      {
+        "kind": "broad",
+        "label": "Missing its broad tag",
+        "albums": 2
+      },
+      {
+        "kind": "spelling",
+        "label": "Non-standard spelling",
+        "albums": 0
+      },
+      {
+        "kind": "case",
+        "label": "Odd casing",
+        "albums": 1
+      },
+      {
+        "kind": "split",
+        "label": "Several genres in one tag",
+        "albums": 0
+      },
+      {
+        "kind": "junk",
+        "label": "Not a genre",
+        "albums": 1
+      }
+    ],
+    "albums": 2,
+    "items": [
+      {
+        "album_key": 203,
+        "title": "Quiet Engines",
+        "artist": "Ada Vey",
+        "year": 2023,
+        "before": [
+          "Lo-Fi Hip Hop",
+          "Soundtrack",
+          "2010s"
+        ],
+        "after": [
+          "Lo-Fi Hip Hop",
+          "Soundtrack",
+          "Hip Hop"
+        ],
+        "changes": [
+          {
+            "kind": "junk",
+            "op": "remove",
+            "tag": "2010s"
+          },
+          {
+            "kind": "broad",
+            "op": "add",
+            "tag": "Hip Hop",
+            "because": [
+              "Lo-Fi Hip Hop"
+            ]
+          }
+        ],
+        "files": [
+          {
+            "rating_key": 105,
+            "title": "Coil",
+            "path": "/music/1/105.flac",
+            "before": [
+              "Lo-Fi Hip Hop"
+            ],
+            "after": [
+              "Lo-Fi Hip Hop",
+              "Hip Hop"
+            ],
+            "read_at": 1794044701,
+            "error": null
+          }
+        ]
+      },
+      {
+        "album_key": 202,
+        "title": "Low Tide Radio",
+        "artist": "The Paper Lanterns",
+        "year": 2021,
+        "before": [
+          "Death-Doom Metal",
+          "doom metal"
+        ],
+        "after": [
+          "Death-Doom Metal",
+          "Doom Metal",
+          "Metal"
+        ],
+        "changes": [
+          {
+            "kind": "case",
+            "op": "rename",
+            "tag": "doom metal",
+            "to": [
+              "Doom Metal"
+            ]
+          },
+          {
+            "kind": "broad",
+            "op": "add",
+            "tag": "Metal",
+            "because": [
+              "Death-Doom Metal",
+              "Doom Metal"
+            ]
+          }
+        ],
+        "files": [
+          {
+            "rating_key": 103,
+            "title": "Harbour Lights",
+            "path": "/music/1/103.flac",
+            "before": [
+              "Doom Metal"
+            ],
+            "after": [
+              "Doom Metal",
+              "Metal"
+            ],
+            "read_at": 1794044701,
+            "error": null
+          },
+          {
+            "rating_key": 104,
+            "title": "Static Gulls",
+            "path": "/music/1/104.flac",
+            "before": [
+              "Doom Metal",
+              "Drone"
+            ],
+            "after": [
+              "Doom Metal",
+              "Drone",
+              "Metal"
+            ],
+            "read_at": 1794044701,
+            "error": null
+          }
+        ]
+      }
+    ],
+    "digest": "e52ef058eea6c1a0",
+    "files_asked": true,
+    "file_count": 3,
+    "files_unread": 0,
+    "owned": true,
+    "set_up": [],
+    "albums_asked": null,
+    "too_many": false,
+    "max_albums": 500,
+    "files": {
+      "mode": "ro",
+      "env": "MUSIC_MOUNT_MODE",
+      "writable": false,
+      "why": "the music folders are mounted read-only (MUSIC_MOUNT_MODE=ro), so the files' genre tags can't be written. Plex can still be fixed. To write the files too, set MUSIC_MOUNT_MODE=rw in traqfreq's .env and redeploy (the only thing traqfreq ever writes into a file is its genre tag).",
+      "read": {
+        "read": 5,
+        "failed": 0,
+        "last": 1794044701
+      }
+    },
+    "files_note": null,
+    "rule": {
+      "plan": "jimbo-dj's Fix in Plex preview (tagwrite.plan): every album whose Plex genres these kinds of fix would change, with its genres now (the last sync), after, and each change",
+      "digest": "a hash of the preview's albums, their genres before and after; Apply is refused unless the plan still has it",
+      "check": "before each album is changed, Plex is read again: an album whose genres aren't the ones the preview saw is skipped (sync, then look again)",
+      "lock": "the genre field is locked after the change, so a Plex metadata refresh doesn't undo it; an undo puts the lock back as it was",
+      "writes": "only the album's genre field in Plex (and albums.genres in traqfreq's copy); never another field, a track or an artist. With Files too, each previewed track file's genre tag and nothing else in it",
+      "files": "only with the music mount read and write (MUSIC_MOUNT_MODE=rw) and the analysis cut-over owned; every file read by the file_tags read first, and read again before the batch: one that changed since is refused (read the files again, then preview again). A file's other genres stay (jimbo-dj's file_after)",
+      "undo": "jimbo-dj's undo: what the batch added comes out, what it took out goes back, the lock as it was; other changes made in Plex since stay. Newest first per album.",
+      "fixable": "the kinds jimbo-dj's Fix in Plex can fix (tagwrite.FIXABLE); niche and untagged need a person"
+    },
+    "can_apply": false
+  },
+  "plan_rw": {
+    "kinds": [
+      "broad",
+      "spelling",
+      "case",
+      "split",
+      "junk"
+    ],
+    "fixable": [
+      {
+        "kind": "broad",
+        "label": "Missing its broad tag",
+        "albums": 2
+      },
+      {
+        "kind": "spelling",
+        "label": "Non-standard spelling",
+        "albums": 0
+      },
+      {
+        "kind": "case",
+        "label": "Odd casing",
+        "albums": 1
+      },
+      {
+        "kind": "split",
+        "label": "Several genres in one tag",
+        "albums": 0
+      },
+      {
+        "kind": "junk",
+        "label": "Not a genre",
+        "albums": 1
+      }
+    ],
+    "albums": 2,
+    "items": [
+      {
+        "album_key": 203,
+        "title": "Quiet Engines",
+        "artist": "Ada Vey",
+        "year": 2023,
+        "before": [
+          "Lo-Fi Hip Hop",
+          "Soundtrack",
+          "2010s"
+        ],
+        "after": [
+          "Lo-Fi Hip Hop",
+          "Soundtrack",
+          "Hip Hop"
+        ],
+        "changes": [
+          {
+            "kind": "junk",
+            "op": "remove",
+            "tag": "2010s"
+          },
+          {
+            "kind": "broad",
+            "op": "add",
+            "tag": "Hip Hop",
+            "because": [
+              "Lo-Fi Hip Hop"
+            ]
+          }
+        ],
+        "files": [
+          {
+            "rating_key": 105,
+            "title": "Coil",
+            "path": "/music/1/105.flac",
+            "before": [
+              "Lo-Fi Hip Hop"
+            ],
+            "after": [
+              "Lo-Fi Hip Hop",
+              "Hip Hop"
+            ],
+            "read_at": 1794044701,
+            "error": null
+          }
+        ]
+      },
+      {
+        "album_key": 202,
+        "title": "Low Tide Radio",
+        "artist": "The Paper Lanterns",
+        "year": 2021,
+        "before": [
+          "Death-Doom Metal",
+          "doom metal"
+        ],
+        "after": [
+          "Death-Doom Metal",
+          "Doom Metal",
+          "Metal"
+        ],
+        "changes": [
+          {
+            "kind": "case",
+            "op": "rename",
+            "tag": "doom metal",
+            "to": [
+              "Doom Metal"
+            ]
+          },
+          {
+            "kind": "broad",
+            "op": "add",
+            "tag": "Metal",
+            "because": [
+              "Death-Doom Metal",
+              "Doom Metal"
+            ]
+          }
+        ],
+        "files": [
+          {
+            "rating_key": 103,
+            "title": "Harbour Lights",
+            "path": "/music/1/103.flac",
+            "before": [
+              "Doom Metal"
+            ],
+            "after": [
+              "Doom Metal",
+              "Metal"
+            ],
+            "read_at": 1794044701,
+            "error": null
+          },
+          {
+            "rating_key": 104,
+            "title": "Static Gulls",
+            "path": "/music/1/104.flac",
+            "before": [
+              "Doom Metal",
+              "Drone"
+            ],
+            "after": [
+              "Doom Metal",
+              "Drone",
+              "Metal"
+            ],
+            "read_at": 1794044701,
+            "error": null
+          }
+        ]
+      }
+    ],
+    "digest": "e52ef058eea6c1a0",
+    "files_asked": true,
+    "file_count": 3,
+    "files_unread": 0,
+    "owned": true,
+    "set_up": [],
+    "albums_asked": null,
+    "too_many": false,
+    "max_albums": 500,
+    "files": {
+      "mode": "rw",
+      "env": "MUSIC_MOUNT_MODE",
+      "writable": true,
+      "why": null,
+      "read": {
+        "read": 5,
+        "failed": 0,
+        "last": 1794044701
+      }
+    },
+    "files_note": null,
+    "rule": {
+      "plan": "jimbo-dj's Fix in Plex preview (tagwrite.plan): every album whose Plex genres these kinds of fix would change, with its genres now (the last sync), after, and each change",
+      "digest": "a hash of the preview's albums, their genres before and after; Apply is refused unless the plan still has it",
+      "check": "before each album is changed, Plex is read again: an album whose genres aren't the ones the preview saw is skipped (sync, then look again)",
+      "lock": "the genre field is locked after the change, so a Plex metadata refresh doesn't undo it; an undo puts the lock back as it was",
+      "writes": "only the album's genre field in Plex (and albums.genres in traqfreq's copy); never another field, a track or an artist. With Files too, each previewed track file's genre tag and nothing else in it",
+      "files": "only with the music mount read and write (MUSIC_MOUNT_MODE=rw) and the analysis cut-over owned; every file read by the file_tags read first, and read again before the batch: one that changed since is refused (read the files again, then preview again). A file's other genres stay (jimbo-dj's file_after)",
+      "undo": "jimbo-dj's undo: what the batch added comes out, what it took out goes back, the lock as it was; other changes made in Plex since stay. Newest first per album.",
+      "fixable": "the kinds jimbo-dj's Fix in Plex can fix (tagwrite.FIXABLE); niche and untagged need a person"
+    },
+    "can_apply": true
+  },
+  "batches_empty": {
+    "owned": true,
+    "batches": [],
+    "rule": {
+      "plan": "jimbo-dj's Fix in Plex preview (tagwrite.plan): every album whose Plex genres these kinds of fix would change, with its genres now (the last sync), after, and each change",
+      "digest": "a hash of the preview's albums, their genres before and after; Apply is refused unless the plan still has it",
+      "check": "before each album is changed, Plex is read again: an album whose genres aren't the ones the preview saw is skipped (sync, then look again)",
+      "lock": "the genre field is locked after the change, so a Plex metadata refresh doesn't undo it; an undo puts the lock back as it was",
+      "writes": "only the album's genre field in Plex (and albums.genres in traqfreq's copy); never another field, a track or an artist. With Files too, each previewed track file's genre tag and nothing else in it",
+      "files": "only with the music mount read and write (MUSIC_MOUNT_MODE=rw) and the analysis cut-over owned; every file read by the file_tags read first, and read again before the batch: one that changed since is refused (read the files again, then preview again). A file's other genres stay (jimbo-dj's file_after)",
+      "undo": "jimbo-dj's undo: what the batch added comes out, what it took out goes back, the lock as it was; other changes made in Plex since stay. Newest first per album.",
+      "fixable": "the kinds jimbo-dj's Fix in Plex can fix (tagwrite.FIXABLE); niche and untagged need a person"
+    }
+  },
+  "applied": {
+    "batch": "9bd6b4411aa9",
+    "applied": 2,
+    "skipped": [],
+    "failed": [],
+    "files": 3,
+    "files_error": null,
+    "log_id": 1,
+    "run_id": 8,
+    "counts": {
+      "albums": 2,
+      "applied": 2,
+      "skipped": 0,
+      "failed": 0,
+      "plex_requests": 10,
+      "files_previewed": 3,
+      "files": 3
+    },
+    "note": "Fix in Plex: 2 of 2 albums' genres changed and locked. 3 of 3 files' genre tags changed.",
+    "files_note": "3 of 3 files' genre tags changed.",
+    "undo": "POST /api/tags/fix/batches/9bd6b4411aa9/undo with a reason (TAGS → Proposals → Fix in Plex's batches)."
+  },
+  "batches_after": {
+    "owned": true,
+    "batches": [
+      {
+        "batch": "9bd6b4411aa9",
+        "applied_at": 1794596407,
+        "albums": 2,
+        "undone": 0,
+        "kinds": [
+          "broad",
+          "spelling",
+          "case",
+          "split",
+          "junk"
+        ],
+        "items": [
+          {
+            "album_key": 203,
+            "title": "Quiet Engines",
+            "artist": "Ada Vey",
+            "before": [
+              "Lo-Fi Hip Hop",
+              "Soundtrack",
+              "2010s"
+            ],
+            "after": [
+              "Lo-Fi Hip Hop",
+              "Soundtrack",
+              "Hip Hop"
+            ],
+            "undone_at": null
+          },
+          {
+            "album_key": 202,
+            "title": "Low Tide Radio",
+            "artist": "The Paper Lanterns",
+            "before": [
+              "Death-Doom Metal",
+              "doom metal"
+            ],
+            "after": [
+              "Death-Doom Metal",
+              "Doom Metal",
+              "Metal"
+            ],
+            "undone_at": null
+          }
+        ],
+        "files": 3,
+        "files_undone": 0,
+        "by": "traqfreq",
+        "reason": "Broad tags, in Plex and the files",
+        "log": [
+          {
+            "id": 1,
+            "at": 1794596415.5,
+            "action": "apply",
+            "reason": "Broad tags, in Plex and the files",
+            "run_id": 8,
+            "counts": {
+              "albums": 2,
+              "applied": 2,
+              "failed": 0,
+              "files": 3,
+              "files_previewed": 3,
+              "plex_requests": 10,
+              "skipped": 0
+            }
+          }
+        ],
+        "standing": 2,
+        "files_standing": 3,
+        "undo": "POST /api/tags/fix/batches/9bd6b4411aa9/undo with a reason (TAGS → Proposals → Fix in Plex's batches)."
+      }
+    ],
+    "rule": {
+      "plan": "jimbo-dj's Fix in Plex preview (tagwrite.plan): every album whose Plex genres these kinds of fix would change, with its genres now (the last sync), after, and each change",
+      "digest": "a hash of the preview's albums, their genres before and after; Apply is refused unless the plan still has it",
+      "check": "before each album is changed, Plex is read again: an album whose genres aren't the ones the preview saw is skipped (sync, then look again)",
+      "lock": "the genre field is locked after the change, so a Plex metadata refresh doesn't undo it; an undo puts the lock back as it was",
+      "writes": "only the album's genre field in Plex (and albums.genres in traqfreq's copy); never another field, a track or an artist. With Files too, each previewed track file's genre tag and nothing else in it",
+      "files": "only with the music mount read and write (MUSIC_MOUNT_MODE=rw) and the analysis cut-over owned; every file read by the file_tags read first, and read again before the batch: one that changed since is refused (read the files again, then preview again). A file's other genres stay (jimbo-dj's file_after)",
+      "undo": "jimbo-dj's undo: what the batch added comes out, what it took out goes back, the lock as it was; other changes made in Plex since stay. Newest first per album.",
+      "fixable": "the kinds jimbo-dj's Fix in Plex can fix (tagwrite.FIXABLE); niche and untagged need a person"
+    }
+  },
+  "plan_rw_after": {
+    "kinds": [
+      "broad",
+      "spelling",
+      "case",
+      "split",
+      "junk"
+    ],
+    "fixable": [
+      {
+        "kind": "broad",
+        "label": "Missing its broad tag",
+        "albums": 0
+      },
+      {
+        "kind": "spelling",
+        "label": "Non-standard spelling",
+        "albums": 0
+      },
+      {
+        "kind": "case",
+        "label": "Odd casing",
+        "albums": 0
+      },
+      {
+        "kind": "split",
+        "label": "Several genres in one tag",
+        "albums": 0
+      },
+      {
+        "kind": "junk",
+        "label": "Not a genre",
+        "albums": 0
+      }
+    ],
+    "albums": 0,
+    "items": [],
+    "digest": null,
+    "files_asked": true,
+    "file_count": 0,
+    "files_unread": 0,
+    "owned": true,
+    "set_up": [],
+    "albums_asked": null,
+    "too_many": false,
+    "max_albums": 500,
+    "files": {
+      "mode": "rw",
+      "env": "MUSIC_MOUNT_MODE",
+      "writable": true,
+      "why": null,
+      "read": {
+        "read": 5,
+        "failed": 0,
+        "last": 1794596414
+      }
+    },
+    "files_note": null,
+    "rule": {
+      "plan": "jimbo-dj's Fix in Plex preview (tagwrite.plan): every album whose Plex genres these kinds of fix would change, with its genres now (the last sync), after, and each change",
+      "digest": "a hash of the preview's albums, their genres before and after; Apply is refused unless the plan still has it",
+      "check": "before each album is changed, Plex is read again: an album whose genres aren't the ones the preview saw is skipped (sync, then look again)",
+      "lock": "the genre field is locked after the change, so a Plex metadata refresh doesn't undo it; an undo puts the lock back as it was",
+      "writes": "only the album's genre field in Plex (and albums.genres in traqfreq's copy); never another field, a track or an artist. With Files too, each previewed track file's genre tag and nothing else in it",
+      "files": "only with the music mount read and write (MUSIC_MOUNT_MODE=rw) and the analysis cut-over owned; every file read by the file_tags read first, and read again before the batch: one that changed since is refused (read the files again, then preview again). A file's other genres stay (jimbo-dj's file_after)",
+      "undo": "jimbo-dj's undo: what the batch added comes out, what it took out goes back, the lock as it was; other changes made in Plex since stay. Newest first per album.",
+      "fixable": "the kinds jimbo-dj's Fix in Plex can fix (tagwrite.FIXABLE); niche and untagged need a person"
+    },
+    "can_apply": false
+  },
+  "undone": {
+    "batch": "9bd6b4411aa9",
+    "undone": 2,
+    "files": 3,
+    "failed": [],
+    "log_id": 2,
+    "run_id": 9,
+    "counts": {
+      "albums": 2,
+      "undone": 2,
+      "failed": 0,
+      "plex_requests": 16,
+      "same": true,
+      "albums_same": 2,
+      "albums_differ": [],
+      "files": 3,
+      "files_undone": 3,
+      "files_same": 3,
+      "files_differ": []
+    },
+    "afterwards": {
+      "albums_same": 2,
+      "albums_differ": [],
+      "files_same": 3,
+      "files_differ": [],
+      "same": true
+    }
+  },
+  "batches_undone": {
+    "owned": true,
+    "batches": [
+      {
+        "batch": "9bd6b4411aa9",
+        "applied_at": 1794596407,
+        "albums": 2,
+        "undone": 2,
+        "kinds": [
+          "broad",
+          "spelling",
+          "case",
+          "split",
+          "junk"
+        ],
+        "items": [
+          {
+            "album_key": 203,
+            "title": "Quiet Engines",
+            "artist": "Ada Vey",
+            "before": [
+              "Lo-Fi Hip Hop",
+              "Soundtrack",
+              "2010s"
+            ],
+            "after": [
+              "Lo-Fi Hip Hop",
+              "Soundtrack",
+              "Hip Hop"
+            ],
+            "undone_at": 1794596427
+          },
+          {
+            "album_key": 202,
+            "title": "Low Tide Radio",
+            "artist": "The Paper Lanterns",
+            "before": [
+              "Death-Doom Metal",
+              "doom metal"
+            ],
+            "after": [
+              "Death-Doom Metal",
+              "Doom Metal",
+              "Metal"
+            ],
+            "undone_at": 1794596431
+          }
+        ],
+        "files": 3,
+        "files_undone": 3,
+        "by": "traqfreq",
+        "reason": "Broad tags, in Plex and the files",
+        "log": [
+          {
+            "id": 1,
+            "at": 1794596415.5,
+            "action": "apply",
+            "reason": "Broad tags, in Plex and the files",
+            "run_id": 8,
+            "counts": {
+              "albums": 2,
+              "applied": 2,
+              "failed": 0,
+              "files": 3,
+              "files_previewed": 3,
+              "plex_requests": 10,
+              "skipped": 0
+            }
+          },
+          {
+            "id": 2,
+            "at": 1794596433.0,
+            "action": "undo",
+            "reason": "The gate's undo",
+            "run_id": 9,
+            "counts": {
+              "albums": 2,
+              "albums_differ": [],
+              "albums_same": 2,
+              "failed": 0,
+              "files": 3,
+              "files_differ": [],
+              "files_same": 3,
+              "files_undone": 3,
+              "plex_requests": 16,
+              "same": true,
+              "undone": 2
+            }
+          }
+        ],
+        "standing": 0,
+        "files_standing": 0,
+        "undo": null
+      }
+    ],
+    "rule": {
+      "plan": "jimbo-dj's Fix in Plex preview (tagwrite.plan): every album whose Plex genres these kinds of fix would change, with its genres now (the last sync), after, and each change",
+      "digest": "a hash of the preview's albums, their genres before and after; Apply is refused unless the plan still has it",
+      "check": "before each album is changed, Plex is read again: an album whose genres aren't the ones the preview saw is skipped (sync, then look again)",
+      "lock": "the genre field is locked after the change, so a Plex metadata refresh doesn't undo it; an undo puts the lock back as it was",
+      "writes": "only the album's genre field in Plex (and albums.genres in traqfreq's copy); never another field, a track or an artist. With Files too, each previewed track file's genre tag and nothing else in it",
+      "files": "only with the music mount read and write (MUSIC_MOUNT_MODE=rw) and the analysis cut-over owned; every file read by the file_tags read first, and read again before the batch: one that changed since is refused (read the files again, then preview again). A file's other genres stay (jimbo-dj's file_after)",
+      "undo": "jimbo-dj's undo: what the batch added comes out, what it took out goes back, the lock as it was; other changes made in Plex since stay. Newest first per album.",
+      "fixable": "the kinds jimbo-dj's Fix in Plex can fix (tagwrite.FIXABLE); niche and untagged need a person"
+    }
+  },
+  "after": {
+    "files": {
+      "owned": true,
+      "enabled": true,
+      "started": false,
+      "env": "TRAQFREQ_FILE_TAGS",
+      "label": "Read the files' genre tags",
+      "when": "Every day at 02:45",
+      "when_env": "SCHEDULE_FILE_TAGS",
+      "tz": "America/Denver",
+      "next": 1794735900.0,
+      "runs": [
+        {
+          "id": 7,
+          "job": "file_tags",
+          "started_at": 1794563100.5,
+          "seconds": 1.5,
+          "ok": true,
+          "counts": {
+            "failed": 0,
+            "files": 5,
+            "mount_found": 5,
+            "mount_sampled": 5,
+            "read": 0,
+            "rows_failed": 0,
+            "rows_read": 5,
+            "seconds": 0.5,
+            "unchanged": 5
+          },
+          "note": "Read the files' genre tags: 0 files read, 5 unchanged (5 files).",
+          "reason": "Scheduled: Read the files' genre tags (Every day at 02:45)",
+          "undo": "Nothing to undo: the run only records what the files hold (no file is written), and the next run reads a changed file again."
+        },
+        {
+          "id": 6,
+          "job": "file_tags",
+          "started_at": 1794476700.5,
+          "seconds": 1.5,
+          "ok": true,
+          "counts": {
+            "failed": 0,
+            "files": 5,
+            "mount_found": 5,
+            "mount_sampled": 5,
+            "read": 0,
+            "rows_failed": 0,
+            "rows_read": 5,
+            "seconds": 0.5,
+            "unchanged": 5
+          },
+          "note": "Read the files' genre tags: 0 files read, 5 unchanged (5 files).",
+          "reason": "Scheduled: Read the files' genre tags (Every day at 02:45)",
+          "undo": "Nothing to undo: the run only records what the files hold (no file is written), and the next run reads a changed file again."
+        },
+        {
+          "id": 5,
+          "job": "file_tags",
+          "started_at": 1794390300.5,
+          "seconds": 1.5,
+          "ok": true,
+          "counts": {
+            "failed": 0,
+            "files": 5,
+            "mount_found": 5,
+            "mount_sampled": 5,
+            "read": 0,
+            "rows_failed": 0,
+            "rows_read": 5,
+            "seconds": 0.5,
+            "unchanged": 5
+          },
+          "note": "Read the files' genre tags: 0 files read, 5 unchanged (5 files).",
+          "reason": "Scheduled: Read the files' genre tags (Every day at 02:45)",
+          "undo": "Nothing to undo: the run only records what the files hold (no file is written), and the next run reads a changed file again."
+        },
+        {
+          "id": 4,
+          "job": "file_tags",
+          "started_at": 1794303900.5,
+          "seconds": 1.5,
+          "ok": true,
+          "counts": {
+            "failed": 0,
+            "files": 5,
+            "mount_found": 5,
+            "mount_sampled": 5,
+            "read": 0,
+            "rows_failed": 0,
+            "rows_read": 5,
+            "seconds": 0.5,
+            "unchanged": 5
+          },
+          "note": "Read the files' genre tags: 0 files read, 5 unchanged (5 files).",
+          "reason": "Scheduled: Read the files' genre tags (Every day at 02:45)",
+          "undo": "Nothing to undo: the run only records what the files hold (no file is written), and the next run reads a changed file again."
+        },
+        {
+          "id": 3,
+          "job": "file_tags",
+          "started_at": 1794217500.5,
+          "seconds": 1.5,
+          "ok": true,
+          "counts": {
+            "failed": 0,
+            "files": 5,
+            "mount_found": 5,
+            "mount_sampled": 5,
+            "read": 0,
+            "rows_failed": 0,
+            "rows_read": 5,
+            "seconds": 0.5,
+            "unchanged": 5
+          },
+          "note": "Read the files' genre tags: 0 files read, 5 unchanged (5 files).",
+          "reason": "Scheduled: Read the files' genre tags (Every day at 02:45)",
+          "undo": "Nothing to undo: the run only records what the files hold (no file is written), and the next run reads a changed file again."
+        },
+        {
+          "id": 2,
+          "job": "file_tags",
+          "started_at": 1794131100.5,
+          "seconds": 1.5,
+          "ok": true,
+          "counts": {
+            "failed": 0,
+            "files": 5,
+            "mount_found": 5,
+            "mount_sampled": 5,
+            "read": 0,
+            "rows_failed": 0,
+            "rows_read": 5,
+            "seconds": 0.5,
+            "unchanged": 5
+          },
+          "note": "Read the files' genre tags: 0 files read, 5 unchanged (5 files).",
+          "reason": "Scheduled: Read the files' genre tags (Every day at 02:45)",
+          "undo": "Nothing to undo: the run only records what the files hold (no file is written), and the next run reads a changed file again."
+        },
+        {
+          "id": 1,
+          "job": "file_tags",
+          "started_at": 1794044700.5,
+          "seconds": 1.5,
+          "ok": true,
+          "counts": {
+            "failed": 0,
+            "files": 5,
+            "mount_found": 5,
+            "mount_sampled": 5,
+            "read": 5,
+            "rows_failed": 0,
+            "rows_read": 5,
+            "seconds": 0.5,
+            "unchanged": 0
+          },
+          "note": "Read the files' genre tags: 5 files read, 0 unchanged (5 files).",
+          "reason": "Scheduled: Read the files' genre tags (Every day at 02:45)",
+          "undo": "Nothing to undo: the run only records what the files hold (no file is written), and the next run reads a changed file again."
+        }
+      ],
+      "status": {
+        "read": 5,
+        "failed": 0,
+        "last": 1794596422
+      },
+      "files": {
+        "mode": "ro",
+        "env": "MUSIC_MOUNT_MODE",
+        "writable": false,
+        "why": "the music folders are mounted read-only (MUSIC_MOUNT_MODE=ro), so the files' genre tags can't be written. Plex can still be fixed. To write the files too, set MUSIC_MOUNT_MODE=rw in traqfreq's .env and redeploy (the only thing traqfreq ever writes into a file is its genre tag)."
+      },
+      "rule": {
+        "reads": "jimbo-dj's filetags.scan: every live track's file whose size or modification time changed since the last read is read again (mutagen, read-only); a file gone from the library loses its row",
+        "writes": "only the file_tags table in traqfreq's library.sqlite; never a file",
+        "mount": "refused when none of up to 50 files spread across the library is where its path says (the music folders aren't mounted): nothing written",
+        "when": "until T42's scheduler: jimbo-dj's time for its file_tags job (SCHEDULE_FILE_TAGS, in TZ), on a thread of its own; TRAQFREQ_FILE_TAGS=off stops it"
+      },
+      "undo": "Nothing to undo: the run only records what the files hold (no file is written), and the next run reads a changed file again."
+    },
+    "files_rw": {
+      "owned": true,
+      "enabled": true,
+      "started": false,
+      "env": "TRAQFREQ_FILE_TAGS",
+      "label": "Read the files' genre tags",
+      "when": "Every day at 02:45",
+      "when_env": "SCHEDULE_FILE_TAGS",
+      "tz": "America/Denver",
+      "next": 1794735900.0,
+      "runs": [
+        {
+          "id": 7,
+          "job": "file_tags",
+          "started_at": 1794563100.5,
+          "seconds": 1.5,
+          "ok": true,
+          "counts": {
+            "failed": 0,
+            "files": 5,
+            "mount_found": 5,
+            "mount_sampled": 5,
+            "read": 0,
+            "rows_failed": 0,
+            "rows_read": 5,
+            "seconds": 0.5,
+            "unchanged": 5
+          },
+          "note": "Read the files' genre tags: 0 files read, 5 unchanged (5 files).",
+          "reason": "Scheduled: Read the files' genre tags (Every day at 02:45)",
+          "undo": "Nothing to undo: the run only records what the files hold (no file is written), and the next run reads a changed file again."
+        },
+        {
+          "id": 6,
+          "job": "file_tags",
+          "started_at": 1794476700.5,
+          "seconds": 1.5,
+          "ok": true,
+          "counts": {
+            "failed": 0,
+            "files": 5,
+            "mount_found": 5,
+            "mount_sampled": 5,
+            "read": 0,
+            "rows_failed": 0,
+            "rows_read": 5,
+            "seconds": 0.5,
+            "unchanged": 5
+          },
+          "note": "Read the files' genre tags: 0 files read, 5 unchanged (5 files).",
+          "reason": "Scheduled: Read the files' genre tags (Every day at 02:45)",
+          "undo": "Nothing to undo: the run only records what the files hold (no file is written), and the next run reads a changed file again."
+        },
+        {
+          "id": 5,
+          "job": "file_tags",
+          "started_at": 1794390300.5,
+          "seconds": 1.5,
+          "ok": true,
+          "counts": {
+            "failed": 0,
+            "files": 5,
+            "mount_found": 5,
+            "mount_sampled": 5,
+            "read": 0,
+            "rows_failed": 0,
+            "rows_read": 5,
+            "seconds": 0.5,
+            "unchanged": 5
+          },
+          "note": "Read the files' genre tags: 0 files read, 5 unchanged (5 files).",
+          "reason": "Scheduled: Read the files' genre tags (Every day at 02:45)",
+          "undo": "Nothing to undo: the run only records what the files hold (no file is written), and the next run reads a changed file again."
+        },
+        {
+          "id": 4,
+          "job": "file_tags",
+          "started_at": 1794303900.5,
+          "seconds": 1.5,
+          "ok": true,
+          "counts": {
+            "failed": 0,
+            "files": 5,
+            "mount_found": 5,
+            "mount_sampled": 5,
+            "read": 0,
+            "rows_failed": 0,
+            "rows_read": 5,
+            "seconds": 0.5,
+            "unchanged": 5
+          },
+          "note": "Read the files' genre tags: 0 files read, 5 unchanged (5 files).",
+          "reason": "Scheduled: Read the files' genre tags (Every day at 02:45)",
+          "undo": "Nothing to undo: the run only records what the files hold (no file is written), and the next run reads a changed file again."
+        },
+        {
+          "id": 3,
+          "job": "file_tags",
+          "started_at": 1794217500.5,
+          "seconds": 1.5,
+          "ok": true,
+          "counts": {
+            "failed": 0,
+            "files": 5,
+            "mount_found": 5,
+            "mount_sampled": 5,
+            "read": 0,
+            "rows_failed": 0,
+            "rows_read": 5,
+            "seconds": 0.5,
+            "unchanged": 5
+          },
+          "note": "Read the files' genre tags: 0 files read, 5 unchanged (5 files).",
+          "reason": "Scheduled: Read the files' genre tags (Every day at 02:45)",
+          "undo": "Nothing to undo: the run only records what the files hold (no file is written), and the next run reads a changed file again."
+        },
+        {
+          "id": 2,
+          "job": "file_tags",
+          "started_at": 1794131100.5,
+          "seconds": 1.5,
+          "ok": true,
+          "counts": {
+            "failed": 0,
+            "files": 5,
+            "mount_found": 5,
+            "mount_sampled": 5,
+            "read": 0,
+            "rows_failed": 0,
+            "rows_read": 5,
+            "seconds": 0.5,
+            "unchanged": 5
+          },
+          "note": "Read the files' genre tags: 0 files read, 5 unchanged (5 files).",
+          "reason": "Scheduled: Read the files' genre tags (Every day at 02:45)",
+          "undo": "Nothing to undo: the run only records what the files hold (no file is written), and the next run reads a changed file again."
+        },
+        {
+          "id": 1,
+          "job": "file_tags",
+          "started_at": 1794044700.5,
+          "seconds": 1.5,
+          "ok": true,
+          "counts": {
+            "failed": 0,
+            "files": 5,
+            "mount_found": 5,
+            "mount_sampled": 5,
+            "read": 5,
+            "rows_failed": 0,
+            "rows_read": 5,
+            "seconds": 0.5,
+            "unchanged": 0
+          },
+          "note": "Read the files' genre tags: 5 files read, 0 unchanged (5 files).",
+          "reason": "Scheduled: Read the files' genre tags (Every day at 02:45)",
+          "undo": "Nothing to undo: the run only records what the files hold (no file is written), and the next run reads a changed file again."
+        }
+      ],
+      "status": {
+        "read": 5,
+        "failed": 0,
+        "last": 1794596422
+      },
+      "files": {
+        "mode": "rw",
+        "env": "MUSIC_MOUNT_MODE",
+        "writable": true,
+        "why": null
+      },
+      "rule": {
+        "reads": "jimbo-dj's filetags.scan: every live track's file whose size or modification time changed since the last read is read again (mutagen, read-only); a file gone from the library loses its row",
+        "writes": "only the file_tags table in traqfreq's library.sqlite; never a file",
+        "mount": "refused when none of up to 50 files spread across the library is where its path says (the music folders aren't mounted): nothing written",
+        "when": "until T42's scheduler: jimbo-dj's time for its file_tags job (SCHEDULE_FILE_TAGS, in TZ), on a thread of its own; TRAQFREQ_FILE_TAGS=off stops it"
+      },
+      "undo": "Nothing to undo: the run only records what the files hold (no file is written), and the next run reads a changed file again."
+    },
+    "gate": {
+      "cutover": "tags",
+      "copied_at": "2026-11-06T19:00:06+00:00",
+      "week": true,
+      "passed": true,
+      "checks": [
+        {
+          "id": "week",
+          "passed": true,
+          "state": "owned",
+          "missed": 0,
+          "moved": [],
+          "error": null,
+          "days": 7.9
+        },
+        {
+          "id": "file_tags",
+          "passed": true,
+          "days": [
+            "2026-11-13",
+            "2026-11-12",
+            "2026-11-11",
+            "2026-11-10",
+            "2026-11-09",
+            "2026-11-08",
+            "2026-11-07"
+          ],
+          "ok_days": [
+            "2026-11-07",
+            "2026-11-08",
+            "2026-11-09",
+            "2026-11-10",
+            "2026-11-11",
+            "2026-11-12",
+            "2026-11-13"
+          ],
+          "missing": [],
+          "runs": 7,
+          "failed": [],
+          "last": {
+            "run": 7,
+            "counts": {
+              "failed": 0,
+              "files": 5,
+              "mount_found": 5,
+              "mount_sampled": 5,
+              "read": 0,
+              "rows_failed": 0,
+              "rows_read": 5,
+              "seconds": 0.5,
+              "unchanged": 5
+            },
+            "at": "2026-11-13T09:45:00+00:00"
+          }
+        },
+        {
+          "id": "batch",
+          "passed": true,
+          "applied": 1,
+          "undone": 1,
+          "not_undone": 0,
+          "with_files": 1,
+          "rows": [
+            {
+              "batch": "9bd6b4411aa9",
+              "applied_at": "2026-11-13T19:00:15+00:00",
+              "undone_at": "2026-11-13T19:00:33+00:00",
+              "previewed": true,
+              "albums": 2,
+              "files": 3,
+              "undone": 2,
+              "files_undone": 3,
+              "same": true,
+              "albums_differ": [],
+              "files_differ": [],
+              "reason": "Broad tags, in Plex and the files",
+              "undo_reason": "The gate's undo",
+              "passed": true
+            }
+          ]
+        },
+        {
+          "id": "p4",
+          "passed": true,
+          "failed": [],
+          "checks": [
+            {
+              "check": "ladder",
+              "passed": true
+            },
+            {
+              "check": "tracks",
+              "passed": true
+            },
+            {
+              "check": "audit",
+              "passed": true
+            }
+          ]
+        }
+      ],
+      "checked_at": "2026-11-14T16:00:05+00:00"
+    }
+  }
+}

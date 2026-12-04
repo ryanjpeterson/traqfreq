@@ -79,7 +79,7 @@ describe('Fix in Plex (T40)', () => {
     expect(screen.getByText('Type a reason above to apply.')).toBeTruthy();
     await userEvent.type(screen.getByLabelText('Reason for the next change'), 'Broad tags for the map');
     await userEvent.click(apply);
-    expect(sent[0]).toEqual({ method: 'POST', url: '/api/tags/fix/apply', body: { kinds: ALL, digest: plan.digest, reason: 'Broad tags for the map' } });
+    expect(sent[0]).toEqual({ method: 'POST', url: '/api/tags/fix/apply', body: { kinds: ALL, digest: plan.digest, reason: 'Broad tags for the map', files: false } });
     expect((await screen.findAllByText('Changed 2 albums in Plex, locked.')).length).toBeGreaterThan(0);
     expect(await screen.findByText('Nothing to fix for these kinds.')).toBeTruthy();
     const batches = within(await screen.findByRole('list', { name: 'Batches' }));
