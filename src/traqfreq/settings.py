@@ -81,6 +81,12 @@ class Settings:
     # TRAQFREQ_PLAYLIST_JOBS=off turns the thread off (traqfreq-cutover job still runs one by hand). On by default from
     # the environment; off for a Settings made in code (tests), so no thread starts there.
     playlist_jobs: bool = False
+    # T41, cut-over 5: how the music folders are mounted (MUSIC_MOUNT_MODE, as in jimbo-dj; compose mounts them with it).
+    # Only "rw" lets Fix in Plex write the files' genre tag, the one exception to audio files being read-only; anything
+    # else refuses every file write with the reason. file_tags: the file_tags read at jimbo-dj's time (SCHEDULE_FILE_TAGS)
+    # once tags is owned; TRAQFREQ_FILE_TAGS=off turns its thread off. Off for a Settings made in code (tests).
+    music_mount_mode: str = "ro"
+    file_tags: bool = False
 
     @classmethod
     def from_env(cls, env: dict[str, str] | None = None) -> "Settings":
@@ -115,4 +121,6 @@ class Settings:
             listenbrainz_user=(env.get("TRAQFREQ_LISTENBRAINZ_USER") or "").strip() or None,
             listenbrainz_token=(env.get("TRAQFREQ_LISTENBRAINZ_TOKEN") or "").strip() or None,
             playlist_jobs=(env.get("TRAQFREQ_PLAYLIST_JOBS") or "on").strip().lower() not in ("0", "off", "false", "no"),
+            music_mount_mode=(env.get("MUSIC_MOUNT_MODE") or "ro").strip().lower(),
+            file_tags=(env.get("TRAQFREQ_FILE_TAGS") or "on").strip().lower() not in ("0", "off", "false", "no"),
         )
