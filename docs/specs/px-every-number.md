@@ -1,0 +1,295 @@
+# TX1–TX5: Every number and tag opens its own page (PX)
+
+Ryan asked for this on 2026-12-03, as a phase of its own after P6: **every metric and every tag anywhere in the app can be clicked.** Each one opens a page that brings together what is known about it: its rows, how it is counted, and where else it turns up. The page also shows related items: neighbouring tags, and the artists, albums, playlists and periods it touches. It builds on the product rule "every number can show its rows" (F1, W3), which traqfreq has followed since T5 but never checked everywhere.
+
+**Gate: every number and every tag goes somewhere.** It has three checks, on the fixture in CI and on live data with `scripts/px_gate.py --url http://macmini:4492` (TX5; exit 0 means passed, recorded in HANDOFF as P1–P5 were):
+1. **The crawl.** Every page in the route table is rendered on its answers file (`*.answers.json`, the way every page test is). Each number and each tag name in it is a link, and each link resolves: `parseRoute` gives a number, tag, entity or period page, never Not found. A number that isn't a metric (a date, a rank, a version: see "What counts as a number") carries its kind. Nothing is left over. The list of known gaps (`web/src/test/px-gaps.json`) is empty.
+2. **Every number adds up.** For every metric in the registry (`GET /api/numbers`), with each set of parameters a page used in check 1 (written to `px-params.json` by the crawl) and on live data with the parameters the pages show: the number page answers, its rule is not empty, and its value equals the total of its rows. When it has no rows, it says why (`rows: null` with `why`). "Nothing counts twice" becomes a test.
+3. **Every tag has a page.** For every tag in the ladder, every analyzer style and mood in use, and every Plex spelling, the tag page answers. It shows its rows (albums, tracks, plays) with their rules, and its related items follow the rules below. Each related item is a link that resolves, and each count beside a related item equals its rows.
+
+PX only reads. It adds pages, one API family (`/api/numbers`), filters on rows endpoints that exist already, and links. It changes no count, no rule and no stored data, and it writes nothing to traqfreq's databases, to jimbo-dj's, to Plex or to the servers. Every existing number keeps its value. Every existing rows page keeps its URL.
+
+## Where it lives
+PX adds no module and no switch. A number's page belongs to the module of the number (its line colour and `SectionMark`): `/history/n/<metric>?…`, `/library/n/<metric>?…`, `/tags/n/<metric>?…`, `/setup/n/<metric>?…`. Playlists stay under LIBRARY (L1), as in P5. A tag's page stays where T23 put it, `/tags/tag/<key>`, and grows. The other kinds of tag get their own pages beside it (below).
+
+## What's there now (read at 709c0ab)
+Found by reading every page in `web/src/pages` and the routes in `src/traqfreq/app.py`.
+
+**How numbers link today.** There are four ways:
+- `NumLink` (`components/NumLink.tsx`), an inline `.link-action`, in 40 places.
+- jimbo-ui's `StatTile to`, `BarChart` items with `to`, `RankedList` items with `href`, and `Heatmap to`.
+- A `Line` or `KeyValue` with a `NumLink` inside.
+- The gate cards' rule text: `Check rule`, and the `rules` dict that many answers already carry (`history.overview`, `entities.*`, `counted`, `tagpages.RULES`, `identity.RULES`, `ask.RULES`, every gate).
+
+Every link goes to a **rows page**, a list with filters in its query string. There are 18 rows pages:
+
+| Rows page | API | Row kind |
+|---|---|---|
+| `/history/listens` | `/api/history/listens` (status, source, year, period, artist, song, album, matched, of, gap, start/end, hour, weekday, artist_tag) | listen |
+| `/library/tracks` | `/api/library/tracks` | track |
+| `/library/albums`, `/library/artists` | `/api/library/albums`, `…/artists` | album, artist |
+| `/library/plays` | `/api/library/plays` | listen (of an album, artist or track) |
+| `/setup/servers/copies`, `/setup/servers/matches` | `/api/servers/copies`, `…/matches` | copy, match |
+| `/tags/albums`, `/tags/artists`, `/tags/list`, `/tags/tracks` | `/api/tags/albums`, `…/artists`, `…/ladder`, `…/tracks` | album, artist, tag, track |
+| `/tags/proposals/albums` | `/api/tags/proposals/albums` | album |
+| `/library/playlists/rows`, `/library/junction/rows`, `/library/junction/reach`, `/library/junction/ask`, `/library/playlists/copies` | the matching `/api/playlists/…` and `/api/junction/…` | track, copy |
+
+**The gaps in numbers.** These numbers are plain text, with no rows page:
+- **HISTORY.**
+  - Overview: Listens (the tile; Plays and Artists heard link) and the by-source lines.
+  - Years: all six recap tiles (hours, artists, albums, songs, new artists, days played) and their changes, plus the recap trend charts.
+  - Wrapped: hours, artists and songs (Plays links).
+  - Counted once: its bars, except "not found".
+  - Compare: every number (both sides).
+  - Imports: every count (each import's listens, undone and redone).
+- **LIBRARY.**
+  - Overview: the by-source bars (`Library.tsx` 246).
+  - A track: Plex plays, last played and its analysis facts.
+  - Compare: every number.
+  - Playlists: the bans line (songs, artists, styles), the reasons line, and every count on the push preview, the log and the jobs (`PlaylistWrites`, `PlaylistJobs`).
+- **TAGS.**
+  - The fix plan and its batches (`TagsFix`), the files job (`TagFiles`).
+  - The proposals check lines (`PartLine`).
+  - The per-track check counts (`TagsTracks`).
+- **SETUP.**
+  - The legacy summary's table rows.
+  - Cut-overs: copy counts, check counts and runs.
+  - Analyzer: done, remaining, errors, rate and workers.
+  - Jobs and Log: each run's counts.
+  - Backups: each table's rows, kept and removed.
+  - The servers gate (`ServersGate`, 11 counts) and the P1/P2/P5 gate cards' summaries, where only the card's button links.
+
+**The gaps in tags.** Only genre tags on TAGS link. These are shown as plain text:
+- A track's analyzer styles and the tags that differ from its album (`TagsTracks` 42–45, joined with commas).
+- A track's moods (`LibraryEntities` 408).
+- The proposals' tag names (`TagsProposals` 46, 107: the row links to its albums, not to the tag).
+- The Ask box's styles (`JunctionAsk` 99: they link to the nearest tracks, not to the style).
+- Style and genre conditions in a playlist's lines (`ConditionGroup` rows).
+- Junk Plex spellings (`TagsTracks` 152, `x.junk ? x.raw`).
+- LIBRARY's album, artist and track pages show no tags at all.
+
+**The thin tag page.** T23's `/tags/tag/<key>` (`tagpages.py`) shows:
+- the ladders, the children, the spellings and the rules that made it, the movement;
+- its numbers (albums carrying it, albums under it, albums missing it, artists, live tracks, plays, sound, the sound profile), each opening its rows.
+
+It has no related artists, albums or playlists, no periods, and no neighbours beyond the ladder and the movement. Styles, moods and spellings have no page.
+
+## What counts as a number
+A **number**, in PX, is an aggregate over rows: a count, a sum, a share, an average, a change between two periods. Each number is a metric in the registry and links to its number page. The crawl looks for digits in the page's text and accepts only these:
+- **Inside a link** to a number, entity, tag or period page. A `RankedList` row, a `StatTile to` and a `BarChart` column with `to` all count as links.
+- **Marked with its kind**, with `data-px="<kind>"` on the nearest element, from this fixed list:
+  - `date` and `time`: a day, a stamp, a run's length.
+  - `rank`: a position in a list.
+  - `pager`: "1–50 of 312". The total is a number and links to the same page's number page.
+  - `version`: jimbo-ui, an analyzer, a schema.
+  - `setting`: a value in an input, a slider or a time of day set on SETUP.
+  - `id`: a key, a port, a sha.
+  - `fact`: one row's own value, such as a track's BPM, bitrate or file size, or a playlist's n.
+  - `label`: a number that is part of a name ("Top 10", "Daily mix 2").
+  - `config`: the whole `/jimbo-ui` page.
+  - `axis`: chart ticks.
+
+Every kind except `config` is put on by the component that renders it (`NumLink`, the date helpers in `app/time.ts`, `blocks.tsx`). Pages don't set it by hand. A digit outside a link and without a kind fails the crawl.
+
+**Period labels are links.** A year, a month or a day shown as a period (Years' list, a heatmap day, an album's year, the date range on a history line) opens its period page: `/history/wrapped?period=YYYY | YYYY-MM | YYYY-MM-DD`, which is the period page T8 built. A period isn't a number, so it carries `date` only when it isn't a period (a run's stamp, a file's date).
+
+## A number's page
+**URL:** `/<module>/n/<metric>?<params>`. The params are the filters of the metric's rows, in the same names its rows endpoint takes (`?period=2024&artist=123`). Bad or missing params give Not found with the reason. `NumLink`, `StatTile to`, `BarChart to` and `RankedList href` all point at number pages from TX1 on. Each module's helper builds the link (`numHref(metric, params)` in `app/numbers.ts`), so no page builds a number URL by hand.
+
+**API:** `GET /api/numbers` lists the registry: each metric's `id`, module, label key, row kind, params (each with its name, its type, and whether it's required), rule, and `shown_on`, the routes that show it. `GET /api/numbers/{id}?<params>` answers:
+
+```json
+{ "id": "history.plays", "module": "H", "label": "Plays", "params": {"period": "2024"},
+  "value": 4182, "unit": "play",
+  "rule": "listens WHERE counted = 1 (a play: not too short, not a repeat, not a duplicate), in the listening time zone",
+  "rules": {"counted": "…", "period": "…"},
+  "rows": {"kind": "listen", "api": "/api/history/listens?status=play&period=2024", "href": "/history/listens?status=play&period=2024",
+           "total": 4182, "first": [ …the first 20 rows… ]},
+  "why": null,
+  "periods": [{"period": "2024-01", "value": 301, "href": "/history/n/plays?period=2024-01"}, …],
+  "facets": {"artist": [{"key": …, "name": …, "value": 211, "href": "/history/n/plays?period=2024&artist=…"}, …],
+             "album": […], "tag": […]},
+  "elsewhere": [{"id": "library.plays", "value": 4190, "href": …, "differs": "LIBRARY counts every source's plays of library tracks; HISTORY counts plays with or without a library track"}],
+  "shown_on": ["/history", "/history/wrapped?period=2024"] }
+```
+
+**The registry** (`src/traqfreq/numbers.py`) is one entry per metric. Each entry has:
+- `id` (`<module>.<name>`) and a label string key;
+- the row kind;
+- the rows function, the one the existing rows endpoint already calls (`history.listens`, `library.tracks`, `entities.plays`, `tags.albums`, …), so the rows the number page shows and counts are the rows the rows page lists;
+- the value function, the one the page's answer already uses, so the number on the page is the number in the registry;
+- the params;
+- the rule, taken from the `rules` dict the module's answer already carries;
+- for some metrics, `elsewhere` pairs (below).
+
+**No metric is computed a second way.** When a page shows a number the registry doesn't have, that number's entry is added, with the function that page's answer calls. Check 2 compares that value with the total of its rows. Where they differ, the difference is a bug in the rows, never "explained" in the rule.
+
+**How it's counted** is shown the way the gate cards show it:
+- the rule in words first (`Note`, as `Check rule` does);
+- then each part rule from `rules`, named;
+- for SQL-shaped rules (HISTORY's `listens WHERE …`), the SQL itself behind a "Show the query" `Accordion` with jimbo-ui's `CodeBlock`;
+- the source of the rule: "jimbo-dj's rule, vendored at 1d8a7cb", or "traqfreq's rule (T7)", from the module.
+
+The rule text is the one string the module's answer already carries. PX copies none of it into `strings.json`, because it's data from the API, as the gate cards' rules are. Labels and headings go into `strings.json` (`px.*`).
+
+**The page, top to bottom:**
+1. **Header** (`PageHeader` with the module's `SectionMark`): the label, the params in words ("Plays · 2024 · Slowdive"), the value as its `count`, and a back link to where it came from (`backHref`).
+2. **How it's counted:** the rule, the part rules, the query.
+3. **The rows:** the first 20, in the rows page's own row component (`TrackRow`, `EntityRow`, `KeyValue` lines), and "All 4,182 rows" to the existing rows page with the same filters. The rows pages stay as they are. Each gains one link back, "About this number", to its number page (`rowsToNumber` in `app/numbers.ts` maps a rows URL back to its metric).
+4. **Over time** (`periods`), when its rows have a time (listens, imports, runs, backups, a track's added date): a `BarChart` by year, or by month inside a year, or by day inside a month. Each bar is the same metric with the period param, so each bar opens its number page.
+5. **What's in these rows** (`facets`): for each facet of the row kind, the top 10 as a `RankedList`, each opening the same metric narrowed to that item. The facets of each row kind are below.
+6. **Elsewhere:**
+   - the same rows counted another way (`elsewhere`, each with its value and why it differs);
+   - the pages that show this number (`shown_on`, as links);
+   - the gate that checks it, if one does: its card's check, by name, and its compare page.
+
+**Facets by row kind.** Every facet comes from columns the rows already have, read the way the rows page reads them:
+- **listen:** artist, album, song (`match_key`), tag (jimbo-dj's per-track rule through the library track, as Top genres counts), source, year.
+- **track:** artist, album, tag, decade (the album's year), server (P3's copies), playlist (traqfreq's saved playlists holding it).
+- **album:** artist, tag, decade.
+- **artist:** tag.
+- **copy and match:** server, problem or tier.
+- **run, import and backup:** job or source, outcome. These row kinds get no facets beyond that. Their rows are log entries.
+- **tag:** broad tag.
+
+**Elsewhere pairs** are written by hand in the registry, one line of why per pair. They connect the numbers that share rows but count them differently:
+- HISTORY plays and LIBRARY plays;
+- a track's Plex plays and its HISTORY plays;
+- a tag's plays and its artists' plays;
+- P3's copies per server;
+- the tracks a playlist's line matches and the tracks it picks.
+
+A pair is shown only when both numbers answer for the same params.
+
+**Numbers with no rows.** Some numbers' rows are not served:
+- a backup's table rows (they are in the backup file);
+- the analyzer's rate (a rate, not rows);
+- jimbo-dj's stored numbers on the compare pages (its side, not traqfreq's).
+
+These number pages answer `rows: null` with `why` in words ("rows kept in the backup file, not served"; "jimbo-dj's stored value, read from `library.stats`"), the rule, and the rest. Check 2 accepts `rows: null` only with a `why`, and only for metrics marked `rowless` in the registry. The compare pages' jimbo-dj side links to the traqfreq side's number page, with both values.
+
+## A tag's page
+**Kinds of tag**, each with a page:
+- **genre:** a ladder key. `/tags/tag/<key>` (T23), grown.
+- **style:** an analyzer style. When the style names a tag in use (`tagpages` already maps them for the sound count), it opens that genre's page at its Sound part. Otherwise it gets `/tags/style/<name>`: the tracks that keep it, with jimbo-dj's style rule.
+- **mood:** an analyzer mood. `/tags/mood/<name>`: the tracks whose analysis keeps it, read from the analysis copy (`track_features`, as LIBRARY's track page reads it).
+- **spelling:** a Plex genre as Plex spells it.
+  - A spelling that the tag rules turn into a tag opens that tag's page at its spellings (`#spelling-<n>`).
+  - A junk spelling gets `/tags/spelling/<raw>`: the albums, artists and tracks carrying it, and the tag rule that drops it.
+
+Every place a tag is shown renders it through one app component, `TagLink` (`components/TagLink.tsx`, a `NumLink`-style `Link` with `data-tag="<kind>"`; it is not a jimbo-ui component and renders no styles of its own). It's used in:
+- TAGS (all of it), the per-track styles and differs, LIBRARY's track moods, the proposals' tag names (the row's count keeps linking to its albums), the Ask box's styles (beside the nearest-tracks link);
+- the playlist lines (a condition's value: a `ConditionGroup` chip's `label` is a ReactNode, so a style, genre or family condition's value is a `TagLink`);
+- the facets above.
+
+LIBRARY's album, artist and track pages gain a "Tags" line (the album's tags, the artist's top tags by albums, the track's tags by jimbo-dj's per-track rule), each a `TagLink`.
+
+**API:** `GET /api/tags/tag/{key}` (T23) gains `related`. `GET /api/tags/style/{name}`, `/api/tags/mood/{name}` and `/api/tags/spelling/{raw}` answer in the same shape: `tag` (key, name, kind), `numbers` (each a metric id with params and value, so each opens a number page: `tags.albums?tag=…`, `tags.tracks?tag=…`, `tags.plays?tag=…`), `rules`, and `related`.
+
+**The page, top to bottom:** where the tag sits (ladders, children, movement: T23's parts, kept), how it got its name (spellings and rules: kept), its numbers (kept, now opening number pages), then **Related**, in this order:
+
+1. **Neighbours on the ladder:** its parents, its children, and its siblings (the other children of its nearest parent), each ranked by albums carrying it, most first, ties by name. Siblings are capped at 12, with "All N" opening the parent's page. Shown as `LinkChips`, each with its albums as the sub label.
+2. **Its movement:** the other tags in the same movement (`movements.json`), as T23 shows it, now as `LinkChips`.
+3. **Tagged together:** the tags carried by the same albums. The score is the cosine of the two tags' album sets, `shared / √(albums_a × albums_b)`.
+   - Only pairs with at least 3 shared albums count.
+   - Its own ladder parents and children are left out, because part 1 shows them.
+   - The top 12 are listed, ranked by score, then by shared albums.
+   - Each shows "N albums together". That count is a number (`tags.together?tag=a&also=b`), opening the albums carrying both: a new `also` filter on `/api/tags/albums`.
+   - For moods and styles, "together" is over tracks, not albums, with the same rule.
+4. **Artists:** the top 10 artists by counted plays of the tag's tracks (HISTORY's rule, as the tag's plays count them), then the top 10 by albums carrying the tag. Each count opens its number page (`history.plays?tag=…&artist=…`, `tags.albums?tag=…&artist=…`).
+5. **Albums:** the top 10 albums carrying the tag, by counted plays, each with its plays as a number.
+6. **Playlists:** traqfreq's saved playlists that touch the tag, each with how it touches it:
+   - **names it:** a condition in its tree names the tag, or names a style that names it;
+   - **reaches it:** its line reaches the tag by T26's movements;
+   - **holds it:** at least 10% of its current tracks carry the tag (the share is a number, opening those tracks).
+   Ranked in that order, then by share.
+7. **Periods:** counted plays of the tag's tracks per year, as a `BarChart`. Each bar is `history.plays?tag=…&period=YYYY`, which needs a new `tag` filter on `/api/history/listens`, counted with the Top genres rule. Below the chart: the first play, the busiest month, and the share of all plays in its best year. Each is a link to its period or number page.
+
+**Every relation comes from data traqfreq already reads.** The sources are the ladder and the tag rules (P4), `movements.json`, albums' and tracks' Plex genres, the analysis copy's styles and moods, HISTORY's counted plays, the saved playlists and their trees (P5/P6), and T26's reach. There are no paid APIs and no outside calls. MusicBrainz genres stay where T31 shows them, as facts of an album; they aren't relations. "Sounds like" neighbours (by the analysis vectors) are left to DISCOVER (P7). Each relation's rule is in `tagpages.RULES` (`neighbours`, `together`, `artists`, `albums`, `playlists`, `periods`) and is shown under its part.
+
+**Performance.** The related parts are cached in `traqfreq.sqlite` per data stamp, as the tag pages and the genre map are (`MAP_VERSION` is bumped). "Tagged together" is computed for all tags at once, in one pass over album tag sets. A tag page should answer in under 300 ms warm on the live data (T23's pages do). TX4 measures it on the dev data and records it.
+
+## Related items on number pages, entity pages and periods
+The same rules, from the other side:
+- **A number's facets** are its related items (above).
+- **LIBRARY's artist and album pages** gain "Tags" (above) and "Playlists" (saved playlists holding their tracks, by tracks held).
+- **The period page** (Wrapped) gains "Tags" (the top 10 tags by counted plays in the period, each opening `history.plays?tag=…&period=…`) beside its top artists, songs and albums.
+
+No new kinds of page are added for artists, albums or tracks. They already have pages (T11), and the crawl checks that every artist, album and track name links to its page (they nearly all do).
+
+## jimbo-ui
+jimbo-ui is binding (J1–J6). PX uses only jimbo-ui's components:
+- `Page`, `PageHeader`, `SectionMark`, `Section`, `Part`, `Columns`;
+- `StatTile` and `StatGrid`, `KeyValue`, `Note` (`blocks.tsx`), `Accordion` and `CodeBlock` for the query;
+- `BarChart` with `to`, `RankedList`, `LinkChips` for neighbours and related tags;
+- `TrackRow` and `EntityRow` for rows, `ConditionGroup` (a `TagLink` in a chip's label);
+- `EmptyState` for a number with no rows.
+
+`NumLink` and `TagLink` are app components (links with a kind), not UI components. They're listed under `components.local` in `jimbo-ui.json` (kind `domain`). No restyling.
+
+What jimbo-ui may lack, found while writing this:
+- `StatTile` can't carry `data-px` or say what it opens to a screen reader, as `NumLink`'s `of` does.
+- `KeyValue`'s value can't be a link with an `of`. It takes children, so this is likely fine.
+
+If a TX session finds that a component can't do what a page needs, it opens a PR to ryanjpeterson/jimbo-ui and puts a copy in `web/src/components/jimbo-pending/` meanwhile (listed under `components.pending`), as T31d–T31f did. TX1 checks `registry/components.json` and `node scripts/inventory.mjs --json` in jimbo-ui first. Ryan releases jimbo-ui himself. No new shadcn component, and no other UI library.
+
+## The crawl (gate check 1)
+`web/src/test/px-crawl.test.tsx` (Vitest, jsdom, like every page test):
+- **Routes:** every route in `route.ts`, each with the params its answers file uses. A new route without an entry in `px-routes.json` fails the test, so a new page can't be left out.
+- **Answers:** the `*.answers.json` that the page tests use, generated from the fixture by `scripts/*_answers.py`. TX1 adds `scripts/numbers_answers.py` (number pages) and TX4 adds `scripts/tagpages_answers.py`.
+- **Numbers:** after render, walk the text nodes. Each run of digits (with `,` `.` `%`) must be inside an `<a>` or carry a `data-px` kind from the list. Each `<a href>` inside the app must give a route that isn't Not found. Every number link's metric must be in `GET /api/numbers`, in the answers.
+- **Tags:** every tag name, style, mood and spelling in the fixture's ladder answers that appears in a text node must be inside a `data-tag` link of its kind.
+- **Known gaps:** `px-gaps.json` lists each page and number still to be done, so TX1–TX4 can land one module at a time. The test fails if a listed gap is fixed but still listed, or if a gap is found that isn't listed. TX5 empties it, and the gate needs it empty.
+- **Writes `px-params.json`:** each metric and params pair seen, for check 2.
+
+Check 2 runs in pytest (`tests/test_numbers.py`, on the fixture, each metric and params pair from `px-params.json`) and in `scripts/px_gate.py` on live data. There, each metric is checked with the params the live pages use: the script reads `GET /api/numbers`, asks each page's answer API that the registry names in `shown_on`, takes the params of each number link, and asks the number page.
+
+Check 3 runs in pytest (`tests/test_tagpages.py`, every fixture tag of each kind) and in `scripts/px_gate.py` (every tag in the live ladder, every style and mood in use, every spelling, with a cap of 2,000 tags in one run, printed).
+
+The script prints each check with its counts and the first 20 failures, and exits 0 only when all three pass. It reads only: GET over Tailscale, no browser.
+
+## Sessions
+One session = one 5-hour window = one branch (`claude/txN-<slug>`), from `main`.
+
+- **TX1 The number page and HISTORY.**
+  - `numbers.py` with the registry, rows, value, rule, periods and facets for the listen row kind;
+  - `GET /api/numbers` and `GET /api/numbers/{id}`;
+  - `app/numbers.ts` (`numHref`, `rowsToNumber`) and the number page (`NumberPage.tsx`, `/<module>/n/<metric>`);
+  - `data-px` kinds in `NumLink`, the time helpers and the blocks;
+  - every HISTORY page's numbers registered and linked: overview, Years with its recap tiles and trends, Wrapped, Top, Counted once, Compare, Imports with each import's listens through a new `import` filter on `/api/history/listens`;
+  - period labels as links on HISTORY;
+  - the crawl test with `px-routes.json` and `px-gaps.json` listing every other module's gaps;
+  - `scripts/numbers_answers.py`.
+  Check jimbo-ui's registry first.
+- **TX2 LIBRARY and PLAYLISTS.**
+  - LIBRARY's numbers registered and linked: overview with the by-source bars, the lists, the album, artist and track pages with Plex plays and the plays chart, Compare;
+  - PLAYLISTS': the lines, the Junction, reach, ask, the bans and reasons lines, the switches' copies, the push preview, the log and the jobs;
+  - facets for the track, album and artist row kinds;
+  - the `elsewhere` pairs for plays;
+  - the "Playlists" part on artist and album pages.
+- **TX3 TAGS, SERVERS and SETUP.**
+  - TAGS' numbers: the ladder summary, the per-track check, the proposals and their checks, the fix plan and batches, the files job;
+  - SERVERS': identity, copies, matches, refreshes, the P3 gate;
+  - SETUP's: the legacy summary, cut-overs, analyzer, jobs, log, backups;
+  - every gate card's numbers;
+  - the copy, match, run, import and backup row kinds;
+  - the `rowless` metrics and their `why`.
+- **TX4 Every tag a page.**
+  - The four kinds and their pages and API (`style`, `mood`, `spelling`), `TagLink` everywhere, the "Tags" line on LIBRARY's pages;
+  - the related parts on the tag page (neighbours, together, artists, albums, playlists, periods) with their rules, cached per data stamp;
+  - the `tag` filter on listens and the `also` filter on tag albums;
+  - "Tags" on the period page;
+  - `scripts/tagpages_answers.py`, `tests/test_tagpages.py`, and the warm timing on the dev data.
+- **TX5 The gate.**
+  - `px-gaps.json` emptied, whatever is left linked;
+  - `scripts/px_gate.py`, with check 2's live params read from the pages' answers;
+  - a run on the dev data (`scripts/dev.py`), then Ryan's live run on the mini;
+  - docs (jimbo-explain features and decisions), HANDOFF, deck.
+  If TX1–TX4 leave more than one window's worth of gaps, TX5 takes the gaps and **TX6** the gate.
+
+## Rules
+- Read-only, as P0–P5 were: no count, rule or stored value changes; no writes anywhere. The legacy DB is opened only through `traqfreq.legacy.connect()`.
+- One function per number. The registry calls the function the page's answer already calls, and never a second copy.
+- Every new string goes in `web/src/copy/strings.json` (`px.*`). Rule texts come from the API, as the gate cards' do.
+- Tests only on the fixture (`scripts/make_fixture.py`). Live and dev data only through `scripts/dev.py` and the gate script, never over SMB.
+- Phone first (375 px): `LinkChips` wrap, a `RankedList` is one column, the query `CodeBlock` scrolls inside its card.

@@ -13,7 +13,7 @@ One session = one 5-hour window = one pushed branch. P0–P5 (T1–T28) give a f
 | P6 | Cut-overs, one writer at a time | T29–T44 | Each switched off in jimbo-dj for a week, nothing missed |
 | PU | traqfreq on jimbo-ui (between cut-overs 1 and 2) | T31b–T31f | Same app, jimbo-ui look: nothing lost, no binding break |
 | P7 | DISCOVER, MIXES, FETCH, language loop | ~30 | Per module |
-| PX | Every number and tag opens its own page (Ryan, 2026-12-03; after P6, place to be set) | not planned yet | Every metric and tag in the app clickable, each page compiling it and its related items |
+| PX | Every number and tag opens its own page (Ryan, 2026-12-03; after P6, before P7) | TX1–TX5 | Every number and tag goes somewhere: the crawl, every number adds up, every tag has a page |
 | P8 | Retire jimbo-dj; other nine directions as skins | ~5 | jimbo-dj off for a week |
 
 ## P0 Shell
@@ -75,8 +75,13 @@ Spec: [t29-cutovers.md](t29-cutovers.md). Order confirmed by Ryan 2026-11-27. Ea
 - **7. Backups:** **T44** nightly online backups, restore check, jimbo-backup job, gate (built 2026-12-04; P6's code is done).
 ## P7 New modules
 DISCOVER, MIXES, FETCH, language loop.
-## PX Every number and tag opens its own page
-Asked by Ryan on 2026-12-03, a phase of its own (or future sessions), not planned yet. Every metric and every tag anywhere in the app is clickable and opens a page that compiles what is known about it: its rows and how it is counted, where else it turns up, and its related items (neighbouring tags on the ladder and the genre map, the artists, albums, playlists and periods it touches). It builds on the product rule that every number can show its rows. Its spec and sessions come when it is placed (after P6; before or with P7 is Ryan's call).
+## PX Every number and tag opens its own page: TX1–TX5
+Spec: [px-every-number.md](px-every-number.md). Asked by Ryan on 2026-12-03, a phase of its own after P6 (planned 2026-12-04, before P7; read-only). Every metric and every tag anywhere in the app opens a page: a number's page (`/<module>/n/<metric>?…`, `GET /api/numbers/{id}`: its value, how it's counted, its rows, over time, what's in its rows, elsewhere) and a tag's page (genre, style, mood, spelling: its numbers and related tags, artists, albums, playlists and periods, all from data traqfreq already reads). Gate: the crawl (every number and tag on every page a link that resolves), every number adds up (value = its rows), every tag has a page; on the fixture in CI and live with `scripts/px_gate.py`.
+- **TX1** The number registry (`numbers.py`), its API and the number page; HISTORY's numbers all linked; period labels as links; the crawl test with its list of known gaps.
+- **TX2** LIBRARY's and PLAYLISTS' numbers; facets for tracks, albums and artists; the "elsewhere" pairs.
+- **TX3** TAGS', SERVERS' and SETUP's numbers and every gate card's; the run, import, copy and backup row kinds; numbers with no rows say why.
+- **TX4** Every tag a page: style, mood and spelling pages, `TagLink` everywhere, the related parts on the tag page, the `tag` and `also` filters.
+- **TX5** The gaps list emptied, `scripts/px_gate.py`, a run on the dev data and Ryan's live run.
 
 ## P8 Retire jimbo-dj
 The other nine design directions ship as skins.

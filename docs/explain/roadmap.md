@@ -40,16 +40,17 @@ The phases and sessions are planned in [docs/specs/README.md](../specs/README.md
 5. **Cut-over 5 on live data** (Ryan, steps in HANDOFF): jimbo-dj's `file_tags` job off, no more Fix in Plex there, `MUSIC_DIR_N` in traqfreq's `.env` (and `MUSIC_MOUNT_MODE=rw` only for the files too), `traqfreq-cutover copy tags`, one batch previewed, applied and undone, then a week of reads and `scripts/c5_gate.py`.
 6. **Cut-over 6 on live data** (Ryan, steps in HANDOFF, after cut-overs 1, 4 and 5): `JIMBODJ_SCHEDULER=off` in jimbo-dj's `.env` and a restart, then a week and `scripts/c6_gate.py`.
 7. **Cut-over 7 on live data** (Ryan, steps in HANDOFF): Back up now once, the two jimbo-backup job files and the hook copied into jimbo-backup's `jobs/`, then a week of nights and `scripts/c7_gate.py` on the laptop.
-8. Later, as phases of their own (Ryan, 2026-12-01): traqfreq onto jimbo-ui, keeping its name and subway theme.
+8. **PX, every number and tag opens its own page, TX1–TX5** ([spec](../specs/px-every-number.md); planned 2026-12-04, read-only, can be built while the cut-overs' live weeks run): a number's page (its value, how it's counted, its rows, over time, what's in its rows, where else it turns up) and a tag's page for genres, styles, moods and spellings (its numbers and related tags, artists, albums, playlists and periods). Gate: every number and tag on every page is a link that resolves, every number equals its rows, every tag has a page. TX1 is next.
 
 ## Later
 
 - **P7:** jimbo-dj's `releases`, `journey` and `stats` jobs move with DISCOVER and the caches they write (named on SETUP since T42).
-- **Every number and tag opens its own page** (Ryan, 2026-12-03; a phase of its own, after P6, sessions not planned yet): every metric and every tag anywhere in the app is clickable and opens a page that compiles what is known about it (its rows, how it is counted, where else it turns up) and its related items (neighbouring tags, the artists, albums, playlists and periods it touches). Builds on "every number can show its rows".
 - **P7 new modules** (~30): DISCOVER, MIXES, FETCH, the language loop.
 - **P8** retire jimbo-dj; the other nine design directions ship as skins.
 
 ## Ideas
+
+- From PX's spec: a track's own facts (BPM, key, bitrate, label, country) opening the tracks that share them; "sounds like" neighbours of a tag by the analysis vectors (DISCOVER, P7).
 
 - Import Jellyfin and Navidrome plays as listens, under HISTORY's priority rules (needs a rule for overlaps first).
 - A separate rule for Last.fm batch scrobbles before any burst check changes a count (T7 found the burst rule would hold about a fifth of plays).
