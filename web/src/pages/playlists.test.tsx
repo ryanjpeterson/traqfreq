@@ -257,7 +257,7 @@ describe('T26 rooted to roaming', () => {
     open(`/library/junction/reach?${DOOM}&line=a&stop=movement&which=added`);
     expect(await screen.findByRole('heading', { level: 1, name: 'Tracks a stop adds' })).toBeTruthy();
     expect(screen.getAllByRole('link').filter((x) => x.getAttribute('href')?.startsWith('/library/track/')).map((x) => x.textContent)).toEqual(['Westkreuz']);
-    expect(screen.getByText('Matched at Movement.')).toBeTruthy();
+    expect(document.querySelector('img[src^="/api/history/art/"]')).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Back to the Junction' }).getAttribute('href')).toBe(`/library/junction?${DOOM}`);
   });
 });

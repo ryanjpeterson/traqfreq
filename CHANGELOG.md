@@ -3,6 +3,9 @@
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions are CalVer (`YYYY.MM.N`).
 
 ## [Unreleased]
+### Changed
+- Every track and listen list (HISTORY's listen rows, LIBRARY's tracks, an album's and artist's tracks and plays, PLAYLISTS' tracks, the Junction's reach and Ask rows, TAGS' tracks) shows each track's cover (Plex's picture through `/api/history/art`, initials when there's none) and its listen time or short facts instead of the section mark and "Why it's here", and can be shown as a list or as tiles (jimbo-ui's `LayoutSwitch` and `MediaGrid`, remembered per list). The why stays where the row needs it: listens that aren't plays (repeats, duplicates, too short), the Junction's picks and a playlist's copies on each server. `TrackRow imageUrl` is pending in `web/src/components/jimbo-pending/` until jimbo-ui#16 is released.
+
 ### Added
 - T41 (P6, cut-over 5): Fix in Plex can also write the files' genre tags ("Files too"), the one exception to audio files being read-only, as in jimbo-dj: only with `MUSIC_MOUNT_MODE=rw` and the analysis cut-over owned, every file previewed (its genres as last read, and after, in the digest) and read again before the batch (a changed or unread file refuses it), through jimbo-dj's `tagwrite` and `filetags` (vendored whole) and a writer that allows only the previewed file and genres. On a read-only mount every file write is refused with the reason; Plex alone still works.
 - T41: undo puts the files back too, and every undo records whether Plex (genres and lock) and the files read as before the batch. jimbo-dj's batches with files can be undone here with `rw`; `rollback tags` undoes file batches first.

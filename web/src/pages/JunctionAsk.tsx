@@ -140,7 +140,7 @@ export function AskRows({ query }: { query: string }) {
             <p className="text-15">{`“${load.data.text}” · ${count(load.data.count, 'track')}`}</p>
             <Note>{`${t('playlists.rule')}: ${load.data.rule}.`}</Note>
           </div>
-          <TrackList rows={load.data.rows} why={(i) => tf('ask.rows.why', { n: fmt(load.data.rows[i].score), words: load.data.text })} />
+          <TrackList rows={load.data.rows} facts={(i) => tf('ask.rows.score', { n: fmt(load.data.rows[i].score) })} />
         </>
       )}
     </Page>
