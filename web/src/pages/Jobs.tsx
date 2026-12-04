@@ -83,7 +83,7 @@ function JobLine({ j, ticking, canAct, onSwitch, onRun }: {
 }) {
   const hint = [
     tf('c6.jobs.when', { when: j.when, env: j.when_env }),
-    !j.owned ? tf('c6.jobs.waits', { cutover: j.cutover }) : null,
+    !j.owned ? (j.cutover ? tf('c6.jobs.waits', { cutover: j.cutover }) : t('c7.waits')) : null,
     !j.env_on ? tf('c6.jobs.envOff', { env: j.env }) : null,
     !j.enabled && j.set_reason ? tf('c6.jobs.offWhy', { why: j.set_reason, at: utc(j.set_at) }) : null,
     ticking && j.on && j.next ? tf('c6.jobs.next', { at: utc(j.next) }) : null,

@@ -161,6 +161,25 @@
           "logs": "file_tags",
           "last": null,
           "running": false
+        },
+        {
+          "id": "backup",
+          "label": "Back up traqfreq's databases",
+          "when": "Off (TRAQFREQ_BACKUP=off)",
+          "when_env": "TRAQFREQ_BACKUP",
+          "cutover": null,
+          "owned": false,
+          "env": "TRAQFREQ_BACKUP",
+          "env_on": false,
+          "enabled": true,
+          "on": false,
+          "set_at": null,
+          "set_reason": null,
+          "last_scheduled": null,
+          "next": null,
+          "logs": "backup",
+          "last": null,
+          "running": false
         }
       ],
       "p7": [
@@ -713,6 +732,25 @@
             "reason": "Scheduled: Read the files' genre tags (Every day at 02:45)",
             "undo": "Nothing to undo: the run only records what the files hold."
           },
+          "running": false
+        },
+        {
+          "id": "backup",
+          "label": "Back up traqfreq's databases",
+          "when": "Off (TRAQFREQ_BACKUP=off)",
+          "when_env": "TRAQFREQ_BACKUP",
+          "cutover": null,
+          "owned": true,
+          "env": "TRAQFREQ_BACKUP",
+          "env_on": false,
+          "enabled": true,
+          "on": false,
+          "set_at": null,
+          "set_reason": null,
+          "last_scheduled": null,
+          "next": null,
+          "logs": "backup",
+          "last": null,
           "running": false
         }
       ],

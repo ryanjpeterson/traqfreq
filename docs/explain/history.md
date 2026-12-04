@@ -27,6 +27,7 @@
 | 2026-12-03 | T39: jimbo-dj's six playlist jobs on traqfreq's copy, each pushing per the switches and undone as a run; cut-over 4's gate; cut-over 4 is built |
 | 2026-12-03 | T40: cut-over 5 begins: the tags copy and Fix in Plex for albums' genre fields (jimbo-dj's tagwrite over a genre-only Plex client), previewed, locked, logged and undone; rollback undoes every batch |
 | 2026-12-04 | T42: one scheduler and its `jobs` table replace the three stand-in threads; each job on or off and Run now; the log page on SETUP; `releases`, `journey`, `stats` named for P7; cut-over 6's gate; cut-over 6 is built (T43 folded in) |
+| 2026-12-04 | T44: nightly online backups of `library.sqlite` and `traqfreq.sqlite`, checked, 7 daily and 4 weekly, a job of the scheduler; the jimbo-backup jobs and hook; the laptop restore with P1–P5 compared; cut-over 7's gate; cut-over 7 is built and P6's code is done |
 | 2026-12-03 | T41: the files' genre tags too (only with `MUSIC_MOUNT_MODE=rw`, through a guarded writer), jimbo-dj's `file_tags` read on traqfreq's copy, cut-over 5's gate; cut-over 5 is built |
 | 2026-12-04 | Track and listen lists show each track's cover and its listen time or facts, as a list or tiles; the why only where a row needs it; jimbo-ui#16 (`TrackRow imageUrl`) opened, pending in traqfreq meanwhile |
 
