@@ -10,6 +10,7 @@ import sqlite3
 import struct
 import subprocess
 import time
+from dataclasses import replace
 from pathlib import Path
 
 import httpx
@@ -17,7 +18,7 @@ import mutagen
 import pytest
 from fastapi.testclient import TestClient
 
-from traqfreq import c5_gate, file_tags, own, push_clients, tagfix
+from traqfreq import c5_gate, file_tags, own, push_clients, scheduler, tagfix
 from traqfreq.app import create_app
 from traqfreq.playlog import StepRefused
 from traqfreq.settings import Settings
@@ -225,14 +226,17 @@ def test_read_schedule_and_thread_switch(owned, monkeypatch):
     copied = own.record(owned.data_dir, "tags")["copied_at"]
     nxt = schedule.next_after("file_tags", copied)
     assert dt.datetime.fromtimestamp(nxt, dt.timezone.utc).strftime("%H:%M") == "02:45"
-    assert not file_tags.due(owned, nxt - 1, copied)
-    assert file_tags.due(owned, nxt + 1, copied)
-    r = file_tags.run_due(owned, nxt + 1, copied)
-    assert r["ok"] and own.runs(owned.data_dir, 1, job="file_tags")[0]["reason"].startswith("Scheduled")
-    _lib(owned, "UPDATE runs SET started_at = ? WHERE id = ?", (nxt + 1, r["run_id"]), write=True)  # as if run then
-    assert not file_tags.due(owned, nxt + 60, copied)  # ran: next is tomorrow
-    assert file_tags.due(owned, nxt + 86400 + 1, copied)  # missed while down: runs once
-    assert file_tags.start(owned) is False  # file_tags off for a Settings made in code: no thread
+    on = replace(owned, file_tags=True)
+    assert not scheduler.due(owned, "file_tags", nxt + 1, copied)  # TRAQFREQ_FILE_TAGS=off
+    assert not scheduler.due(on, "file_tags", nxt - 1, copied)
+    assert scheduler.due(on, "file_tags", nxt + 1, copied)
+    r = scheduler.run_due(on, nxt + 1, copied)
+    assert [x["job"] for x in r] == ["file_tags"] and r[0]["ok"]
+    assert own.runs(owned.data_dir, 1, job="file_tags")[0]["reason"].startswith("Scheduled")
+    assert scheduler.last_at(on, "file_tags") == nxt + 1
+    assert not scheduler.due(on, "file_tags", nxt + 60, copied)  # ran: next is tomorrow
+    assert scheduler.due(on, "file_tags", nxt + 86400 + 1, copied)  # missed while down: runs once
+    assert scheduler.start(on) is False  # the scheduler off for a Settings made in code: no thread
     st = file_tags.state(owned)
     assert st["owned"] and st["when"] == "Every day at 02:45" and st["status"]["read"] == 5 and st["files"]["mode"] == "ro"
 

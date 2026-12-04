@@ -45,8 +45,7 @@ with tempfile.TemporaryDirectory() as d, mock.patch("time.time", clock):
                  plex_url="http://plex.test:32400", plex_token="plex-secret", jellyfin_url="http://jf.test",
                  jellyfin_key="jf-secret", jellyfin_user="listener", navidrome_url="http://nd.test",
                  navidrome_user="listener", navidrome_password="nd-secret", playlist_jobs=True)
-    with mock.patch.object(playlist_jobs, "start", lambda _s: None):  # the scheduler on, its thread not started
-        c = TestClient(create_app(s))
+    c = TestClient(create_app(s))  # the jobs switched on; the scheduler's thread is off for a Settings made in code
     out = {"before": {"jobs": c.get("/api/playlists/jobs").json(),
                       "gate": {"status": c.get("/api/playlists/gate").status_code}}}
     own.copy(db, s.data_dir, "plex", "Cut-over 1 at deploy")

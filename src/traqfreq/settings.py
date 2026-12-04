@@ -87,6 +87,10 @@ class Settings:
     # once tags is owned; TRAQFREQ_FILE_TAGS=off turns its thread off. Off for a Settings made in code (tests).
     music_mount_mode: str = "ro"
     file_tags: bool = False
+    # T42, cut-over 6: traqfreq's one scheduler thread (traqfreq.scheduler), which runs every job above at jimbo-dj's
+    # times; TRAQFREQ_SCHEDULER=off stops it, as JIMBODJ_SCHEDULER=off stops jimbo-dj's. On by default from the
+    # environment; off for a Settings made in code (tests), so no thread starts there.
+    scheduler: bool = False
 
     @classmethod
     def from_env(cls, env: dict[str, str] | None = None) -> "Settings":
@@ -123,4 +127,5 @@ class Settings:
             playlist_jobs=(env.get("TRAQFREQ_PLAYLIST_JOBS") or "on").strip().lower() not in ("0", "off", "false", "no"),
             music_mount_mode=(env.get("MUSIC_MOUNT_MODE") or "ro").strip().lower(),
             file_tags=(env.get("TRAQFREQ_FILE_TAGS") or "on").strip().lower() not in ("0", "off", "false", "no"),
+            scheduler=(env.get("TRAQFREQ_SCHEDULER") or "on").strip().lower() not in ("0", "off", "false", "no"),
         )

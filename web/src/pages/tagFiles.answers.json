@@ -22,7 +22,7 @@
         "reads": "jimbo-dj's filetags.scan: every live track's file whose size or modification time changed since the last read is read again (mutagen, read-only); a file gone from the library loses its row",
         "writes": "only the file_tags table in traqfreq's library.sqlite; never a file",
         "mount": "refused when none of up to 50 files spread across the library is where its path says (the music folders aren't mounted): nothing written",
-        "when": "until T42's scheduler: jimbo-dj's time for its file_tags job (SCHEDULE_FILE_TAGS, in TZ), on a thread of its own; TRAQFREQ_FILE_TAGS=off stops it"
+        "when": "traqfreq's scheduler (T42), at jimbo-dj's time for its file_tags job (SCHEDULE_FILE_TAGS, in TZ); TRAQFREQ_FILE_TAGS=off or its switch on SETUP stops it"
       },
       "undo": "Nothing to undo: the run only records what the files hold (no file is written), and the next run reads a changed file again."
     },
@@ -181,7 +181,7 @@
         ]
       }
     ],
-    "digest": "e52ef058eea6c1a0",
+    "digest": "29bb892411382889",
     "files_asked": true,
     "file_count": 3,
     "files_unread": 0,
@@ -365,7 +365,7 @@
         ]
       }
     ],
-    "digest": "e52ef058eea6c1a0",
+    "digest": "29bb892411382889",
     "files_asked": true,
     "file_count": 3,
     "files_unread": 0,
@@ -413,7 +413,7 @@
     }
   },
   "applied": {
-    "batch": "9bd6b4411aa9",
+    "batch": "ca441ca31af6",
     "applied": 2,
     "skipped": [],
     "failed": [],
@@ -432,13 +432,13 @@
     },
     "note": "Fix in Plex: 2 of 2 albums' genres changed and locked. 3 of 3 files' genre tags changed.",
     "files_note": "3 of 3 files' genre tags changed.",
-    "undo": "POST /api/tags/fix/batches/9bd6b4411aa9/undo with a reason (TAGS → Proposals → Fix in Plex's batches)."
+    "undo": "POST /api/tags/fix/batches/ca441ca31af6/undo with a reason (TAGS → Proposals → Fix in Plex's batches)."
   },
   "batches_after": {
     "owned": true,
     "batches": [
       {
-        "batch": "9bd6b4411aa9",
+        "batch": "ca441ca31af6",
         "applied_at": 1794596407,
         "albums": 2,
         "undone": 0,
@@ -506,7 +506,7 @@
         ],
         "standing": 2,
         "files_standing": 3,
-        "undo": "POST /api/tags/fix/batches/9bd6b4411aa9/undo with a reason (TAGS → Proposals → Fix in Plex's batches)."
+        "undo": "POST /api/tags/fix/batches/ca441ca31af6/undo with a reason (TAGS → Proposals → Fix in Plex's batches)."
       }
     ],
     "rule": {
@@ -591,7 +591,7 @@
     "can_apply": false
   },
   "undone": {
-    "batch": "9bd6b4411aa9",
+    "batch": "ca441ca31af6",
     "undone": 2,
     "files": 3,
     "failed": [],
@@ -622,7 +622,7 @@
     "owned": true,
     "batches": [
       {
-        "batch": "9bd6b4411aa9",
+        "batch": "ca441ca31af6",
         "applied_at": 1794596407,
         "albums": 2,
         "undone": 2,
@@ -739,7 +739,7 @@
         {
           "id": 7,
           "job": "file_tags",
-          "started_at": 1794563100.5,
+          "started_at": 1794563101.0,
           "seconds": 1.5,
           "ok": true,
           "counts": {
@@ -760,7 +760,7 @@
         {
           "id": 6,
           "job": "file_tags",
-          "started_at": 1794476700.5,
+          "started_at": 1794476701.0,
           "seconds": 1.5,
           "ok": true,
           "counts": {
@@ -781,7 +781,7 @@
         {
           "id": 5,
           "job": "file_tags",
-          "started_at": 1794390300.5,
+          "started_at": 1794390301.0,
           "seconds": 1.5,
           "ok": true,
           "counts": {
@@ -802,7 +802,7 @@
         {
           "id": 4,
           "job": "file_tags",
-          "started_at": 1794303900.5,
+          "started_at": 1794303901.0,
           "seconds": 1.5,
           "ok": true,
           "counts": {
@@ -823,7 +823,7 @@
         {
           "id": 3,
           "job": "file_tags",
-          "started_at": 1794217500.5,
+          "started_at": 1794217501.0,
           "seconds": 1.5,
           "ok": true,
           "counts": {
@@ -844,7 +844,7 @@
         {
           "id": 2,
           "job": "file_tags",
-          "started_at": 1794131100.5,
+          "started_at": 1794131101.0,
           "seconds": 1.5,
           "ok": true,
           "counts": {
@@ -865,7 +865,7 @@
         {
           "id": 1,
           "job": "file_tags",
-          "started_at": 1794044700.5,
+          "started_at": 1794044701.0,
           "seconds": 1.5,
           "ok": true,
           "counts": {
@@ -899,7 +899,7 @@
         "reads": "jimbo-dj's filetags.scan: every live track's file whose size or modification time changed since the last read is read again (mutagen, read-only); a file gone from the library loses its row",
         "writes": "only the file_tags table in traqfreq's library.sqlite; never a file",
         "mount": "refused when none of up to 50 files spread across the library is where its path says (the music folders aren't mounted): nothing written",
-        "when": "until T42's scheduler: jimbo-dj's time for its file_tags job (SCHEDULE_FILE_TAGS, in TZ), on a thread of its own; TRAQFREQ_FILE_TAGS=off stops it"
+        "when": "traqfreq's scheduler (T42), at jimbo-dj's time for its file_tags job (SCHEDULE_FILE_TAGS, in TZ); TRAQFREQ_FILE_TAGS=off or its switch on SETUP stops it"
       },
       "undo": "Nothing to undo: the run only records what the files hold (no file is written), and the next run reads a changed file again."
     },
@@ -917,7 +917,7 @@
         {
           "id": 7,
           "job": "file_tags",
-          "started_at": 1794563100.5,
+          "started_at": 1794563101.0,
           "seconds": 1.5,
           "ok": true,
           "counts": {
@@ -938,7 +938,7 @@
         {
           "id": 6,
           "job": "file_tags",
-          "started_at": 1794476700.5,
+          "started_at": 1794476701.0,
           "seconds": 1.5,
           "ok": true,
           "counts": {
@@ -959,7 +959,7 @@
         {
           "id": 5,
           "job": "file_tags",
-          "started_at": 1794390300.5,
+          "started_at": 1794390301.0,
           "seconds": 1.5,
           "ok": true,
           "counts": {
@@ -980,7 +980,7 @@
         {
           "id": 4,
           "job": "file_tags",
-          "started_at": 1794303900.5,
+          "started_at": 1794303901.0,
           "seconds": 1.5,
           "ok": true,
           "counts": {
@@ -1001,7 +1001,7 @@
         {
           "id": 3,
           "job": "file_tags",
-          "started_at": 1794217500.5,
+          "started_at": 1794217501.0,
           "seconds": 1.5,
           "ok": true,
           "counts": {
@@ -1022,7 +1022,7 @@
         {
           "id": 2,
           "job": "file_tags",
-          "started_at": 1794131100.5,
+          "started_at": 1794131101.0,
           "seconds": 1.5,
           "ok": true,
           "counts": {
@@ -1043,7 +1043,7 @@
         {
           "id": 1,
           "job": "file_tags",
-          "started_at": 1794044700.5,
+          "started_at": 1794044701.0,
           "seconds": 1.5,
           "ok": true,
           "counts": {
@@ -1077,7 +1077,7 @@
         "reads": "jimbo-dj's filetags.scan: every live track's file whose size or modification time changed since the last read is read again (mutagen, read-only); a file gone from the library loses its row",
         "writes": "only the file_tags table in traqfreq's library.sqlite; never a file",
         "mount": "refused when none of up to 50 files spread across the library is where its path says (the music folders aren't mounted): nothing written",
-        "when": "until T42's scheduler: jimbo-dj's time for its file_tags job (SCHEDULE_FILE_TAGS, in TZ), on a thread of its own; TRAQFREQ_FILE_TAGS=off stops it"
+        "when": "traqfreq's scheduler (T42), at jimbo-dj's time for its file_tags job (SCHEDULE_FILE_TAGS, in TZ); TRAQFREQ_FILE_TAGS=off or its switch on SETUP stops it"
       },
       "undo": "Nothing to undo: the run only records what the files hold (no file is written), and the next run reads a changed file again."
     },
@@ -1133,7 +1133,7 @@
               "seconds": 0.5,
               "unchanged": 5
             },
-            "at": "2026-11-13T09:45:00+00:00"
+            "at": "2026-11-13T09:45:01+00:00"
           }
         },
         {
@@ -1145,7 +1145,7 @@
           "with_files": 1,
           "rows": [
             {
-              "batch": "9bd6b4411aa9",
+              "batch": "ca441ca31af6",
               "applied_at": "2026-11-13T19:00:15+00:00",
               "undone_at": "2026-11-13T19:00:33+00:00",
               "previewed": true,

@@ -26,7 +26,7 @@ from fastapi.testclient import TestClient  # noqa: E402
 from conftest import _load_make_fixture  # noqa: E402
 from push_fakes import FakePlexAlbums  # noqa: E402
 from test_files_gate import FILES, PLEX, make_flac  # noqa: E402
-from traqfreq import file_tags, own, push_clients  # noqa: E402
+from traqfreq import own, push_clients, scheduler  # noqa: E402
 from traqfreq.app import create_app  # noqa: E402
 from traqfreq.settings import Settings  # noqa: E402
 
@@ -59,8 +59,7 @@ with tempfile.TemporaryDirectory() as d, mock.patch("time.time", clock), mock.pa
     ro = Settings(data_dir=Path(d) / "data", legacy_db=db, port=4492, host="127.0.0.1", tz="America/Denver",
                   plex_url="http://plex.test:32400", plex_token="plex-secret", file_tags=True)
     rw = dataclasses.replace(ro, music_mount_mode="rw")
-    with mock.patch.object(file_tags, "start", lambda _s: None):  # the read switched on, its thread not started
-        c, crw = TestClient(create_app(ro)), TestClient(create_app(rw))
+    c, crw = TestClient(create_app(ro)), TestClient(create_app(rw))  # the read on; no scheduler thread in code
     out = {"before": {"files": c.get("/api/tags/files").json(), "gate": {"status": c.get("/api/tags/gate").status_code}}}
     for name, why in (("plex", "Cut-over 1 at deploy"), ("analysis", "Cut-over 3 at deploy"), ("tags", "Cut-over 5 at deploy")):
         own.copy(db, ro.data_dir, name, why)
@@ -71,7 +70,7 @@ with tempfile.TemporaryDirectory() as d, mock.patch("time.time", clock), mock.pa
     for i in range(1, 8):
         day = START + dt.timedelta(days=i)
         now[0] = at(day, 2, 45)
-        file_tags.run_due(ro, now[0] + 1, at(START, 12, 0))
+        scheduler.run_due(ro, now[0] + 1, at(START, 12, 0))  # only file_tags is switched on here
         if i == 7:
             now[0] = at(day, 12, 0)
             out["plan_ro"] = c.get("/api/tags/fix/plan", params={"kinds": ALL, "files": "1"}).json()

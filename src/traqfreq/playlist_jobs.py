@@ -20,9 +20,10 @@
   each switch that is on is turned off (logged) and the push takes them off that server, through the same preview and
   push. A playlist traqfreq didn't make is never deleted: jimbo-dj's last step (deleting cluster playlists in Plex that
   the store doesn't know) is left out.
-- **When they run** until cut-over 6's scheduler (T42): a thread beside the nightly one, at jimbo-dj's own times
+- **When they run:** from T42 as jobs of traqfreq's one scheduler (``traqfreq.scheduler``), at jimbo-dj's own times
   (``vendor/schedule.py``: its SCHEDULE_* variables and defaults, in TZ); a run missed while traqfreq was down runs once.
-  TRAQFREQ_PLAYLIST_JOBS=off turns the thread off. ``traqfreq-cutover job <name> --reason …`` runs one now.
+  TRAQFREQ_PLAYLIST_JOBS=off, or each job's switch on SETUP, turns them off. ``traqfreq-cutover job <name> --reason …``
+  and Run now run one now. (T39 ran them on a thread of their own until then.)
 """
 from __future__ import annotations
 
@@ -48,13 +49,11 @@ RUN_JOB = {j: f"playlist_job_{j}" for j in JOBS}
 JOB_UNDO = "playlist_job_undo"
 LABEL = {j: schedule.JOBS[j][0] for j in JOBS}
 SCHEDULED = "Scheduled: {label} ({when})"
-CHECK_EVERY = 30.0
 RECLUSTER_MIN_PCT = 95  # jimbo-dj's _scheduled_recluster: wait until 95% of the library is analysed
 CLUSTER_TRACKS = 100  # _store_clusters' n
 CLUSTER_SIZE = 80  # _scheduled_recluster's min_cluster_size
 
 _lock = threading.Lock()
-_state = {"started": False, "started_at": None}
 
 
 class BadRequest(pw.BadRequest):
@@ -475,75 +474,15 @@ def undo_run(settings: Settings, run_id: int, reason: str) -> dict:
     return {"undid": run_id, "undone": done, "skipped": skipped}
 
 
-# --- when they run (until cut-over 6's scheduler) -------------------------------------------------------------------
-
-def last_scheduled(settings: Settings, job: str) -> float | None:
-    for r in own.runs(settings.data_dir, limit=500, job=RUN_JOB[job]):
-        if (r["reason"] or "").startswith("Scheduled"):
-            return r["started_at"]
-    return None
-
-
-def due_jobs(settings: Settings, now: float, since: float) -> list[str]:
-    """The jobs due at ``now``: jimbo-dj's next time after the last scheduled run (a missed one runs once), or after the
-    later of the process start and the copy when none has run yet (so the copy doesn't set them all off at once)."""
-    if not pw.is_owned(settings):
-        return []
-    copied = own.record(settings.data_dir, pw.CUTOVER)["copied_at"] or 0
-    out = []
-    for j in JOBS:
-        last = last_scheduled(settings, j)
-        base = last if last is not None else max(since, copied)
-        if now >= schedule.next_after(j, base):
-            out.append(j)
-    return out
-
-
-def run_due(settings: Settings, now: float, since: float) -> list[dict]:
-    out = []
-    for j in due_jobs(settings, now, since):
-        try:
-            out.append(run(settings, j, SCHEDULED.format(label=LABEL[j], when=schedule.describe(j))))
-        except (StepRefused, StepFailed, pw.BadRequest) as e:
-            out.append({"job": j, "ok": False, "note": str(e)})
-        except Exception as e:  # noqa: BLE001 - one job failing doesn't stop the rest, or the loop
-            log.exception("playlist job %s", j)
-            out.append({"job": j, "ok": False, "note": str(e)})
-    return out
-
-
-def _loop(settings: Settings, interval: float) -> None:
-    since = _state["started_at"]
-    while True:
-        try:
-            run_due(settings, time.time(), since)
-        except Exception:  # noqa: BLE001 - the loop must never die
-            log.exception("playlist jobs loop")
-        time.sleep(interval)
-
-
-def start(settings: Settings, interval: float = CHECK_EVERY) -> bool:
-    """Start the jobs thread once (TRAQFREQ_PLAYLIST_JOBS on, the default). Nothing runs before the copy."""
-    if not settings.playlist_jobs:
-        return False
-    with _lock:
-        if _state["started"]:
-            return True
-        _state.update(started=True, started_at=time.time())
-    threading.Thread(target=_loop, args=(settings, interval), daemon=True, name="traqfreq-playlist-jobs").start()
-    return True
-
-
 def state(settings: Settings) -> dict:
     """Each job: jimbo-dj's label and time, the next run, the last run (scheduled or not)."""
+    from . import scheduler
+
     owned = pw.is_owned(settings)
-    now = time.time()
     rows = []
     for j in JOBS:
-        last = own.runs(settings.data_dir, limit=1, job=RUN_JOB[j])
-        base = last_scheduled(settings, j) or _state["started_at"] or now
+        s = scheduler.job_state(settings, j)
         rows.append({"id": j, "label": LABEL[j], "when": schedule.describe(j), "env": schedule.JOBS[j][1],
-                     "next": schedule.next_after(j, max(base, now - 1)) if owned else None,
-                     "last": last[0] if last else None})
-    return {"owned": owned, "enabled": settings.playlist_jobs, "started": _state["started"], "tz": str(schedule.tz()),
+                     "next": s["next"], "on": s["on"], "last": s["last"]})
+    return {"owned": owned, "enabled": settings.playlist_jobs, "started": scheduler._state["started"], "tz": str(schedule.tz()),
             "env": "TRAQFREQ_PLAYLIST_JOBS", "jobs": rows}

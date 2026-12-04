@@ -9,6 +9,7 @@ import importlib.util
 import json
 import sqlite3
 import time
+from dataclasses import replace
 from zoneinfo import ZoneInfo
 
 import httpx
@@ -18,7 +19,7 @@ from fastapi.testclient import TestClient
 
 from conftest import ROOT, _load_make_fixture
 from push_fakes import FakeJellyfin, FakeNavidrome, FakePlex, calls
-from traqfreq import c4_gate, own, playlist_jobs, playlist_push, playlist_writes, push_clients
+from traqfreq import c4_gate, own, playlist_jobs, playlist_push, playlist_writes, push_clients, scheduler
 from traqfreq.app import create_app
 from traqfreq.playlog import StepFailed, StepRefused
 from traqfreq.settings import Settings
@@ -86,7 +87,8 @@ def test_refused_before_the_copy(base, fakes):
     with pytest.raises(StepRefused, match="isn't owned"):
         playlist_jobs.run(base, "recluster", REASON)
     assert _lib(base, "SELECT job, ok FROM runs ORDER BY id DESC LIMIT 1")[0] == ("playlist_job_recluster", 0)
-    assert playlist_jobs.due_jobs(base, time.time() + 30 * 86400, 0) == []  # the scheduler doesn't even try
+    on = replace(base, playlist_jobs=True)
+    assert not any(scheduler.due(on, j, time.time() + 30 * 86400, 0) for j in playlist_jobs.JOBS)  # doesn't even try
     assert all(f.requests == [] for f in fakes.values())
     c = TestClient(create_app(base))
     assert c.post("/api/playlists/jobs/daily_mix", json={"reason": "x"}).status_code == 409
@@ -304,15 +306,17 @@ def test_a_collapsed_grouping_keeps_the_clusters(owned, fakes, monkeypatch):
 
 def test_scheduled_at_jimbo_dj_times(owned, fakes):
     copied = own.record(owned.data_dir, "playlists")["copied_at"]
-    assert playlist_jobs.due_jobs(owned, copied + 60, copied - 86400) == []  # the copy doesn't set them off
+    on = replace(owned, playlist_jobs=True)
+    due = lambda now, since: [j for j in playlist_jobs.JOBS if scheduler.due(on, j, now, since)]  # noqa: E731
+    assert due(copied + 60, copied - 86400) == []  # the copy doesn't set them off
     later = time.time() + 8 * 86400
-    assert playlist_jobs.due_jobs(owned, later, copied) == list(playlist_jobs.JOBS)
-    out = playlist_jobs.run_due(owned, later, copied)
-    assert [o["job"] for o in out] == list(playlist_jobs.JOBS)
+    assert due(later, copied) == list(playlist_jobs.JOBS)
+    out = scheduler.run_due(on, later, copied)
+    assert [o["job"] for o in out] == [j for j in scheduler.ORDER if j in playlist_jobs.JOBS]  # jimbo-dj's order
     reasons = {r[0]: r[1] for r in _lib(owned, "SELECT job, reason FROM runs WHERE job LIKE 'playlist_job_%'")}
     assert reasons["playlist_job_daily_mix"] == "Scheduled: Daily mix (Every day at 06:00)"
     assert reasons["playlist_job_recluster"].startswith("Scheduled: Re-cluster the library (Every Sun at 04:00)")
-    assert playlist_jobs.due_jobs(owned, time.time() + 1, copied) == []  # each ran: none due again until its time
+    assert due(later + 1, copied) == []  # each ran: none due again until its time
     st = TestClient(create_app(owned)).get("/api/playlists/jobs").json()
     assert st["owned"] and [j["id"] for j in st["jobs"]] == list(playlist_jobs.JOBS)
     assert st["jobs"][0]["env"] == "SCHEDULE_DAILY_MIX" and st["jobs"][0]["last"]["job"] == "playlist_job_daily_mix"
@@ -322,7 +326,7 @@ def test_settings_switch():
     assert Settings.from_env({}).playlist_jobs is True
     assert Settings.from_env({"TRAQFREQ_PLAYLIST_JOBS": "off"}).playlist_jobs is False
     s = Settings(data_dir=ROOT, legacy_db=None, port=1, host="x")
-    assert s.playlist_jobs is False and playlist_jobs.start(s) is False  # tests never start the thread
+    assert s.playlist_jobs is False and s.scheduler is False and scheduler.start(s) is False  # tests never start it
 
 
 # --- the API and the command -----------------------------------------------------------------------------------------

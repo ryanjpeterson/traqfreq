@@ -138,7 +138,7 @@ def test_mismatch_rolls_back_whole_copy(legacy_db, data_dir, monkeypatch):
     lib = _rw(own.path(data_dir))
     tables = {r[0] for r in lib.execute("SELECT name FROM sqlite_master WHERE type='table'")}
     assert tables == {"meta", "cutovers", "cutover_log", "runs", "sqlite_sequence", "listens_import", "import_aside",
-                      "import_state", "analysis_log", "playlist_log", "tag_log"}  # nothing half-copied
+                      "import_state", "analysis_log", "playlist_log", "tag_log", "jobs"}  # nothing half-copied
     assert lib.execute("SELECT COUNT(*) FROM meta").fetchone()[0] == 0
     assert own.owned(data_dir) == ((), ())
     last = own.status(data_dir)["log"][0]
@@ -223,7 +223,8 @@ def test_every_get_endpoint_answers_the_same_from_the_copy(legacy_db, tmp_path):
     own.copy(legacy_db, tmp_path / "b", "plex", "test")
     paths = sorted({r.path for r in a.app.routes if "GET" in getattr(r, "methods", set())
                     and r.path.startswith("/api/") and "{" not in r.path
-                    and r.path not in ("/api/cutovers", "/api/cutovers/gate", "/api/imports", "/api/imports/gate")})  # about the copy itself
+                    and r.path not in ("/api/cutovers", "/api/cutovers/gate", "/api/imports", "/api/imports/gate",
+                                       "/api/jobs", "/api/jobs/gate", "/api/runs")})  # about the copy itself
     assert len(paths) > 30
     checked = 0
     for p in paths:

@@ -20,10 +20,12 @@ import { ImportsCard, ImportsGateCard } from './HistoryImports';
 import { AnalyzerCard, AnalyzerGateCard } from './Analyzer';
 import { PlaylistJobsCard, PlaylistJobsGateCard } from './PlaylistJobs';
 import { TagFilesCard, TagsFixGateCard } from './TagFiles';
+import { JobsCard, JobsGateCard } from './Jobs';
 import { Group, Note, Pad, Waiting } from './blocks';
 
 /** SETUP: what traqfreq can read from jimbo-dj's database, the cut-overs, the servers, every gate, and which modules
- *  are on. On jimbo-ui from T31d. T36: the analyzer's progress and controls (each change with a reason). */
+ *  are on. On jimbo-ui from T31d. T36: the analyzer's progress and controls (each change with a reason). T42: the
+ *  scheduler's jobs (on or off, Run now), onward to the log page, and cut-over 6's gate. */
 export function Setup({ modules }: { modules: ModuleSwitch[] }) {
   const historyOn = modules.find((m) => m.id === 'H')?.on ?? false;
   const tagsOn = modules.find((m) => m.id === 'T')?.on ?? false;
@@ -86,6 +88,7 @@ export function Setup({ modules }: { modules: ModuleSwitch[] }) {
       <AnalyzerCard />
       <PlaylistJobsCard />
       {tagsOn && <TagFilesCard />}
+      <JobsCard />
 
       <h2 className="h-section">{t('setup.gates')}</h2>
       <Columns>
@@ -98,6 +101,7 @@ export function Setup({ modules }: { modules: ModuleSwitch[] }) {
         <AnalyzerGateCard />
         <PlaylistJobsGateCard />
         {tagsOn && <TagsFixGateCard />}
+        <JobsGateCard />
       </Columns>
 
       <Columns>

@@ -13,15 +13,15 @@ since the last read, by size and modification time; a file gone from the library
   ``SAMPLE`` files, spread across the library, is there): nothing is written, and the reason names the setting.
 - **Each run logged** in ``runs`` (job ``file_tags``) with its counts (files, read, unchanged, couldn't be read) and
   its reason. Nothing to undo: it records what the files hold, and the next run reads a changed file again.
-- **When it runs, until cut-over 6's scheduler (T42):** a thread of its own beside the nightly and playlist-jobs ones,
-  at jimbo-dj's time for its job (``SCHEDULE_FILE_TAGS``, 02:45 by default, in TZ: after the 02:00 sync), checked
-  every 30 s; a run missed while traqfreq was down runs once. ``TRAQFREQ_FILE_TAGS=off`` turns the thread off;
-  ``traqfreq-cutover file-tags --reason …`` and ``POST /api/tags/files/run`` run one now.
+- **When it runs:** from T42 the job ``file_tags`` of traqfreq's one scheduler (``traqfreq.scheduler``), at jimbo-dj's
+  time for its job (``SCHEDULE_FILE_TAGS``, 02:45 by default, in TZ: after the 02:00 sync); a run missed while
+  traqfreq was down runs once. ``TRAQFREQ_FILE_TAGS=off`` or its switch on SETUP turns it off;
+  ``traqfreq-cutover file-tags --reason …``, ``POST /api/tags/files/run`` and Run now run one now. (T41 ran it on a
+  thread of its own until then.)
 """
 from __future__ import annotations
 
 import logging
-import threading
 import time
 
 from . import own, tagfix
@@ -34,8 +34,6 @@ log = logging.getLogger(__name__)
 JOB = "file_tags"
 CUTOVER = tagfix.CUTOVER
 SAMPLE = 50
-CHECK_EVERY = 30.0
-SCHEDULED = "Scheduled: {label} ({when})"
 LABEL = schedule.JOBS[JOB][0]
 UNDO = ("Nothing to undo: the run only records what the files hold (no file is written), and the next run reads a "
         "changed file again.")
@@ -45,12 +43,9 @@ RULES = {
     "writes": "only the file_tags table in traqfreq's library.sqlite; never a file",
     "mount": f"refused when none of up to {SAMPLE} files spread across the library is where its path says (the music "
              "folders aren't mounted): nothing written",
-    "when": "until T42's scheduler: jimbo-dj's time for its file_tags job (SCHEDULE_FILE_TAGS, in TZ), on a thread of "
-            "its own; TRAQFREQ_FILE_TAGS=off stops it",
+    "when": "traqfreq's scheduler (T42), at jimbo-dj's time for its file_tags job (SCHEDULE_FILE_TAGS, in TZ); "
+            "TRAQFREQ_FILE_TAGS=off or its switch on SETUP stops it",
 }
-
-_state = {"started": False, "started_at": None}
-_start_lock = threading.Lock()
 
 
 def _refuse(settings: Settings, t0: float, reason: str, why: str) -> None:
@@ -108,67 +103,12 @@ def run(settings: Settings, reason: str) -> dict:
     return {"ok": True, "run_id": run_id, "counts": counts, "note": note, "undo": UNDO}
 
 
-# --- the schedule until T42 ---------------------------------------------------------------------------------------
-def last_scheduled(settings: Settings) -> float | None:
-    for r in own.runs(settings.data_dir, limit=500, job=JOB):
-        if (r["reason"] or "").startswith("Scheduled"):
-            return r["started_at"]
-    return None
-
-
-def due(settings: Settings, now: float, since: float) -> bool:
-    """Due at ``now``: jimbo-dj's next time after the last scheduled run (a missed one runs once), or after the later of
-    the process start and the copy when none has run yet."""
-    rec = own.record(settings.data_dir, CUTOVER)
-    if rec["state"] != own.OWNED:
-        return False
-    last = last_scheduled(settings)
-    base = last if last is not None else max(since, rec["copied_at"] or 0)
-    return now >= schedule.next_after(JOB, base)
-
-
-def run_due(settings: Settings, now: float, since: float) -> dict | None:
-    if not due(settings, now, since):
-        return None
-    try:
-        return run(settings, SCHEDULED.format(label=LABEL, when=schedule.describe(JOB)))
-    except StepRefused as e:
-        return {"ok": False, "note": str(e)}
-    except Exception as e:  # noqa: BLE001 - logged, and the loop goes on
-        log.exception("file_tags read")
-        own.log_run(settings.data_dir, JOB, now, False, {}, f"Failed: {str(e)[:200]}",
-                    SCHEDULED.format(label=LABEL, when=schedule.describe(JOB)), "Nothing to undo.")
-        return {"ok": False, "note": str(e)}
-
-
-def _loop(settings: Settings, interval: float) -> None:
-    since = _state["started_at"]
-    while True:
-        try:
-            run_due(settings, time.time(), since)
-        except Exception:  # noqa: BLE001 - the loop must never die
-            log.exception("file_tags loop")
-        time.sleep(interval)
-
-
-def start(settings: Settings, interval: float = CHECK_EVERY) -> bool:
-    """Start the thread once (TRAQFREQ_FILE_TAGS on, the default). Nothing runs before the copy."""
-    if not settings.file_tags:
-        return False
-    with _start_lock:
-        if _state["started"]:
-            return True
-        _state.update(started=True, started_at=time.time())
-    threading.Thread(target=_loop, args=(settings, interval), daemon=True, name="traqfreq-file-tags").start()
-    return True
-
-
 def state(settings: Settings) -> dict:
     """The read's time, next and last runs, what traqfreq's ``file_tags`` holds, and how the music is mounted."""
-    rec = own.record(settings.data_dir, CUTOVER)
-    owned = rec["state"] == own.OWNED
-    now = time.time()
-    base = last_scheduled(settings) or _state["started_at"] or now
+    from . import scheduler
+
+    j = scheduler.job_state(settings, JOB)
+    owned = j["owned"]
     status = None
     if owned:
         con = own.connect(settings.data_dir)
@@ -176,8 +116,8 @@ def state(settings: Settings) -> dict:
             status = filetags.status(con)
         finally:
             con.close()
-    return {"owned": owned, "enabled": settings.file_tags, "started": _state["started"], "env": "TRAQFREQ_FILE_TAGS",
+    return {"owned": owned, "enabled": j["on"], "started": scheduler._state["started"], "env": "TRAQFREQ_FILE_TAGS",
             "label": LABEL, "when": schedule.describe(JOB), "when_env": schedule.JOBS[JOB][1], "tz": str(schedule.tz()),
-            "next": schedule.next_after(JOB, max(base, now - 1)) if owned else None,
+            "next": j["next"],
             "runs": own.runs(settings.data_dir, limit=8, job=JOB), "status": status,
             "files": tagfix.files_state(settings), "rule": RULES, "undo": UNDO}
