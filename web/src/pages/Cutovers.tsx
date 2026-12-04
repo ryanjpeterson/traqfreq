@@ -1,7 +1,7 @@
 import { List, Section } from '@/components/ui/kit';
 import { KeyValue } from '@/components/ui/kit';
 import { StatusBadge } from '@/components/StatusBadge';
-import { t, tf, type StringKey } from '@/copy/t';
+import { t, tf, tMaybe } from '@/copy/t';
 import { useGet } from '@/app/api';
 import { CUTOVERS_API, rowText, unixUtc, type Cutover, type Cutovers, type Run, type SwitchOff } from '@/app/cutovers';
 import { Check, Note, Pad, Rows, Waiting } from './blocks';
@@ -141,15 +141,13 @@ function SwitchOffPart({ s }: { s: SwitchOff }) {
   );
 }
 
-const JOBS = ['plex_sync', 'lastfm_import', 'listenbrainz_import', 'plex_history', 'musicbrainz', 'spotify_upload', 'applemusic_upload',
-  'lastfm_upload', 'import_undo', 'import_redo', 'listen_tz',
-  'analysis_start', 'analysis_stop', 'analysis_settings', 'analysis_pause', 'analysis_run', 'analysis_nightly',
-  'playlist_save', 'playlist_switch', 'playlist_undo', 'playlist_push', 'playlist_push_undo',
-  'playlist_job_daily_mix', 'playlist_job_weekly_mix', 'playlist_job_dig_mix', 'playlist_job_this_day',
-  'playlist_job_refresh', 'playlist_job_recluster', 'playlist_job_undo'];
+/** A run's job in words (cutover.job.<job>), or its name as the log has it. */
+export const jobName = (job: string) => tMaybe(`cutover.job.${job}`) ?? job;
 
-function RunRow({ r }: { r: Run }) {
-  const job = JOBS.includes(r.job) ? t(`cutover.job.${r.job}` as StringKey) : r.job;
+/** T30: one run of traqfreq's log: its job, when, how long, done or not, its note, reason and undo. T42: on the log page
+ *  too. */
+export function RunRow({ r }: { r: Run }) {
+  const job = jobName(r.job);
   return (
     <Check name={`${job} · ${utc(r.started_at)} · ${tf('unit.sec', { n: r.seconds })}`}
       state={r.ok ? 'ready' : 'needs'} label={t(r.ok ? 'cutover.run.ok' : 'cutover.run.failed')}>

@@ -69,10 +69,16 @@ CREATE TABLE IF NOT EXISTS tag_log (
     kinds TEXT, digest TEXT, counts TEXT NOT NULL, run_id INTEGER, undoes INTEGER
 );
 CREATE INDEX IF NOT EXISTS tag_log_batch ON tag_log(batch);
+-- T42, cut-over 6: each job's settings for traqfreq's one scheduler (traqfreq.scheduler): on or off (jimbo-dj's default
+-- on, so a job without a row is on), when and why it was last switched, and when it last started on schedule (a missed
+-- run runs once). Every run itself is in runs.
+CREATE TABLE IF NOT EXISTS jobs (
+    id TEXT PRIMARY KEY, enabled INTEGER NOT NULL DEFAULT 1, set_at REAL, reason TEXT, last_at REAL
+);
 """
 OWNED, ROLLED_BACK = "owned", "rolled_back"
 TRAQFREQ_TABLES = frozenset({"meta", "cutovers", "cutover_log", "runs", "listens_import", "import_aside",
-                             "import_state", "analysis_log", "playlist_log", "tag_log"})
+                             "import_state", "analysis_log", "playlist_log", "tag_log", "jobs"})
 
 
 @dataclass(frozen=True)
@@ -585,7 +591,7 @@ def switch_off(legacy_db: Path, rec: dict, limit: int = EXAMPLES) -> dict:
     return {"checked_at": time.time(), "clean": clean, "missed": missed, "tables": tables, "marks": marks}
 
 
-# --- the run log (T30; cut-over 6 shows it) ---------------------------------------------------------------
+# --- the run log (T30; cut-over 6's log page shows it: scheduler.runs_log) ---------------------------------------------------------------
 def log_run(data_dir: Path, job: str, started_at: float, ok: bool, counts: dict, note: str, reason: str,
             undo: str) -> int:
     """One run (a sync now; imports and other jobs later) into ``runs``: when, how long, ok or not, its counts, note,
@@ -664,7 +670,8 @@ def main(argv: list[str] | None = None) -> int:
     """``traqfreq-cutover status | copy <name> --reason … | rollback <name> --reason … [--leave-pushes | --leave-batches] | sync --reason … [--no-musicbrainz]
     | history --reason … | musicbrainz --reason … [--limit N] | upload <source> FILE… --reason … | imports
     | undo <import> --reason … | redo <import> --reason … | listenbrainz --reason … | timezone <zone|default> --reason … | job <name> --reason … [--force]
-    | job-undo <run id> --reason … | jobs | file-tags --reason …``. Uses TRAQFREQ_DATA_DIR
+    | job-undo <run id> --reason … | jobs | file-tags --reason … | schedule | schedule-run <job> --reason …
+    | schedule-switch <job> on|off --reason …``. Uses TRAQFREQ_DATA_DIR
     and TRAQFREQ_LEGACY_DB like the app. Run on the mini at deploy, never against real data in tests."""
     import argparse
 
@@ -704,6 +711,15 @@ def main(argv: list[str] | None = None) -> int:
     ft = sub.add_parser("file-tags", help="T41: read the files' genre tags into file_tags now (only once tags is owned; "
                                            "reads the files, writes only the database)")
     ft.add_argument("--reason", required=True)
+    sub.add_parser("schedule", help="T42: traqfreq's scheduler, each job on or off with its next and last runs, the jobs "
+                                    "named for P7, and jimbo-dj's scheduler as its database shows it")
+    sr = sub.add_parser("schedule-run", help="T42: run one of the scheduler's jobs now (waits for it)")
+    sr.add_argument("job")
+    sr.add_argument("--reason", required=True)
+    ss = sub.add_parser("schedule-switch", help="T42: switch one of the scheduler's jobs on or off")
+    ss.add_argument("job")
+    ss.add_argument("state", choices=("on", "off"))
+    ss.add_argument("--reason", required=True)
     for cmd in ("undo", "redo"):
         p = sub.add_parser(cmd, help=f"T32: {cmd} one import (its history_imports id)")
         p.add_argument("import_id", type=int)
@@ -762,6 +778,15 @@ def main(argv: list[str] | None = None) -> int:
                 out = playlist_jobs.run(s, args.job, args.reason, force=args.force)
             else:
                 out = playlist_jobs.undo_run(s, args.run_id, args.reason)
+        elif args.cmd in ("schedule", "schedule-run", "schedule-switch"):
+            from . import scheduler
+
+            if args.cmd == "schedule":
+                out = scheduler.state(s)
+            elif args.cmd == "schedule-run":
+                out = scheduler.run_now(s, args.job, args.reason, wait=True)
+            else:
+                out = scheduler.set_enabled(s, args.job, args.state == "on", args.reason)
         elif args.cmd == "file-tags":
             from . import file_tags
 

@@ -13,6 +13,7 @@
           "when": "Every day at 06:00",
           "env": "SCHEDULE_DAILY_MIX",
           "next": null,
+          "on": true,
           "last": null
         },
         {
@@ -21,6 +22,7 @@
           "when": "Every Mon at 06:30",
           "env": "SCHEDULE_WEEKLY_MIX",
           "next": null,
+          "on": true,
           "last": null
         },
         {
@@ -29,6 +31,7 @@
           "when": "Every Mon at 06:45",
           "env": "SCHEDULE_DIG_MIX",
           "next": null,
+          "on": true,
           "last": null
         },
         {
@@ -37,6 +40,7 @@
           "when": "Every day at 05:45",
           "env": "SCHEDULE_THIS_DAY",
           "next": null,
+          "on": true,
           "last": null
         },
         {
@@ -45,6 +49,7 @@
           "when": "Every day at 05:30",
           "env": "SCHEDULE_REFRESH",
           "next": null,
+          "on": true,
           "last": null
         },
         {
@@ -53,6 +58,7 @@
           "when": "Every Sun at 04:00",
           "env": "SCHEDULE_RECLUSTER",
           "next": null,
+          "on": true,
           "last": null
         }
       ]
@@ -75,6 +81,7 @@
           "when": "Every day at 06:00",
           "env": "SCHEDULE_DAILY_MIX",
           "next": 1794747600.0,
+          "on": true,
           "last": {
             "id": 50,
             "job": "playlist_job_daily_mix",
@@ -110,6 +117,7 @@
           "when": "Every Mon at 06:30",
           "env": "SCHEDULE_WEEKLY_MIX",
           "next": 1794835800.0,
+          "on": true,
           "last": {
             "id": 10,
             "job": "playlist_job_weekly_mix",
@@ -144,6 +152,7 @@
           "when": "Every Mon at 06:45",
           "env": "SCHEDULE_DIG_MIX",
           "next": 1794836700.0,
+          "on": true,
           "last": {
             "id": 11,
             "job": "playlist_job_dig_mix",
@@ -171,6 +180,7 @@
           "when": "Every day at 05:45",
           "env": "SCHEDULE_THIS_DAY",
           "next": 1794746700.0,
+          "on": true,
           "last": {
             "id": 46,
             "job": "playlist_job_this_day",
@@ -197,6 +207,7 @@
           "when": "Every day at 05:30",
           "env": "SCHEDULE_REFRESH",
           "next": 1794745800.0,
+          "on": true,
           "last": {
             "id": 45,
             "job": "playlist_job_refresh",
@@ -225,6 +236,7 @@
           "when": "Every Sun at 04:00",
           "env": "SCHEDULE_RECLUSTER",
           "next": 1794740400.0,
+          "on": true,
           "last": {
             "id": 12,
             "job": "playlist_job_recluster",
@@ -250,7 +262,7 @@
     },
     "gate": {
       "cutover": "playlists",
-      "copied_at": "2026-11-06T19:00:05+00:00",
+      "copied_at": "2026-11-06T19:00:08+00:00",
       "week": true,
       "passed": true,
       "checks": [
@@ -450,7 +462,7 @@
           "note": "The P5 gate on traqfreq's copy: run python scripts/p5_gate.py --url <traqfreq> --jimbodj <jimbo-dj> (it needs jimbo-dj running; not checked here)."
         }
       ],
-      "checked_at": "2026-11-15T03:00:01+00:00"
+      "checked_at": "2026-11-15T03:00:04+00:00"
     }
   }
 }

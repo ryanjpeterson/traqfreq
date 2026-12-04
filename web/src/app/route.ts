@@ -53,10 +53,12 @@ const LIBRARY_SUBS: Record<string, LibrarySub> = {
   '/library/junction/reach': 'reachRows', '/library/junction/ask': 'askRows',
 };
 
-/** T15: SETUP → SERVERS and the rows behind its counts (identity copies; match rows). SERVERS is not a module. */
-export type SetupSub = 'servers' | 'serverCopies' | 'serverMatches';
+/** T15: SETUP → SERVERS and the rows behind its counts (identity copies; match rows). SERVERS is not a module.
+ *  T42: SETUP → Log, every run in traqfreq's log. */
+export type SetupSub = 'servers' | 'serverCopies' | 'serverMatches' | 'log';
 const SETUP_SUBS: Record<string, SetupSub> = {
   '/setup/servers': 'servers', '/setup/servers/copies': 'serverCopies', '/setup/servers/matches': 'serverMatches',
+  '/setup/log': 'log',
 };
 
 /** T20: TAGS' rows pages: the albums and artists behind a tag's numbers, the tags behind a summary number. */

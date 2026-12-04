@@ -71,7 +71,7 @@ Spec: [t29-cutovers.md](t29-cutovers.md). Order confirmed by Ryan 2026-11-27. Ea
 - **3. Analyzer:** **T35** copy, queue, the agent's endpoints; **T36** the agent pointed at :4492, progress, gate.
 - **4. Playlists:** **T37** NaviBeat first, copy, saving, the three switches stored; **T38** push to Plex, Jellyfin, Navidrome (preview, log, undo; done); **T39** scheduled mixes, Keep fresh, re-cluster, gate.
 - **5. Fix in Plex:** **T40** copy, plan, apply, undo; **T41** files too, file tags job, gate.
-- **6. Jobs and log:** **T42** the scheduler and its tables; **T43** the log page, leftover jobs.
+- **6. Jobs and log:** **T42** the scheduler and its tables, the log page, the leftover jobs and the gate (T43 folded in; built 2026-12-04).
 - **7. Backups:** **T44** nightly online backups, restore check, jimbo-backup job, gate.
 ## P7 New modules
 DISCOVER, MIXES, FETCH, language loop.

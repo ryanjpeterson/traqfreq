@@ -12,7 +12,7 @@ from datetime import date, datetime
 from urllib.parse import urlencode
 from zoneinfo import ZoneInfo
 
-from . import __version__, analysis, ask, brand, c1_gate, c2_gate, c3_gate, c4_gate, c5_gate, counted, entities, file_tags, history, identity, imports, junction, legacy, library, library_gate, matching, nightly, own, periods, playlog, plexsync, playlist_jobs, playlist_push, playlist_writes, playlists, playlists_compare, proposals, reach, reading, recap, servers, servers_gate, store, tagfix, tagpages, tags, tags_gate
+from . import __version__, analysis, ask, brand, c1_gate, c2_gate, c3_gate, c4_gate, c5_gate, c6_gate, counted, entities, file_tags, history, identity, imports, junction, legacy, library, library_gate, matching, nightly, own, periods, playlog, plexsync, playlist_jobs, playlist_push, playlist_writes, playlists, playlists_compare, proposals, reach, reading, recap, scheduler, servers, servers_gate, store, tagfix, tagpages, tags, tags_gate
 from .settings import CORE, MODULES, Settings
 
 
@@ -1119,10 +1119,56 @@ def create_app(settings: Settings | None = None, server_transport=None, ask_tran
         """Each module, in nav order, with whether it is switched on (TRAQFREQ_MODULES)."""
         return {"modules": [{"id": m, "on": m in settings.modules, "core": m in CORE} for m in MODULES]}
 
+    # --- T42, cut-over 6: the one scheduler, each job on or off, Run now, the log page and the gate ---------------
+    def _job(fn):
+        try:
+            return fn()
+        except (playlog.StepRefused, scheduler.Busy) as e:
+            raise HTTPException(409, str(e))
+        except playlist_writes.NotFound as e:
+            raise HTTPException(404, str(e))
+        except playlist_writes.BadRequest as e:
+            raise HTTPException(400, str(e))
+
+    @app.get("/api/jobs")
+    def jobs_state() -> dict:
+        """traqfreq's scheduler (scheduler.state): on or off (TRAQFREQ_SCHEDULER), what's running, each job it runs at
+        jimbo-dj's time (on or off, next and last runs, its cut-over), the jobs named for P7, and jimbo-dj's own
+        scheduler as its database shows it (read-only)."""
+        return scheduler.state(settings)
+
+    @app.get("/api/jobs/gate")
+    def jobs_gate() -> dict:
+        """The gate of cut-over 6 (c6_gate): a week with jimbo-dj's scheduler off, the cut-overs the jobs need owned,
+        every job's runs in traqfreq's log and none missed, every run with its reason and undo. Read-only.
+        ``scripts/c6_gate.py --url`` prints it."""
+        return c6_gate.check(settings)
+
+    @app.post("/api/jobs/{job}/run")
+    def jobs_run(job: str, body: dict | None = None) -> dict:
+        """Run now (``{reason}``): one job in the background, logged in ``runs`` by the job itself. 409 without a
+        reason or while another job is running; 400 for a job named for P7."""
+        return _job(lambda: scheduler.run_now(settings, job, _reason(body)))
+
+    @app.post("/api/jobs/{job}")
+    def jobs_switch(job: str, body: dict | None = None) -> dict:
+        """Switch one job on or off (``{enabled, reason}``), logged in ``runs`` (``job_switch``) with how to switch it
+        back."""
+        b = body or {}
+        if not isinstance(b.get("enabled"), bool):
+            raise HTTPException(400, "enabled must be true or false")
+        return _job(lambda: scheduler.set_enabled(settings, job, b["enabled"], _reason(b)))
+
+    @app.get("/api/runs")
+    def runs_log(limit: int = 50, offset: int = 0, job: str | None = None, failed: bool = False) -> dict:
+        """The log page: every run in ``runs`` (each job, sync, import, push, fix, switch and undo), newest first,
+        ``limit`` at a time from ``offset``, one ``job``'s or only the ``failed`` ones; with each job's count."""
+        return scheduler.runs_log(settings, limit=limit, offset=offset, job=job or None, failed=failed)
+
     plexsync.start_watcher(settings)  # T30: only when TRAQFREQ_WATCH=on; writes only once plex is owned
-    nightly.start(settings)  # T31: at TRAQFREQ_NIGHTLY (02:00 by default); every step refuses until plex is owned
-    file_tags.start(settings)  # T41: the file_tags read at jimbo-dj's time (02:45); nothing runs before copy tags
-    playlist_jobs.start(settings)  # T39: jimbo-dj's six playlist jobs at its times; nothing runs before copy playlists
+    # T42: one scheduler for every job traqfreq has taken over (the nightly sync, the six playlist jobs, file_tags), at
+    # jimbo-dj's times; TRAQFREQ_SCHEDULER=off stops it. Nothing runs before a job's cut-over is copied.
+    scheduler.start(settings)
 
     if (settings.web_dir / "index.html").is_file():
         app.mount("/", SPAStaticFiles(directory=settings.web_dir, html=True), name="web")

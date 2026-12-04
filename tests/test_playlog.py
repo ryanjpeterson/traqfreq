@@ -16,7 +16,7 @@ import requests
 from fastapi.testclient import TestClient
 
 from test_plexsync import TOKEN, FakePlex
-from traqfreq import nightly, own, playlog, plexsync
+from traqfreq import nightly, own, playlog, plexsync, scheduler
 from traqfreq.app import create_app
 from traqfreq.settings import Settings, parse_nightly
 from traqfreq.vendor import musicbrainz
@@ -247,21 +247,23 @@ def test_nightly(owned, web):
     assert nightly.next_after("02:00", at(2026, 12, 1, 2, 0), tz) == at(2026, 12, 2, 2, 0)
     assert nightly.next_after("02:00", at(2027, 3, 13, 23, 0), tz) == at(2027, 3, 14, 3, 0)  # 02:00 doesn't exist that night
     s = replace(owned, nightly="02:00")
-    assert not nightly.due(replace(s, nightly=None), at(2026, 12, 9), at(2026, 12, 1))
+    copied = own.record(s.data_dir, "plex")["copied_at"]
+    first = nightly.next_after("02:00", copied, tz)  # the first 02:00 after the copy
+    assert not scheduler.due(replace(s, nightly=None), "sync", first + 9 * 86400, copied)  # TRAQFREQ_NIGHTLY=off
     # First start: nothing overdue until the next 02:00.
-    assert not nightly.due(s, at(2026, 12, 1, 9, 0), since=at(2026, 12, 1, 8, 0))
-    assert nightly.due(s, at(2026, 12, 2, 2, 0), since=at(2026, 12, 1, 8, 0))
+    assert not scheduler.due(s, "sync", first - 60, since=copied)
+    assert scheduler.due(s, "sync", first, since=copied)
     out = nightly.run_once(s, FakePlex().transport())
-    assert out["ok"] and nightly.last_nightly(s) is not None
+    assert out["ok"]
     reasons = {r["job"]: r["reason"] for r in own.runs(s.data_dir)}
     assert reasons == {plexsync.JOB: "Nightly (02:00)", playlog.JOB_LASTFM: "Nightly (02:00)",
                        playlog.JOB_PLEX: "Nightly (02:00)"}
-    # A missed night runs once when the app is back: the last nightly run is read from runs.
+    # A missed night runs once when the app is back: before T42 the last nightly run is read from runs.
     with sqlite3.connect(own.path(s.data_dir)) as c:
-        c.execute("UPDATE runs SET started_at = ?", (at(2026, 12, 1, 2, 0),))
-    assert nightly.due(s, at(2026, 12, 2, 9, 0), since=at(2026, 12, 2, 8, 0))
-    assert not nightly.due(s, at(2026, 12, 2, 9, 0), since=at(2026, 12, 2, 8, 0), ran=at(2026, 12, 2, 8, 30))
-    assert not nightly.due(s, at(2026, 12, 1, 23, 0), since=at(2026, 12, 1, 8, 0))
+        c.execute("UPDATE runs SET started_at = ?", (first,))
+    assert scheduler.last_at(s, "sync") == first
+    assert scheduler.due(s, "sync", first + 86400 + 7 * 3600, since=first + 86400 + 6 * 3600)
+    assert not scheduler.due(s, "sync", first + 22 * 3600, since=copied)
     st = nightly.state(s)
     assert (st["at"], st["tz"], st["enabled"]) == ("02:00", "America/Denver", True)
 

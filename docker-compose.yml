@@ -53,6 +53,9 @@ services:
       # Fix in Plex with "the files too" write a file's genre tag and nothing else (as jimbo-dj's MUSIC_MOUNT_MODE).
       TRAQFREQ_FILE_TAGS: ${TRAQFREQ_FILE_TAGS:-on}
       MUSIC_MOUNT_MODE: ${MUSIC_MOUNT_MODE:-ro}
+      # T42, cut-over 6: the one scheduler that runs every job above at its time (off = none run on schedule; Run now
+      # on SETUP still works). jimbo-dj's JIMBODJ_SCHEDULER=off is the matching switch on its side.
+      TRAQFREQ_SCHEDULER: ${TRAQFREQ_SCHEDULER:-on}
     ports:
       - "${TRAQFREQ_PORT:-4492}:4492"
     volumes:

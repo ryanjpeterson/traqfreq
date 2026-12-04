@@ -1,0 +1,1417 @@
+{
+  "before": {
+    "jobs": {
+      "scheduler": {
+        "enabled": false,
+        "started": false,
+        "env": "TRAQFREQ_SCHEDULER",
+        "tz": "America/Denver",
+        "every": 30.0,
+        "running": null
+      },
+      "jobs": [
+        {
+          "id": "sync",
+          "label": "Sync the library from Plex",
+          "when": "Every day at 02:00",
+          "when_env": "TRAQFREQ_NIGHTLY",
+          "cutover": "plex",
+          "owned": false,
+          "env": "TRAQFREQ_NIGHTLY",
+          "env_on": true,
+          "enabled": true,
+          "on": true,
+          "set_at": null,
+          "set_reason": null,
+          "last_scheduled": null,
+          "next": null,
+          "logs": "plex_sync",
+          "last": null,
+          "running": false
+        },
+        {
+          "id": "daily_mix",
+          "label": "Daily mix",
+          "when": "Every day at 06:00",
+          "when_env": "SCHEDULE_DAILY_MIX",
+          "cutover": "playlists",
+          "owned": false,
+          "env": "TRAQFREQ_PLAYLIST_JOBS",
+          "env_on": true,
+          "enabled": true,
+          "on": true,
+          "set_at": null,
+          "set_reason": null,
+          "last_scheduled": null,
+          "next": null,
+          "logs": "playlist_job_daily_mix",
+          "last": null,
+          "running": false
+        },
+        {
+          "id": "weekly_mix",
+          "label": "Weekly mix",
+          "when": "Every Mon at 06:30",
+          "when_env": "SCHEDULE_WEEKLY_MIX",
+          "cutover": "playlists",
+          "owned": false,
+          "env": "TRAQFREQ_PLAYLIST_JOBS",
+          "env_on": true,
+          "enabled": true,
+          "on": true,
+          "set_at": null,
+          "set_reason": null,
+          "last_scheduled": null,
+          "next": null,
+          "logs": "playlist_job_weekly_mix",
+          "last": null,
+          "running": false
+        },
+        {
+          "id": "recluster",
+          "label": "Re-cluster the library",
+          "when": "Every Sun at 04:00",
+          "when_env": "SCHEDULE_RECLUSTER",
+          "cutover": "playlists",
+          "owned": false,
+          "env": "TRAQFREQ_PLAYLIST_JOBS",
+          "env_on": true,
+          "enabled": true,
+          "on": true,
+          "set_at": null,
+          "set_reason": null,
+          "last_scheduled": null,
+          "next": null,
+          "logs": "playlist_job_recluster",
+          "last": null,
+          "running": false
+        },
+        {
+          "id": "dig_mix",
+          "label": "Library dig",
+          "when": "Every Mon at 06:45",
+          "when_env": "SCHEDULE_DIG_MIX",
+          "cutover": "playlists",
+          "owned": false,
+          "env": "TRAQFREQ_PLAYLIST_JOBS",
+          "env_on": true,
+          "enabled": true,
+          "on": true,
+          "set_at": null,
+          "set_reason": null,
+          "last_scheduled": null,
+          "next": null,
+          "logs": "playlist_job_dig_mix",
+          "last": null,
+          "running": false
+        },
+        {
+          "id": "this_day",
+          "label": "This day across the years",
+          "when": "Every day at 05:45",
+          "when_env": "SCHEDULE_THIS_DAY",
+          "cutover": "playlists",
+          "owned": false,
+          "env": "TRAQFREQ_PLAYLIST_JOBS",
+          "env_on": true,
+          "enabled": true,
+          "on": true,
+          "set_at": null,
+          "set_reason": null,
+          "last_scheduled": null,
+          "next": null,
+          "logs": "playlist_job_this_day",
+          "last": null,
+          "running": false
+        },
+        {
+          "id": "refresh",
+          "label": "Refresh kept-fresh playlists",
+          "when": "Every day at 05:30",
+          "when_env": "SCHEDULE_REFRESH",
+          "cutover": "playlists",
+          "owned": false,
+          "env": "TRAQFREQ_PLAYLIST_JOBS",
+          "env_on": true,
+          "enabled": true,
+          "on": true,
+          "set_at": null,
+          "set_reason": null,
+          "last_scheduled": null,
+          "next": null,
+          "logs": "playlist_job_refresh",
+          "last": null,
+          "running": false
+        },
+        {
+          "id": "file_tags",
+          "label": "Read the files' genre tags",
+          "when": "Every day at 02:45",
+          "when_env": "SCHEDULE_FILE_TAGS",
+          "cutover": "tags",
+          "owned": false,
+          "env": "TRAQFREQ_FILE_TAGS",
+          "env_on": true,
+          "enabled": true,
+          "on": true,
+          "set_at": null,
+          "set_reason": null,
+          "last_scheduled": null,
+          "next": null,
+          "logs": "file_tags",
+          "last": null,
+          "running": false
+        }
+      ],
+      "p7": [
+        {
+          "id": "releases",
+          "label": "Check for new releases",
+          "when": "Every day at 03:30",
+          "why": "Checks MusicBrainz for new releases of the artists you play and keeps them in jimbo-dj's releases tables, which DISCOVER reads. DISCOVER and its tables move in P7; until then the check is jimbo-dj's."
+        },
+        {
+          "id": "journey",
+          "label": "Update your journey",
+          "when": "Every day at 04:30",
+          "why": "Finds your listening phases again and keeps them in jimbo-dj's journey_events (DISCOVER's journey). A P7 cache: jimbo-dj also rebuilds it when it starts, and its history no longer changes once the play log is traqfreq's, so nothing goes stale while it waits."
+        },
+        {
+          "id": "stats",
+          "label": "Rebuild the stats",
+          "when": "Every hour at :05",
+          "why": "Rebuilds jimbo-dj's cached stats rows (statcache) that the P1 and P2 gates compare with. A P7 cache: rebuilt from jimbo-dj's own tables, which no longer change once they're traqfreq's."
+        }
+      ],
+      "jimbodj": {
+        "env": "JIMBODJ_SCHEDULER",
+        "read": true,
+        "jobs": [
+          {
+            "id": "sync",
+            "label": "Sync the library from Plex",
+            "enabled": true,
+            "last_at": null,
+            "last_ok": null,
+            "last_note": null,
+            "owner": "traqfreq"
+          },
+          {
+            "id": "daily_mix",
+            "label": "Daily mix",
+            "enabled": true,
+            "last_at": null,
+            "last_ok": null,
+            "last_note": null,
+            "owner": "traqfreq"
+          },
+          {
+            "id": "weekly_mix",
+            "label": "Weekly mix",
+            "enabled": true,
+            "last_at": null,
+            "last_ok": null,
+            "last_note": null,
+            "owner": "traqfreq"
+          },
+          {
+            "id": "recluster",
+            "label": "Re-cluster the library",
+            "enabled": true,
+            "last_at": null,
+            "last_ok": null,
+            "last_note": null,
+            "owner": "traqfreq"
+          },
+          {
+            "id": "dig_mix",
+            "label": "Library dig",
+            "enabled": true,
+            "last_at": null,
+            "last_ok": null,
+            "last_note": null,
+            "owner": "traqfreq"
+          },
+          {
+            "id": "this_day",
+            "label": "This day across the years",
+            "enabled": true,
+            "last_at": null,
+            "last_ok": null,
+            "last_note": null,
+            "owner": "traqfreq"
+          },
+          {
+            "id": "refresh",
+            "label": "Refresh kept-fresh playlists",
+            "enabled": true,
+            "last_at": null,
+            "last_ok": null,
+            "last_note": null,
+            "owner": "traqfreq"
+          },
+          {
+            "id": "releases",
+            "label": "Check for new releases",
+            "enabled": true,
+            "last_at": null,
+            "last_ok": null,
+            "last_note": null,
+            "owner": "p7"
+          },
+          {
+            "id": "journey",
+            "label": "Update your journey",
+            "enabled": true,
+            "last_at": null,
+            "last_ok": null,
+            "last_note": null,
+            "owner": "p7"
+          },
+          {
+            "id": "stats",
+            "label": "Rebuild the stats",
+            "enabled": true,
+            "last_at": null,
+            "last_ok": null,
+            "last_note": null,
+            "owner": "p7"
+          },
+          {
+            "id": "file_tags",
+            "label": "Read the files' genre tags",
+            "enabled": true,
+            "last_at": null,
+            "last_ok": null,
+            "last_note": null,
+            "owner": "traqfreq"
+          }
+        ],
+        "newest": null,
+        "error": null
+      }
+    },
+    "runs": {
+      "runs": [],
+      "jobs": [],
+      "total": 0,
+      "offset": 0,
+      "limit": 50,
+      "job": null,
+      "failed": false
+    },
+    "gate": {
+      "passed": false,
+      "week": true,
+      "checks": [
+        {
+          "id": "jimbodj",
+          "passed": true,
+          "recent": [],
+          "days": null,
+          "newest": null,
+          "env": "JIMBODJ_SCHEDULER"
+        },
+        {
+          "id": "owned",
+          "passed": false,
+          "rows": [
+            {
+              "cutover": "plex",
+              "state": "not_copied",
+              "copied_at": null,
+              "jobs": [
+                "sync"
+              ],
+              "passed": false
+            },
+            {
+              "cutover": "playlists",
+              "state": "not_copied",
+              "copied_at": null,
+              "jobs": [
+                "daily_mix",
+                "weekly_mix",
+                "recluster",
+                "dig_mix",
+                "this_day",
+                "refresh"
+              ],
+              "passed": false
+            },
+            {
+              "cutover": "tags",
+              "state": "not_copied",
+              "copied_at": null,
+              "jobs": [
+                "file_tags"
+              ],
+              "passed": false
+            }
+          ]
+        },
+        {
+          "id": "runs",
+          "passed": false,
+          "rows": [
+            {
+              "job": "sync",
+              "label": "Sync the library from Plex",
+              "when": "Every day at 02:00",
+              "on": true,
+              "passed": false,
+              "due": 0,
+              "missing": [],
+              "failed": [],
+              "note": "the plex cut-over isn't owned: the job is still jimbo-dj's"
+            },
+            {
+              "job": "daily_mix",
+              "label": "Daily mix",
+              "when": "Every day at 06:00",
+              "on": true,
+              "passed": false,
+              "due": 0,
+              "missing": [],
+              "failed": [],
+              "note": "the playlists cut-over isn't owned: the job is still jimbo-dj's"
+            },
+            {
+              "job": "weekly_mix",
+              "label": "Weekly mix",
+              "when": "Every Mon at 06:30",
+              "on": true,
+              "passed": false,
+              "due": 0,
+              "missing": [],
+              "failed": [],
+              "note": "the playlists cut-over isn't owned: the job is still jimbo-dj's"
+            },
+            {
+              "job": "recluster",
+              "label": "Re-cluster the library",
+              "when": "Every Sun at 04:00",
+              "on": true,
+              "passed": false,
+              "due": 0,
+              "missing": [],
+              "failed": [],
+              "note": "the playlists cut-over isn't owned: the job is still jimbo-dj's"
+            },
+            {
+              "job": "dig_mix",
+              "label": "Library dig",
+              "when": "Every Mon at 06:45",
+              "on": true,
+              "passed": false,
+              "due": 0,
+              "missing": [],
+              "failed": [],
+              "note": "the playlists cut-over isn't owned: the job is still jimbo-dj's"
+            },
+            {
+              "job": "this_day",
+              "label": "This day across the years",
+              "when": "Every day at 05:45",
+              "on": true,
+              "passed": false,
+              "due": 0,
+              "missing": [],
+              "failed": [],
+              "note": "the playlists cut-over isn't owned: the job is still jimbo-dj's"
+            },
+            {
+              "job": "refresh",
+              "label": "Refresh kept-fresh playlists",
+              "when": "Every day at 05:30",
+              "on": true,
+              "passed": false,
+              "due": 0,
+              "missing": [],
+              "failed": [],
+              "note": "the playlists cut-over isn't owned: the job is still jimbo-dj's"
+            },
+            {
+              "job": "file_tags",
+              "label": "Read the files' genre tags",
+              "when": "Every day at 02:45",
+              "on": true,
+              "passed": false,
+              "due": 0,
+              "missing": [],
+              "failed": [],
+              "note": "the tags cut-over isn't owned: the job is still jimbo-dj's"
+            }
+          ],
+          "off": []
+        },
+        {
+          "id": "log",
+          "passed": false,
+          "runs": 0,
+          "jobs": 0,
+          "bare": [],
+          "bare_n": 0
+        }
+      ],
+      "checked_at": "2026-11-16T16:00:00+00:00",
+      "tz": "America/Denver"
+    }
+  },
+  "after": {
+    "jobs": {
+      "scheduler": {
+        "enabled": false,
+        "started": false,
+        "env": "TRAQFREQ_SCHEDULER",
+        "tz": "America/Denver",
+        "every": 30.0,
+        "running": null
+      },
+      "jobs": [
+        {
+          "id": "sync",
+          "label": "Sync the library from Plex",
+          "when": "Every day at 02:00",
+          "when_env": "TRAQFREQ_NIGHTLY",
+          "cutover": "plex",
+          "owned": true,
+          "env": "TRAQFREQ_NIGHTLY",
+          "env_on": true,
+          "enabled": true,
+          "on": true,
+          "set_at": null,
+          "set_reason": null,
+          "last_scheduled": 1794819604.0,
+          "next": 1794906000.0,
+          "logs": "plex_sync",
+          "last": {
+            "id": 7,
+            "job": "plex_sync",
+            "started_at": 1794819604.0,
+            "seconds": 12.5,
+            "ok": true,
+            "counts": {
+              "saved": 1
+            },
+            "note": "Synced: 3 tracks new, 1 changed.",
+            "reason": "Nightly (02:00)",
+            "undo": "Nothing to undo: a sync only mirrors Plex."
+          },
+          "running": false
+        },
+        {
+          "id": "daily_mix",
+          "label": "Daily mix",
+          "when": "Every day at 06:00",
+          "when_env": "SCHEDULE_DAILY_MIX",
+          "cutover": "playlists",
+          "owned": true,
+          "env": "TRAQFREQ_PLAYLIST_JOBS",
+          "env_on": true,
+          "enabled": true,
+          "on": true,
+          "set_at": null,
+          "set_reason": null,
+          "last_scheduled": 1794834004.0,
+          "next": 1794920400.0,
+          "logs": "playlist_job_daily_mix",
+          "last": {
+            "id": 14,
+            "job": "playlist_job_daily_mix",
+            "started_at": 1794834004.0,
+            "seconds": 12.5,
+            "ok": true,
+            "counts": {
+              "saved": 1
+            },
+            "note": "Daily mix: saved 1 playlist. Pushed 1.",
+            "reason": "Scheduled: Daily mix (Every day at 06:00)",
+            "undo": "traqfreq-cutover job-undo <run> --reason …"
+          },
+          "running": false
+        },
+        {
+          "id": "weekly_mix",
+          "label": "Weekly mix",
+          "when": "Every Mon at 06:30",
+          "when_env": "SCHEDULE_WEEKLY_MIX",
+          "cutover": "playlists",
+          "owned": true,
+          "env": "TRAQFREQ_PLAYLIST_JOBS",
+          "env_on": true,
+          "enabled": true,
+          "on": true,
+          "set_at": null,
+          "set_reason": null,
+          "last_scheduled": 1794835804.0,
+          "next": 1795440600.0,
+          "logs": "playlist_job_weekly_mix",
+          "last": {
+            "id": 15,
+            "job": "playlist_job_weekly_mix",
+            "started_at": 1794835804.0,
+            "seconds": 12.5,
+            "ok": true,
+            "counts": {
+              "saved": 1
+            },
+            "note": "Weekly mix: saved 1 playlist. Pushed 1.",
+            "reason": "Scheduled: Weekly mix (Every Mon at 06:30)",
+            "undo": "traqfreq-cutover job-undo <run> --reason …"
+          },
+          "running": false
+        },
+        {
+          "id": "recluster",
+          "label": "Re-cluster the library",
+          "when": "Every Sun at 04:00",
+          "when_env": "SCHEDULE_RECLUSTER",
+          "cutover": "playlists",
+          "owned": true,
+          "env": "TRAQFREQ_PLAYLIST_JOBS",
+          "env_on": true,
+          "enabled": false,
+          "on": false,
+          "set_at": 1794841200.0,
+          "set_reason": "Not enough of the library analysed yet",
+          "last_scheduled": 1794740404.0,
+          "next": null,
+          "logs": "playlist_job_recluster",
+          "last": {
+            "id": 16,
+            "job": "playlist_job_recluster",
+            "started_at": 1794740404.0,
+            "seconds": 12.5,
+            "ok": true,
+            "counts": {
+              "saved": 1
+            },
+            "note": "Re-cluster the library: saved 1 playlist. Pushed 1.",
+            "reason": "Scheduled: Re-cluster the library (Every Sun at 04:00)",
+            "undo": "traqfreq-cutover job-undo <run> --reason …"
+          },
+          "running": false
+        },
+        {
+          "id": "dig_mix",
+          "label": "Library dig",
+          "when": "Every Mon at 06:45",
+          "when_env": "SCHEDULE_DIG_MIX",
+          "cutover": "playlists",
+          "owned": true,
+          "env": "TRAQFREQ_PLAYLIST_JOBS",
+          "env_on": true,
+          "enabled": true,
+          "on": true,
+          "set_at": null,
+          "set_reason": null,
+          "last_scheduled": 1794836704.0,
+          "next": 1795441500.0,
+          "logs": "playlist_job_dig_mix",
+          "last": {
+            "id": 17,
+            "job": "playlist_job_dig_mix",
+            "started_at": 1794836704.0,
+            "seconds": 12.5,
+            "ok": true,
+            "counts": {
+              "saved": 1
+            },
+            "note": "Library dig: saved 1 playlist. Pushed 1.",
+            "reason": "Scheduled: Library dig (Every Mon at 06:45)",
+            "undo": "traqfreq-cutover job-undo <run> --reason …"
+          },
+          "running": false
+        },
+        {
+          "id": "this_day",
+          "label": "This day across the years",
+          "when": "Every day at 05:45",
+          "when_env": "SCHEDULE_THIS_DAY",
+          "cutover": "playlists",
+          "owned": true,
+          "env": "TRAQFREQ_PLAYLIST_JOBS",
+          "env_on": true,
+          "enabled": true,
+          "on": true,
+          "set_at": null,
+          "set_reason": null,
+          "last_scheduled": 1794833104.0,
+          "next": 1794919500.0,
+          "logs": "playlist_job_this_day",
+          "last": {
+            "id": 24,
+            "job": "playlist_job_this_day",
+            "started_at": 1794833104.0,
+            "seconds": 12.5,
+            "ok": true,
+            "counts": {
+              "saved": 1
+            },
+            "note": "This day across the years: saved 1 playlist. Pushed 1.",
+            "reason": "Scheduled: This day across the years (Every day at 05:45)",
+            "undo": "traqfreq-cutover job-undo <run> --reason …"
+          },
+          "running": false
+        },
+        {
+          "id": "refresh",
+          "label": "Refresh kept-fresh playlists",
+          "when": "Every day at 05:30",
+          "when_env": "SCHEDULE_REFRESH",
+          "cutover": "playlists",
+          "owned": true,
+          "env": "TRAQFREQ_PLAYLIST_JOBS",
+          "env_on": true,
+          "enabled": true,
+          "on": true,
+          "set_at": null,
+          "set_reason": null,
+          "last_scheduled": 1794832204.0,
+          "next": 1794918600.0,
+          "logs": "playlist_job_refresh",
+          "last": {
+            "id": 39,
+            "job": "playlist_job_refresh",
+            "started_at": 1794837600.0,
+            "seconds": 3.1,
+            "ok": false,
+            "counts": {},
+            "note": "Refresh kept-fresh playlists: Jellyfin refused the push.",
+            "reason": "Run now: after the server came back",
+            "undo": "Nothing was saved: nothing to undo."
+          },
+          "running": false
+        },
+        {
+          "id": "file_tags",
+          "label": "Read the files' genre tags",
+          "when": "Every day at 02:45",
+          "when_env": "SCHEDULE_FILE_TAGS",
+          "cutover": "tags",
+          "owned": true,
+          "env": "TRAQFREQ_FILE_TAGS",
+          "env_on": true,
+          "enabled": true,
+          "on": true,
+          "set_at": null,
+          "set_reason": null,
+          "last_scheduled": 1794822304.0,
+          "next": 1794908700.0,
+          "logs": "file_tags",
+          "last": {
+            "id": 38,
+            "job": "file_tags",
+            "started_at": 1794822304.0,
+            "seconds": 12.5,
+            "ok": true,
+            "counts": {
+              "saved": 1
+            },
+            "note": "Read the files' genre tags: 4 files read.",
+            "reason": "Scheduled: Read the files' genre tags (Every day at 02:45)",
+            "undo": "Nothing to undo: the run only records what the files hold."
+          },
+          "running": false
+        }
+      ],
+      "p7": [
+        {
+          "id": "releases",
+          "label": "Check for new releases",
+          "when": "Every day at 03:30",
+          "why": "Checks MusicBrainz for new releases of the artists you play and keeps them in jimbo-dj's releases tables, which DISCOVER reads. DISCOVER and its tables move in P7; until then the check is jimbo-dj's."
+        },
+        {
+          "id": "journey",
+          "label": "Update your journey",
+          "when": "Every day at 04:30",
+          "why": "Finds your listening phases again and keeps them in jimbo-dj's journey_events (DISCOVER's journey). A P7 cache: jimbo-dj also rebuilds it when it starts, and its history no longer changes once the play log is traqfreq's, so nothing goes stale while it waits."
+        },
+        {
+          "id": "stats",
+          "label": "Rebuild the stats",
+          "when": "Every hour at :05",
+          "why": "Rebuilds jimbo-dj's cached stats rows (statcache) that the P1 and P2 gates compare with. A P7 cache: rebuilt from jimbo-dj's own tables, which no longer change once they're traqfreq's."
+        }
+      ],
+      "jimbodj": {
+        "env": "JIMBODJ_SCHEDULER",
+        "read": true,
+        "jobs": [
+          {
+            "id": "sync",
+            "label": "Sync the library from Plex",
+            "enabled": true,
+            "last_at": 1794042000.0,
+            "last_ok": true,
+            "last_note": "Synced 12 tracks",
+            "owner": "traqfreq"
+          },
+          {
+            "id": "daily_mix",
+            "label": "Daily mix",
+            "enabled": true,
+            "last_at": null,
+            "last_ok": null,
+            "last_note": null,
+            "owner": "traqfreq"
+          },
+          {
+            "id": "weekly_mix",
+            "label": "Weekly mix",
+            "enabled": true,
+            "last_at": null,
+            "last_ok": null,
+            "last_note": null,
+            "owner": "traqfreq"
+          },
+          {
+            "id": "recluster",
+            "label": "Re-cluster the library",
+            "enabled": true,
+            "last_at": null,
+            "last_ok": null,
+            "last_note": null,
+            "owner": "traqfreq"
+          },
+          {
+            "id": "dig_mix",
+            "label": "Library dig",
+            "enabled": true,
+            "last_at": null,
+            "last_ok": null,
+            "last_note": null,
+            "owner": "traqfreq"
+          },
+          {
+            "id": "this_day",
+            "label": "This day across the years",
+            "enabled": true,
+            "last_at": null,
+            "last_ok": null,
+            "last_note": null,
+            "owner": "traqfreq"
+          },
+          {
+            "id": "refresh",
+            "label": "Refresh kept-fresh playlists",
+            "enabled": true,
+            "last_at": null,
+            "last_ok": null,
+            "last_note": null,
+            "owner": "traqfreq"
+          },
+          {
+            "id": "releases",
+            "label": "Check for new releases",
+            "enabled": true,
+            "last_at": null,
+            "last_ok": null,
+            "last_note": null,
+            "owner": "p7"
+          },
+          {
+            "id": "journey",
+            "label": "Update your journey",
+            "enabled": true,
+            "last_at": null,
+            "last_ok": null,
+            "last_note": null,
+            "owner": "p7"
+          },
+          {
+            "id": "stats",
+            "label": "Rebuild the stats",
+            "enabled": true,
+            "last_at": 1794067200.0,
+            "last_ok": true,
+            "last_note": "Rebuilt 3 rows",
+            "owner": "p7"
+          },
+          {
+            "id": "file_tags",
+            "label": "Read the files' genre tags",
+            "enabled": true,
+            "last_at": null,
+            "last_ok": null,
+            "last_note": null,
+            "owner": "traqfreq"
+          }
+        ],
+        "newest": 1794067200.0,
+        "error": null
+      }
+    },
+    "runs": {
+      "runs": [
+        {
+          "id": 40,
+          "job": "job_switch",
+          "started_at": 1794841200.0,
+          "seconds": 0.0,
+          "ok": true,
+          "counts": {
+            "enabled": false,
+            "job": "recluster",
+            "was": true
+          },
+          "note": "Re-cluster the library: switched off.",
+          "reason": "Not enough of the library analysed yet",
+          "undo": "Switch it on again: SETUP → Scheduled jobs, or POST /api/jobs/recluster {\"enabled\": true, \"reason\": …}."
+        },
+        {
+          "id": 39,
+          "job": "playlist_job_refresh",
+          "started_at": 1794837600.0,
+          "seconds": 3.1,
+          "ok": false,
+          "counts": {},
+          "note": "Refresh kept-fresh playlists: Jellyfin refused the push.",
+          "reason": "Run now: after the server came back",
+          "undo": "Nothing was saved: nothing to undo."
+        },
+        {
+          "id": 38,
+          "job": "file_tags",
+          "started_at": 1794822304.0,
+          "seconds": 12.5,
+          "ok": true,
+          "counts": {
+            "saved": 1
+          },
+          "note": "Read the files' genre tags: 4 files read.",
+          "reason": "Scheduled: Read the files' genre tags (Every day at 02:45)",
+          "undo": "Nothing to undo: the run only records what the files hold."
+        },
+        {
+          "id": 37,
+          "job": "file_tags",
+          "started_at": 1794735904.0,
+          "seconds": 12.5,
+          "ok": true,
+          "counts": {
+            "saved": 1
+          },
+          "note": "Read the files' genre tags: 4 files read.",
+          "reason": "Scheduled: Read the files' genre tags (Every day at 02:45)",
+          "undo": "Nothing to undo: the run only records what the files hold."
+        },
+        {
+          "id": 36,
+          "job": "file_tags",
+          "started_at": 1794649504.0,
+          "seconds": 12.5,
+          "ok": true,
+          "counts": {
+            "saved": 1
+          },
+          "note": "Read the files' genre tags: 4 files read.",
+          "reason": "Scheduled: Read the files' genre tags (Every day at 02:45)",
+          "undo": "Nothing to undo: the run only records what the files hold."
+        },
+        {
+          "id": 35,
+          "job": "file_tags",
+          "started_at": 1794563104.0,
+          "seconds": 12.5,
+          "ok": true,
+          "counts": {
+            "saved": 1
+          },
+          "note": "Read the files' genre tags: 4 files read.",
+          "reason": "Scheduled: Read the files' genre tags (Every day at 02:45)",
+          "undo": "Nothing to undo: the run only records what the files hold."
+        },
+        {
+          "id": 34,
+          "job": "file_tags",
+          "started_at": 1794476704.0,
+          "seconds": 12.5,
+          "ok": true,
+          "counts": {
+            "saved": 1
+          },
+          "note": "Read the files' genre tags: 4 files read.",
+          "reason": "Scheduled: Read the files' genre tags (Every day at 02:45)",
+          "undo": "Nothing to undo: the run only records what the files hold."
+        },
+        {
+          "id": 33,
+          "job": "file_tags",
+          "started_at": 1794390304.0,
+          "seconds": 12.5,
+          "ok": true,
+          "counts": {
+            "saved": 1
+          },
+          "note": "Read the files' genre tags: 4 files read.",
+          "reason": "Scheduled: Read the files' genre tags (Every day at 02:45)",
+          "undo": "Nothing to undo: the run only records what the files hold."
+        },
+        {
+          "id": 32,
+          "job": "file_tags",
+          "started_at": 1794303904.0,
+          "seconds": 12.5,
+          "ok": true,
+          "counts": {
+            "saved": 1
+          },
+          "note": "Read the files' genre tags: 4 files read.",
+          "reason": "Scheduled: Read the files' genre tags (Every day at 02:45)",
+          "undo": "Nothing to undo: the run only records what the files hold."
+        },
+        {
+          "id": 31,
+          "job": "playlist_job_refresh",
+          "started_at": 1794832204.0,
+          "seconds": 12.5,
+          "ok": true,
+          "counts": {
+            "saved": 1
+          },
+          "note": "Refresh kept-fresh playlists: saved 1 playlist. Pushed 1.",
+          "reason": "Scheduled: Refresh kept-fresh playlists (Every day at 05:30)",
+          "undo": "traqfreq-cutover job-undo <run> --reason …"
+        },
+        {
+          "id": 30,
+          "job": "playlist_job_refresh",
+          "started_at": 1794745804.0,
+          "seconds": 12.5,
+          "ok": true,
+          "counts": {
+            "saved": 1
+          },
+          "note": "Refresh kept-fresh playlists: saved 1 playlist. Pushed 1.",
+          "reason": "Scheduled: Refresh kept-fresh playlists (Every day at 05:30)",
+          "undo": "traqfreq-cutover job-undo <run> --reason …"
+        },
+        {
+          "id": 29,
+          "job": "playlist_job_refresh",
+          "started_at": 1794659404.0,
+          "seconds": 12.5,
+          "ok": true,
+          "counts": {
+            "saved": 1
+          },
+          "note": "Refresh kept-fresh playlists: saved 1 playlist. Pushed 1.",
+          "reason": "Scheduled: Refresh kept-fresh playlists (Every day at 05:30)",
+          "undo": "traqfreq-cutover job-undo <run> --reason …"
+        },
+        {
+          "id": 28,
+          "job": "playlist_job_refresh",
+          "started_at": 1794573004.0,
+          "seconds": 12.5,
+          "ok": true,
+          "counts": {
+            "saved": 1
+          },
+          "note": "Refresh kept-fresh playlists: saved 1 playlist. Pushed 1.",
+          "reason": "Scheduled: Refresh kept-fresh playlists (Every day at 05:30)",
+          "undo": "traqfreq-cutover job-undo <run> --reason …"
+        },
+        {
+          "id": 27,
+          "job": "playlist_job_refresh",
+          "started_at": 1794486604.0,
+          "seconds": 12.5,
+          "ok": true,
+          "counts": {
+            "saved": 1
+          },
+          "note": "Refresh kept-fresh playlists: saved 1 playlist. Pushed 1.",
+          "reason": "Scheduled: Refresh kept-fresh playlists (Every day at 05:30)",
+          "undo": "traqfreq-cutover job-undo <run> --reason …"
+        },
+        {
+          "id": 26,
+          "job": "playlist_job_refresh",
+          "started_at": 1794400204.0,
+          "seconds": 12.5,
+          "ok": true,
+          "counts": {
+            "saved": 1
+          },
+          "note": "Refresh kept-fresh playlists: saved 1 playlist. Pushed 1.",
+          "reason": "Scheduled: Refresh kept-fresh playlists (Every day at 05:30)",
+          "undo": "traqfreq-cutover job-undo <run> --reason …"
+        },
+        {
+          "id": 25,
+          "job": "playlist_job_refresh",
+          "started_at": 1794313804.0,
+          "seconds": 12.5,
+          "ok": true,
+          "counts": {
+            "saved": 1
+          },
+          "note": "Refresh kept-fresh playlists: saved 1 playlist. Pushed 1.",
+          "reason": "Scheduled: Refresh kept-fresh playlists (Every day at 05:30)",
+          "undo": "traqfreq-cutover job-undo <run> --reason …"
+        },
+        {
+          "id": 24,
+          "job": "playlist_job_this_day",
+          "started_at": 1794833104.0,
+          "seconds": 12.5,
+          "ok": true,
+          "counts": {
+            "saved": 1
+          },
+          "note": "This day across the years: saved 1 playlist. Pushed 1.",
+          "reason": "Scheduled: This day across the years (Every day at 05:45)",
+          "undo": "traqfreq-cutover job-undo <run> --reason …"
+        },
+        {
+          "id": 23,
+          "job": "playlist_job_this_day",
+          "started_at": 1794746704.0,
+          "seconds": 12.5,
+          "ok": true,
+          "counts": {
+            "saved": 1
+          },
+          "note": "This day across the years: saved 1 playlist. Pushed 1.",
+          "reason": "Scheduled: This day across the years (Every day at 05:45)",
+          "undo": "traqfreq-cutover job-undo <run> --reason …"
+        },
+        {
+          "id": 22,
+          "job": "playlist_job_this_day",
+          "started_at": 1794660304.0,
+          "seconds": 12.5,
+          "ok": true,
+          "counts": {
+            "saved": 1
+          },
+          "note": "This day across the years: saved 1 playlist. Pushed 1.",
+          "reason": "Scheduled: This day across the years (Every day at 05:45)",
+          "undo": "traqfreq-cutover job-undo <run> --reason …"
+        },
+        {
+          "id": 21,
+          "job": "playlist_job_this_day",
+          "started_at": 1794573904.0,
+          "seconds": 12.5,
+          "ok": true,
+          "counts": {
+            "saved": 1
+          },
+          "note": "This day across the years: saved 1 playlist. Pushed 1.",
+          "reason": "Scheduled: This day across the years (Every day at 05:45)",
+          "undo": "traqfreq-cutover job-undo <run> --reason …"
+        }
+      ],
+      "jobs": [
+        {
+          "job": "file_tags",
+          "runs": 7,
+          "failed": 0
+        },
+        {
+          "job": "job_switch",
+          "runs": 1,
+          "failed": 0
+        },
+        {
+          "job": "playlist_job_daily_mix",
+          "runs": 7,
+          "failed": 0
+        },
+        {
+          "job": "playlist_job_dig_mix",
+          "runs": 1,
+          "failed": 0
+        },
+        {
+          "job": "playlist_job_recluster",
+          "runs": 1,
+          "failed": 0
+        },
+        {
+          "job": "playlist_job_refresh",
+          "runs": 8,
+          "failed": 1
+        },
+        {
+          "job": "playlist_job_this_day",
+          "runs": 7,
+          "failed": 0
+        },
+        {
+          "job": "playlist_job_weekly_mix",
+          "runs": 1,
+          "failed": 0
+        },
+        {
+          "job": "plex_sync",
+          "runs": 7,
+          "failed": 0
+        }
+      ],
+      "total": 40,
+      "offset": 0,
+      "limit": 20,
+      "job": null,
+      "failed": false
+    },
+    "failed": {
+      "runs": [
+        {
+          "id": 39,
+          "job": "playlist_job_refresh",
+          "started_at": 1794837600.0,
+          "seconds": 3.1,
+          "ok": false,
+          "counts": {},
+          "note": "Refresh kept-fresh playlists: Jellyfin refused the push.",
+          "reason": "Run now: after the server came back",
+          "undo": "Nothing was saved: nothing to undo."
+        }
+      ],
+      "jobs": [
+        {
+          "job": "file_tags",
+          "runs": 7,
+          "failed": 0
+        },
+        {
+          "job": "job_switch",
+          "runs": 1,
+          "failed": 0
+        },
+        {
+          "job": "playlist_job_daily_mix",
+          "runs": 7,
+          "failed": 0
+        },
+        {
+          "job": "playlist_job_dig_mix",
+          "runs": 1,
+          "failed": 0
+        },
+        {
+          "job": "playlist_job_recluster",
+          "runs": 1,
+          "failed": 0
+        },
+        {
+          "job": "playlist_job_refresh",
+          "runs": 8,
+          "failed": 1
+        },
+        {
+          "job": "playlist_job_this_day",
+          "runs": 7,
+          "failed": 0
+        },
+        {
+          "job": "playlist_job_weekly_mix",
+          "runs": 1,
+          "failed": 0
+        },
+        {
+          "job": "plex_sync",
+          "runs": 7,
+          "failed": 0
+        }
+      ],
+      "total": 1,
+      "offset": 0,
+      "limit": 50,
+      "job": null,
+      "failed": true
+    },
+    "gate": {
+      "passed": true,
+      "week": true,
+      "checks": [
+        {
+          "id": "jimbodj",
+          "passed": true,
+          "recent": [],
+          "days": 9.0,
+          "newest": {
+            "job": "stats",
+            "label": "Rebuild the stats",
+            "at": "2026-11-07T16:00:00+00:00"
+          },
+          "env": "JIMBODJ_SCHEDULER"
+        },
+        {
+          "id": "owned",
+          "passed": true,
+          "rows": [
+            {
+              "cutover": "plex",
+              "state": "owned",
+              "copied_at": "2026-11-06T16:00:00+00:00",
+              "jobs": [
+                "sync"
+              ],
+              "passed": true
+            },
+            {
+              "cutover": "playlists",
+              "state": "owned",
+              "copied_at": "2026-11-06T16:00:00+00:00",
+              "jobs": [
+                "daily_mix",
+                "weekly_mix",
+                "recluster",
+                "dig_mix",
+                "this_day",
+                "refresh"
+              ],
+              "passed": true
+            },
+            {
+              "cutover": "tags",
+              "state": "owned",
+              "copied_at": "2026-11-06T16:00:00+00:00",
+              "jobs": [
+                "file_tags"
+              ],
+              "passed": true
+            }
+          ]
+        },
+        {
+          "id": "runs",
+          "passed": true,
+          "rows": [
+            {
+              "job": "sync",
+              "label": "Sync the library from Plex",
+              "when": "Every day at 02:00",
+              "on": true,
+              "due": 7,
+              "ran": 7,
+              "days": 10.0,
+              "missing": [],
+              "missing_n": 0,
+              "failed": [],
+              "week": true,
+              "passed": true
+            },
+            {
+              "job": "daily_mix",
+              "label": "Daily mix",
+              "when": "Every day at 06:00",
+              "on": true,
+              "due": 7,
+              "ran": 7,
+              "days": 10.0,
+              "missing": [],
+              "missing_n": 0,
+              "failed": [],
+              "week": true,
+              "passed": true
+            },
+            {
+              "job": "weekly_mix",
+              "label": "Weekly mix",
+              "when": "Every Mon at 06:30",
+              "on": true,
+              "due": 1,
+              "ran": 1,
+              "days": 10.0,
+              "missing": [],
+              "missing_n": 0,
+              "failed": [],
+              "week": true,
+              "passed": true
+            },
+            {
+              "job": "recluster",
+              "label": "Re-cluster the library",
+              "when": "Every Sun at 04:00",
+              "on": false,
+              "passed": null,
+              "off": {
+                "env": false,
+                "env_name": "TRAQFREQ_PLAYLIST_JOBS",
+                "at": "2026-11-16T15:00:00+00:00",
+                "reason": "Not enough of the library analysed yet"
+              }
+            },
+            {
+              "job": "dig_mix",
+              "label": "Library dig",
+              "when": "Every Mon at 06:45",
+              "on": true,
+              "due": 1,
+              "ran": 1,
+              "days": 10.0,
+              "missing": [],
+              "missing_n": 0,
+              "failed": [],
+              "week": true,
+              "passed": true
+            },
+            {
+              "job": "this_day",
+              "label": "This day across the years",
+              "when": "Every day at 05:45",
+              "on": true,
+              "due": 7,
+              "ran": 7,
+              "days": 10.0,
+              "missing": [],
+              "missing_n": 0,
+              "failed": [],
+              "week": true,
+              "passed": true
+            },
+            {
+              "job": "refresh",
+              "label": "Refresh kept-fresh playlists",
+              "when": "Every day at 05:30",
+              "on": true,
+              "due": 7,
+              "ran": 7,
+              "days": 10.0,
+              "missing": [],
+              "missing_n": 0,
+              "failed": [],
+              "week": true,
+              "passed": true
+            },
+            {
+              "job": "file_tags",
+              "label": "Read the files' genre tags",
+              "when": "Every day at 02:45",
+              "on": true,
+              "due": 7,
+              "ran": 7,
+              "days": 10.0,
+              "missing": [],
+              "missing_n": 0,
+              "failed": [],
+              "week": true,
+              "passed": true
+            }
+          ],
+          "off": [
+            "recluster"
+          ]
+        },
+        {
+          "id": "log",
+          "passed": true,
+          "runs": 40,
+          "jobs": 9,
+          "bare": [],
+          "bare_n": 0
+        }
+      ],
+      "checked_at": "2026-11-16T16:00:00+00:00",
+      "tz": "America/Denver"
+    }
+  }
+}

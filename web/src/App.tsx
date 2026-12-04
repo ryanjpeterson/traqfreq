@@ -34,6 +34,7 @@ import { TagAlbum, TagTrack } from './pages/TagsTracks';
 import { ProposalAlbums, Proposals } from './pages/TagsProposals';
 import { GenreMap, TagPage, TagTrackRows } from './pages/TagsGenre';
 import { ServerCopies, ServerMatches, SetupServers } from './pages/Servers';
+import { SetupLog } from './pages/Jobs';
 
 // The jimbo-ui config page (themes, every look, the Style guide) is most of the bundle: loaded when opened.
 const JimboConfig = lazy(() => import('./pages/JimboConfig').then((m) => ({ default: m.JimboConfig })));
@@ -131,8 +132,9 @@ function Frame({ config = false }: { config?: boolean }) {
   );
 }
 
-/** SETUP's pages (jimbo-ui from T31d): the overview, and SERVERS with the rows behind its counts (T15). */
+/** SETUP's pages (jimbo-ui from T31d): the overview, SERVERS with the rows behind its counts (T15), the log (T42). */
 function SetupPage({ sub, modules, query }: { sub?: string; modules: ModuleSwitch[]; query: string }) {
+  if (sub === 'log') return <SetupLog />;
   if (sub === 'servers') return <SetupServers query={query} />;
   if (sub === 'serverCopies') return <ServerCopies query={query} />;
   if (sub === 'serverMatches') return <ServerMatches query={query} />;
