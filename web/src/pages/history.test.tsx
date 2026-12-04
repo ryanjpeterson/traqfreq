@@ -192,7 +192,7 @@ describe('HISTORY rows', () => {
     expect(document.querySelector('img[src="/api/history/art/101"]')).toBeTruthy();
     expect(screen.getAllByText('2026-11-01 13:16').length).toBeGreaterThan(0);
     const user = userEvent.setup();
-    await user.click(screen.getByRole('button', { name: "Why it's here" }));
+    await user.click(screen.getByRole('button', { name: 'Why' }));
     expect(screen.getByText('Plex · 5 min 12 s played · duplicate of Last.fm')).toBeTruthy();
     expect(f).toHaveBeenCalledWith('/api/history/listens?status=duplicate&source=plex');
     await user.click(screen.getByRole('link', { name: 'Back to HISTORY' }));
@@ -299,7 +299,7 @@ describe('HISTORY counted once (T7)', () => {
     open('/history/listens?status=duplicate&source=plex&of=lastfm&gap=31-60');
     expect(await screen.findByRole('heading', { name: 'Duplicates · Plex · of Last.fm · 31 s to 1 min apart' })).toBeTruthy();
     const user = userEvent.setup();
-    await user.click(await screen.findByRole('button', { name: "Why it's here" }));
+    await user.click(await screen.findByRole('button', { name: 'Why' }));
     expect(screen.getByText(/duplicates the Last\.fm play at 2026-11-01 13:15 America\/Denver, 1 min apart \(window 15 min\)$/))
       .toBeTruthy();
     expect(parseFilter('?status=repeat&gap=bad&start=1&end=2')).toMatchObject({ status: 'repeat', gap: undefined, start: 1, end: 2 });

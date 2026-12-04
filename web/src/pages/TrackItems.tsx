@@ -1,9 +1,13 @@
 import type { ReactNode } from 'react';
 import { LayoutSwitch, List, MediaCard, MediaGrid, useListLayout, type ListLayout } from '@/components/ui/kit';
 import { TrackRow } from '@/components/jimbo-pending/TrackRow';
+import { t } from '@/copy/t';
 
 /** A track's cover as traqfreq keeps it (Plex's picture of the track, fetched once with a GET; 404 → initials). */
 export const trackArt = (ratingKey: number | null | undefined) => (ratingKey != null ? `/api/history/art/${ratingKey}` : null);
+
+/** The why button's labels on a row with a cover: short, so the row's time still fits beside it on a phone. */
+export const thumbWhy = { showLabel: t('kit.why.short'), hideLabel: t('kit.why.shortHide') };
 
 export type TrackItem = {
   key: string | number;
@@ -29,11 +33,11 @@ export function useTrackLayout(key: string): [ListLayout, ReactNode] {
 }
 
 /** A list of tracks or listens, each with its cover: numbered rows (a cover thumb, title, artist · album, facts), or
- *  tiles (jimbo-ui's MediaGrid of square MediaCards). jimbo-ui only, with the pending TrackRow thumb. */
+ *  tiles (jimbo-ui's MediaGrid, two across on phones, of square MediaCards). jimbo-ui only, with the pending TrackRow thumb. */
 export function TrackItems({ items, layout }: { items: TrackItem[]; layout: ListLayout }) {
   if (layout === 'tiles') {
     return (
-      <MediaGrid size="sm">
+      <MediaGrid size="md">
         {items.map((it) => (
           <MediaCard key={it.key} to={it.to ?? it.tileTo ?? '#'} name={it.title} imageUrl={it.imageUrl} aspect="square"
             sub={it.subtitle} meta={it.facts} />

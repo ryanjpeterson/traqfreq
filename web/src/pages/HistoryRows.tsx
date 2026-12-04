@@ -9,7 +9,7 @@ import {
   type ListenRow, type ListenStatus, type Listens, type RowsFilter,
 } from '@/app/history';
 import { Note, Problem, Waiting } from './blocks';
-import { TrackItems, trackArt, useTrackLayout } from './TrackItems';
+import { TrackItems, thumbWhy, trackArt, useTrackLayout } from './TrackItems';
 
 type Props = { query: string };
 
@@ -131,7 +131,7 @@ function RowsBody({ l, f }: { l: Listens; f: RowsFilter }) {
           imageUrl: trackArt(r.rating_key), to: r.rating_key != null ? trackHref(r.rating_key) : undefined,
           tileTo: rowsHref({ ...f, matched: false, offset: undefined }),
           ...(f.status && f.status !== 'play'
-            ? { detail: notPlayWhy(r, l.timezone), showLabel: t('kit.why.show'), hideLabel: t('kit.why.hide') } : {}),
+            ? { detail: notPlayWhy(r, l.timezone), ...thumbWhy } : {}),
         }))} />
       )}
       <Pager page={Math.floor(l.offset / l.limit) + 1} totalPages={Math.ceil(l.total / l.limit)} total={l.total} pageSize={l.limit}

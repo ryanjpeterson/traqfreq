@@ -23,7 +23,7 @@ import { AskBox } from './JunctionAsk';
 import { SaveCard, SwitchControls } from './PlaylistWrites';
 import { PlaylistJobsCard, PlaylistJobsGateCard } from './PlaylistJobs';
 import { Line, Note, Onward, Pad, Problem, Rows, Waiting } from './blocks';
-import { TrackItems, trackArt, useTrackLayout } from './TrackItems';
+import { TrackItems, thumbWhy, trackArt, useTrackLayout } from './TrackItems';
 
 /** T24: PLAYLISTS (P5), the Junction preview: jimbo-dj's saved playlists, their three switches and their lines,
  *  read-only. Every count opens its rows (W3). T25: what the lines pick now (the Junction: its drawing, list view and
@@ -37,7 +37,6 @@ export function Failed({ why }: { why?: string }) {
 }
 
 /** LIBRARY's mark, for PLAYLISTS' numbered rows. */
-const why = { showLabel: t('kit.why.show'), hideLabel: t('kit.why.hide') };
 /** A count with nothing behind it is plain text; any other opens its rows (F1). */
 const Count = ({ n, to, text, of }: { n: number; to: string; text?: string; of?: string }) =>
   <NumLink to={n > 0 ? to : null} text={text ?? count(n, 'track')} of={of} />;
@@ -290,7 +289,7 @@ export function TrackList({ rows, facts: factsOf, why: whyOf }: {
         key: `${r.rating_key}-${i}`, position: i + 1, title: r.title, subtitle: [r.artist, r.album].filter(Boolean).join(' · '),
         facts: [factsOf?.(i), r.live ? null : t('playlists.removed')].filter(Boolean).join(' · ') || undefined,
         imageUrl: trackArt(r.rating_key), to: r.live ? trackHref(r.rating_key) : undefined, tileTo: trackHref(r.rating_key),
-        ...(whyOf ? { detail: whyOf(i), ...why } : {}),
+        ...(whyOf ? { detail: whyOf(i), ...thumbWhy } : {}),
       }))} />
     </div>
   );
@@ -384,7 +383,7 @@ function JunctionView({ l, src }: { l: Lines; src: Source }) {
             {p.tracks.map((tr, i) => (
               <TrackRow key={`${tr.rating_key}-${i}`} position={i + 1} imageUrl={trackArt(tr.rating_key)} title={tr.title} subtitle={tr.artist}
                 to={trackHref(tr.rating_key)} facts={facts(tr)}
-                detail={<PickedWhy tr={tr} first={i === 0} line={l.lines.find((x) => x.id === tr.line)} />} {...why} />
+                detail={<PickedWhy tr={tr} first={i === 0} line={l.lines.find((x) => x.id === tr.line)} />} {...thumbWhy} />
             ))}
           </List>
           {l.read_only && <Note>{l.read_only}</Note>}

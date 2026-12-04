@@ -229,7 +229,7 @@ describe('LIBRARY rows page', () => {
     expect(items[0].textContent).toContain('128 BPM');
     expect(items[1].textContent).not.toContain('BPM');
     expect(items[0].querySelector('img')?.getAttribute('src')).toBe(`/api/history/art/${ROW.rating_key}`);
-    expect(within(items[0]).queryByRole('button', { name: "Why it's here" })).toBeNull();
+    expect(within(items[0]).queryByRole('button', { name: 'Why' })).toBeNull();
     const order = screen.getByRole('navigation', { name: 'Order' });
     expect(within(order).getByRole('button', { name: 'Most Plex plays' }).getAttribute('aria-pressed')).toBe('true');
     expect(screen.getByRole('link', { name: 'Back to LIBRARY' }).getAttribute('href')).toBe('/library');
