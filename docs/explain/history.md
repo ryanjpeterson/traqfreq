@@ -29,7 +29,7 @@
 | 2026-12-04 | T42: one scheduler and its `jobs` table replace the three stand-in threads; each job on or off and Run now; the log page on SETUP; `releases`, `journey`, `stats` named for P7; cut-over 6's gate; cut-over 6 is built (T43 folded in) |
 | 2026-12-04 | T44: nightly online backups of `library.sqlite` and `traqfreq.sqlite`, checked, 7 daily and 4 weekly, a job of the scheduler; the jimbo-backup jobs and hook; the laptop restore with P1–P5 compared; cut-over 7's gate; cut-over 7 is built and P6's code is done |
 | 2026-12-03 | T41: the files' genre tags too (only with `MUSIC_MOUNT_MODE=rw`, through a guarded writer), jimbo-dj's `file_tags` read on traqfreq's copy, cut-over 5's gate; cut-over 5 is built |
-| 2026-12-08 | Cut-over 1 live on the mini: copied, jimbo-dj's sync off, the first sync through (path check on live tracks only). C1b: Plex first in the source order, Last.fm history only (its API needs Pro) |
+| 2026-12-08 | Cut-over 1 live on the mini: copied, jimbo-dj's sync off, the first sync through (path check on live tracks only). C1b: Plex first in the source order, Last.fm history only (its API needs Pro). C1c: from August 2025 Last.fm only fills gaps (no other source within 3 h); the rest is `covered` |
 | 2026-12-04 | Track and listen lists show each track's cover and its listen time or facts, as a list or tiles; the why only where a row needs it; jimbo-ui#16 (`TrackRow imageUrl`) opened, pending in traqfreq meanwhile |
 
 ## Milestones

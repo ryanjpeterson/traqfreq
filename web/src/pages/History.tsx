@@ -88,7 +88,7 @@ function OverviewBody({ o }: { o: Overview }) {
               <KeyValue label={t('history.once.listens')} hint={t('history.once.listens.rule')}>
                 <RowsLink n={o.listens} unit="listen" filter={{ status: 'any' }} />
               </KeyValue>
-              {(['play', ...NOT_PLAYS] as const).map((k) => (
+              {(['play', ...NOT_PLAYS] as const).filter((k) => k !== 'covered' || (o.not_plays.covered ?? 0) > 0).map((k) => (
                 <KeyValue key={k} label={t(`history.once.${k}` as StringKey)} hint={t(`history.once.${k}.rule` as StringKey)}>
                   <RowsLink n={k === 'play' ? o.plays : o.not_plays[k]} unit="listen" filter={{ status: k }} />
                 </KeyValue>
@@ -214,6 +214,11 @@ function SourceCard({ s }: { s: SourceRow }) {
             hint={dups.length > 0 ? dups.map(([of, n]) => `${tf('history.sources.dupOf', { source: sourceName(of) })} ${fmt(n)}`).join(' · ') : undefined}>
             <RowsLink n={s.duplicate} unit="listen" filter={{ status: 'duplicate', source: s.source }} />
           </KeyValue>
+          {s.covered > 0 && (
+            <KeyValue label={t('history.once.covered')} hint={t('history.once.covered.rule')}>
+              <RowsLink n={s.covered} unit="listen" filter={{ status: 'covered', source: s.source }} />
+            </KeyValue>
+          )}
         </List>
       </Group>
     </Section>

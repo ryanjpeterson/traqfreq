@@ -125,7 +125,7 @@ def daily(conn: sqlite3.Connection, tz, nm: Names, today: dt.date | None = None)
     sources = sorted(({"source": s, "name": SOURCES.get(s, s), "listens": n, "plays": p or 0, "first": a, "last": b,
                        "repeats": rep or 0,
                        "duplicates": {d: c for d, c in conn.execute(
-                           "SELECT dup_of, COUNT(*) FROM listens WHERE source=? AND dup_of IS NOT NULL AND dup_of != source GROUP BY dup_of", (s,))}}
+                           "SELECT dup_of, COUNT(*) FROM listens WHERE source=? AND dup_of IS NOT NULL AND dup_of != source AND dup_of != 'covered' GROUP BY dup_of", (s,))}}
                       for s, n, p, a, b, rep in conn.execute(
                           "SELECT source, COUNT(*), SUM(counted), MIN(started_at), MAX(started_at), SUM(dup_of = source) "
                           "FROM listens GROUP BY source")), key=lambda x: order.get(x["source"], 99))

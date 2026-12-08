@@ -3,9 +3,9 @@
     "cache": {
       "built_at": 1794200400.0,
       "hit": false,
-      "key": "v1|1793847900.5|3|1793844000|America/Denver|p1|2026-12-08|2026-12-08|5|1793844120.0",
+      "key": "v2|1793847900.5|3|1793844000|America/Denver|p1|2026-12-08|2026-12-08|5|1793844120.0",
       "name": "history.compare",
-      "seconds": 0.006
+      "seconds": 0.0
     },
     "differ": 1,
     "explained": 1,
@@ -355,7 +355,7 @@
     "cache": {
       "built_at": 1794200400.0,
       "hit": false,
-      "key": "v1|1793847900.5|3|1793844000|America/Denver",
+      "key": "v2|1793847900.5|3|1793844000|America/Denver",
       "name": "history.counted",
       "seconds": 0.0
     },
@@ -499,9 +499,9 @@
     "cache": {
       "built_at": 1794200400.0,
       "hit": true,
-      "key": "v1|1793847900.5|3|1793844000|America/Denver",
+      "key": "v2|1793847900.5|3|1793844000|America/Denver",
       "name": "history.summary",
-      "seconds": 0.001
+      "seconds": 0.0
     },
     "cells": [
       {
@@ -2490,9 +2490,9 @@
     "cache": {
       "built_at": 1794200400.0,
       "hit": true,
-      "key": "v1|1793847900.5|3|1793844000|America/Denver",
+      "key": "v2|1793847900.5|3|1793844000|America/Denver",
       "name": "history.summary",
-      "seconds": 0.001
+      "seconds": 0.0
     },
     "cells": [
       {
@@ -4681,9 +4681,9 @@
     "cache": {
       "built_at": 1794200400.0,
       "hit": false,
-      "key": "v1|1793847900.5|3|1793844000|America/Denver",
+      "key": "v2|1793847900.5|3|1793844000|America/Denver",
       "name": "history.summary",
-      "seconds": 0.001
+      "seconds": 0.0
     },
     "jimbodj": {
       "built_at": "2026-11-05T02:01:00Z",
@@ -4718,14 +4718,16 @@
       "plays": 5
     },
     "not_plays": {
+      "covered": 0,
       "duplicate": 1,
       "repeat": 1,
       "too_short": 1
     },
     "plays": 6,
     "rules": {
+      "covered": "listens WHERE counted = 0 AND dup_of = 'covered'",
       "days": "plays grouped by day in the listening time zone",
-      "duplicate": "listens WHERE counted = 0 AND dup_of IS NOT NULL AND dup_of != source",
+      "duplicate": "listens WHERE counted = 0 AND dup_of IS NOT NULL AND dup_of != source AND dup_of != 'covered'",
       "listens": "SELECT COUNT(*) FROM listens",
       "matched": "plays WHERE COALESCE(listens.rating_key, listen_matches.rating_key) IS NOT NULL",
       "play": "listens WHERE counted = 1",
@@ -4739,18 +4741,7 @@
     },
     "sources": [
       {
-        "duplicate": 0,
-        "duplicate_of": {},
-        "first": "2026-01-01T05:30:00Z",
-        "last": "2026-11-04T19:05:00Z",
-        "listens": 3,
-        "name": "Last.fm",
-        "play": 3,
-        "repeat": 0,
-        "source": "lastfm",
-        "too_short": 0
-      },
-      {
+        "covered": 0,
         "duplicate": 1,
         "duplicate_of": {
           "lastfm": 1
@@ -4765,6 +4756,7 @@
         "too_short": 0
       },
       {
+        "covered": 0,
         "duplicate": 0,
         "duplicate_of": {},
         "first": "2026-11-02T08:02:00Z",
@@ -4777,6 +4769,7 @@
         "too_short": 1
       },
       {
+        "covered": 0,
         "duplicate": 0,
         "duplicate_of": {},
         "first": "2026-11-03T22:40:00Z",
@@ -4786,6 +4779,19 @@
         "play": 1,
         "repeat": 0,
         "source": "applemusic",
+        "too_short": 0
+      },
+      {
+        "covered": 0,
+        "duplicate": 0,
+        "duplicate_of": {},
+        "first": "2026-01-01T05:30:00Z",
+        "last": "2026-11-04T19:05:00Z",
+        "listens": 3,
+        "name": "Last.fm",
+        "play": 3,
+        "repeat": 0,
+        "source": "lastfm",
         "too_short": 0
       }
     ],
@@ -4834,7 +4840,7 @@
   },
   "/api/history/period?kind=year": {
     "before": {
-      "end": 1765204488,
+      "end": 1765211855,
       "first": "2025-01-01",
       "last": "2025-12-31",
       "period": "2025",
@@ -4844,11 +4850,11 @@
     "cache": {
       "built_at": 1794200400.0,
       "hit": false,
-      "key": "v1|1793847900.5|3|1793844000|America/Denver|p1|r4|2026-12-08|7",
+      "key": "v2|1793847900.5|3|1793844000|America/Denver|p1|r4|2026-12-08|9",
       "name": "history.recap:year:2026-01-01",
       "seconds": 0.0
     },
-    "end": 1796740489,
+    "end": 1796747856,
     "first": "2026-01-01",
     "kind": "year",
     "last": "2026-12-31",
@@ -5152,7 +5158,7 @@
     "cache": {
       "built_at": 1794200400.0,
       "hit": false,
-      "key": "v1|1793847900.5|3|1793844000|America/Denver|p1",
+      "key": "v2|1793847900.5|3|1793844000|America/Denver|p1",
       "name": "history.top:all:",
       "seconds": 0.0
     },
@@ -6769,7 +6775,7 @@
     "cache": {
       "built_at": 1794200400.0,
       "hit": true,
-      "key": "v1|1793847900.5|3|1793844000|America/Denver|p1",
+      "key": "v2|1793847900.5|3|1793844000|America/Denver|p1",
       "name": "history.wrapped:2026",
       "seconds": 0.0
     },
@@ -7043,9 +7049,9 @@
     "cache": {
       "built_at": 1794200400.0,
       "hit": true,
-      "key": "v1|1793847900.5|3|1793844000|America/Denver|p1|2026-12-08",
+      "key": "v2|1793847900.5|3|1793844000|America/Denver|p1|2026-12-08",
       "name": "history.daily",
-      "seconds": 0.001
+      "seconds": 0.0
     },
     "highlights": {
       "artists_heard": 4,
@@ -8701,16 +8707,6 @@
     "songs_matched": 5,
     "sources": [
       {
-        "duplicates": {},
-        "first": 1767245400,
-        "last": 1793819100,
-        "listens": 3,
-        "name": "Last.fm",
-        "plays": 3,
-        "repeats": 0,
-        "source": "lastfm"
-      },
-      {
         "duplicates": {
           "lastfm": 1
         },
@@ -8741,6 +8737,16 @@
         "plays": 1,
         "repeats": 0,
         "source": "applemusic"
+      },
+      {
+        "duplicates": {},
+        "first": 1767245400,
+        "last": 1793819100,
+        "listens": 3,
+        "name": "Last.fm",
+        "plays": 3,
+        "repeats": 0,
+        "source": "lastfm"
       }
     ],
     "timezone": "America/Denver",
@@ -9293,8 +9299,126 @@
         ],
         "source": "jimbo-dj's rule, vendored at 1d8a7cb (history.py dedupe)",
         "unit": "listen"
+      },
+      {
+        "id": "history.covered",
+        "kind": "listen",
+        "label": "px.metric.history.covered",
+        "module": "H",
+        "params": [
+          {
+            "name": "source",
+            "required": false,
+            "type": "str"
+          },
+          {
+            "name": "year",
+            "required": false,
+            "type": "int"
+          },
+          {
+            "name": "period",
+            "required": false,
+            "type": "str"
+          },
+          {
+            "name": "artist",
+            "required": false,
+            "type": "str"
+          },
+          {
+            "name": "artist_tag",
+            "required": false,
+            "type": "str"
+          },
+          {
+            "name": "album",
+            "required": false,
+            "type": "str"
+          },
+          {
+            "name": "song",
+            "required": false,
+            "type": "str"
+          },
+          {
+            "name": "matched",
+            "required": false,
+            "type": "bool"
+          },
+          {
+            "name": "hour",
+            "required": false,
+            "type": "int"
+          },
+          {
+            "name": "weekday",
+            "required": false,
+            "type": "int"
+          },
+          {
+            "name": "import",
+            "required": false,
+            "type": "int"
+          },
+          {
+            "name": "start",
+            "required": false,
+            "type": "int"
+          },
+          {
+            "name": "end",
+            "required": false,
+            "type": "int"
+          }
+        ],
+        "rowless": false,
+        "shown_on": [
+          "/history"
+        ],
+        "source": "traqfreq's rule (C1c): Last.fm only fills gaps from 2025-08-01",
+        "unit": "listen"
       }
     ]
+  },
+  "/api/numbers/history.covered": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {
+      "album": [],
+      "artist": [],
+      "song": [],
+      "source": []
+    },
+    "id": "history.covered",
+    "kind": "listen",
+    "label": "px.metric.history.covered",
+    "module": "H",
+    "name": null,
+    "params": {},
+    "periods": [],
+    "query": "listens WHERE counted = 0 AND dup_of = 'covered'",
+    "query_params": [],
+    "rows": {
+      "api": "/api/history/listens?status=covered",
+      "first": [],
+      "href": "/history/listens?status=covered",
+      "kind": "listen",
+      "total": 0
+    },
+    "rule": "listens WHERE counted = 0 AND dup_of = 'covered'",
+    "rules": {
+      "covered": "listens WHERE counted = 0 AND dup_of = 'covered'"
+    },
+    "shown_on": [
+      "/history"
+    ],
+    "source": "traqfreq's rule (C1c): Last.fm only fills gaps from 2025-08-01",
+    "timezone": "America/Denver",
+    "unit": "listen",
+    "value": 0,
+    "value_from": "page",
+    "why": null
   },
   "/api/numbers/history.duplicates": {
     "adds_up": true,
@@ -9346,7 +9470,7 @@
         "value": 1
       }
     ],
-    "query": "listens WHERE counted = 0 AND dup_of IS NOT NULL AND dup_of != source",
+    "query": "listens WHERE counted = 0 AND dup_of IS NOT NULL AND dup_of != source AND dup_of != 'covered'",
     "query_params": [],
     "rows": {
       "api": "/api/history/listens?status=duplicate",
@@ -9375,9 +9499,9 @@
       "kind": "listen",
       "total": 1
     },
-    "rule": "listens WHERE counted = 0 AND dup_of IS NOT NULL AND dup_of != source",
+    "rule": "listens WHERE counted = 0 AND dup_of IS NOT NULL AND dup_of != source AND dup_of != 'covered'",
     "rules": {
-      "duplicate": "listens WHERE counted = 0 AND dup_of IS NOT NULL AND dup_of != source"
+      "duplicate": "listens WHERE counted = 0 AND dup_of IS NOT NULL AND dup_of != source AND dup_of != 'covered'"
     },
     "shown_on": [
       "/history",
@@ -9434,7 +9558,7 @@
         "value": 1
       }
     ],
-    "query": "listens WHERE counted = 0 AND dup_of IS NOT NULL AND dup_of != source AND (norm_artist(artist) || '|' || norm_title(COALESCE(NULLIF(album, ''), t.album))) = ?",
+    "query": "listens WHERE counted = 0 AND dup_of IS NOT NULL AND dup_of != source AND dup_of != 'covered' AND (norm_artist(artist) || '|' || norm_title(COALESCE(NULLIF(album, ''), t.album))) = ?",
     "query_params": [
       "kollektivnord|ringbahn"
     ],
@@ -9465,9 +9589,9 @@
       "kind": "listen",
       "total": 1
     },
-    "rule": "listens WHERE counted = 0 AND dup_of IS NOT NULL AND dup_of != source",
+    "rule": "listens WHERE counted = 0 AND dup_of IS NOT NULL AND dup_of != source AND dup_of != 'covered'",
     "rules": {
-      "duplicate": "listens WHERE counted = 0 AND dup_of IS NOT NULL AND dup_of != source"
+      "duplicate": "listens WHERE counted = 0 AND dup_of IS NOT NULL AND dup_of != source AND dup_of != 'covered'"
     },
     "shown_on": [
       "/history",
@@ -9524,7 +9648,7 @@
         "value": 1
       }
     ],
-    "query": "listens WHERE counted = 0 AND dup_of IS NOT NULL AND dup_of != source AND norm_artist(artist) = ?",
+    "query": "listens WHERE counted = 0 AND dup_of IS NOT NULL AND dup_of != source AND dup_of != 'covered' AND norm_artist(artist) = ?",
     "query_params": [
       "kollektivnord"
     ],
@@ -9555,9 +9679,9 @@
       "kind": "listen",
       "total": 1
     },
-    "rule": "listens WHERE counted = 0 AND dup_of IS NOT NULL AND dup_of != source",
+    "rule": "listens WHERE counted = 0 AND dup_of IS NOT NULL AND dup_of != source AND dup_of != 'covered'",
     "rules": {
-      "duplicate": "listens WHERE counted = 0 AND dup_of IS NOT NULL AND dup_of != source",
+      "duplicate": "listens WHERE counted = 0 AND dup_of IS NOT NULL AND dup_of != source AND dup_of != 'covered'",
       "top_artists": "plays grouped by artist under one name per artist (jimbo-dj's Names)"
     },
     "shown_on": [
@@ -9623,7 +9747,7 @@
         "value": 1
       }
     ],
-    "query": "listens WHERE counted = 0 AND dup_of IS NOT NULL AND dup_of != source AND started_at >= ? AND started_at < ?",
+    "query": "listens WHERE counted = 0 AND dup_of IS NOT NULL AND dup_of != source AND dup_of != 'covered' AND started_at >= ? AND started_at < ?",
     "query_params": [
       1767250800,
       1798786800
@@ -9655,9 +9779,9 @@
       "kind": "listen",
       "total": 1
     },
-    "rule": "listens WHERE counted = 0 AND dup_of IS NOT NULL AND dup_of != source",
+    "rule": "listens WHERE counted = 0 AND dup_of IS NOT NULL AND dup_of != source AND dup_of != 'covered'",
     "rules": {
-      "duplicate": "listens WHERE counted = 0 AND dup_of IS NOT NULL AND dup_of != source"
+      "duplicate": "listens WHERE counted = 0 AND dup_of IS NOT NULL AND dup_of != source AND dup_of != 'covered'"
     },
     "shown_on": [
       "/history",
@@ -9714,7 +9838,7 @@
         "value": 1
       }
     ],
-    "query": "listens WHERE counted = 0 AND dup_of IS NOT NULL AND dup_of != source AND match_key = ?",
+    "query": "listens WHERE counted = 0 AND dup_of IS NOT NULL AND dup_of != source AND dup_of != 'covered' AND match_key = ?",
     "query_params": [
       "kollektivnord|westkreuz"
     ],
@@ -9745,9 +9869,9 @@
       "kind": "listen",
       "total": 1
     },
-    "rule": "listens WHERE counted = 0 AND dup_of IS NOT NULL AND dup_of != source",
+    "rule": "listens WHERE counted = 0 AND dup_of IS NOT NULL AND dup_of != source AND dup_of != 'covered'",
     "rules": {
-      "duplicate": "listens WHERE counted = 0 AND dup_of IS NOT NULL AND dup_of != source"
+      "duplicate": "listens WHERE counted = 0 AND dup_of IS NOT NULL AND dup_of != source AND dup_of != 'covered'"
     },
     "shown_on": [
       "/history",
@@ -9804,7 +9928,7 @@
         "value": 1
       }
     ],
-    "query": "listens WHERE counted = 0 AND dup_of IS NOT NULL AND dup_of != source AND source = ?",
+    "query": "listens WHERE counted = 0 AND dup_of IS NOT NULL AND dup_of != source AND dup_of != 'covered' AND source = ?",
     "query_params": [
       "plex"
     ],
@@ -9835,9 +9959,9 @@
       "kind": "listen",
       "total": 1
     },
-    "rule": "listens WHERE counted = 0 AND dup_of IS NOT NULL AND dup_of != source",
+    "rule": "listens WHERE counted = 0 AND dup_of IS NOT NULL AND dup_of != source AND dup_of != 'covered'",
     "rules": {
-      "duplicate": "listens WHERE counted = 0 AND dup_of IS NOT NULL AND dup_of != source"
+      "duplicate": "listens WHERE counted = 0 AND dup_of IS NOT NULL AND dup_of != source AND dup_of != 'covered'"
     },
     "shown_on": [
       "/history",

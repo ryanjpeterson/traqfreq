@@ -38,7 +38,8 @@ from .settings import Settings
 from .vendor import db, uploads
 from .sources import SOURCES  # T33: jimbo-dj's, with ListenBrainz
 from .vendor.jimbodj_history import match_key
-from .vendor.playlog import EARLIEST, _title_part, dedupe, rematch
+from .sources import dedupe  # C1c: the vendored dedupe, then the Last.fm gap rule
+from .vendor.playlog import EARLIEST, _title_part, rematch
 
 UPLOADS = {"spotify": uploads.import_spotify, "applemusic": uploads.import_applemusic,
            "lastfm": uploads.import_lastfm_files}

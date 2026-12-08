@@ -191,7 +191,8 @@ def test_reorder_once_logged(owned):
     with _ro(owned.data_dir) as c:
         ids = [r[0] for r in c.execute("SELECT id FROM listens ORDER BY id")]
     r = playlog.reorder(owned, "C1b test")
-    assert r["ok"] and r["was"] == ",".join(sources.JIMBODJ_PRIORITY) and r["order"] == ",".join(sources.PRIORITY)
+    assert r["ok"] and r["was"] == ",".join(sources.JIMBODJ_PRIORITY) and r["order"] == sources.order_key()
+    assert "from 2025-08-01 Last.fm only where no other source has a listen within 3 h" in r["note"]
     assert sum(r["after"].values()) == r["plays_after"] and "Plex, Spotify, Apple Music, Last.fm" in r["note"]
     run = own.runs(owned.data_dir, job=playlog.JOB_ORDER)[0]
     assert run["ok"] and run["reason"] == "C1b test" and "Nothing was added or deleted" in run["undo"]
@@ -324,3 +325,35 @@ def test_commands(owned, web, capsys, monkeypatch):
     assert "TRAQFREQ_PLEX_URL" in out["history"][1]["note"] and LASTFM_KEY not in json.dumps(out)
     assert own.main(["musicbrainz", "--reason", "T31 test"]) == 1  # off in tests
     assert "MusicBrainz is off" in capsys.readouterr().out
+
+
+def test_lastfm_only_fills_gaps_from_august_2025(owned):
+    # C1c: from 2025-08-01 a Last.fm listen counts only when no source ahead of it has a listen within 3 h, whatever
+    # the song or artist name (a scrobble of a Plex play under another artist name is covered, not counted twice).
+    cut = sources._gaps_from_ts()
+    plex_at = cut + 30 * 86400
+    rows = [("plex", plex_at, 200000, "Chick Corea", "You're Everything", "chickcorea|youreeverything"),
+            ("lastfm", plex_at + 2, None, "Return to Forever", "You're Everything", "returntoforever|youreeverything"),
+            ("lastfm", plex_at + 2 * 3600, None, "Ada Vey", "Coil", "adavey|coil"),  # same session, other song
+            ("lastfm", plex_at + 4 * 3600, None, "Ada Vey", "Quiet", "adavey|quiet"),  # 4 h on: a gap, counts
+            ("lastfm", cut - 86400, None, "Ada Vey", "Before", "adavey|before")]  # before the cut: by the order only
+    with sqlite3.connect(own.path(owned.data_dir)) as c:
+        c.execute("INSERT INTO listens (source, started_at, ms_played, artist, title, match_key) VALUES "
+                  "('plex', ?, 200000, 'Someone', 'Earlier', 'someone|earlier')", (cut - 86400 + 60,))
+        c.executemany("INSERT INTO listens (source, started_at, ms_played, artist, title, match_key) VALUES (?,?,?,?,?,?)",
+                      rows)
+        sources.dedupe(c)
+        got = {r[0]: (r[1], r[2]) for r in c.execute(
+            "SELECT title, counted, dup_of FROM listens WHERE source = 'lastfm' AND title IN "
+            "('You''re Everything', 'Coil', 'Quiet', 'Before') AND started_at >= ? - 86400", (cut,))}
+    assert got == {"You're Everything": (0, "covered"), "Coil": (0, "covered"), "Quiet": (1, None),
+                   "Before": (1, None)}
+    conn = own.reader(owned.legacy_db, owned.data_dir)
+    try:
+        from traqfreq import history
+
+        o = history.overview(conn)
+        assert o["not_plays"]["covered"] == 2 and o["adds_up"], o["not_plays"]
+        assert {r["title"] for r in history.listens(conn, status="covered")["rows"]} == {"You're Everything", "Coil"}
+    finally:
+        conn.close()

@@ -64,7 +64,7 @@ function NumberBody({ a }: { a: NumberAnswer }) {
       <ModuleHead module={a.module} screen={[label, ...words].join(' · ')} back lede={t('px.lede')} />
       <StatGrid>
         <StatTile label={label} value={fmt(a.value)} accent="accent" sub={unitOf(a.unit, a.value)}
-          to={a.rows && a.rows.total > 0 ? a.rows.href : undefined} />
+          to={a.rows ? a.rows.href : undefined} />
       </StatGrid>
       {!a.adds_up && a.rows && (
         <Problem title={t('px.differs')} body={tf('px.differsBody', { value: fmt(a.value), rows: fmt(a.rows.total) })} />

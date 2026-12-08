@@ -16,7 +16,8 @@ A week with jimbo-dj's switch off and nothing missed. Six checks, each with the 
    ``legacy.MEASURES``. Tracks, albums and artists: the difference is exactly the rows new and gone (listed). Plays:
    the plays new since the copy (listen id above the copy's highest), and every copied listen whose ``counted`` changed
    must be a duplicate of a new listen of the same song (a late scrobble, say), or have moved by traqfreq's source
-   order (C1b, Plex first): it lost to a source jimbo-dj ranked behind it, or now beats the one it lost to.
+   order (C1b, Plex first): it lost to a source jimbo-dj ranked behind it, or now beats the one it lost to; or is a
+   Last.fm listen set aside as covered by the gap rule (C1c).
 6. **Runs:** every night since the copy (the last 7) has a sync and a Plex import that finished (``runs`` in
    library.sqlite).
 
@@ -31,7 +32,7 @@ from pathlib import Path
 
 from . import legacy, nightly, own
 from .settings import Settings
-from .sources import JIMBODJ_PRIORITY, PRIORITY
+from .sources import COVERED, JIMBODJ_PRIORITY, PRIORITY
 
 CUTOVER = "plex"
 WEEK = 7
@@ -148,7 +149,8 @@ def measures(conn, rec: dict) -> dict:
             gone = conn.execute("SELECT COUNT(*) FROM main.listens m WHERE m.id <= ? AND m.id NOT IN "
                                 "(SELECT id FROM own.listens)", (top,)).fetchone()[0]
             for c in changed:  # C1b: a play that moved to another source by traqfreq's order
-                c["reordered"] = flipped(c["source"], c["dup_of"] if not c["counted_now"] else c["dup_then"])
+                c["reordered"] = (c["dup_of"] == COVERED and not c["counted_now"]) or flipped(  # C1c: the gap rule
+                    c["source"], c["dup_of"] if not c["counted_now"] else c["dup_then"])
             unexplained = [c for c in changed if not c["explained"] and not c["reordered"]]
             row["reordered"] = sum(1 for c in changed if c["reordered"] and not c["explained"])
             row.update(new=fresh, changed=len(changed), unexplained=len(unexplained), gone=gone,

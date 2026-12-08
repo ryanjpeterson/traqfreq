@@ -4,6 +4,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 ### Changed
+- From August 2025, Last.fm only fills gaps: a Last.fm listen counts only when Plex, Spotify and Apple Music have no listen within 3 hours of it. The rest are "Covered", a new status on HISTORY with its own rows and number page; most were the same Plex play under another artist name, counted twice. The next sync counts every listen again once, logged.
 - Plays count Plex first: the source order is Plex, Spotify, Apple Music, Last.fm, ListenBrainz (was jimbo-dj's, Last.fm first). Where two sources have the same play, the Plex listen counts. The first sync after this deploy counts every listen again by the new order, once, logged with the plays per source before and after; nothing is added or deleted.
 - The sync no longer reads Last.fm: its scrobble API now needs a paid Pro account. Last.fm comes in from its export (HISTORY → Imports), and the manual import stays for a Pro account. Cut-over 1's gate no longer checks Last.fm, and counts a play that moved to Plex by the new order as explained.
 - Cut-over 1: the sync's path-map check looks only at live tracks. A track Plex no longer lists keeps the path it was last synced with (no sync rewrites it), so an old folder layout there no longer refuses the sync. Found on the mini: 66 removed tracks under older folders.

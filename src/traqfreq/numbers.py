@@ -51,7 +51,7 @@ class Metric:
     label: str  # a string key in strings.json (px.metric.*)
     kind: str  # the row kind: listen, track, album, …
     unit: str  # the unit of its value (unit.<unit>.one|other)
-    status: str  # HISTORY: the listens' status (play, too_short, repeat, duplicate, any)
+    status: str  # HISTORY: the listens' status (play, too_short, repeat, duplicate, covered, any)
     params: tuple[str, ...]
     rule_key: str  # the key in the module answer's ``rules`` that states it
     source: str  # where the rule comes from, in words
@@ -78,6 +78,8 @@ REGISTRY: dict[str, Metric] = {m.id: m for m in (
            "repeat", VENDORED, ("/history", "/history/counted")),
     Metric("history.duplicates", "H", "px.metric.history.duplicates", "listen", "listen", "duplicate",
            _NOT_PLAY_PARAMS, "duplicate", VENDORED, ("/history", "/history/counted")),
+    Metric("history.covered", "H", "px.metric.history.covered", "listen", "listen", "covered", _LISTEN_PARAMS,
+           "covered", "traqfreq's rule (C1c): Last.fm only fills gaps from 2025-08-01", ("/history",)),
 )}
 
 

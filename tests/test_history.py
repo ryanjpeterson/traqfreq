@@ -25,7 +25,7 @@ def test_overview_counts(legacy_db):
     before = legacy_db.read_bytes()
     o = history.overview(legacy.connect(legacy_db))
     assert o["plays"] == 6 and o["listens"] == 9
-    assert o["not_plays"] == {"too_short": 1, "repeat": 1, "duplicate": 1}
+    assert o["not_plays"] == {"too_short": 1, "repeat": 1, "duplicate": 1, "covered": 0}
     assert o["adds_up"] is True  # every listen in exactly one bucket
     assert o["matched"] == {"plays": 5, "pct": 83.3}
     assert o["songs"] == {"heard": 6, "matched": 5}
