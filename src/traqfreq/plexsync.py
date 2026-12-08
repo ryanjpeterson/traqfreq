@@ -66,14 +66,19 @@ def settings_view(settings: Settings) -> dict:
 
 
 def path_map_check(data_dir: Path, cfg: config.Settings) -> dict:
-    """Every stored track's local_path worked out again from its plex_path with this path map (plex.map_path, as the
-    sync will): how many come out different, with a few examples. Read-only."""
+    """Every live track's local_path worked out again from its plex_path with this path map (plex.map_path, as the
+    sync will): how many come out different, with a few examples. Read-only. Removed tracks (``removed_at`` set) are
+    left out: no sync rewrites a track Plex no longer lists, so they keep whatever folder layout they were last synced
+    under (cut-over 1 on the mini: 66 removed tracks under older folders); they're counted in ``removed_skipped``."""
     p = own.path(data_dir)
     conn = sqlite3.connect(f"file:{quote(str(p.resolve()))}?mode=ro", uri=True)
     try:
         checked = differ = 0
         examples = []
-        for plex_path, local_path in conn.execute("SELECT plex_path, local_path FROM tracks WHERE plex_path IS NOT NULL"):
+        skipped = conn.execute("SELECT COUNT(*) FROM tracks WHERE plex_path IS NOT NULL AND removed_at IS NOT NULL"
+                               ).fetchone()[0]
+        for plex_path, local_path in conn.execute(
+                "SELECT plex_path, local_path FROM tracks WHERE plex_path IS NOT NULL AND removed_at IS NULL"):
             checked += 1
             mapped = plex.map_path(plex_path, cfg)
             if mapped != local_path:
@@ -82,7 +87,7 @@ def path_map_check(data_dir: Path, cfg: config.Settings) -> dict:
                     examples.append({"plex_path": plex_path, "stored": local_path, "mapped": mapped})
     finally:
         conn.close()
-    return {"checked": checked, "differ": differ, "examples": examples}
+    return {"checked": checked, "differ": differ, "examples": examples, "removed_skipped": skipped}
 
 
 def _clean(text: str, settings: Settings) -> str:
@@ -116,7 +121,7 @@ def run(settings: Settings, reason: str, transport=None, progress=None) -> dict:
         pm = path_map_check(data_dir, cfg)
         if pm["differ"]:
             ex = pm["examples"][0]
-            refuse(f"TRAQFREQ_PLEX_PATH_MAP doesn't give jimbo-dj's paths: {pm['differ']:,} of {pm['checked']:,} stored "
+            refuse(f"TRAQFREQ_PLEX_PATH_MAP doesn't give jimbo-dj's paths: {pm['differ']:,} of {pm['checked']:,} live "
                    f"tracks would get another local_path (e.g. {ex['plex_path']!r} is stored as {ex['stored']!r}, "
                    f"the map gives {ex['mapped']!r}). Set it to jimbo-dj's PLEX_PATH_MAP.", {"path_map": pm})
         try:

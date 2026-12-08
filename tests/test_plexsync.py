@@ -202,6 +202,22 @@ def test_wrong_path_map_refused_before_writing(owned):
     assert not r["ok"] and r["counts"]["path_map"]["differ"] == 1  # Ada Vey's track would get a path
 
 
+def test_removed_tracks_old_paths_dont_refuse(owned):
+    """A track Plex no longer lists keeps the path it was last synced with: no sync (jimbo-dj's or traqfreq's) rewrites it,
+    so an old folder layout there says nothing about the path map. Found at cut-over 1 on the mini: 66 removed tracks
+    stored under older folders. Only live tracks are checked."""
+    con = _rw(own.path(owned.data_dir))
+    before = con.execute("SELECT COUNT(*) FROM tracks WHERE plex_path IS NOT NULL AND removed_at IS NOT NULL").fetchone()[0]
+    con.execute("INSERT INTO tracks (rating_key, title, plex_path, local_path, seen_at, removed_at) "
+                "VALUES (999, 'Gone', '/music/Kollektiv Nord/gone.flac', '/old/layout/gone.flac', 1, 2)")
+    con.commit()
+    pm = plexsync.path_map_check(owned.data_dir, plexsync.config_for(owned))
+    assert pm["differ"] == 0 and pm["removed_skipped"] == before + 1
+    plexsync.run(owned, "T30 test", FakePlex().transport())  # not refused
+    assert _rw(own.path(owned.data_dir)).execute(
+        "SELECT local_path FROM tracks WHERE rating_key = 999").fetchone()[0] == "/old/layout/gone.flac"
+
+
 def test_settings_needed(owned):
     with pytest.raises(plexsync.SyncRefused, match="TRAQFREQ_PLEX_TOKEN"):
         plexsync.run(replace(owned, plex_token=None), "T30 test", FakePlex().transport())
