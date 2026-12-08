@@ -4,6 +4,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 ### Changed
+- Cut-over 1: the sync's path-map check looks only at live tracks. A track Plex no longer lists keeps the path it was last synced with (no sync rewrites it), so an old folder layout there no longer refuses the sync. Found on the mini: 66 removed tracks under older folders.
 - HISTORY's number links open their number page instead of the rows page (the rows page is one link on: "All N rows"); a zero opens it too.
 - Every track and listen list (HISTORY's listen rows, LIBRARY's tracks, an album's and artist's tracks and plays, PLAYLISTS' tracks, the Junction's reach and Ask rows, TAGS' tracks) shows each track's cover (Plex's picture through `/api/history/art`, initials when there's none) and its listen time or short facts instead of the section mark and "Why it's here", and can be shown as a list or as tiles (jimbo-ui's `LayoutSwitch` and `MediaGrid`, remembered per list). The why stays where the row needs it: listens that aren't plays (repeats, duplicates, too short), the Junction's picks and a playlist's copies on each server. `TrackRow imageUrl` is pending in `web/src/components/jimbo-pending/` until jimbo-ui#16 is released.
 
