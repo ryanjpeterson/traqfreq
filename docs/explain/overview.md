@@ -2,7 +2,7 @@
 
 ## What it is
 
-A self-hosted music app for one listener: the listening history from every source (Last.fm, Plex, Spotify, Apple Music), the library (tracks, albums, artists, files, analysis), and from P3 the same song across Plex, Jellyfin and Navidrome. Every number says which rule it counts by and opens the rows it counts. It is jimbo-dj's redesign, built beside it rather than in it.
+A self-hosted music app for one listener: the listening history from every source (Plex first, then Spotify, Apple Music and Last.fm), the library (tracks, albums, artists, files, analysis), and from P3 the same song across Plex, Jellyfin and Navidrome. Every number says which rule it counts by and opens the rows it counts. It is jimbo-dj's redesign, built beside it rather than in it.
 
 ## Why it exists
 

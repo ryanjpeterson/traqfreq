@@ -1,5 +1,5 @@
 """T31: the cut-over 1 gate (c1_gate, GET /api/cutovers/gate, scripts/c1_gate.py). Fixture only; Plex is
-test_plexsync's stand-in, Last.fm a stand-in for its count. A week is made by moving the copy's time and the runs'
+test_plexsync's stand-in; Last.fm isn't checked since C1b (historical only). A week is made by moving the copy's time and the runs'
 times back in a scratch library.sqlite."""
 
 import importlib.util
@@ -76,16 +76,17 @@ def test_a_clean_week_passes(week):
     g = c1_gate.check(s, plex.transport(), lastfm_get=get, now=now)
     by = {c["id"]: c for c in g["checks"]}
     assert [c["id"] for c in g["checks"]] == ["switch_off", "tracks", "plex_plays", "lastfm", "measures", "runs"]
-    assert {i: c["passed"] for i, c in by.items()} == dict.fromkeys(by, True), json.dumps(g, indent=1)
+    assert {i: c["passed"] for i, c in by.items()} == {**dict.fromkeys(by, True), "lastfm": None}, json.dumps(g, indent=1)
     assert g["passed"] and g["week"] and g["days"] == 8.0
     assert (by["tracks"]["plex"], by["tracks"]["traqfreq"]) == (5, 5)
     assert (by["plex_plays"]["plays"], by["plex_plays"]["missing"]) == (1, 0)
-    assert (by["lastfm"]["lastfm"], by["lastfm"]["traqfreq"]) == (1, 1)
-    assert get.calls[0]["method"] == "user.getrecenttracks" and get.calls[0]["from"] == int(now - 7 * DAY)
+    assert "historical" in by["lastfm"]["note"] and not get.calls  # C1b: Last.fm isn't read or checked
     m = {r["id"]: r for r in by["measures"]["rows"]}
     assert (m["tracks"]["jimbodj"], m["tracks"]["traqfreq"], m["tracks"]["new_examples"], m["tracks"]["gone_examples"]) \
         == (5, 5, [107], [105])
     assert m["plays"]["traqfreq"] == m["plays"]["jimbodj"] + m["plays"]["new"] and m["plays"]["unexplained"] == 0
+    # C1b: the copied Westkreuz play (listens 1 and 2) moved from Last.fm to Plex by traqfreq's order: explained.
+    assert (m["plays"]["changed"], m["plays"]["reordered"]) == (2, 2)
     assert len(by["runs"]["nights"]) == 7 and not any(n["missing"] for n in by["runs"]["nights"])
     assert all(r.method == "GET" for r in plex.requests)
     text = json.dumps(g)
@@ -96,7 +97,7 @@ def test_a_clean_week_passes(week):
 
 def test_what_fails(week):
     s, plex, now = week
-    # Plex has a play traqfreq never read, and a track it never synced; Last.fm counts one more scrobble.
+    # Plex has a play traqfreq never read, and a track it never synced.
     plex.plays.append((103, int(now - DAY), "Harbour Lights", "The Paper Lanterns", "Low Tide Radio"))
     plex.tracks.append((108, "Spätzug", 205, 301, "Kollektiv Nord", "Ringbahn II",
                         "/music/Kollektiv Nord/Ringbahn II/02 Spätzug.flac", 28000000))
@@ -108,7 +109,6 @@ def test_what_fails(week):
     assert not g["passed"]
     assert by["plex_plays"]["missing"] == 1 and by["plex_plays"]["missing_examples"][0]["rating_key"] == "103"
     assert by["tracks"]["missing_examples"] == [108] and not by["tracks"]["passed"]
-    assert (by["lastfm"]["lastfm"], by["lastfm"]["passed"]) == (2, False)
     assert [n["missing"] for n in by["runs"]["nights"]][-1] == ["plex_history"]
     assert by["switch_off"]["passed"] and by["measures"]["passed"]
     # jimbo-dj writes after the switch-off: the switch-off check names it, and the plays it added aren't traqfreq's.
@@ -122,6 +122,20 @@ def test_what_fails(week):
     assert "1. switch-off: NOT PASSED" in report and report.endswith("NOT PASSED")
 
 
+def test_order_explains_only_a_flip(week):
+    s, plex, now = week
+    assert c1_gate.flipped("plex", "lastfm") and c1_gate.flipped("lastfm", "plex")
+    assert not c1_gate.flipped("plex", "spotify") and not c1_gate.flipped("spotify", "spotify")
+    assert not c1_gate.flipped("plex", None)
+    # A copied Plex play set aside as Spotify's duplicate: Plex is ahead of Spotify in both orders, so it's unexplained.
+    with sqlite3.connect(own.path(s.data_dir)) as c:
+        c.execute("UPDATE listens SET counted = 0, dup_of = 'spotify' WHERE id = 3")
+    g = c1_gate.check(s, plex.transport(), now=now)
+    m = {r["id"]: r for r in next(c for c in g["checks"] if c["id"] == "measures")["rows"]}
+    assert (m["plays"]["unexplained"], m["plays"]["reordered"]) == (1, 2) and not m["plays"]["passed"]
+    assert m["plays"]["unexplained_examples"][0]["id"] == 3
+
+
 def test_not_a_week_yet_and_no_lastfm(owned, web):  # noqa: F811
     from dataclasses import replace
 
@@ -131,7 +145,7 @@ def test_not_a_week_yet_and_no_lastfm(owned, web):  # noqa: F811
     g = c1_gate.check(s, plex.transport())
     by = {c["id"]: c for c in g["checks"]}
     assert not g["week"] and not g["passed"]
-    assert by["lastfm"]["passed"] is None and "isn't set up" in by["lastfm"]["note"]
+    assert by["lastfm"]["passed"] is None and "historical" in by["lastfm"]["note"]
     assert by["runs"]["nights"] == [] and not by["runs"]["passed"]
 
 

@@ -2,6 +2,13 @@
 
 ## Log
 
+### 2026-12-08 — Plex first in the source order; Last.fm is history only
+- **Context:** cut-over 1 went live on the mini on 2026-12-08. The first sync's Last.fm step was refused: Last.fm's `user.getrecenttracks` now needs a Pro subscription, which Ryan doesn't have, and traqfreq takes no paid APIs. jimbo-dj's order put Last.fm first as its source of truth.
+- **Decision (C1b):** traqfreq's own order in `sources.PRIORITY`: Plex, Spotify, Apple Music, Last.fm, ListenBrainz (jimbo-dj's kept as `JIMBODJ_PRIORITY`). The vendored `dedupe` (file unchanged) reads it through its module global, set by `sources.use_order()`. The sync no longer reads Last.fm; its manual import stays on IMPORTS. `playlog.reorder` dedupes every listen again once, at the first sync after the order changes (meta `dedupe_order`), logged with the plays per source before and after. Cut-over 1's gate counts a copied play that moved between two sources the orders rank the other way as explained, and no longer checks Last.fm.
+- **Why:** Plex is local and knows the library track exactly; Spotify and Apple Music are the historical exports (Spotify ahead: each play's own end time, against Apple's day summary); Last.fm fills the gaps from before them (the iTunes years mostly), uploaded as an export.
+- **Alternatives:** keeping Last.fm first with its export only (a newer Plex play would lose to an old export's scrobble of it); an edited copy of `dedupe` (breaks "vendored unchanged").
+- **Consequences:** plays per source move from Last.fm to Plex where both have a play; the total moves only where the two sources' windows differ. Nothing is added or deleted, and the order can be set back.
+
 ### 2026-12-08 — TX1: a number's value comes from its page, or else from its rows; one filter builder; a `rule` kind
 - **Context:** TX1 built the registry for HISTORY. The spec says the registry calls the function the page's answer already calls, but most params (an artist in a month, an hour) are shown by no page's answer, and the rows, the bars over time and the facets each need the same SQL.
 - **Decision:** a metric's value is taken from the cached HISTORY summary where a page shows those params (none, a source, a year, a period, a top artist, matched), and is otherwise its rows' total (`value_from: "rows"`); `adds_up` compares the two. `history.where` is now the one place HISTORY's filters become SQL, used by the rows page and by the periods and facets of a number page. The crawl accepts a `rule` kind beside the spec's list: a rule's text ("counted = 1", "under 30 s") is words about a number, not one. A track list's digits are `fact`, a page title's `label`. Number pages carry `name` (display only, as the rows page does).

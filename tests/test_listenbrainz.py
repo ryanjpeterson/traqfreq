@@ -109,15 +109,15 @@ def _lb_calls(web):
 
 
 def test_priority_extension():
-    # The vendored constants stay as jimbo-dj has them; traqfreq's extension adds ListenBrainz last, with Last.fm's
-    # window, which is exactly how jimbo-dj's unchanged dedupe treats a source it doesn't know.
+    # The vendored constants stay as jimbo-dj has them; traqfreq's order (C1b) puts Plex first and Last.fm, then
+    # ListenBrainz (with Last.fm's window), last, and the vendored dedupe reads it through its module global.
     assert jd.PRIORITY == ("lastfm", "plex", "spotify", "applemusic") and "listenbrainz" not in jd.DEDUPE_SECONDS
-    assert sources.PRIORITY == (*jd.PRIORITY, "listenbrainz") and vplaylog.PRIORITY is jd.PRIORITY
+    assert sources.JIMBODJ_PRIORITY == (*jd.PRIORITY, "listenbrainz")
+    assert sources.PRIORITY == ("plex", "spotify", "applemusic", "lastfm", "listenbrainz")
+    assert vplaylog.PRIORITY is sources.PRIORITY and set(sources.PRIORITY) == set(sources.JIMBODJ_PRIORITY)
     assert sources.DEDUPE_SECONDS["listenbrainz"] == sources.DEDUPE_SECONDS["lastfm"] == int(jd.window_sql("listenbrainz"))
     assert {k: v for k, v in sources.DEDUPE_SECONDS.items() if k != "listenbrainz"} == jd.DEDUPE_SECONDS
     assert sources.SOURCES["listenbrainz"] == "ListenBrainz"
-    every = set(sources.PRIORITY)
-    assert [x for x in jd.PRIORITY if x in every] + sorted(every - set(jd.PRIORITY)) == list(sources.PRIORITY)
 
 
 def test_refused_before_the_copy(settings, web):
@@ -176,14 +176,18 @@ def test_rate_limit_headers(owned, web):
 
 
 def test_counted_once_with_lastfm_and_undo_redo_exact(owned, web):
+    playlog.reorder(owned, "C1b: traqfreq's order")
     before = _state(owned.data_dir)
-    # Last.fm and ListenBrainz scrobble the same play of Coil (40 s apart); Westkreuz only ListenBrainz has.
+    # Last.fm (its manual import) and ListenBrainz scrobble the same play of Coil (40 s apart); Westkreuz only
+    # ListenBrainz has.
     web.scrobbles = [(NEW, "Ada Vey", "Coil", "Quiet Engines")]
     web.listens = [_listen(NEW + 40, "Ada Vey", "Coil", "Quiet Engines"),
                    _listen(NEW + 900, "Kollektiv Nord", "Westkreuz", "Ringbahn II")]
+    lfm = playlog.import_lastfm(owned, "T33 test")
     out = playlog.after_sync(owned, "T33 test", FakePlex().transport())
-    assert [s["step"] for s in out] == ["lastfm", "listenbrainz", "plex"] and all(s["ok"] for s in out)
-    lb_import = out[1]["import_id"]
+    assert [s["step"] for s in out] == ["listenbrainz", "plex"] and all(s["ok"] for s in out)
+    lb_import = out[0]["import_id"]
+    out = [lfm, *out]
     coil = "SELECT source, counted, dup_of FROM listens WHERE match_key = ? AND started_at >= ? ORDER BY source"
     with _ro(owned.data_dir) as c:
         mk = c.execute("SELECT match_key FROM listens WHERE source = 'listenbrainz' AND title = 'Coil'").fetchone()[0]
@@ -228,7 +232,7 @@ def test_errors_never_show_the_token(owned, web):
     assert "Authorization" not in _lb_calls(web)[0]["headers"]
     # Without a user the chain skips it; asked for by itself, it's refused with the reason.
     bare = replace(owned, listenbrainz_user=None, lastfm_user=None)
-    assert [s["step"] for s in playlog.after_sync(bare, "T33 test", FakePlex().transport())] == ["plex"]
+    assert [s["step"] for s in playlog.after_sync(bare, "T33 test", FakePlex().transport())] == ["order", "plex"]
     with pytest.raises(playlog.StepRefused, match="TRAQFREQ_LISTENBRAINZ_USER"):
         playlog.import_listenbrainz(bare, "T33 test")
 

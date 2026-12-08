@@ -122,7 +122,7 @@ describe('the imports page', () => {
     open('/history/imports');
     const apis = await section('From an API');
     expect(apis.getAllByText('Set up').length).toBe(2);
-    expect(apis.getByText(/Counted once with Last.fm, which wins/)).toBeTruthy();
+    expect(apis.getByText(/every other source wins over it/)).toBeTruthy();
     const tz = await section('Listening time zone');
     expect(tz.getByText('Hours, days and each year in review are read in America/New_York.')).toBeTruthy();
     expect(tz.getByText(/Last change: Listening time zone default \(America\/Denver\) → America\/New_York · 2026-11-09 05:00 UTC · why: Moved east/)).toBeTruthy();

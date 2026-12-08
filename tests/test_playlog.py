@@ -16,7 +16,7 @@ import requests
 from fastapi.testclient import TestClient
 
 from test_plexsync import TOKEN, FakePlex
-from traqfreq import nightly, own, playlog, plexsync, scheduler
+from traqfreq import nightly, own, playlog, plexsync, scheduler, sources
 from traqfreq.app import create_app
 from traqfreq.settings import Settings, parse_nightly
 from traqfreq.vendor import musicbrainz
@@ -158,27 +158,48 @@ def test_plex_history(owned, web):
     assert own.status(owned.data_dir, legacy_db=owned.legacy_db)["cutovers"][0]["switch_off"]["clean"]
 
 
-def test_lastfm_then_plex_counts_once(owned, web):
-    # A scrobble of the new Plex play of Static Gulls, 2 minutes apart: Last.fm wins, the Plex listen is kept, not counted.
+def test_plex_wins_over_lastfm_counts_once(owned, web):
+    # C1b: a scrobble of the new Plex play of Static Gulls, 2 minutes apart: Plex wins (it's local), the scrobble is
+    # kept, not counted. Last.fm is read only when asked (the manual import); the sync doesn't read it.
     web.scrobbles = [(LAST_SCROBBLE, "Nobody Known", "Ghost Song (Live)", ""),  # the newest we have: kept out
                      (1794300120, "The Paper Lanterns", "Static Gulls", "Low Tide Radio"),
                      (1794400000, "Ada Vey", "Coil", "Quiet Engines")]
-    out = playlog.after_sync(owned, "T31 test", FakePlex().transport())
-    assert [s["step"] for s in out] == ["lastfm", "plex"] and all(s["ok"] for s in out)
+    lfm = playlog.import_lastfm(owned, "T31 test")
     lf = [c for c in web.calls if "audioscrobbler" in c["url"]]
     assert lf[0]["params"]["from"] == LAST_SCROBBLE + 1 and lf[0]["params"]["user"] == "invented-user"
-    assert (out[0]["rows"], out[0]["added"]) == (2, 2)  # the now-playing row isn't a scrobble
+    assert (lfm["rows"], lfm["added"]) == (2, 2)  # the now-playing row isn't a scrobble
+    calls = len(web.calls)
+    out = playlog.after_sync(owned, "T31 test", FakePlex().transport())
+    assert [s["step"] for s in out] == ["order", "plex"] and all(s["ok"] for s in out)
+    assert not [c for c in web.calls[calls:] if "audioscrobbler" in c["url"]]
     with _ro(owned.data_dir) as c:
         gulls = [dict(x) for x in c.execute(
             "SELECT source, counted, dup_of FROM listens WHERE match_key = 'paperlanterns|staticgulls' "
             "AND started_at > 1794000000 ORDER BY source")]
-        assert gulls == [{"source": "lastfm", "counted": 1, "dup_of": None},
-                         {"source": "plex", "counted": 0, "dup_of": "lastfm"}]
+        assert gulls == [{"source": "lastfm", "counted": 0, "dup_of": "plex"},
+                         {"source": "plex", "counted": 1, "dup_of": None}]
         assert [r[0] for r in c.execute("SELECT source FROM history_imports WHERE id > 3 ORDER BY id")] == ["lastfm", "plex"]
         assert c.execute("SELECT rating_key FROM listen_matches WHERE match_key = 'paperlanterns|staticgulls'").fetchone()[0] == 104
     runs = own.runs(owned.data_dir)
-    assert [r["job"] for r in runs[:2]] == [playlog.JOB_PLEX, playlog.JOB_LASTFM]
+    assert [r["job"] for r in runs[:3]] == [playlog.JOB_PLEX, playlog.JOB_ORDER, playlog.JOB_LASTFM]
     assert LASTFM_KEY not in json.dumps(runs)
+
+
+def test_reorder_once_logged(owned):
+    # The copy was deduped by jimbo-dj's order (Last.fm first); the first sync counts every listen again by traqfreq's,
+    # once, logged with the plays per source before and after. Nothing is added or deleted.
+    with _ro(owned.data_dir) as c:
+        ids = [r[0] for r in c.execute("SELECT id FROM listens ORDER BY id")]
+    r = playlog.reorder(owned, "C1b test")
+    assert r["ok"] and r["was"] == ",".join(sources.JIMBODJ_PRIORITY) and r["order"] == ",".join(sources.PRIORITY)
+    assert sum(r["after"].values()) == r["plays_after"] and "Plex, Spotify, Apple Music, Last.fm" in r["note"]
+    run = own.runs(owned.data_dir, job=playlog.JOB_ORDER)[0]
+    assert run["ok"] and run["reason"] == "C1b test" and "Nothing was added or deleted" in run["undo"]
+    with _ro(owned.data_dir) as c:
+        assert [x[0] for x in c.execute("SELECT id FROM listens ORDER BY id")] == ids
+        assert c.execute("SELECT value FROM meta WHERE key = 'dedupe_order'").fetchone()[0] == r["order"]
+    assert playlog.reorder(owned, "C1b test") is None  # once
+    assert len(own.runs(owned.data_dir, job=playlog.JOB_ORDER)) == 1
 
 
 def test_lastfm_errors_never_show_the_key(owned, web):
@@ -191,9 +212,9 @@ def test_lastfm_errors_never_show_the_key(owned, web):
     assert LASTFM_KEY not in str(e.value)
     runs = own.runs(owned.data_dir, job=playlog.JOB_LASTFM)
     assert [r["ok"] for r in runs] == [False, False] and LASTFM_KEY not in json.dumps(runs)
-    # Without Last.fm set up, after_sync reads only Plex; asked for by itself, it's refused with the reason.
+    # after_sync never reads Last.fm (C1b); without it set up, the import asked for by itself is refused with the reason.
     bare = replace(owned, lastfm_user=None, lastfm_api_key=None)
-    assert [s["step"] for s in playlog.after_sync(bare, "T31 test", FakePlex().transport())] == ["plex"]
+    assert [s["step"] for s in playlog.after_sync(bare, "T31 test", FakePlex().transport())] == ["order", "plex"]
     with pytest.raises(playlog.StepRefused, match="TRAQFREQ_LASTFM_USER"):
         playlog.import_lastfm(bare, "T31 test")
 
@@ -227,16 +248,18 @@ def test_run_all(owned, web, monkeypatch):
     monkeypatch.setenv("TRAQFREQ_MUSICBRAINZ", "1")
     out = plexsync.run_all(owned, "T31 test", FakePlex().transport())
     assert out["ok"] and out["sync"]["tracks"] == 5
-    assert [s["step"] for s in out["history"]] == ["lastfm", "plex"]
+    assert [s["step"] for s in out["history"]] == ["order", "plex"]
     assert out["musicbrainz"]["ok"]
     jobs = [r["job"] for r in reversed(own.runs(owned.data_dir))]
-    assert jobs == [plexsync.JOB, playlog.JOB_LASTFM, playlog.JOB_PLEX, playlog.JOB_MB]
+    assert jobs == [plexsync.JOB, playlog.JOB_ORDER, playlog.JOB_PLEX, playlog.JOB_MB]
     # Plex's play of the new track 107 is matched to it, now that the sync brought it in.
     with _ro(owned.data_dir) as c:
         assert c.execute("SELECT rating_key FROM listen_matches WHERE match_key = 'kollektivnord|neuelinie'").fetchone()[0] == 107
-    # A failed import doesn't stop the rest, and run_all says so.
-    web.lastfm_error = "Invalid API key"
-    out = plexsync.run_all(owned, "T31 test", FakePlex().transport())
+    # A failed import doesn't stop the rest, and run_all says so; the order step is done (once) and doesn't run again.
+    s = replace(owned, listenbrainz_user="invented-lb")
+    monkeypatch.setattr(playlog, "import_listenbrainz", lambda *a: (_ for _ in ()).throw(playlog.StepFailed("down")))
+    out = plexsync.run_all(s, "T31 test", FakePlex().transport())
+    assert [h["step"] for h in out["history"]] == ["listenbrainz", "plex"]
     assert out["sync"]["ok"] and out["history"][0]["ok"] is False and out["history"][1]["ok"] and out["ok"] is False
 
 
@@ -256,7 +279,7 @@ def test_nightly(owned, web):
     out = nightly.run_once(s, FakePlex().transport())
     assert out["ok"]
     reasons = {r["job"]: r["reason"] for r in own.runs(s.data_dir)}
-    assert reasons == {plexsync.JOB: "Nightly (02:00)", playlog.JOB_LASTFM: "Nightly (02:00)",
+    assert reasons == {plexsync.JOB: "Nightly (02:00)", playlog.JOB_ORDER: "Nightly (02:00)",
                        playlog.JOB_PLEX: "Nightly (02:00)"}
     # A missed night runs once when the app is back: before T42 the last nightly run is read from runs.
     with sqlite3.connect(own.path(s.data_dir)) as c:
@@ -297,7 +320,7 @@ def test_commands(owned, web, capsys, monkeypatch):
         monkeypatch.delenv(k, raising=False)
     assert own.main(["history", "--reason", "T31 test"]) == 0
     out = json.loads(capsys.readouterr().out)
-    assert [(s["step"], s["ok"]) for s in out["history"]] == [("lastfm", True), ("plex", False)]
+    assert [(s["step"], s["ok"]) for s in out["history"]] == [("order", True), ("plex", False)]
     assert "TRAQFREQ_PLEX_URL" in out["history"][1]["note"] and LASTFM_KEY not in json.dumps(out)
     assert own.main(["musicbrainz", "--reason", "T31 test"]) == 1  # off in tests
     assert "MusicBrainz is off" in capsys.readouterr().out
