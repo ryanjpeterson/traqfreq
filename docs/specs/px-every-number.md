@@ -287,6 +287,12 @@ One session = one 5-hour window = one branch (`claude/txN-<slug>`), from `main`.
   - docs (jimbo-explain features and decisions), HANDOFF, deck.
   If TX1–TX4 leave more than one window's worth of gaps, TX5 takes the gaps and **TX6** the gate.
 
+### Built in TX1 (2026-12-08)
+- `numbers.py` with HISTORY's five metrics over `history.where`; the value from the HISTORY summary where a page shows the params, else the rows' total (`value_from`); `GET /api/numbers`, `GET /api/numbers/{id}`; `status=any` and `import` on `/api/history/listens`.
+- `NumberPage.tsx`, `app/numbers.ts` (`numHref`, `numApi`, `historyNum`, `rowsToNumber`), `Px` kinds in `NumLink` (plus `rule`: a rule's text), every HISTORY number link to its number page, the overview's period labels, "About this number".
+- The crawl over HISTORY and every number page; `px-routes.json` names each other route's session; `px-gaps.json` lists HISTORY's 165 remaining digits; `px-params.json` feeds `tests/test_numbers.py`.
+- Not yet: Not found with the API's reason; `elsewhere` (TX2); the `tag` facet of listens (TX4).
+
 ## Rules
 - Read-only, as P0–P5 were: no count, rule or stored value changes; no writes anywhere. The legacy DB is opened only through `traqfreq.legacy.connect()`.
 - One function per number. The registry calls the function the page's answer already calls, and never a second copy.

@@ -30,6 +30,7 @@ Read-only views of jimbo-dj's data on jimbo-ui in its Berlin look, each number w
 | Wrapped | A year, month or day: totals, sources, tops, by hour and weekday | `/history/wrapped` | stable |
 | Top | Artists, songs, albums for all time, 30 days, 12 months, a year or month, by plays or minutes | `/history/top`, `src/traqfreq/periods.py` | stable |
 | P1 gate | Every stored overview and Wrapped field next to traqfreq's; `scripts/p1_gate.py` | `/history/compare` | stable |
+| Number pages (PX, TX1) | Every HISTORY number opens its own page: its value (as the page shows it), how it's counted (the rule, its parts, the query), the first 20 rows and "All N rows", the rows by year, month or day and the artists, albums, songs and sources in them, each opening the same number narrowed, and the pages that show it. The rows page links back ("About this number"); period labels open Wrapped. Five metrics: plays, listens, too short, repeats, duplicates, with every filter of the rows (and `import`, one import's listens) | `/history/n/<metric>`, `GET /api/numbers`, `GET /api/numbers/{id}`, `src/traqfreq/numbers.py`, `web/src/pages/NumberPage.tsx` | new |
 
 ### LIBRARY (always on)
 

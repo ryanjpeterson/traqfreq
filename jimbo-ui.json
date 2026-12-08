@@ -104,7 +104,7 @@
         "path": "src/components/NumLink.tsx",
         "kind": "domain",
         "matches": null,
-        "note": "a number that opens its rows (F1, W3): a link-action Link with what it counts for screen readers"
+        "note": "a number that opens its own page (F1, W3; PX from TX1: /<module>/n/<metric>): a link-action Link with what it opens for screen readers; Px and `px` mark digits that aren't metrics with a data-px kind (date, rank, fact, label, rule …) for the crawl"
       },
       {
         "name": "Check",
