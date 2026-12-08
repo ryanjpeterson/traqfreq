@@ -277,11 +277,13 @@ def enrich(settings: Settings, reason: str, limit: int | None = None, should_sto
                 raise StepFailed(why) from None
         finally:
             con.close()
-        counts = {**r, "todo": todo}
+        # jimbo-dj's enrich calls the lookups that found something "ok"; here it's "found", so it can't overwrite the
+        # step's own "ok" (a pass that found nothing new was reported as failed).
+        counts = {**{k: v for k, v in r.items() if k != "ok"}, "found": r["ok"], "todo": todo}
         note = (f"Nothing new to look up" if not todo else
                 f"{r['ok']:,} found, {r['missing']} not on MusicBrainz, {r['errors']} failed"
                 + (f", {r['left']:,} left for the next pass" if r["left"] else ""))
         run_id = own.log_run(settings.data_dir, JOB_MB, t0, True, counts, note, reason, MB_UNDO)
-        return {"ok": True, "job": JOB_MB, "run": run_id, "note": note, **counts}
+        return {**counts, "ok": True, "job": JOB_MB, "run": run_id, "note": note}
     finally:
         _mb_lock.release()

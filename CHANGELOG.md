@@ -3,6 +3,9 @@
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions are CalVer (`YYYY.MM.N`).
 
 ## [Unreleased]
+### Fixed
+- A sync was reported as not ok whenever MusicBrainz had nothing new to look up: jimbo-dj's count of lookups found ("ok": 0) overwrote the step's own result. The count is now "found".
+
 ### Changed
 - From August 2025, Last.fm only fills gaps: a Last.fm listen counts only when Plex, Spotify and Apple Music have no listen within 3 hours of it. The rest are "Covered", a new status on HISTORY with its own rows and number page; most were the same Plex play under another artist name, counted twice. The next sync counts every listen again once, logged.
 - Plays count Plex first: the source order is Plex, Spotify, Apple Music, Last.fm, ListenBrainz (was jimbo-dj's, Last.fm first). Where two sources have the same play, the Plex listen counts. The first sync after this deploy counts every listen again by the new order, once, logged with the plays per source before and after; nothing is added or deleted.

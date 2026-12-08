@@ -231,7 +231,7 @@ def test_musicbrainz(owned, web, monkeypatch):
     assert "00000000-0000-4000-8000-000000000205" in todo["release"]
     n = sum(len(v) for v in todo.values())
     r = playlog.enrich(owned, "T31 test")
-    assert (r["todo"], r["looked_up"], r["ok"], r["left"]) == (n, n, n, 0)
+    assert (r["todo"], r["looked_up"], r["found"], r["left"], r["ok"]) == (n, n, n, 0, True)
     mb = [c for c in web.calls if "musicbrainz" in c["url"]]
     assert len(mb) == n and all(c["headers"]["User-Agent"].startswith("traqfreq/") for c in mb)
     with _ro(owned.data_dir) as c:
@@ -241,6 +241,7 @@ def test_musicbrainz(owned, web, monkeypatch):
         assert sum(len(v) for v in musicbrainz.todo(c).values()) == 0
     again = playlog.enrich(owned, "T31 test")
     assert again["todo"] == 0 and again["note"] == "Nothing new to look up"
+    assert again["ok"] is True and again["found"] == 0  # nothing new isn't a failure (it read as one on the mini)
     assert [r["job"] for r in own.runs(owned.data_dir)[:2]] == [playlog.JOB_MB, playlog.JOB_MB]
     assert playlog.mb_status(owned)["status"]["remaining"] == 0
 
