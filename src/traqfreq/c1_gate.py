@@ -10,14 +10,15 @@ A week with jimbo-dj's switch off and nothing missed. Six checks, each with the 
 3. **Plex plays:** every play in Plex's history in the week (from the copy, or the last 7 days, until traqfreq's last
    Plex import) is a Plex listen in traqfreq, by jimbo-dj's rule (``_insert``: the same track at the same second, or
    exactly an hour off).
-4. **Last.fm:** Last.fm's own scrobble count for the same window (``user.getrecenttracks``' total) equals traqfreq's
-   Last.fm listens. Not checked when Last.fm isn't set up.
+4. **Last.fm:** not checked since C1b. Last.fm's scrobble API needs a Pro subscription now, so the sync no longer reads
+   it and Last.fm is historical; the check says so and doesn't count against the gate.
 5. **The P1 and P2 numbers move only by what's new:** jimbo-dj's frozen file against traqfreq's copy, per
    ``legacy.MEASURES``. Tracks, albums and artists: the difference is exactly the rows new and gone (listed). Plays:
    the plays new since the copy (listen id above the copy's highest), and every copied listen whose ``counted`` changed
-   must be a duplicate of a new listen of the same song (a late scrobble, say).
-6. **Runs:** every night since the copy (the last 7) has a sync and a Plex import that finished, and a Last.fm import
-   when it's set up (``runs`` in library.sqlite).
+   must be a duplicate of a new listen of the same song (a late scrobble, say), or have moved by traqfreq's source
+   order (C1b, Plex first): it lost to a source jimbo-dj ranked behind it, or now beats the one it lost to.
+6. **Runs:** every night since the copy (the last 7) has a sync and a Plex import that finished (``runs`` in
+   library.sqlite).
 
 ``passed`` needs all six and a full week (7 nights since the copy). Plex and Last.fm are read with GET only; the
 token and the key are never in the answer.
@@ -30,6 +31,7 @@ from pathlib import Path
 
 from . import legacy, nightly, own
 from .settings import Settings
+from .sources import JIMBODJ_PRIORITY, PRIORITY
 
 CUTOVER = "plex"
 WEEK = 7
@@ -101,36 +103,25 @@ def plex_plays(conn, server, section, since: float) -> dict:
 
 
 # --- 4 --------------------------------------------------------------------------------------------------------
-def lastfm(conn, settings: Settings, since: float, get=None) -> dict:
-    out = {"id": "lastfm", "passed": None, "set_up": bool(settings.lastfm_user and settings.lastfm_api_key)}
-    if not out["set_up"]:
-        return {**out, "note": "Last.fm isn't set up (TRAQFREQ_LASTFM_USER, TRAQFREQ_LASTFM_API_KEY): not checked."}
-    until = _last_import(conn, "lastfm")
-    if until is None:
-        return {**out, "passed": False, "note": "No Last.fm import since the copy."}
-    if get is None:
-        import requests
-
-        sess = requests.Session()
-        sess.headers["User-Agent"] = "traqfreq (self-hosted)"
-        get = sess.get
-    try:
-        r = get(LASTFM_API, params={"method": "user.getrecenttracks", "user": settings.lastfm_user,
-                                    "api_key": settings.lastfm_api_key, "format": "json", "limit": 1,
-                                    "from": int(since), "to": int(until) - 1}, timeout=30)
-        body = r.json()
-    except Exception as e:  # noqa: BLE001 - reported, never with the key
-        return {**out, "passed": False, "error": f"{type(e).__name__}".replace(settings.lastfm_api_key, "…")}
-    if "error" in body:
-        return {**out, "passed": False, "error": f"Last.fm: {body.get('message', body['error'])}"}
-    theirs = int(((body.get("recenttracks") or {}).get("@attr") or {}).get("total") or 0)
-    ours = conn.execute("SELECT COUNT(*) FROM own.listens WHERE source = 'lastfm' AND started_at >= ? AND started_at < ?",
-                        (int(since), int(until))).fetchone()[0]
-    return {**out, "passed": theirs == ours, "since": _when(since), "until": _when(until), "lastfm": theirs,
-            "traqfreq": ours}
+def lastfm(conn, settings: Settings, since: float, get=None) -> dict:  # noqa: ARG001 - the old signature
+    """C1b: Last.fm is historical (its scrobble API needs Pro), so there's nothing of this week to compare."""
+    return {"id": "lastfm", "passed": None, "set_up": bool(settings.lastfm_user and settings.lastfm_api_key),
+            "note": "Last.fm is historical since C1b (its scrobble API needs Pro): the sync doesn't read it, so it "
+                    "isn't checked."}
 
 
 # --- 5 --------------------------------------------------------------------------------------------------------
+def flipped(a: str | None, b: str | None) -> bool:
+    """True when traqfreq's order and jimbo-dj's rank sources a and b the other way round (C1b)."""
+    if not a or not b or a == b:
+        return False
+
+    def rank(order, x):
+        return order.index(x) if x in order else len(order)
+
+    return (rank(PRIORITY, a) < rank(PRIORITY, b)) != (rank(JIMBODJ_PRIORITY, a) < rank(JIMBODJ_PRIORITY, b))
+
+
 def measures(conn, rec: dict) -> dict:
     top = (rec.get("stamp") or {}).get("max_listen_id") or 0
     rows = []
@@ -150,13 +141,16 @@ def measures(conn, rec: dict) -> dict:
             fresh = conn.execute(f"SELECT COUNT(*) FROM own.listens WHERE {legacy.PLAYS} AND id > ?", (top,)).fetchone()[0]
             changed = [dict(r) for r in conn.execute(
                 "SELECT o.id, o.source, o.match_key, o.started_at, m.counted AS counted_then, o.counted AS counted_now, "
-                "o.dup_of, EXISTS (SELECT 1 FROM own.listens n WHERE n.id > ? AND n.match_key = o.match_key "
+                "o.dup_of, m.dup_of AS dup_then, EXISTS (SELECT 1 FROM own.listens n WHERE n.id > ? AND n.match_key = o.match_key "
                 "AND n.started_at BETWEEN o.started_at - 3600 AND o.started_at + 3600) AS explained "
                 "FROM own.listens o JOIN main.listens m ON m.id = o.id WHERE o.id <= ? AND o.counted != m.counted",
                 (top, top))]
             gone = conn.execute("SELECT COUNT(*) FROM main.listens m WHERE m.id <= ? AND m.id NOT IN "
                                 "(SELECT id FROM own.listens)", (top,)).fetchone()[0]
-            unexplained = [c for c in changed if not c["explained"]]
+            for c in changed:  # C1b: a play that moved to another source by traqfreq's order
+                c["reordered"] = flipped(c["source"], c["dup_of"] if not c["counted_now"] else c["dup_then"])
+            unexplained = [c for c in changed if not c["explained"] and not c["reordered"]]
+            row["reordered"] = sum(1 for c in changed if c["reordered"] and not c["explained"])
             row.update(new=fresh, changed=len(changed), unexplained=len(unexplained), gone=gone,
                        unexplained_examples=unexplained[:EXAMPLES],
                        passed=not unexplained and not gone and now == then + fresh -
@@ -169,7 +163,7 @@ def measures(conn, rec: dict) -> dict:
 def runs(settings: Settings, copied_at: float, now: float) -> dict:
     tz = nightly.zone(settings)
     at = settings.nightly or "02:00"
-    jobs = ["plex_sync", "plex_history"] + (["lastfm_import"] if settings.lastfm_user and settings.lastfm_api_key else [])
+    jobs = ["plex_sync", "plex_history"]
     done = [r for r in own.runs(settings.data_dir, limit=5000) if r["ok"] and r["started_at"] >= copied_at]
     nights = []
     start = nightly.next_after(at, copied_at, tz)

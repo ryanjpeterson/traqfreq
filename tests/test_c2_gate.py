@@ -152,6 +152,7 @@ def test_api_imports_from_the_page(owned, web):  # noqa: F811
 
 def test_every_source_undone_redone_and_the_gate(owned, web):  # noqa: F811
     legacy_before = _digest(owned.legacy_db)
+    playlog.reorder(owned, "C1b: traqfreq's order")  # as the first sync after the copy does
     before = _library(owned.data_dir)
     out = {}
     for source, files in (("spotify", [SPOTIFY]), ("applemusic", [APPLE]), ("lastfm", [LASTFM])):
@@ -194,9 +195,10 @@ def test_every_source_undone_redone_and_the_gate(owned, web):  # noqa: F811
         c.execute("UPDATE history_imports SET at = ? WHERE source = 'listenbrainz'", (now,))
     assert c2_gate.check(owned, _lb(total=3, later=later), now)["passed"]
     with sqlite3.connect(own.path(owned.data_dir)) as c:
-        # Spotify's Coil is Last.fm's export's Coil 5 minutes earlier: counting it too counts the play twice.
-        assert c.execute("UPDATE listens SET counted = 1, dup_of = NULL WHERE source = 'spotify' AND title = 'Coil' "
-                         "AND dup_of = 'lastfm'").rowcount == 1
+        # Last.fm's export's Coil is Spotify's Coil 5 minutes later (C1b: Spotify wins): counting it too counts the
+        # play twice.
+        assert c.execute("UPDATE listens SET counted = 1, dup_of = NULL WHERE source = 'lastfm' AND title = 'Coil' "
+                         "AND dup_of = 'spotify'").rowcount == 1
     g = c2_gate.check(owned, _lb(total=2), now)
     twice = {c["id"]: c for c in g["checks"]}["counted_once"]
     assert not g["passed"] and twice["twice"] == 1

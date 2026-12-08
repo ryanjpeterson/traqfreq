@@ -1,16 +1,16 @@
 """T31, P6 cut-over 1: traqfreq's play log and MusicBrainz lookups (docs/specs/t29-cutovers.md).
 
-After each Plex sync, as jimbo-dj's ``_history_after_sync`` does: new Last.fm scrobbles first (its free API, when
-TRAQFREQ_LASTFM_USER and TRAQFREQ_LASTFM_API_KEY are set; it's the source of truth), then Plex's newest plays, so a
-Plexamp play Last.fm also has counts once. Then the MusicBrainz enricher. jimbo-dj's code does the work, vendored
+After each Plex sync, as jimbo-dj's ``_history_after_sync`` does, with traqfreq's order since C1b (``after_sync``):
+Plex's newest plays (Plex is first: it's local), ListenBrainz when it's set up; Last.fm only from exports and the
+manual import (its scrobble API needs Pro now). Then the MusicBrainz enricher. jimbo-dj's code does the work, vendored
 unchanged (vendor/playlog.py: ``import_lastfm_api``, ``import_plex``, ``_insert``, ``dedupe``, ``rematch``,
 ``_finish_import``; vendor/musicbrainz.py: ``enrich``). This module is the only way in, with traqfreq's rules:
 
 - **One writer.** Everything goes through ``vendor/db.connect``: traqfreq's library.sqlite only, and only once the
   ``plex`` cut-over is owned; before that each step refuses with the reason. One import at a time (a lock), one
   MusicBrainz pass at a time (another).
-- **Nothing counts twice.** jimbo-dj's ``_insert`` keeps out a listen already there and ``dedupe`` its priority
-  rules decide what counts, unchanged.
+- **Nothing counts twice.** jimbo-dj's ``_insert`` keeps out a listen already there and its ``dedupe`` decides what
+  counts, by traqfreq's source order (``sources.PRIORITY``, Plex first).
 - **Logged with an undo.** Every import, refused, failed or done, is a row in ``runs`` (when library.sqlite exists)
   and every done import a ``history_imports`` row, as in jimbo-dj. An import's listens are the ids between the
   highest before and after it (one writer, so nothing else lands between); T32 records them in ``listens_import``
@@ -19,22 +19,26 @@ unchanged (vendor/playlog.py: ``import_lastfm_api``, ``import_plex``, ``_insert`
   logged.
 
 T33: ListenBrainz (traqfreq.listenbrainz, traqfreq's own code) runs through the same ``_import``, so it gets the same
-refusals, ``runs`` row and undo; in the chain it comes right after Last.fm when TRAQFREQ_LISTENBRAINZ_USER is set.
+refusals, ``runs`` row and undo; in the chain it comes before Plex's plays when TRAQFREQ_LISTENBRAINZ_USER is set.
 """
 from __future__ import annotations
 
 import threading
 import time
 
-from . import own
+from . import own, sources
 from .settings import Settings
 from .vendor import db, musicbrainz, playlog, plex
+
+sources.use_order()  # the vendored dedupe counts by traqfreq's order (Plex first), not jimbo-dj's
 
 CUTOVER = "plex"
 JOB_LASTFM = "lastfm_import"
 JOB_LISTENBRAINZ = "listenbrainz_import"
 JOB_PLEX = "plex_history"
 JOB_MB = "musicbrainz"
+JOB_ORDER = "dedupe_order"
+ORDER_META = "dedupe_order"
 NOTHING = "Nothing was written."
 MB_UNDO = ("Nothing to undo: these are MusicBrainz's answers kept as a cache (mb_artists, mb_releases); each is read "
            "again after 120 days.")
@@ -171,11 +175,64 @@ def import_plex_history(settings: Settings, reason: str, transport=None) -> dict
     return _import(settings, JOB_PLEX, "plex", reason, work)
 
 
+def _per_source(con) -> dict[str, int]:
+    return {r[0]: r[1] for r in con.execute("SELECT source, SUM(counted) FROM listens GROUP BY source ORDER BY source")}
+
+
+def reorder(settings: Settings, reason: str) -> dict | None:
+    """C1b: when traqfreq's source order (``sources.PRIORITY``) isn't the one the listens were last deduped by
+    (meta ``dedupe_order``; none yet = jimbo-dj's), dedupe every listen again by it, once, logged with the plays per
+    source before and after. Only ``counted`` and ``dup_of`` change: no listen is added or deleted. Returns None
+    when there's nothing to do."""
+    order = ",".join(sources.PRIORITY)
+    t0 = time.time()
+    _check_owned(settings, JOB_ORDER, t0, reason)
+    if not _history_lock.acquire(blocking=False):
+        _refuse(settings, JOB_ORDER, t0, reason, "an import is already running")
+    try:
+        con = db.connect(own.path(settings.data_dir))
+        try:
+            was = db.get_meta(con, ORDER_META) or ",".join(sources.JIMBODJ_PRIORITY)
+            if was == order:
+                return None
+            before = _per_source(con)
+            dupes = playlog.dedupe(con)
+            playlog.rematch(con)  # bumps history_version, so every cached number is rebuilt
+            with con:
+                db.set_meta(con, ORDER_META, order)
+            after = _per_source(con)
+        finally:
+            con.close()
+    finally:
+        _history_lock.release()
+    moved = {s: after.get(s, 0) - before.get(s, 0) for s in sorted(set(before) | set(after))
+             if after.get(s, 0) != before.get(s, 0)}
+    names = lambda o: ", ".join(sources.SOURCES.get(x, x) for x in o.split(","))  # noqa: E731
+    note = (f"Every listen counted again in the order {names(order)} (was {names(was)}): "
+            f"{sum(before.values()):,} plays before, {sum(after.values()):,} after"
+            + ("; " + ", ".join(f"{sources.SOURCES.get(k, k)} {v:+,}" for k, v in moved.items()) if moved else "")
+            + f"; {dupes:,} listens are another play's duplicate.")
+    undo = (f"Nothing was added or deleted, only which listen of a play counts. Putting the order {names(was)} back "
+            f"in sources.PRIORITY counts them by it again at the next sync.")
+    counts = {"order": order, "was": was, "plays_before": sum(before.values()), "plays_after": sum(after.values()),
+              "before": before, "after": after, "duplicates": dupes}
+    run_id = own.log_run(settings.data_dir, JOB_ORDER, t0, True, counts, note, reason, undo)
+    return {"ok": True, "job": JOB_ORDER, "run": run_id, "note": note, **counts}
+
+
 def after_sync(settings: Settings, reason: str, transport=None) -> list[dict]:
-    """jimbo-dj's ``_history_after_sync``: Last.fm first when it's set up, then (T33) ListenBrainz when it's set up,
-    then Plex. A step that is refused or fails is logged and the next one still runs. Returns each step's outcome."""
+    """After each sync (C1b, Plex first): the listens deduped again if the source order changed (``reorder``), then
+    (T33) ListenBrainz when it's set up, then Plex's plays. Last.fm is no longer read here: its scrobble API needs a
+    Pro subscription now, and traqfreq takes no paid APIs, so Last.fm is historical (an export uploaded under HISTORY,
+    or the manual import on IMPORTS for a Pro account). A step that is refused or fails is logged and the next one
+    still runs. Returns each step's outcome."""
     out = []
-    steps = [("lastfm", lambda: import_lastfm(settings, reason))] if settings.lastfm_user and settings.lastfm_api_key else []
+    try:
+        if (r := reorder(settings, reason)) is not None:
+            out.append({"step": "order", **r})
+    except StepRefused as e:
+        out.append({"step": "order", "ok": False, "note": str(e)})
+    steps = []
     if settings.listenbrainz_user:
         steps.append(("listenbrainz", lambda: import_listenbrainz(settings, reason)))
     steps.append(("plex", lambda: import_plex_history(settings, reason, transport)))

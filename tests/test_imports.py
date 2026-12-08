@@ -104,6 +104,7 @@ def settings(legacy_db, tmp_path):
 @pytest.fixture
 def owned(settings):
     own.copy(settings.legacy_db, settings.data_dir, "plex", "T32 test")
+    playlog.reorder(settings, "C1b: traqfreq's order, as the first sync after the copy does")
     return settings
 
 
@@ -163,11 +164,15 @@ def test_lastfm_export_counts_once_and_undo_gives_it_back(owned):
     assert (coil()["counted"], coil()["dup_of"]) == (1, None)
     r = imports.upload(owned, "lastfm", "T32 test", [LASTFM])
     assert (r["rows"], r["added"]) == (2, 2)
-    assert (coil()["counted"], coil()["dup_of"]) == (0, "lastfm")  # Last.fm first: the Spotify play is its duplicate
+    # C1b: Spotify is ahead of Last.fm, so the Spotify play keeps counting and the scrobble is its duplicate.
+    scrobble = lambda: _listens(owned.data_dir, "source = 'lastfm' AND title = 'Coil'")  # noqa: E731
+    assert (coil()["counted"], coil()["dup_of"]) == (1, None)
+    assert [(x["counted"], x["dup_of"]) for x in scrobble()] == [(0, "spotify")]
     imports.undo(owned, r["import_id"], "T32 undo")
-    assert (coil()["counted"], coil()["dup_of"]) == (1, None)  # counted again, once
+    assert (coil()["counted"], coil()["dup_of"]) == (1, None) and scrobble() == []  # still counted, once
     imports.redo(owned, r["import_id"], "T32 redo")
-    assert (coil()["counted"], coil()["dup_of"]) == (0, "lastfm")
+    assert (coil()["counted"], coil()["dup_of"]) == (1, None)
+    assert [(x["counted"], x["dup_of"]) for x in scrobble()] == [(0, "spotify")]
     with pytest.raises(playlog.StepFailed, match="no scrobbles found"):
         imports.upload(owned, "lastfm", "T32 test", [("empty.csv", b"uts,artist,track\n")])
     assert own.runs(owned.data_dir)[0]["note"].startswith("Failed: ValueError: no scrobbles found")

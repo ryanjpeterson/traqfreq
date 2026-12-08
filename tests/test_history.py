@@ -35,7 +35,7 @@ def test_overview_counts(legacy_db):
 
 def test_overview_sources_in_priority_order(legacy_db):
     o = history.overview(legacy.connect(legacy_db))
-    assert [s["source"] for s in o["sources"]] == ["lastfm", "plex", "spotify", "applemusic"]
+    assert [s["source"] for s in o["sources"]] == ["plex", "spotify", "applemusic", "lastfm"]  # C1b: traqfreq's order
     by = {s["source"]: s for s in o["sources"]}
     assert by["plex"]["duplicate"] == 1 and by["plex"]["duplicate_of"] == {"lastfm": 1} and by["plex"]["play"] == 1
     assert by["spotify"] == {**by["spotify"], "listens": 3, "play": 1, "too_short": 1, "repeat": 1, "duplicate": 0}
