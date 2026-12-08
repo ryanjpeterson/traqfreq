@@ -25,6 +25,7 @@
     "p4",
     "p5",
     "p6",
+    "px",
     "p7",
     "p8",
     "log",
@@ -36,7 +37,7 @@
       "start": "cover"
     },
     "s2": {
-      "description": "The line of nine phases, then one slide for each phase still to build: sessions, gate, what stays in jimbo-dj.",
+      "description": "The line of phases, then one slide for each phase still to build: sessions, gate, what stays in jimbo-dj.",
       "start": "map"
     },
     "s3": {
