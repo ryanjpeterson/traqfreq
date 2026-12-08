@@ -130,9 +130,10 @@ def test_order_explains_only_a_flip(week):
     # A copied Plex play set aside as Spotify's duplicate: Plex is ahead of Spotify in both orders, so it's unexplained.
     with sqlite3.connect(own.path(s.data_dir)) as c:
         c.execute("UPDATE listens SET counted = 0, dup_of = 'spotify' WHERE id = 3")
+        c.execute("UPDATE listens SET counted = 0, dup_of = 'covered' WHERE id = 9")  # C1c's gap rule: explained
     g = c1_gate.check(s, plex.transport(), now=now)
     m = {r["id"]: r for r in next(c for c in g["checks"] if c["id"] == "measures")["rows"]}
-    assert (m["plays"]["unexplained"], m["plays"]["reordered"]) == (1, 2) and not m["plays"]["passed"]
+    assert (m["plays"]["unexplained"], m["plays"]["reordered"]) == (1, 3) and not m["plays"]["passed"]
     assert m["plays"]["unexplained_examples"][0]["id"] == 3
 
 

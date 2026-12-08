@@ -109,7 +109,7 @@ def gaps(conn: sqlite3.Connection) -> dict:
     duplicates, in GAP_BUCKETS, and how many have none in their window."""
     pairs: dict[tuple[str, str], dict] = {}
     for source, of, gap in conn.execute(
-            f"SELECT l.source, l.dup_of, {GAP} gap FROM listens l WHERE l.counted = 0 AND l.dup_of IS NOT NULL"):
+            f"SELECT l.source, l.dup_of, {GAP} gap FROM listens l WHERE l.counted = 0 AND l.dup_of IS NOT NULL AND l.dup_of != 'covered'"):
         p = pairs.setdefault((source, of), {
             "source": source, "of": of, "kind": "repeat" if source == of else "duplicate", "listens": 0,
             "windows": pair_windows(source, of), "buckets": [{"min": a, "max": b, "listens": 0} for a, b in GAP_BUCKETS],

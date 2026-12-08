@@ -180,11 +180,11 @@ def _per_source(con) -> dict[str, int]:
 
 
 def reorder(settings: Settings, reason: str) -> dict | None:
-    """C1b: when traqfreq's source order (``sources.PRIORITY``) isn't the one the listens were last deduped by
+    """C1b: when traqfreq's source order and Last.fm gap rule (``sources.order_key``, C1c) aren't the ones the listens were last deduped by
     (meta ``dedupe_order``; none yet = jimbo-dj's), dedupe every listen again by it, once, logged with the plays per
     source before and after. Only ``counted`` and ``dup_of`` change: no listen is added or deleted. Returns None
     when there's nothing to do."""
-    order = ",".join(sources.PRIORITY)
+    order = sources.order_key()
     t0 = time.time()
     _check_owned(settings, JOB_ORDER, t0, reason)
     if not _history_lock.acquire(blocking=False):
@@ -196,7 +196,7 @@ def reorder(settings: Settings, reason: str) -> dict | None:
             if was == order:
                 return None
             before = _per_source(con)
-            dupes = playlog.dedupe(con)
+            dupes = sources.dedupe(con)
             playlog.rematch(con)  # bumps history_version, so every cached number is rebuilt
             with con:
                 db.set_meta(con, ORDER_META, order)
@@ -207,13 +207,13 @@ def reorder(settings: Settings, reason: str) -> dict | None:
         _history_lock.release()
     moved = {s: after.get(s, 0) - before.get(s, 0) for s in sorted(set(before) | set(after))
              if after.get(s, 0) != before.get(s, 0)}
-    names = lambda o: ", ".join(sources.SOURCES.get(x, x) for x in o.split(","))  # noqa: E731
+    names = sources.describe
     note = (f"Every listen counted again in the order {names(order)} (was {names(was)}): "
             f"{sum(before.values()):,} plays before, {sum(after.values()):,} after"
             + ("; " + ", ".join(f"{sources.SOURCES.get(k, k)} {v:+,}" for k, v in moved.items()) if moved else "")
             + f"; {dupes:,} listens are another play's duplicate.")
     undo = (f"Nothing was added or deleted, only which listen of a play counts. Putting the order {names(was)} back "
-            f"in sources.PRIORITY counts them by it again at the next sync.")
+            f"in sources.py counts them by it again at the next sync.")
     counts = {"order": order, "was": was, "plays_before": sum(before.values()), "plays_after": sum(after.values()),
               "before": before, "after": after, "duplicates": dupes}
     run_id = own.log_run(settings.data_dir, JOB_ORDER, t0, True, counts, note, reason, undo)

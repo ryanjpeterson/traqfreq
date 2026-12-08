@@ -2,16 +2,16 @@ import { t, tf, tMaybe, type StringKey } from '../copy/t';
 import { HISTORY_LISTENS } from './route';
 
 /** What a listen is, as jimbo-dj decided it (history.py dedupe). Each listen is exactly one. */
-export type ListenStatus = 'play' | 'too_short' | 'repeat' | 'duplicate' | 'any';
-export const NOT_PLAYS = ['too_short', 'repeat', 'duplicate'] as const;
+export type ListenStatus = 'play' | 'too_short' | 'repeat' | 'duplicate' | 'covered' | 'any';
+export const NOT_PLAYS = ['too_short', 'repeat', 'duplicate', 'covered'] as const;
 
 export type SourceRow = {
-  source: string; name: string; listens: number; play: number; too_short: number; repeat: number; duplicate: number;
+  source: string; name: string; listens: number; play: number; too_short: number; repeat: number; duplicate: number; covered: number;
   duplicate_of: Record<string, number>; first: string | null; last: string | null;
 };
 export type TopArtist = { name: string; key: string; plays: number };
 export type Overview = {
-  plays: number; listens: number; not_plays: Record<'too_short' | 'repeat' | 'duplicate', number>; adds_up: boolean;
+  plays: number; listens: number; not_plays: Record<'too_short' | 'repeat' | 'duplicate' | 'covered', number>; adds_up: boolean;
   matched: { plays: number; pct: number }; songs: { heard: number | null; matched: number | null };
   sources: SourceRow[]; years: { year: number; plays: number; by_source: Record<string, number> }[];
   top_artists: TopArtist[]; artists_heard: number; timezone: string; rules: Record<string, string>;

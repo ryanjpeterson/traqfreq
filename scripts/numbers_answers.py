@@ -58,6 +58,19 @@ with tempfile.TemporaryDirectory() as d, mock.patch("time.time", lambda: NOW):
         for href in links:
             out[api_of(href)] = c.get(api_of(href)).json()
     out["/api/numbers"] = c.get("/api/numbers").json()
+def _pin(x):
+    """A cache's build time is pinned; so is how long it took (it differs every run)."""
+    if isinstance(x, dict):
+        if "built_at" in x and "seconds" in x:
+            x["seconds"] = 0.0
+        for v in x.values():
+            _pin(v)
+    elif isinstance(x, list):
+        for v in x:
+            _pin(v)
+
+
+_pin(out)
 text = json.dumps(out, indent=2, ensure_ascii=False, sort_keys=True)
 (ROOT / "web/src/pages/numbers.answers.json").write_text(text + "\n")
 print(f"wrote web/src/pages/numbers.answers.json ({len(out)} answers)")

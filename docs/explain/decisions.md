@@ -2,6 +2,13 @@
 
 ## Log
 
+### 2026-12-08 — From August 2025 Last.fm only fills gaps; Plex is the source of truth
+- **Context:** after C1b, 867 Last.fm plays from 2025-08-01 on still counted on their own (the dev snapshot), and 784 of them fell within 10 minutes of a Plex listen: the same play under another artist name (Return to Forever and Chick Corea, A.A.L and Nicolas Jaar), or a part play Plex didn't log. Ryan moved to Plex as his main platform in August 2025 and is moving away from Last.fm.
+- **Decision (C1c):** from `sources.LASTFM_GAPS_FROM` (2025-08-01, UTC) a Last.fm listen counts only when no source ahead of it (Plex, Spotify, Apple Music) has a listen, counted or not, within `LASTFM_GAP_SECONDS` (3 h) either side. Otherwise it's `covered` (`dup_of` = `covered`, a marker, not a source), a fifth status on HISTORY with its own rows and number. `sources.dedupe` runs the vendored dedupe and then this rule; every caller uses it (the vendored modules' name rebound, files unchanged). Both values are in meta `dedupe_order`'s key, so changing either recounts once at the next sync. Cut-over 1's gate counts a copied listen set aside as covered as explained.
+- **Why:** artist names differ between Plex and Last.fm too often for a song match to catch the same play; any listen on another platform within hours says the scrobble was that session. On the snapshot: 851 covered, 16 Last.fm plays left as real gaps.
+- **Alternatives:** dropping Last.fm from that day entirely (loses the 16 real gaps); a narrower window (counts the part plays and the renamed songs twice).
+- **Consequences:** plays from August 2025 on are Plex's, except where Plex has nothing for hours. The day and the window are two constants to change.
+
 ### 2026-12-08 — Plex first in the source order; Last.fm is history only
 - **Context:** cut-over 1 went live on the mini on 2026-12-08. The first sync's Last.fm step was refused: Last.fm's `user.getrecenttracks` now needs a Pro subscription, which Ryan doesn't have, and traqfreq takes no paid APIs. jimbo-dj's order put Last.fm first as its source of truth.
 - **Decision (C1b):** traqfreq's own order in `sources.PRIORITY`: Plex, Spotify, Apple Music, Last.fm, ListenBrainz (jimbo-dj's kept as `JIMBODJ_PRIORITY`). The vendored `dedupe` (file unchanged) reads it through its module global, set by `sources.use_order()`. The sync no longer reads Last.fm; its manual import stays on IMPORTS. `playlog.reorder` dedupes every listen again once, at the first sync after the order changes (meta `dedupe_order`), logged with the plays per source before and after. Cut-over 1's gate counts a copied play that moved between two sources the orders rank the other way as explained, and no longer checks Last.fm.

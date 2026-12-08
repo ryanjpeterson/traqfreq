@@ -14,7 +14,7 @@ import { TrackItems, thumbWhy, trackArt, useTrackLayout } from './TrackItems';
 
 type Props = { query: string };
 
-const STATUSES: ListenStatus[] = ['play', 'too_short', 'repeat', 'duplicate', 'any'];
+const STATUSES: ListenStatus[] = ['play', 'too_short', 'repeat', 'duplicate', 'covered', 'any'];
 
 /** The filters in /history/listens?…, kept to the ones the API knows. */
 export function parseFilter(query: string): RowsFilter {
@@ -67,7 +67,8 @@ function notPlayWhy(r: ListenRow, tz: string): string {
   } else {
     parts.push(t('rows.why.noLength'));
   }
-  if (r.dup_of && r.dup_of === r.source) parts.push(t('rows.why.repeat'));
+  if (r.dup_of === 'covered') parts.push(t('rows.why.covered'));
+  else if (r.dup_of && r.dup_of === r.source) parts.push(t('rows.why.repeat'));
   else if (r.dup_of) parts.push(tf('rows.why.dupOf', { source: sourceName(r.dup_of) }));
   if (r.of === null) parts.push(t('rows.why.ofNone'));
   else if (r.of) {

@@ -2,11 +2,14 @@
 
 jimbo-dj keeps every listen it imported (Last.fm, Plex, Spotify, Apple Music) in ``listens`` and decides,
 after each import, which listens are plays (history.py ``dedupe``): ``counted = 1`` is a play; ``counted = 0``
-is a listen that isn't one, for one of three reasons:
+is a listen that isn't one, for one of four reasons:
 
 - ``too_short``: under 30 s (``dup_of`` is NULL);
 - ``repeat``: the same source logged the play twice (``dup_of`` = its own source);
-- ``duplicate``: a source ahead of it in jimbo-dj's PRIORITY has the same play (``dup_of`` = that source).
+- ``duplicate``: a source ahead of it in the order (traqfreq.sources.PRIORITY) has the same play (``dup_of`` = that
+  source);
+- ``covered`` (C1c, traqfreq's rule once it owns the play log): a Last.fm listen from 2025-08-01 on while another
+  source has a listen within 3 h, so it fills no gap (``dup_of`` = ``covered``, a marker; traqfreq.sources).
 
 traqfreq reads those flags and never recomputes them, so nothing counts twice and every number matches
 jimbo-dj's. Each listen is in exactly one bucket; ``overview`` checks that plays + the three reasons add up
@@ -23,11 +26,11 @@ from datetime import date, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 from . import counted, legacy
-from .sources import PRIORITY, SOURCES  # T33: jimbo-dj's, with ListenBrainz last
+from .sources import COVERED, PRIORITY, SOURCES  # T33/C1b/C1c: traqfreq's order and the covered marker
 from .vendor.jimbodj_history import Names, norm_artist, norm_title
 
 # Bump when the shape of what ``summary`` builds changes, so cached summaries are rebuilt (store.py).
-SUMMARY_VERSION = 1
+SUMMARY_VERSION = 2  # 2: the covered status (C1c)
 TOP_ARTISTS = 15  # as many as jimbo-dj's overview keeps
 
 DEFAULT_TZ = "America/Denver"  # jimbo-dj's schedule.tz() default
@@ -37,7 +40,8 @@ STATUS = {
     "play": "l.counted = 1",
     "too_short": "l.counted = 0 AND l.dup_of IS NULL",
     "repeat": "l.counted = 0 AND l.dup_of = l.source",
-    "duplicate": "l.counted = 0 AND l.dup_of IS NOT NULL AND l.dup_of != l.source",
+    "duplicate": f"l.counted = 0 AND l.dup_of IS NOT NULL AND l.dup_of != l.source AND l.dup_of != '{COVERED}'",
+    "covered": f"l.counted = 0 AND l.dup_of = '{COVERED}'",
 }
 TRACK = "COALESCE(l.rating_key, m.rating_key)"  # the library copy a listen was played as, or NULL
 FROM = "FROM listens l LEFT JOIN listen_matches m ON m.match_key = l.match_key"

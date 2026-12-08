@@ -56,7 +56,7 @@ export function numModule(metric: string): ModuleId {
 /** HISTORY: a listen status's metric. */
 const LISTEN_METRIC: Record<string, string> = {
   play: 'history.plays', any: 'history.listens', too_short: 'history.too_short', repeat: 'history.repeats',
-  duplicate: 'history.duplicates',
+  duplicate: 'history.duplicates', covered: 'history.covered',
 };
 
 /** The rows page's own params that aren't a number's filters: its page, and the name shown in its heading. */
