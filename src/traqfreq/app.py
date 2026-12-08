@@ -12,7 +12,7 @@ from datetime import date, datetime
 from urllib.parse import urlencode
 from zoneinfo import ZoneInfo
 
-from . import __version__, analysis, ask, backups, brand, c1_gate, c2_gate, c3_gate, c4_gate, c5_gate, c6_gate, c7_gate, counted, entities, file_tags, history, identity, imports, junction, legacy, library, library_gate, matching, nightly, own, periods, playlog, plexsync, playlist_jobs, playlist_push, playlist_writes, playlists, playlists_compare, proposals, reach, reading, recap, scheduler, servers, servers_gate, store, tagfix, tagpages, tags, tags_gate
+from . import __version__, analysis, ask, backups, brand, c1_gate, c2_gate, c3_gate, c4_gate, c5_gate, c6_gate, c7_gate, counted, entities, file_tags, history, identity, imports, junction, legacy, library, library_gate, matching, nightly, numbers, own, periods, playlog, plexsync, playlist_jobs, playlist_push, playlist_writes, playlists, playlists_compare, proposals, reach, reading, recap, scheduler, servers, servers_gate, store, tagfix, tagpages, tags, tags_gate
 from .settings import CORE, MODULES, Settings
 
 
@@ -282,14 +282,15 @@ def create_app(settings: Settings | None = None, server_transport=None, ask_tran
                         of: str | None = None, gap: str | None = None, start: int | None = None,
                         end: int | None = None, song: str | None = None, album: str | None = None,
                         hour: int | None = None, weekday: int | None = None, artist_tag: str | None = None,
-                        limit: int = 50, offset: int = 0) -> dict:
+                        import_id: int | None = Query(None, alias="import"), limit: int = 50, offset: int = 0) -> dict:
         """The rows behind each HISTORY number (status play, too_short, repeat or duplicate; optional source,
         year, period YYYY / YYYY-MM / YYYY-MM-DD, artist key, matched, of = dup_of, gap a-b / none, start and
-        end in UTC epoch seconds; T8: song = match_key, album = Top's album key, hour 0-23, weekday 0-6)."""
+        end in UTC epoch seconds; T8: song = match_key, album = Top's album key, hour 0-23, weekday 0-6; PX: status any,
+        import = one import's listens)."""
         return read_history(lambda c: history.listens(c, status, source or None, year, limit, offset, settings.tz,
                                                       period or None, artist or None, matched, of or None,
                                                       gap or None, start, end, song or None, album or None,
-                                                      hour, weekday, artist_tag or None))
+                                                      hour, weekday, artist_tag or None, import_id))
 
     # --- T8: Years, On this day, Wrapped, Top, and the P1 gate ---------------------------------------------
 
@@ -436,6 +437,27 @@ def create_app(settings: Settings | None = None, server_transport=None, ask_tran
                                         wrapped_of=lambda p: wrapped_build(conn, p)[0]))
             return {**value, "cache": info}
         return read_history(run)
+
+    # --- PX (TX1): every number opens its own page --------------------------------------------------------
+
+    @app.get("/api/numbers")
+    def numbers_list() -> dict:
+        """Every metric in the registry: its id, module, label key, row kind, params, rule's source and the pages
+        that show it."""
+        return numbers.listing()
+
+    @app.get("/api/numbers/{metric_id}")
+    def number_page(metric_id: str, request: Request) -> dict:
+        """A number's page: its value (as the page shows it), its rule and query, the first rows and their total,
+        the rows over time and what's in them, each opening the same number narrowed. Params are the filters of its
+        rows, by the rows endpoint's names. 404: no such number; 400: a param it doesn't take or a bad value."""
+        try:
+            numbers.metric(metric_id)
+        except numbers.UnknownNumber as e:
+            raise HTTPException(404, str(e))
+        raw = dict(request.query_params)
+        return read_history(lambda c: numbers.answer(c, metric_id, raw, settings.tz,
+                                                     lambda: history_summary(c)[0]))
 
     # --- T9: LIBRARY numbers and their rows -------------------------------------------------------------
 

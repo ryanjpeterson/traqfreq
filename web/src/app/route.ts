@@ -26,7 +26,7 @@ export const HISTORY_TOP = '/history/top';
 export const HISTORY_COMPARE = '/history/compare';
 /** T34: the imports page (P6 cut-over 2): uploads, API imports, undo and redo, the listening time zone, the gate. */
 export const HISTORY_IMPORTS = '/history/imports';
-export type HistorySub = 'listens' | 'counted' | 'years' | 'wrapped' | 'top' | 'compare' | 'imports';
+export type HistorySub = 'listens' | 'counted' | 'years' | 'wrapped' | 'top' | 'compare' | 'imports' | 'number';
 const HISTORY_SUBS: Record<string, HistorySub> = {
   [HISTORY_LISTENS]: 'listens', [HISTORY_COUNTED]: 'counted', [HISTORY_YEARS]: 'years',
   [HISTORY_WRAPPED]: 'wrapped', [HISTORY_TOP]: 'top', [HISTORY_COMPARE]: 'compare', [HISTORY_IMPORTS]: 'imports',
@@ -45,7 +45,8 @@ export const LIBRARY_COMPARE = '/library/compare';
  *  T26: the rows behind a line's stop, rooted to roaming (/library/junction/reach).
  *  T28: the tracks nearest the Ask box's words (/library/junction/ask). */
 export type LibrarySub = 'tracks' | 'albums' | 'artists' | 'plays' | 'album' | 'artist' | 'track' | 'compare'
-  | 'playlists' | 'playlist' | 'playlistRows' | 'playlistCopies' | 'junction' | 'junctionRows' | 'reachRows' | 'askRows';
+  | 'playlists' | 'playlist' | 'playlistRows' | 'playlistCopies' | 'junction' | 'junctionRows' | 'reachRows' | 'askRows'
+  | 'number';
 const LIBRARY_SUBS: Record<string, LibrarySub> = {
   [LIBRARY_TRACKS]: 'tracks', [LIBRARY_ALBUMS]: 'albums', [LIBRARY_ARTISTS]: 'artists', [LIBRARY_PLAYS]: 'plays',
   [LIBRARY_COMPARE]: 'compare', '/library/playlists': 'playlists', '/library/playlists/rows': 'playlistRows',
@@ -55,7 +56,7 @@ const LIBRARY_SUBS: Record<string, LibrarySub> = {
 
 /** T15: SETUP → SERVERS and the rows behind its counts (identity copies; match rows). SERVERS is not a module.
  *  T42: SETUP → Log, every run in traqfreq's log. */
-export type SetupSub = 'servers' | 'serverCopies' | 'serverMatches' | 'log';
+export type SetupSub = 'servers' | 'serverCopies' | 'serverMatches' | 'log' | 'number';
 const SETUP_SUBS: Record<string, SetupSub> = {
   '/setup/servers': 'servers', '/setup/servers/copies': 'serverCopies', '/setup/servers/matches': 'serverMatches',
   '/setup/log': 'log',
@@ -63,15 +64,31 @@ const SETUP_SUBS: Record<string, SetupSub> = {
 
 /** T20: TAGS' rows pages: the albums and artists behind a tag's numbers, the tags behind a summary number. */
 export type TagsSub = 'albums' | 'artists' | 'list' | 'album' | 'track' | 'proposals' | 'proposalAlbums'
-  | 'tag' | 'map' | 'tracks';
+  | 'tag' | 'map' | 'tracks' | 'number';
 /** T22: the proposals inbox and the albums behind its numbers. T23: the genre map and the tracks behind a tag. */
 const TAGS_SUBS: Record<string, TagsSub> = { '/tags/albums': 'albums', '/tags/artists': 'artists', '/tags/list': 'list',
   '/tags/proposals': 'proposals', '/tags/proposals/albums': 'proposalAlbums', '/tags/map': 'map', '/tags/tracks': 'tracks' };
+
+/** PX: every route the app has, as a path or a pattern (`:key`, `:ref`, `:tag`, `:metric`), for the crawl
+ *  (web/src/test/px-crawl.test.tsx): a route missing from px-routes.json fails it, so no new page is left out. */
+export const ROUTES: string[] = [
+  '/', '/search', ...Object.values(MODULE_PATH),
+  ...Object.keys(HISTORY_SUBS), ...Object.keys(LIBRARY_SUBS), ...Object.keys(SETUP_SUBS), ...Object.keys(TAGS_SUBS),
+  '/library/album/:key', '/library/artist/:key', '/library/track/:key', '/library/playlists/:ref',
+  '/tags/album/:key', '/tags/track/:key', '/tags/tag/:tag',
+  '/history/n/:metric', '/library/n/:metric', '/tags/n/:metric', '/setup/n/:metric',
+];
+
+/** PX: the modules a number page can belong to, by the first part of its path. */
+const NUMBER_MODULE: Record<string, ModuleId> = { history: 'H', library: 'L', tags: 'T', setup: 'S' };
 
 export function parseRoute(pathname: string): Route {
   const path = pathname.replace(/[?#].*$/, '').replace(/\/+$/, '') || '/';
   if (path === '/') return { page: 'map' };
   if (path === '/search') return { page: 'search' };
+  /** PX: a number's own page, /<module>/n/<metric>?<params> (the metric's id is <module>.<metric>). */
+  const num = /^\/(history|library|tags|setup)\/n\/([a-z][a-z0-9_]*)$/.exec(path);
+  if (num) return { page: 'module', module: NUMBER_MODULE[num[1]], sub: 'number', ref: `${num[1]}.${num[2]}` };
   if (LIBRARY_SUBS[path]) return { page: 'module', module: 'L', sub: LIBRARY_SUBS[path] };
   const entity = /^\/library\/(album|artist|track)\/(\d+)$/.exec(path);
   if (entity) return { page: 'module', module: 'L', sub: entity[1] as LibrarySub, key: Number(entity[2]) };

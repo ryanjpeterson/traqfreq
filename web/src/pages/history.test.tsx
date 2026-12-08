@@ -84,7 +84,7 @@ describe('HISTORY overview', () => {
     api(answers);
     open('/history');
     const head = await findSection('Listening in numbers');
-    expect(within(head).getAllByText('6').find((e) => e.closest('a')?.getAttribute('href') === '/history/listens?status=play')).toBeTruthy();  // Plays: 6
+    expect(within(head).getAllByText('6').find((e) => e.closest('a')?.getAttribute('href') === '/history/n/plays')).toBeTruthy();  // Plays: 6
     expect(screen.getByText(/counted = 1.*Same as jimbo-dj's stored count\./)).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Show the plays' }).getAttribute('href')).toBe('/history/listens?status=play');
   });
@@ -95,12 +95,12 @@ describe('HISTORY overview', () => {
     const once = await screen.findByRole('group', { name: 'Every listen, counted once' });
     expect(within(once).getByText('9 listens')).toBeTruthy();
     const hrefs = within(once).getAllByRole('link').map((a) => a.getAttribute('href'));
-    expect(hrefs).toEqual(['/history/listens?status=play', '/history/listens?status=too_short',
-      '/history/listens?status=repeat', '/history/listens?status=duplicate']);
+    expect(hrefs).toEqual(['/history/n/listens', '/history/n/plays', '/history/n/too_short',
+      '/history/n/repeats', '/history/n/duplicates']);
     expect(screen.getByText(/Adds up/)).toBeTruthy();
     expect(screen.getByText('83.3 % of plays')).toBeTruthy();
     const inLib = screen.getByRole('group', { name: 'In the library' });
-    expect(within(inLib).getByRole('link', { name: '1 play, show the rows' }).getAttribute('href')).toContain('matched=false');
+    expect(within(inLib).getByRole('link', { name: '1 play, about this number' }).getAttribute('href')).toContain('matched=false');
   });
 
   it('draws a year of days with a summary, a legend and a list view (L6)', async () => {
@@ -112,13 +112,13 @@ describe('HISTORY overview', () => {
     const cells = drawing.querySelectorAll('[data-level]');
     expect(cells).toHaveLength(371);
     expect(drawing.querySelectorAll('[data-level="4"]')).toHaveLength(1);
-    expect(drawing.querySelector('[data-level="4"]')!.getAttribute('href')).toBe('/history/listens?status=play&period=2026-11-01');
+    expect(drawing.querySelector('[data-level="4"]')!.getAttribute('href')).toBe('/history/n/plays?period=2026-11-01');
     expect(screen.getByText('No plays')).toBeTruthy();
     expect(screen.getByText('2 plays a day')).toBeTruthy();
     const months = screen.getByRole('group', { name: 'By month' });
     expect(within(months).getByText('November 2026')).toBeTruthy();
-    expect(within(months).getByRole('link', { name: '3 plays, show the rows' }).getAttribute('href'))
-      .toBe('/history/listens?status=play&period=2026-11');
+    expect(within(months).getByRole('link', { name: '3 plays, about this number' }).getAttribute('href'))
+      .toBe('/history/n/plays?period=2026-11');
   });
 
   it('steps the heatmap to an earlier year and back', async () => {
@@ -138,7 +138,7 @@ describe('HISTORY overview', () => {
     const top = await screen.findByRole('group', { name: 'Top artists' });
     expect(within(top).getAllByRole('link').map((a) => a.querySelector('p')!.textContent))
       .toEqual(['Kollektiv Nord', 'The Paper Lanterns', 'Ada Vey']);
-    expect(within(top).getAllByRole('link')[1].getAttribute('href')).toBe('/history/listens?status=play&artist=paperlanterns&name=The+Paper+Lanterns');
+    expect(within(top).getAllByRole('link')[1].getAttribute('href')).toBe('/history/n/plays?artist=paperlanterns&name=The+Paper+Lanterns');
     expect(screen.getByText(/4 artists heard\. Same as jimbo-dj's stored top artists\./)).toBeTruthy();
   });
 
@@ -147,9 +147,9 @@ describe('HISTORY overview', () => {
     open('/history');
     const plex = await screen.findByRole('group', { name: 'Plex' });
     expect(within(plex).getByText('of Last.fm 1')).toBeTruthy();
-    expect(within(plex).getAllByRole('link').at(-1)!.getAttribute('href')).toBe('/history/listens?status=duplicate&source=plex');
+    expect(within(plex).getAllByRole('link').at(-1)!.getAttribute('href')).toBe('/history/n/duplicates?source=plex');
     const years = screen.getByRole('list', { name: 'Years' });
-    expect(within(years).getByRole('link', { name: '5 plays, show the rows' }).getAttribute('href')).toBe('/history/listens?status=play&year=2026');
+    expect(within(years).getByRole('link', { name: '5 plays, about this number' }).getAttribute('href')).toBe('/history/n/plays?year=2026');
     expect(screen.getByText('Plays per year in America/Denver, jimbo-dj\'s listening time zone.')).toBeTruthy();
   });
 
@@ -272,8 +272,8 @@ describe('HISTORY counted once (T7)', () => {
     expect(barLabels(plex)).toHaveLength(7);
     expect(within(plex).getAllByText('Over 30 s, up to 1 min').length).toBeGreaterThan(0);
     const hrefs = within(plex).getAllByRole('link').map((a) => a.getAttribute('href'));
-    expect(hrefs).toEqual(['/history/listens?status=duplicate&source=plex&of=lastfm&gap=31-60',
-      '/history/listens?status=duplicate&source=plex&of=lastfm&gap=none']);
+    expect(hrefs).toEqual(['/history/n/duplicates?source=plex&of=lastfm&gap=31-60',
+      '/history/n/duplicates?source=plex&of=lastfm&gap=none']);
     const rep = section('Spotify, repeats of itself');
     expect(barLabels(rep)).toHaveLength(3);  // up to 10 s, up to 30 s, none
     expect(screen.getByText("1 listen. Window 5 min, or 1 h for Apple Music's daily summary.")).toBeTruthy();
@@ -288,7 +288,7 @@ describe('HISTORY counted once (T7)', () => {
     const burst = screen.getByRole('list', { name: 'Bursts' });
     expect(within(burst).getByText('2026-10-10 06:00 America/Denver, 4 plays, 4 songs')).toBeTruthy();
     expect(within(burst).getByRole('link').getAttribute('href'))
-      .toBe('/history/listens?status=play&start=1791633600&end=1791633640');
+      .toBe('/history/n/plays?start=1791633600&end=1791633640');
     expect(screen.getByText(/every 3 min · Plex 12/)).toBeTruthy();
   });
 

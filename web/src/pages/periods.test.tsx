@@ -131,7 +131,7 @@ describe('HISTORY by period (T8)', () => {
     const artists = screen.getByRole('group', { name: 'Top artists' });
     const cards = within(artists).getAllByRole('link');
     expect(cards[0].getAttribute('href'))
-      .toBe('/history/listens?status=play&start=1767250800&end=1798786799&artist_tag=paperlanterns&name=The+Paper+Lanterns');
+      .toBe('/history/n/plays?start=1767250800&end=1798786799&artist_tag=paperlanterns&name=The+Paper+Lanterns');
     expect(within(artists).getByText('1 play · 1 play in 2025, number 1')).toBeTruthy();
     expect(within(artists).getByText('2 plays · Not played in 2025')).toBeTruthy();
     expect(screen.getAllByText('Up 300 % on 2025')).toHaveLength(3); // hours, artists and days with plays
@@ -146,13 +146,13 @@ describe('HISTORY by period (T8)', () => {
     const items = within(list).getAllByRole('listitem');
     expect(items[0].textContent).toContain('2026');
     expect(within(items[0]).getByRole('link', { name: '2026' }).getAttribute('href')).toBe('/history/years?kind=year&at=2026-01-01');
-    expect(within(items[0]).getByRole('link', { name: '5 plays, show the rows' }).getAttribute('href'))
-      .toBe('/history/listens?status=play&year=2026');
+    expect(within(items[0]).getByRole('link', { name: '5 plays, about this number' }).getAttribute('href'))
+      .toBe('/history/n/plays?year=2026');
     expect(within(items[0]).getByRole('link', { name: 'Wrapped, 2026' }).getAttribute('href')).toBe('/history/wrapped?period=2026');
     expect(screen.getByText(/2 years, 6 plays and 0 h in all\. The most: 2026, 5 plays\./)).toBeTruthy();
     const otd = screen.getByRole('list', { name: 'On this day in earlier years' });
-    expect(within(otd).getByRole('link', { name: '2 plays, show the rows' }).getAttribute('href'))
-      .toBe('/history/listens?status=play&period=2026-11-01');
+    expect(within(otd).getByRole('link', { name: '2 plays, about this number' }).getAttribute('href'))
+      .toBe('/history/n/plays?period=2026-11-01');
     expect(screen.getByText('Longest: 4 days, ended 4 Nov 2026')).toBeTruthy();
   });
 
@@ -176,14 +176,14 @@ describe('HISTORY by period (T8)', () => {
     expect(await screen.findByText('0.4 h')).toBeTruthy();
     const albums = screen.getByRole('group', { name: 'Top albums' });
     expect(within(albums).getByRole('link').getAttribute('href'))
-      .toBe('/history/listens?status=play&period=2026&album=paperlanterns%7Clowtideradio&name=Low+Tide+Radio');
+      .toBe('/history/n/plays?period=2026&album=paperlanterns%7Clowtideradio&name=Low+Tide+Radio');
     const byMonth = section('By month');
     expect(within(byMonth).getByRole('link', { name: 'Nov' }).getAttribute('href')).toBe('/history/wrapped?period=2026-11');
     expect(screen.getAllByText('Busiest: Nov, 5 plays.')).toHaveLength(1);
     const hours = section('Hour of the day');
-    expect(within(hours).getByRole('link').getAttribute('href')).toBe('/history/listens?status=play&period=2026&hour=13');
+    expect(within(hours).getByRole('link').getAttribute('href')).toBe('/history/n/plays?period=2026&hour=13');
     const week = section('Day of the week');
-    expect(within(week).getByRole('link').getAttribute('href')).toBe('/history/listens?status=play&period=2026&weekday=6');
+    expect(within(week).getByRole('link').getAttribute('href')).toBe('/history/n/plays?period=2026&weekday=6');
     expect(screen.getByRole('link', { name: 'Earlier' }).getAttribute('href')).toBe('/history/wrapped?period=2025');
     expect(screen.getByText(/Not here yet: styles/)).toBeTruthy();
   });
@@ -196,7 +196,7 @@ describe('HISTORY by period (T8)', () => {
     expect(within(periods).getByRole('button', { name: 'Last 30 days' }).getAttribute('aria-pressed')).toBe('true');
     const list = await screen.findByRole('group', { name: 'albums' });
     expect(within(list).getAllByRole('link')[0].getAttribute('href'))
-      .toBe('/history/listens?status=play&start=1791230400&end=1793825999&album=kollektivnord%7Cringbahn&name=Ringbahn');
+      .toBe('/history/n/plays?start=1791230400&end=1793825999&album=kollektivnord%7Cringbahn&name=Ringbahn');
     expect(screen.getByText('Nobody Known · 4 min · not in the library')).toBeTruthy();
   });
 

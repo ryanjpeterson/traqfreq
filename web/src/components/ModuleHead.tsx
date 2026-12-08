@@ -21,8 +21,8 @@ export function ModuleHead({ module, screen, back, lede, actions }: {
   const name = t(`module.${module}` as StringKey);
   return (
     <PageHeader
-      eyebrow={<span className="inline-flex items-center gap-2"><SectionMark section={MODULE_SECTION[module]} code={badge(module)} size="sm" />{screen ? name : null}</span>}
-      title={screen ?? name}
+      eyebrow={<span className="inline-flex items-center gap-2" data-px="label"><SectionMark section={MODULE_SECTION[module]} code={badge(module)} size="sm" />{screen ? name : null}</span>}
+      title={<span data-px="label">{screen ?? name}</span>}
       back={back === true ? { to: MODULE_PATH[module], label: name } : back}
       lede={lede}
       actions={actions}

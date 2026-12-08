@@ -2,8 +2,8 @@ import { t, tf, tMaybe, type StringKey } from '../copy/t';
 import { HISTORY_LISTENS } from './route';
 
 /** What a listen is, as jimbo-dj decided it (history.py dedupe). Each listen is exactly one. */
-export type ListenStatus = 'play' | 'too_short' | 'repeat' | 'duplicate';
-export const NOT_PLAYS: ListenStatus[] = ['too_short', 'repeat', 'duplicate'];
+export type ListenStatus = 'play' | 'too_short' | 'repeat' | 'duplicate' | 'any';
+export const NOT_PLAYS = ['too_short', 'repeat', 'duplicate'] as const;
 
 export type SourceRow = {
   source: string; name: string; listens: number; play: number; too_short: number; repeat: number; duplicate: number;
@@ -68,6 +68,8 @@ export type RowsFilter = {
   song?: string; album?: string; hour?: number; weekday?: number;
   /** One artist by the artist tag (the track's own artist, not the album artist): the Years recap's artists. */
   artist_tag?: string;
+  /** PX: one import's listens (traqfreq's record, after cut-over 1's copy). */
+  import?: number;
   /** The artist's, song's or album's one name (Names), for the rows page heading only; the API filters by its key. */
   name?: string;
 };

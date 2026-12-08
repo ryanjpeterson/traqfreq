@@ -7,6 +7,7 @@ import {
   count, duration, fmt, localTime, rowsHref, sourceName,
   type CheckReport, type Counted, type Finding, type GapBucket, type GapPair,
 } from '@/app/history';
+import { historyNum } from '@/app/numbers';
 import { CacheNote, RowsLink } from './History';
 import { Label, Line, Note, Pad, Problem, Rows, Waiting } from './blocks';
 
@@ -84,9 +85,9 @@ function PairCard({ p }: { p: GapPair }) {
   const items = [
     ...shown.map((b, i) => ({
       id: String(b.min), label: bucketLabel(b, i, p.buckets), value: b.listens,
-      to: b.listens ? rowsHref({ ...base, gap: `${b.min}-${b.max}` }) : undefined,
+      to: b.listens ? historyNum({ ...base, gap: `${b.min}-${b.max}` }) : undefined,
     })),
-    { id: 'none', label: t('counted.bucket.none'), value: p.not_found, to: p.not_found ? rowsHref({ ...base, gap: 'none' }) : undefined },
+    { id: 'none', label: t('counted.bucket.none'), value: p.not_found, to: p.not_found ? historyNum({ ...base, gap: 'none' }) : undefined },
   ];
   return (
     <Section title={label}>
