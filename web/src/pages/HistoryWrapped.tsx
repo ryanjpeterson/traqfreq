@@ -9,6 +9,7 @@ import { NumLink } from '@/components/NumLink';
 import { t, tf } from '@/copy/t';
 import { useGet } from '@/app/api';
 import { count, dayLabel, fmt, rowsHref, type RowsFilter } from '@/app/history';
+import { historyNum } from '@/app/numbers';
 import {
   neighbours, partLabel, partPeriod, periodName, topHref, weekdayName, wrappedHref,
   type Part, type Wrapped,
@@ -89,13 +90,13 @@ function WrappedBody({ w }: { w: Wrapped }) {
   const parts: (Bar & { sub?: string })[] = (w.by_part ?? []).map((x: Part) => {
     const sub = partPeriod(p, x.part ?? 0);
     const filter = isDay ? { ...base, hour: x.part } : { ...base, period: sub ?? p };
-    return { id: `p${x.part}`, label: partLabel(p, x), value: x.value, to: x.value ? rowsHref(filter) : undefined, sub: !isDay && sub && x.value ? sub : undefined };
+    return { id: `p${x.part}`, label: partLabel(p, x), value: x.value, to: x.value ? historyNum(filter) : undefined, sub: !isDay && sub && x.value ? sub : undefined };
   });
   const hoursOfDay: Bar[] = (w.hours_of_day ?? []).map((x, i) => ({
-    id: `h${i}`, label: tf('rows.title.hour', { h: x.label }), value: x.value, to: x.value ? rowsHref({ ...base, hour: i }) : undefined,
+    id: `h${i}`, label: tf('rows.title.hour', { h: x.label }), value: x.value, to: x.value ? historyNum({ ...base, hour: i }) : undefined,
   }));
   const weekdays: Bar[] = (w.weekdays ?? []).map((x, i) => ({
-    id: `w${i}`, label: weekdayName(i), value: x.value, to: x.value ? rowsHref({ ...base, weekday: i }) : undefined,
+    id: `w${i}`, label: weekdayName(i), value: x.value, to: x.value ? historyNum({ ...base, weekday: i }) : undefined,
   }));
   const top = p.length <= 7 ? topHref({ period: p }) : null;
   const partsTitle = t(isDay ? 'wrapped.byHour' : w.month ? 'wrapped.byDay' : 'wrapped.byMonth');
@@ -105,7 +106,7 @@ function WrappedBody({ w }: { w: Wrapped }) {
       <Section plain title={t('wrapped.totals')}>
         <div className="space-y-3">
           <StatGrid>
-            <StatTile label={t('history.plays')} value={w.plays} accent="accent" to={rowsHref(base)} />
+            <StatTile label={t('history.plays')} value={w.plays} accent="accent" to={historyNum(base)} />
             <StatTile label={t('wrapped.hours')} value={hours(w.hours ?? 0)} accent="support" />
             <StatTile label={t('wrapped.artists')} value={w.artists ?? 0} />
             <StatTile label={t('wrapped.songs')} value={w.songs ?? 0} />
@@ -124,7 +125,7 @@ function WrappedBody({ w }: { w: Wrapped }) {
               <KeyValue label={t('history.plays')}><RowsLink n={w.plays} unit="play" filter={base} /></KeyValue>
               <KeyValue label={t('wrapped.new')} hint={(w.new_artist_names ?? []).join(', ') || undefined}>{count(w.new_artists ?? 0, 'artist')}</KeyValue>
               <KeyValue label={t('history.matched')} hint={t('history.matched.rule')}>
-                <NumLink text={tf('history.matched.value', { pct: (w.in_library_pct ?? 0).toFixed(1) })} to={rowsHref({ ...base, matched: true })} of={t('history.rows')} />
+                <NumLink text={tf('history.matched.value', { pct: (w.in_library_pct ?? 0).toFixed(1) })} to={historyNum({ ...base, matched: true })} of={t('history.rows')} />
               </KeyValue>
               {w.busiest_day && !isDay && (
                 <KeyValue label={t('years.busiest')} hint={<Link className="link-action" to={wrappedHref(w.busiest_day.date)}>{dayLabel(w.busiest_day.date)}</Link>}>
@@ -150,7 +151,7 @@ function WrappedBody({ w }: { w: Wrapped }) {
         <Pad><p className="text-15">{tf('wrapped.top.summary', { n: count(w.top_artists?.length ?? 0, 'artist'), of: count(w.artists ?? 0, 'artist') })}</p></Pad>
         <Group label={t('history.top')}>
           <RankedList unit={t('unit.play.one')} items={(w.top_artists ?? []).map((a) => ({
-            id: a.key, name: a.name, count: a.plays, href: rowsHref({ ...base, artist: a.key, name: a.name }) }))} />
+            id: a.key, name: a.name, count: a.plays, href: historyNum({ ...base, artist: a.key, name: a.name }) }))} />
         </Group>
       </Section>
       <Columns>
@@ -158,14 +159,14 @@ function WrappedBody({ w }: { w: Wrapped }) {
           <Pad><p className="text-15">{tf('wrapped.top.summary', { n: count(w.top_songs?.length ?? 0, 'song'), of: count(w.songs ?? 0, 'song') })}</p></Pad>
           <Group label={t('wrapped.topSongs')}>
             <RankedList unit={t('unit.play.one')} items={(w.top_songs ?? []).map((s) => ({
-              id: s.key, name: s.title, sub: s.artist, count: s.plays, href: rowsHref({ ...base, song: s.key, name: s.title }) }))} />
+              id: s.key, name: s.title, sub: s.artist, count: s.plays, href: historyNum({ ...base, song: s.key, name: s.title }) }))} />
           </Group>
         </Section>
         <Section title={t('wrapped.topAlbums')} flush>
           <Pad><p className="text-15">{tf('wrapped.albums.summary', { n: count(w.top_albums?.length ?? 0, 'album') })}</p></Pad>
           <Group label={t('wrapped.topAlbums')}>
             <RankedList unit={t('unit.play.one')} items={(w.top_albums ?? []).map((a) => ({
-              id: a.key, name: a.album, sub: a.artist, count: a.plays, href: rowsHref({ ...base, album: a.key, name: a.album }) }))} />
+              id: a.key, name: a.album, sub: a.artist, count: a.plays, href: historyNum({ ...base, album: a.key, name: a.album }) }))} />
           </Group>
         </Section>
       </Columns>

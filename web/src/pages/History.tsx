@@ -13,6 +13,7 @@ import { useGet } from '@/app/api';
 import { formatUtc } from '@/app/time';
 import { HISTORY_COUNTED, HISTORY_IMPORTS, HISTORY_YEARS } from '@/app/route';
 import { topHref, wrappedHref, type Compare } from '@/app/periods';
+import { historyNum } from '@/app/numbers';
 import {
   NOT_PLAYS, count, dayLabel, fmt, monthLabel, rowsHref, sourceName,
   type Heatmap as HeatData, type Overview, type RowsFilter, type SourceRow,
@@ -23,9 +24,10 @@ import { Group, Line, Note, Pad, Problem, Rows, Waiting } from './blocks';
 
 type Unit = Parameters<typeof count>[1];
 
-/** A number that opens its rows (F1, W3): "1,234 plays", a link to /history/listens with its filters; plain at zero. */
+/** A number that opens its own page (F1, W3, PX): "1,234 plays", a link to /history/n/<metric> with its filters, which
+ *  shows its rows and how it's counted. A zero opens it too: its page says why there's nothing. */
 export function RowsLink({ n, unit, filter }: { n: number; unit: Unit; filter: RowsFilter }) {
-  return <NumLink text={count(n, unit)} to={n === 0 ? null : rowsHref(filter)} of={t('history.rows')} />;
+  return <NumLink text={count(n, unit)} to={historyNum(filter)} of={t('px.of')} />;
 }
 
 /** The cache line under a HISTORY page (W3: where the numbers come from). */
@@ -60,14 +62,15 @@ function OverviewBody({ o }: { o: Overview }) {
   const jd = o.jimbodj;
   const compare = jd == null ? t('history.unstored') : jd.matches ? t('history.same') : tf('history.differs', { n: fmt(jd.plays) });
   const plays = rowsHref({ status: 'play' });
+  const playsNum = historyNum({ status: 'play' });
   return (
     <>
       <Section plain title={t('history.head')}
         action={<Button asChild variant="secondary" size="sm"><Link to={plays}>{t('history.plays.show')}</Link></Button>}>
         <div className="space-y-3">
           <StatGrid>
-            <StatTile label={t('history.plays')} value={o.plays} accent="accent" to={o.plays ? plays : undefined} />
-            <StatTile label={t('history.once.listens')} value={o.listens} />
+            <StatTile label={t('history.plays')} value={o.plays} accent="accent" to={playsNum} />
+            <StatTile label={t('history.once.listens')} value={o.listens} to={historyNum({ status: 'any' })} />
             <StatTile label={t('years.artistsHeard')} value={o.artists_heard} accent="support" to={o.artists_heard ? topHref({}) : undefined} />
           </StatGrid>
           <div className="space-y-1">
@@ -82,7 +85,9 @@ function OverviewBody({ o }: { o: Overview }) {
         <Section title={t('history.once')} flush>
           <Group label={t('history.once')}>
             <List bare>
-              <KeyValue label={t('history.once.listens')} hint={t('history.once.listens.rule')}>{count(o.listens, 'listen')}</KeyValue>
+              <KeyValue label={t('history.once.listens')} hint={t('history.once.listens.rule')}>
+                <RowsLink n={o.listens} unit="listen" filter={{ status: 'any' }} />
+              </KeyValue>
               {(['play', ...NOT_PLAYS] as const).map((k) => (
                 <KeyValue key={k} label={t(`history.once.${k}` as StringKey)} hint={t(`history.once.${k}.rule` as StringKey)}>
                   <RowsLink n={k === 'play' ? o.plays : o.not_plays[k]} unit="listen" filter={{ status: k }} />
@@ -146,7 +151,7 @@ function OverviewBody({ o }: { o: Overview }) {
       <Section title={t('history.top')} flush>
         <Group label={t('history.top')}>
           <RankedList unit={t('unit.play.one')} items={o.top_artists.map((a) => ({
-            id: a.key, name: a.name, count: a.plays, href: rowsHref({ status: 'play', artist: a.key, name: a.name }),
+            id: a.key, name: a.name, count: a.plays, href: historyNum({ status: 'play', artist: a.key, name: a.name }),
           }))} />
         </Group>
         <Pad>
@@ -170,7 +175,7 @@ function OverviewBody({ o }: { o: Overview }) {
       <Section title={t('history.years')} flush>
         <Rows label={t('history.years')}>
           {[...o.years].reverse().map((y) => (
-            <Line key={y.year} label={String(y.year)}
+            <Line key={y.year} label={<Link to={wrappedHref(String(y.year))} className="link-action underline underline-offset-4">{y.year}</Link>}
               hint={Object.entries(y.by_source).map(([s, n]) => `${sourceName(s)} ${fmt(n)}`).join(' · ')}>
               <Button asChild variant="ghost" size="sm">
                 <Link to={wrappedHref(String(y.year))}>{t('history.years.wrapped')}<span className="sr-only">{` ${y.year}`}</span></Link>
@@ -197,7 +202,9 @@ function SourceCard({ s }: { s: SourceRow }) {
       {s.first && s.last && <Pad><Note>{tf('history.sources.span', { first: dayLabel(s.first.slice(0, 10)), last: dayLabel(s.last.slice(0, 10)) })}</Note></Pad>}
       <Group label={s.name}>
         <List bare>
-          <KeyValue label={t('history.once.listens')}>{count(s.listens, 'listen')}</KeyValue>
+          <KeyValue label={t('history.once.listens')}>
+            <RowsLink n={s.listens} unit="listen" filter={{ status: 'any', source: s.source }} />
+          </KeyValue>
           {(['play', 'too_short', 'repeat'] as const).map((k) => (
             <KeyValue key={k} label={t(`history.once.${k}` as StringKey)}>
               <RowsLink n={s[k]} unit="listen" filter={{ status: k, source: s.source }} />
@@ -265,7 +272,7 @@ function HeatBody({ h }: { h: HeatData }) {
       <p className="sr-only">{summary}</p>
       <Heatmap title={t('history.heat')} unit={t('unit.play.other')} trim={false}
         days={h.cells.map((c) => ({ date: c.date, value: c.plays }))}
-        to={(date) => rowsHref({ status: 'play', period: date })}
+        to={(date) => historyNum({ status: 'play', period: date })}
         steps={[cut(0), cut(1), cut(2)]}
         keyLabels={[labels[0] ?? '', labels[1] ?? '', labels[2] ?? '', labels[3] ?? '', labels[4] ?? '']} />
       <Note>
@@ -281,7 +288,7 @@ function MonthList({ h }: { h: HeatData }) {
       <Group label={t('history.heat.list')}>
         <List bare>
           {[...h.months].reverse().map((m) => (
-            <KeyValue key={m.month} label={monthLabel(m.month)}
+            <KeyValue key={m.month} label={<Link to={wrappedHref(m.month)} className="link-action underline underline-offset-4">{monthLabel(m.month)}</Link>}
               hint={[tf('history.heat.month', { plays: count(m.plays, 'play'), lit: fmt(m.days_played), days: fmt(m.days) }),
                 m.busiest && tf('history.heat.monthBusiest', { date: dayLabel(m.busiest.date), n: count(m.busiest.plays, 'play') })]
                 .filter(Boolean).join(', ')}>

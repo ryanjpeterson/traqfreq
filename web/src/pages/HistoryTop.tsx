@@ -7,6 +7,7 @@ import { t, tf, type StringKey } from '@/copy/t';
 import { useGet } from '@/app/api';
 import { MODULE_SECTION, badge } from '@/app/modules';
 import { count, fmt, rowsHref, type RowsFilter } from '@/app/history';
+import { historyNum } from '@/app/numbers';
 import {
   TOP_KINDS, TOP_PERIODS, TOP_SORTS, periodFilter, periodName, topHref, wrappedHref,
   type TopKind, type TopPage, type TopSort,
@@ -73,7 +74,7 @@ function TopBody({ p }: { p: TopPage }) {
             {p.items.map((it) => (
               <TrackRow key={it.key} position={it.rank} title={it.name ?? t('rows.untitled')}
                 mark={<SectionMark section={MODULE_SECTION.H} code={badge('H')} size="sm" />}
-                to={rowsHref({ ...base, [keyOf[p.kind]]: it.key, name: it.name ?? undefined })}
+                to={historyNum({ ...base, [keyOf[p.kind]]: it.key, name: it.name ?? undefined })}
                 subtitle={[it.sub, tf('unit.min', { n: fmt(it.minutes) }), !it.in_library && t('top.notInLibrary')].filter(Boolean).join(' · ')}
                 facts={count(it.plays, 'play')} />
             ))}

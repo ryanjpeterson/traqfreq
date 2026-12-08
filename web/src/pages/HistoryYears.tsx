@@ -8,6 +8,7 @@ import { ModuleHead } from '@/components/ModuleHead';
 import { t, tf, type StringKey } from '@/copy/t';
 import { useGet } from '@/app/api';
 import { count, dayLabel, fmt, rowsHref, sourceName, type RowsFilter } from '@/app/history';
+import { historyNum } from '@/app/numbers';
 import {
   RECAP_KINDS, recapLabel, topHref, wrappedHref, yearsHref,
   type Change, type Daily, type OnThisDay, type Recap, type RecapEntry, type RecapKind,
@@ -67,7 +68,7 @@ function RecapBody({ r }: { r: Recap }) {
   const before = recapLabel(r.kind, r.before.first, r.before.last) + (r.before.so_far ? t('recap.soFar') : '');
   const span: RowsFilter = { status: 'play', start: r.start, end: r.end - 1 };
   const n = r.numbers;
-  const entryHref = (k: TopKey, e: RecapEntry) => rowsHref({ ...span, [FILTER[k]]: e.key, name: e.name ?? undefined });
+  const entryHref = (k: TopKey, e: RecapEntry) => historyNum({ ...span, [FILTER[k]]: e.key, name: e.name ?? undefined });
   const was = (e: RecapEntry) => (e.before
     ? tf('recap.was', { plays: count(e.before.plays, 'play'), before, rank: fmt(e.before.rank) })
     : tf('recap.fresh', { before }));

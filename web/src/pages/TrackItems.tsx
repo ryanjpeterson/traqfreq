@@ -35,7 +35,12 @@ export function useTrackLayout(key: string): [ListLayout, ReactNode] {
 /** A list of tracks or listens, each with its cover: numbered rows (a cover thumb, title, artist · album, facts), or
  *  tiles (jimbo-ui's MediaGrid, two across on phones, of square MediaCards). jimbo-ui only, with the pending TrackRow thumb. */
 export function TrackItems({ items, layout }: { items: TrackItem[]; layout: ListLayout }) {
-  if (layout === 'tiles') {
+  // PX: a track list's digits are its rows' own facts (a position, a time, a title's year): `data-px="fact"`.
+  return <div data-px="fact" className="contents">{layout === 'tiles' ? <Tiles items={items} /> : <Rows items={items} />}</div>;
+}
+
+function Tiles({ items }: { items: TrackItem[] }) {
+  {
     return (
       <MediaGrid size="md">
         {items.map((it) => (
@@ -45,6 +50,9 @@ export function TrackItems({ items, layout }: { items: TrackItem[]; layout: List
       </MediaGrid>
     );
   }
+}
+
+function Rows({ items }: { items: TrackItem[] }) {
   return (
     <List>
       {items.map((it) => (

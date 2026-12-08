@@ -261,27 +261,29 @@ def period_range(period: str, tz) -> tuple[int, int]:
     return int(start.timestamp()), int(end.timestamp())
 
 
-def listens(conn: sqlite3.Connection, status: str = "play", source: str | None = None, year: int | None = None,
-            limit: int = 50, offset: int = 0, default_tz: str | None = None, period: str | None = None,
-            artist: str | None = None, matched: bool | None = None, of: str | None = None, gap: str | None = None,
-            start: int | None = None, end: int | None = None, song: str | None = None, album: str | None = None,
-            hour: int | None = None, weekday: int | None = None, artist_tag: str | None = None) -> dict:
-    """The rows behind a number: listens with one status, optionally one source, one year or period (YYYY,
-    YYYY-MM, YYYY-MM-DD), one artist (its normalised key, as in ``top_artists``), matched or not, the source a
-    repeat or duplicate is of (``of``), its gap to that listen (``gap`` "a-b" seconds or "none", counted.py) and
-    a span of UTC epoch seconds (``start``/``end``, inclusive), one song (its match_key), one album (T8: the key
-    Top and Wrapped use, norm_artist|norm_title of the album, or of its library track's album when the listen
-    names none), one artist by the artist tag (``artist_tag``: norm_artist of the library track's ``track_artist``,
-    else the listen's artist; the Years recap's artists), an hour of the day (0-23) or a weekday (0 = Monday) in the
-    listening zone, newest first. Repeats and duplicates carry
-    ``of``: the listen they repeat or duplicate, the gap and the window (or None when none is in it)."""
-    if status not in STATUS:
-        raise ValueError(f"status is one of {', '.join(STATUS)}")
+# Every filter of the rows behind a HISTORY number, by name, in the names /api/history/listens takes (PX: the number
+# pages use the same names, so a number's params are its rows' filters).
+FILTERS = ("status", "source", "year", "period", "artist", "matched", "of", "gap", "start", "end", "song", "album",
+           "hour", "weekday", "artist_tag", "import_id")
+
+
+def where(conn: sqlite3.Connection, status: str = "play", source: str | None = None, year: int | None = None,
+          default_tz: str | None = None, period: str | None = None, artist: str | None = None,
+          matched: bool | None = None, of: str | None = None, gap: str | None = None, start: int | None = None,
+          end: int | None = None, song: str | None = None, album: str | None = None, hour: int | None = None,
+          weekday: int | None = None, artist_tag: str | None = None, import_id: int | None = None):
+    """The FROM, WHERE and arguments of the listens behind a number, and the time zone: the one place the filters
+    are turned into SQL, used by ``listens`` (the rows page) and by numbers.py (PX: the rows grouped by period and
+    facet), so a number page counts exactly the rows its rows page lists. ``status`` "any" is every listen (T7's
+    Listens: the four statuses together). ``import_id`` (PX): the listens one import added (traqfreq's
+    ``listens_import``, after cut-over 1's copy)."""
+    if status != "any" and status not in STATUS:
+        raise ValueError(f"status is any or one of {', '.join(STATUS)}")
     tables = _require(conn)
     has_matches = "listen_matches" in tables
     frm = FROM if has_matches else "FROM listens l"
     track = TRACK if has_matches else "l.rating_key"
-    where, args = [STATUS[status]], []
+    where, args = ([STATUS[status]] if status != "any" else ["1 = 1"]), []
     if source:
         where.append("l.source = ?")
         args.append(source)
@@ -323,8 +325,7 @@ def listens(conn: sqlite3.Connection, status: str = "play", source: str | None =
             raise ValueError("hour is 0 to 23")
         if weekday is not None and not 0 <= weekday <= 6:
             raise ValueError("weekday is 0 (Monday) to 6 (Sunday)")
-        conn.create_function("local_hour", 1, lambda s: datetime.fromtimestamp(s, tz).hour, deterministic=True)
-        conn.create_function("local_weekday", 1, lambda s: datetime.fromtimestamp(s, tz).weekday(), deterministic=True)
+        _local_functions(conn, tz)
         if hour is not None:
             where.append("local_hour(l.started_at) = ?")
             args.append(hour)
@@ -344,7 +345,40 @@ def listens(conn: sqlite3.Connection, status: str = "play", source: str | None =
     if end is not None:
         where.append("l.started_at <= ?")
         args.append(end)
-    w = " AND ".join(where)
+    if import_id is not None:
+        has_own = any(r[1] == "own" for r in conn.execute("PRAGMA database_list"))
+        if not has_own or not conn.execute(
+                "SELECT 1 FROM own.sqlite_master WHERE type = 'table' AND name = 'listens_import'").fetchone():
+            raise ValueError("import needs traqfreq's record of each import's listens (after cut-over 1's copy)")
+        where.append("l.id IN (SELECT listen_id FROM own.listens_import WHERE import_id = ?)")
+        args.append(import_id)
+    return frm, " AND ".join(where), args, tz, track
+
+
+def _local_functions(conn: sqlite3.Connection, tz) -> None:
+    """The listening zone's hour, weekday, day, month and year of a UTC epoch second, as SQL functions."""
+    conn.create_function("local_hour", 1, lambda s: datetime.fromtimestamp(s, tz).hour, deterministic=True)
+    conn.create_function("local_weekday", 1, lambda s: datetime.fromtimestamp(s, tz).weekday(), deterministic=True)
+    conn.create_function("local_day", 1, lambda s: datetime.fromtimestamp(s, tz).date().isoformat(), deterministic=True)
+
+
+def listens(conn: sqlite3.Connection, status: str = "play", source: str | None = None, year: int | None = None,
+            limit: int = 50, offset: int = 0, default_tz: str | None = None, period: str | None = None,
+            artist: str | None = None, matched: bool | None = None, of: str | None = None, gap: str | None = None,
+            start: int | None = None, end: int | None = None, song: str | None = None, album: str | None = None,
+            hour: int | None = None, weekday: int | None = None, artist_tag: str | None = None,
+            import_id: int | None = None) -> dict:
+    """The rows behind a number: listens with one status (or ``any``), optionally one source, one year or period (YYYY,
+    YYYY-MM, YYYY-MM-DD), one artist (its normalised key, as in ``top_artists``), matched or not, the source a
+    repeat or duplicate is of (``of``), its gap to that listen (``gap`` "a-b" seconds or "none", counted.py) and
+    a span of UTC epoch seconds (``start``/``end``, inclusive), one song (its match_key), one album (T8: the key
+    Top and Wrapped use, norm_artist|norm_title of the album, or of its library track's album when the listen
+    names none), one artist by the artist tag (``artist_tag``: norm_artist of the library track's ``track_artist``,
+    else the listen's artist; the Years recap's artists), an hour of the day (0-23) or a weekday (0 = Monday) in the
+    listening zone, one import's listens (``import_id``, PX), newest first. Repeats and duplicates carry
+    ``of``: the listen they repeat or duplicate, the gap and the window (or None when none is in it)."""
+    frm, w, args, tz, track = where(conn, status, source, year, default_tz, period, artist, matched, of, gap, start,
+                                    end, song, album, hour, weekday, artist_tag, import_id)
     total = conn.execute(f"SELECT COUNT(*) {frm} WHERE {w}", args).fetchone()[0]
     limit = max(1, min(limit, 500))
     rows = conn.execute(
@@ -356,6 +390,7 @@ def listens(conn: sqlite3.Connection, status: str = "play", source: str | None =
     return {
         "status": status, "source": source, "year": year, "period": period, "artist": artist, "matched": matched,
         "of": of, "gap": gap, "start": start, "end": end, "song": song, "album": album, "hour": hour, "weekday": weekday,
+        "artist_tag": artist_tag, "import": import_id,
         "timezone": str(tz), "total": total,
         "limit": limit, "offset": max(0, offset), "rule": f"listens WHERE {rule.replace('l.', '')}", "params": args,
         "rows": [{**dict(r), "started_at": legacy._iso(r["started_at"]),

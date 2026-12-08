@@ -15,6 +15,7 @@ import { HistoryCompare } from './pages/HistoryCompare';
 import { HistoryImports } from './pages/HistoryImports';
 import { HistoryCounted } from './pages/HistoryCounted';
 import { HistoryRows } from './pages/HistoryRows';
+import { NumberPage } from './pages/NumberPage';
 import { HistoryTop } from './pages/HistoryTop';
 import { HistoryWrapped } from './pages/HistoryWrapped';
 import { HistoryYears } from './pages/HistoryYears';
@@ -122,11 +123,12 @@ function Frame({ config = false }: { config?: boolean }) {
       {!config && r.page === 'map' && <MapHome modules={modules} />}
       {!config && r.page === 'search' && <Search />}
       {!config && r.page === 'module' && ['D', 'M', 'F'].includes(r.module) && !waiting && <ModulePage module={r.module as 'D' | 'M' | 'F'} />}
-      {!config && r.page === 'module' && r.module === 'S' && <SetupPage sub={r.sub} modules={modules} query={query} />}
-      {!config && r.page === 'module' && r.module === 'T' && (waiting ? <div aria-busy="true" /> : <TagsPage sub={r.sub} entityKey={r.key} tag={r.tag} query={query} />)}
-      {!config && r.page === 'module' && r.module === 'H' && (waiting ? <div aria-busy="true" /> : <HistoryPage sub={r.sub} query={query} />)}
+      {!config && r.page === 'module' && r.sub === 'number' && r.ref && (waiting ? <div aria-busy="true" /> : <NumberPage key={r.ref + query} metric={r.ref} query={query} />)}
+      {!config && r.page === 'module' && r.sub !== 'number' && r.module === 'S' && <SetupPage sub={r.sub} modules={modules} query={query} />}
+      {!config && r.page === 'module' && r.sub !== 'number' && r.module === 'T' && (waiting ? <div aria-busy="true" /> : <TagsPage sub={r.sub} entityKey={r.key} tag={r.tag} query={query} />)}
+      {!config && r.page === 'module' && r.sub !== 'number' && r.module === 'H' && (waiting ? <div aria-busy="true" /> : <HistoryPage sub={r.sub} query={query} />)}
       {!config && playlists && <PlaylistsPage sub={r.sub} playlistRef={r.ref} query={query} />}
-      {!config && r.page === 'module' && r.module === 'L' && !playlists && <LibraryPage sub={r.sub} entityKey={r.key} query={query} />}
+      {!config && r.page === 'module' && r.sub !== 'number' && r.module === 'L' && !playlists && <LibraryPage sub={r.sub} entityKey={r.key} query={query} />}
       {!config && r.page === 'notFound' && <NotFound />}
     </AppShell>
   );

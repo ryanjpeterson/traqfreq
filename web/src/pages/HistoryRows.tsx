@@ -8,12 +8,13 @@ import {
   count, dayLabel, duration, fmt, localTime, monthLabel, rowsHref, sourceName,
   type ListenRow, type ListenStatus, type Listens, type RowsFilter,
 } from '@/app/history';
-import { Note, Problem, Waiting } from './blocks';
+import { rowsToNumber } from '@/app/numbers';
+import { Note, Onward, Problem, Waiting } from './blocks';
 import { TrackItems, thumbWhy, trackArt, useTrackLayout } from './TrackItems';
 
 type Props = { query: string };
 
-const STATUSES: ListenStatus[] = ['play', 'too_short', 'repeat', 'duplicate'];
+const STATUSES: ListenStatus[] = ['play', 'too_short', 'repeat', 'duplicate', 'any'];
 
 /** The filters in /history/listens?…, kept to the ones the API knows. */
 export function parseFilter(query: string): RowsFilter {
@@ -38,6 +39,7 @@ export function parseFilter(query: string): RowsFilter {
     album: q.get('album') || undefined,
     hour: num('hour'),
     weekday: num('weekday'),
+    import: num('import'),
     name: ((q.get('artist') || q.get('artist_tag') || q.get('song') || q.get('album')) && q.get('name')) || undefined,
   };
 }
@@ -93,6 +95,7 @@ export function HistoryRows({ query }: Props) {
     f.name,
     f.hour != null && tf('rows.title.hour', { h: String(f.hour).padStart(2, '0') }),
     f.weekday != null && t(`wrapped.weekday.${f.weekday}` as StringKey),
+    f.import != null && tf('px.param.import', { n: String(f.import) }),
     f.matched === true && t('rows.matchedYes'),
     f.matched === false && t('rows.matchedNo'),
     f.of && f.of !== f.source && tf('history.sources.dupOf', { source: sourceName(f.of) }),
@@ -114,8 +117,10 @@ function RowsBody({ l, f }: { l: Listens; f: RowsFilter }) {
   const [layout, layoutSwitch] = useTrackLayout('history-listens');
   const a = l.total ? l.offset + 1 : 0;
   const b = l.offset + l.rows.length;
+  const about = rowsToNumber(rowsHref({ ...f, offset: undefined }));
   return (
     <>
+      {about && <div className="controls"><Onward to={about} label={t('px.about')} /></div>}
       <div className="space-y-1">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-15">{tf('rows.total', { n: count(l.total, 'listen'), a: fmt(a), b: fmt(b) })}</p>
@@ -130,7 +135,7 @@ function RowsBody({ l, f }: { l: Listens; f: RowsFilter }) {
           facts: r.started_at ? localTime(r.started_at, l.timezone) : t('rows.noTime'),
           imageUrl: trackArt(r.rating_key), to: r.rating_key != null ? trackHref(r.rating_key) : undefined,
           tileTo: rowsHref({ ...f, matched: false, offset: undefined }),
-          ...(f.status && f.status !== 'play'
+          ...(f.status && f.status !== 'play' && f.status !== 'any'
             ? { detail: notPlayWhy(r, l.timezone), ...thumbWhy } : {}),
         }))} />
       )}

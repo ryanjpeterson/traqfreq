@@ -8,6 +8,8 @@ import { ModuleHead } from '@/components/ModuleHead';
 import { StatusBadge, type StatusState } from '@/components/StatusBadge';
 import { t, tf, type StringKey } from '@/copy/t';
 import { useGet, type Posted } from '@/app/api';
+import { NumLink } from '@/components/NumLink';
+import { historyNum } from '@/app/numbers';
 import { unixUtc } from '@/app/cutovers';
 import { HISTORY_IMPORTS } from '@/app/route';
 import {
@@ -218,14 +220,18 @@ function ImportLine({ i, why, ready, busy, act }: { i: ImportRow } & Omit<PartPr
     unixUtc(i.at, t('time.utc')),
     i.rows != null && tf('imports.list.rows', { n: i.rows.toLocaleString('en') }),
     i.added != null && tf('imports.list.added', { n: i.added.toLocaleString('en') }),
-    i.state === 'undone' ? tf('imports.list.aside', { n: i.aside.toLocaleString('en') })
-      : i.listens > 0 && tf('imports.list.listens', { n: i.listens.toLocaleString('en') }),
+    i.state === 'undone' && tf('imports.list.aside', { n: i.aside.toLocaleString('en') }),
     i.state_reason && tf('imports.list.why', { reason: i.state_reason }),
     i.why_not && tf('imports.list.whyNot', { why: i.why_not }),
   ].filter(Boolean).join(' · ');
   const name = tf('imports.list.name', { source: i.label, id: i.id });
   return (
     <Line label={name} hint={facts}>
+      {/* PX: the listens this import recorded open their number page (history.listens?import=…). */}
+      {i.state !== 'undone' && i.listens > 0 && (
+        <NumLink text={tf('imports.list.listens', { n: i.listens.toLocaleString('en') })}
+          to={historyNum({ status: 'any', import: i.id })} of={t('px.of')} />
+      )}
       <StatusBadge state={STATE[i.state]} label={t(`imports.state.${i.state}` as StringKey)} />
       {i.can_undo && (
         <Button variant="secondary" size="sm" disabled={!ready} loading={busy === `undo-${i.id}`}
