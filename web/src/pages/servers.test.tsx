@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Shell } from '../App';
 import { CORE_ONLY } from '../app/api';
@@ -199,8 +199,9 @@ describe('the SERVERS page', () => {
     const jf = await screen.findByRole('button', { name: 'Refresh Jellyfin' });
     expect((jf as HTMLButtonElement).disabled).toBe(false);
     expect(screen.getByText(/Only reads Jellyfin, page by page.*Nothing is written to Jellyfin\./)).toBeTruthy();
-    const log = await screen.findByRole('group', { name: 'Jellyfin refresh log' });
-    expect(listRows(log)).toHaveLength(2);
+    // the log first shows the one refresh in /api/servers' status, then the whole log once its own GET answers
+    await waitFor(() => expect(listRows(screen.getByRole('group', { name: 'Jellyfin refresh log' }))).toHaveLength(2));
+    const log = screen.getByRole('group', { name: 'Jellyfin refresh log' });
     expect(within(log).getByText('14 items in 2 pages and 3 requests; 14 new, 0 gone; 0.0 s')).toBeTruthy();
     expect(within(log).getByText('Jellyfin answered 500 Internal Server Error (GET /Items): Database is locked')).toBeTruthy();
     expect(screen.getByText(/^Last refresh .*: failed, the snapshot before it is kept$/)).toBeTruthy();
