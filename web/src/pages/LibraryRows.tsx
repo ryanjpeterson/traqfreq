@@ -79,8 +79,9 @@ export function LibraryTrackRow({ position, title, subtitle, musicalKey, bpm, ra
   position: number; title: string; subtitle: string; musicalKey?: string | null; bpm?: number | null;
   ratingKey: number | null; facts?: string; to?: string;
 }) {
-  return <Row position={position} title={title} to={to} subtitle={subtitle} imageUrl={trackArt(ratingKey)}
-    facts={facts ?? trackFacts(musicalKey, bpm)} />;
+  // PX: a row's position and facts are its own (rank, fact), as TrackItems marks them.
+  return <div data-px="fact" className="contents"><Row position={position} title={title} to={to} subtitle={subtitle} imageUrl={trackArt(ratingKey)}
+    facts={facts ?? trackFacts(musicalKey, bpm)} /></div>;
 }
 
 function RowsBody({ l, f }: { l: Tracks; f: TrackFilter }) {
@@ -91,7 +92,7 @@ function RowsBody({ l, f }: { l: Tracks; f: TrackFilter }) {
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-15">{tf('library.rows.total', { n: count(l.total, 'track'), a: fmt(a), b: fmt(b), order: t(`library.rows.order.${l.sort}` as StringKey) })}</p>
+        <p className="text-15" data-px="pager">{tf('library.rows.total', { n: count(l.total, 'track'), a: fmt(a), b: fmt(b), order: t(`library.rows.order.${l.sort}` as StringKey) })}</p>
         {l.rows.length > 0 && layoutSwitch}
       </div>
       <Note>{`${t('rows.rule')}: ${l.rule}${l.params.length ? ` [${l.params.join(', ')}]` : ''}. ${t('library.rows.plays')}: ${l.plays_rule}. ${t('library.rows.code')}`}</Note>

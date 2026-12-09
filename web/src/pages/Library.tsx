@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button';
 import { BarChart, Columns, List, Page, Part, Section, StatGrid, StatTile } from '@/components/ui/kit';
 import { KeyValue } from '@/components/ui/kit';
 import { ModuleHead } from '@/components/ModuleHead';
-import { NumLink } from '@/components/NumLink';
+import { NumLink, Px } from '@/components/NumLink';
 import { StatusBadge } from '@/components/StatusBadge';
 import { t, tf } from '@/copy/t';
 import { useGet } from '@/app/api';
@@ -125,7 +125,7 @@ function LibraryBody({ s }: { s: LibraryStats }) {
                 <TracksLink text={count(s.sonic_analysis.tracks, 'track')} n={s.sonic_analysis.tracks} query={q(s, 'sonic_analysis')} />
               </KeyValue>
             </List>
-            <Pad><Note>{rule(s, 'sonic_analysis')}</Note></Pad>
+            <Pad><Note><Px kind="rule">{rule(s, 'sonic_analysis')}</Px></Note></Pad>
           </Section>
           <Section title={t('library.analyzer')} flush>
             <Pad><p>{tf('library.analyzer.what', { v: s.analyzer.version })}</p></Pad>
@@ -137,7 +137,7 @@ function LibraryBody({ s }: { s: LibraryStats }) {
                 <TracksLink text={count(s.analyzer.errors, 'track')} n={s.analyzer.errors} query={q(s, 'analyzer_errors')} />
               </KeyValue>
             </List>
-            <Pad><Note>{rule(s, 'analyzer')}</Note></Pad>
+            <Pad><Note><Px kind="rule">{rule(s, 'analyzer')}</Px></Note></Pad>
           </Section>
         </Columns>
       </Part>
@@ -180,13 +180,13 @@ function LibraryBody({ s }: { s: LibraryStats }) {
                 ))}
               </List>
             )}
-            <Pad><Note>{rule(s, 'folders')}</Note></Pad>
+            <Pad><Note><Px kind="rule">{rule(s, 'folders')}</Px></Note></Pad>
           </Section>
         </Columns>
       </Part>
 
       {s.cache && (
-        <Note>{tf('library.cache', { at: formatUtc(new Date(s.cache.built_at * 1000).toISOString()), s: s.cache.seconds })}</Note>
+        <Note><Px kind="time">{tf('library.cache', { at: formatUtc(new Date(s.cache.built_at * 1000).toISOString()), s: s.cache.seconds })}</Px></Note>
       )}
     </>
   );
@@ -207,12 +207,12 @@ function Bars({ s, k, label, values, ordered = false }: {
     <Section title={label}>
       <div className="space-y-3">
         <p className="text-15">{summary}</p>
-        <BarChart title={label} format={(n) => n.toLocaleString('en')}
+        <div data-px="axis"><BarChart title={label} format={(n) => n.toLocaleString('en')}
           items={(ordered ? items : [...items].sort((a, b) => b[1] - a[1])).map(([v, n]) => ({
             id: v, label: valueLabel(v), value: n, to: n ? libraryNum('library.tracks', qOf(s, k, v)) : undefined,
-          }))} />
+          }))} /></div>
         {outside > 0 && <Note>{tf(k === 'bitrate_kbps' ? 'library.bars.noBitrate' : 'library.bars.rest', { n: count(outside, 'track') })}</Note>}
-        <Note>{rule(s, k)}</Note>
+        <Note><Px kind="rule">{rule(s, k)}</Px></Note>
       </div>
     </Section>
   );
@@ -245,11 +245,11 @@ function BySource({ s }: { s: LibraryStats }) {
     <Section title={t('library.all.bySource')}>
       <div className="space-y-3">
         {top && <p className="text-15">{tf('library.all.sourceSummary', { top: sourceName(top[0]), n: count(top[1], 'play'), t: count(a.tracks_by_source[top[0]] ?? 0, 'track') })}</p>}
-        <BarChart title={t('library.all.bySource')} format={(n) => n.toLocaleString('en')}
+        <div data-px="axis"><BarChart title={t('library.all.bySource')} format={(n) => n.toLocaleString('en')}
           items={sources.map(([src, n]) => ({
             id: src, label: sourceName(src), value: n,
             to: a.tracks_by_source[src] ? libraryNum('library.source_plays', qOf(s, 'all.by_source', src)) : undefined,
-          }))} />
+          }))} /></div>
         <Note>{sources.map(([src]) => `${sourceName(src)} ${tf('library.all.onTracks', { n: count(a.tracks_by_source[src] ?? 0, 'track') })}`).join(' · ')}</Note>
         <Note>{`${t('library.all.overlap')} ${rule(s, 'all.by_source')}`}</Note>
       </div>
@@ -266,7 +266,7 @@ function TopArtists({ s, top, rowsKey, ruleKey, label, note }: {
       {top.length === 0 ? <Pad><p>{t('library.top.none')}</p></Pad> : (
         <List bare>
           {top.map((a, i) => (
-            <KeyValue key={a.artist_key} label={<>{`${i + 1}. `}<Link className="link-action" to={artistHref(a.artist_key)}>{a.artist}</Link></>}>
+            <KeyValue key={a.artist_key} label={<><Px kind="rank">{`${i + 1}. `}</Px><Link className="link-action" to={artistHref(a.artist_key)}>{a.artist}</Link></>}>
               <TracksLink text={count(a.plays, 'play')} n={a.plays} query={qOf(s, rowsKey, String(a.artist_key))} extra={{ name: a.artist }}
                 metric={rowsKey === 'top_artists' ? 'library.plex_plays' : 'library.plays'} />
             </KeyValue>

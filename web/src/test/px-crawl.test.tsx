@@ -37,11 +37,12 @@ const MODULES = { modules: (answers['/api/modules'] as { modules: { id: string; 
 /** The crawled URLs: each route's own, and every number page in the answers. */
 function urls(): string[] {
   const out: string[] = [];
-  for (const entry of Object.values(table)) {
+  for (const [route, entry] of Object.entries(table)) {
     if (entry.crawl === 'numbers') {
+      const module = route.split('/')[1];  // /library/n/:metric: LIBRARY's numbers only
       for (const k of Object.keys(answers)) {
         const m = /^\/api\/numbers\/([a-z]+)\.([a-z_]+)(\?.*)?$/.exec(k);
-        if (m) out.push(`/${m[1]}/n/${m[2]}${m[3] ?? ''}`);
+        if (m && m[1] === module && typeof answers[k] !== 'number') out.push(`/${m[1]}/n/${m[2]}${m[3] ?? ''}`);
       }
     } else if (entry.crawl) out.push(...entry.crawl);
   }
@@ -53,6 +54,7 @@ function serve() {
   vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} });
   vi.stubGlobal('fetch', vi.fn(async (url: string) => {
     const data = url === '/api/modules' ? MODULES : answers[url];
+    if (data === undefined && process.env.PX_DEBUG) console.warn(`PX: no answer for ${url}`);
     if (data === undefined || typeof data === 'number') return { ok: false, status: typeof data === 'number' ? data : 503, json: async () => ({}) };
     return { ok: true, status: 200, json: async () => data };
   }));

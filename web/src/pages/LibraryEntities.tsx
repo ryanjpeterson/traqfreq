@@ -56,8 +56,8 @@ function ShareBars({ label, items, summary }: {
     <div className="space-y-2">
       <p className="eyebrow">{label}</p>
       <p className="text-15">{summary}</p>
-      <BarChart title={label} format={(n) => n.toLocaleString('en')}
-        items={items.map((i) => ({ id: i.key, label: i.name, value: i.n, to: i.query != null && i.n ? listensNum(i.query, i.extra) : undefined }))} />
+      <div data-px="axis"><BarChart title={label} format={(n) => n.toLocaleString('en')}
+        items={items.map((i) => ({ id: i.key, label: i.name, value: i.n, to: i.query != null && i.n ? listensNum(i.query, i.extra) : undefined }))} /></div>
     </div>
   );
 }
@@ -69,7 +69,7 @@ function Listens({ h, query, label, rules }: { h: Summary; query: string; label:
       <Section title={label}>
         <div className="space-y-2">
           <p>{t('entity.hist.none')}</p>
-          <Note>{rule(rules.history ?? rules.song_history)}</Note>
+          <Note><Px kind="rule">{rule(rules.history ?? rules.song_history)}</Px></Note>
         </div>
       </Section>
     );
@@ -81,7 +81,7 @@ function Listens({ h, query, label, rules }: { h: Summary; query: string; label:
   return (
     <Section title={label} flush>
       <List bare>
-        <KeyValue label={t('entity.hist.plays')} hint={h.first && h.last ? tf('entity.hist.span', { first: dayIn(h.first, h.timezone), last: dayIn(h.last, h.timezone) }) : undefined}>
+        <KeyValue label={t('entity.hist.plays')} hint={h.first && h.last ? <Px kind="date">{tf('entity.hist.span', { first: dayIn(h.first, h.timezone), last: dayIn(h.last, h.timezone) })}</Px> : undefined}>
           <PlaysLink n={h.plays} query={query} />
         </KeyValue>
       </List>
@@ -140,7 +140,7 @@ function ListBody({ l }: { l: EntityList }) {
   const unit = l.kind === 'albums' ? 'album' : 'artist';
   return (
     <>
-      <p className="text-15">{tf('library.rows.total', { n: count(l.total, unit), a: fmt(a), b: fmt(b), order: t(`entity.list.order.${l.sort}` as StringKey) })}</p>
+      <p className="text-15" data-px="pager">{tf('library.rows.total', { n: count(l.total, unit), a: fmt(a), b: fmt(b), order: t(`entity.list.order.${l.sort}` as StringKey) })}</p>
       {l.items.length === 0 ? <p>{t('entity.list.none')}</p> : (
         <Section title={t(`library.${l.kind}` as StringKey)} flush>
           <List bare>
@@ -149,7 +149,7 @@ function ListBody({ l }: { l: EntityList }) {
               const sub = [l.kind === 'albums' && i.artist, i.year ? String(i.year) : t('entity.noYear'), i.added && tf('entity.list.added', { d: day(i.added) })]
                 .filter(Boolean).join(' · ');
               return (
-                <KeyValue key={i.key} hint={sub} label={<>{`${l.offset + n + 1}. `}<Link className="link-action" to={href}>{i.name || t('rows.untitled')}</Link></>}>
+                <KeyValue key={i.key} hint={<Px kind="fact">{sub}</Px>} label={<><Px kind="rank">{`${l.offset + n + 1}. `}</Px><Link className="link-action" to={href}>{i.name || t('rows.untitled')}</Link></>}>
                   <span className="inline-flex gap-3">
                     <TracksLink text={count(i.tracks, 'track')} n={i.tracks} query={i.rows} />
                     <TracksLink text={count(i.plays, 'play')} n={i.plays} query={i.rows} metric="library.plays" />
@@ -291,7 +291,7 @@ function ArtistBody({ a }: { a: Artist }) {
             </KeyValue>
           ))}
         </List>
-        <Pad><Note>{rule(a.rules.albums)}</Note></Pad>
+        <Pad><Note><Px kind="rule">{rule(a.rules.albums)}</Px></Note></Pad>
       </Section>
       <Section title={t('entity.artist.top')} flush>
         {a.top_tracks.length === 0 ? <Pad><p>{t('entity.artist.topNone')}</p></Pad> : (
@@ -302,7 +302,7 @@ function ArtistBody({ a }: { a: Artist }) {
             ))}
           </List>
         )}
-        <Pad><Note>{rule(a.rules.top)}</Note></Pad>
+        <Pad><Note><Px kind="rule">{rule(a.rules.top)}</Px></Note></Pad>
       </Section>
       <Listens h={a.history} query={a.rows.plays} label={t('entity.hist')} rules={a.rules} />
       <Note>{t('entity.artist.notHere')}</Note>
@@ -381,7 +381,7 @@ function TrackBody({ d }: { d: Track }) {
                 </KeyValue>
               )}
             </List>
-            <Pad><Note>{rule(d.rules.versions)}</Note></Pad>
+            <Pad><Note><Px kind="rule">{rule(d.rules.versions)}</Px></Note></Pad>
           </Section>
         )}
         {d.live && <OnServers rk={tr.rating_key} plexPlays={p.plex} />}
@@ -419,7 +419,7 @@ function TrackBody({ d }: { d: Track }) {
           )}
           <Pad>
             {f && an && !an.current && <Note>{tf('entity.feat.older', { v: an.version })}</Note>}
-            <Note>{rule(d.rules.analysis)}</Note>
+            <Note><Px kind="rule">{rule(d.rules.analysis)}</Px></Note>
           </Pad>
         </Section>
       </Columns>
@@ -478,7 +478,7 @@ function PlaysBody({ l, baseQ, source, year }: { l: Plays; baseQ: string; source
         </nav>
       )}
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-15">{tf('rows.total', { n: count(l.total, 'play'), a: fmt(a), b: fmt(b) })}</p>
+        <p className="text-15" data-px="pager">{tf('rows.total', { n: count(l.total, 'play'), a: fmt(a), b: fmt(b) })}</p>
         {l.rows.length > 0 && layoutSwitch}
       </div>
       <Note>{`${t('rows.rule')}: ${l.rule}. ${tf('entity.hist.zone', { tz: l.timezone })}`}</Note>
