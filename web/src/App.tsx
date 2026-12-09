@@ -34,6 +34,7 @@ import { TagAlbumRows, TagArtistRows, TagList, Tags } from './pages/Tags';
 import { TagAlbum, TagTrack } from './pages/TagsTracks';
 import { ProposalAlbums, Proposals } from './pages/TagsProposals';
 import { GenreMap, TagPage, TagTrackRows } from './pages/TagsGenre';
+import { SoundTag, SpellingTag } from './pages/TagsKinds';
 import { ServerCopies, ServerMatches, SetupServers } from './pages/Servers';
 import { SetupLog } from './pages/Jobs';
 
@@ -147,6 +148,8 @@ function SetupPage({ sub, modules, query }: { sub?: string; modules: ModuleSwitc
  *  T21: an album tagged track by track, a track's tags by source; T22: the proposals inbox and its albums. */
 function TagsPage({ sub, entityKey, tag, query }: { sub?: string; entityKey?: number; tag?: string; query: string }) {
   if (sub === 'tag' && tag != null) return <TagPage tagKey={tag} />;
+  if ((sub === 'style' || sub === 'mood') && tag != null) return <SoundTag key={sub + tag} kind={sub} name={tag} query={query} />;
+  if (sub === 'spelling' && tag != null) return <SpellingTag key={tag} raw={tag} />;
   if (sub === 'map') return <GenreMap />;
   if (sub === 'tracks') return <TagTrackRows query={query} />;
   if (sub === 'album' && entityKey != null) return <TagAlbum entityKey={entityKey} query={query} />;

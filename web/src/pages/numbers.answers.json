@@ -282,7 +282,7 @@
         "title": "Fix in Plex"
       }
     ],
-    "file": "/var/folders/6r/2w0n2y551ws85t74tc3d24jh0000gn/T/tmpoe0_q173/data/library.sqlite",
+    "file": "/var/folders/6r/2w0n2y551ws85t74tc3d24jh0000gn/T/tmpng1xrj8k/data/library.sqlite",
     "lastfm": {
       "env": [
         "TRAQFREQ_LASTFM_USER",
@@ -4921,6 +4921,7 @@
     "source": null,
     "start": null,
     "status": "any",
+    "tag": null,
     "timezone": "America/Denver",
     "total": 9,
     "weekday": null,
@@ -5013,6 +5014,7 @@
     "source": null,
     "start": null,
     "status": "play",
+    "tag": null,
     "timezone": "America/Denver",
     "total": 6,
     "weekday": null,
@@ -5183,7 +5185,7 @@
   },
   "/api/history/period?kind=year": {
     "before": {
-      "end": 1765287459,
+      "end": 1765289495,
       "first": "2025-01-01",
       "last": "2025-12-31",
       "period": "2025",
@@ -5193,11 +5195,11 @@
     "cache": {
       "built_at": 1794200400.0,
       "hit": false,
-      "key": "v2|1793847900.5|3|1793844000|America/Denver|p1|r4|2026-12-09|6",
+      "key": "v2|1793847900.5|3|1793844000|America/Denver|p1|r4|2026-12-09|7",
       "name": "history.recap:year:2026-01-01",
       "seconds": 0.0
     },
-    "end": 1796823460,
+    "end": 1796825496,
     "first": "2026-01-01",
     "kind": "year",
     "last": "2026-12-31",
@@ -10222,6 +10224,23 @@
       "year": "MusicBrainz's first release year, else Plex's release date, else Plex's year (insights._release_years)",
       "years": "counted listens per year, in the listening time zone"
     },
+    "tags": {
+      "items": [
+        {
+          "key": "atmospheric black metal",
+          "name": "Atmospheric Black Metal"
+        },
+        {
+          "key": "black metal",
+          "name": "Black Metal"
+        },
+        {
+          "key": "metal",
+          "name": "Metal"
+        }
+      ],
+      "rule": "the album's tags (its Plex album genres through the tag rules, as TAGS lists them)"
+    },
     "tracks": [
       {
         "album": "Ringbahn",
@@ -10427,6 +10446,26 @@
       "top": "its 10 most played songs, each once: every copy's plays_of added up, shown as the original copy (pages._top_songs)",
       "tracks": "tracks WHERE (artist_key = ? OR track_artist = its name, ignoring case) AND removed_at IS NULL (pages._library_of: its albums, and its songs on other people's)",
       "years": "counted listens per year, in the listening time zone"
+    },
+    "tags": {
+      "items": [
+        {
+          "albums": 1,
+          "key": "atmospheric black metal",
+          "name": "Atmospheric Black Metal"
+        },
+        {
+          "albums": 1,
+          "key": "black metal",
+          "name": "Black Metal"
+        },
+        {
+          "albums": 1,
+          "key": "metal",
+          "name": "Metal"
+        }
+      ],
+      "rule": "the artist's top tags by its albums carrying them, most first (at most 10)"
     },
     "top_tracks": [
       {
@@ -13187,6 +13226,27 @@
       "title": "Westkreuz",
       "versions": []
     },
+    "tags": {
+      "items": [
+        {
+          "key": "atmospheric black metal",
+          "name": "Atmospheric Black Metal"
+        },
+        {
+          "key": "black metal",
+          "name": "Black Metal"
+        },
+        {
+          "key": "metal",
+          "name": "Metal"
+        },
+        {
+          "key": "ambient",
+          "name": "Ambient"
+        }
+      ],
+      "rule": "the track's tags by jimbo-dj's per-track rule (history._genre_tags)"
+    },
     "track": {
       "added_at": "2025-03-01T10:00:00Z",
       "album": "Ringbahn",
@@ -13628,6 +13688,11 @@
             "name": "end",
             "required": false,
             "type": "int"
+          },
+          {
+            "name": "tag",
+            "required": false,
+            "type": "str"
           }
         ],
         "rowless": false,
@@ -13712,6 +13777,11 @@
             "name": "end",
             "required": false,
             "type": "int"
+          },
+          {
+            "name": "tag",
+            "required": false,
+            "type": "str"
           }
         ],
         "rowless": false,
@@ -13792,6 +13862,11 @@
             "name": "end",
             "required": false,
             "type": "int"
+          },
+          {
+            "name": "tag",
+            "required": false,
+            "type": "str"
           }
         ],
         "rowless": false,
@@ -13871,6 +13946,11 @@
             "name": "end",
             "required": false,
             "type": "int"
+          },
+          {
+            "name": "tag",
+            "required": false,
+            "type": "str"
           },
           {
             "name": "of",
@@ -13963,6 +14043,11 @@
             "type": "int"
           },
           {
+            "name": "tag",
+            "required": false,
+            "type": "str"
+          },
+          {
             "name": "of",
             "required": false,
             "type": "str"
@@ -14051,6 +14136,11 @@
             "name": "end",
             "required": false,
             "type": "int"
+          },
+          {
+            "name": "tag",
+            "required": false,
+            "type": "str"
           }
         ],
         "rowless": false,
@@ -14890,6 +14980,11 @@
             "name": "decade",
             "required": false,
             "type": "int"
+          },
+          {
+            "name": "also",
+            "required": false,
+            "type": "str"
           }
         ],
         "rowless": false,
@@ -14975,6 +15070,108 @@
         ],
         "source": "jimbo-dj's per-track rule (history._genre_tags, vendored), the tag page traqfreq's (T23)",
         "unit": "play"
+      },
+      {
+        "id": "tags.sound_tracks",
+        "kind": "track",
+        "label": "px.metric.tags.sound_tracks",
+        "module": "T",
+        "params": [
+          {
+            "name": "style",
+            "required": false,
+            "type": "str"
+          },
+          {
+            "name": "mood",
+            "required": false,
+            "type": "str"
+          },
+          {
+            "name": "also",
+            "required": false,
+            "type": "str"
+          },
+          {
+            "name": "artist_key",
+            "required": false,
+            "type": "int"
+          },
+          {
+            "name": "album_key",
+            "required": false,
+            "type": "int"
+          }
+        ],
+        "rowless": false,
+        "shown_on": [
+          "/tags"
+        ],
+        "source": "jimbo-dj's analyzer styles (genres.Styles, vendored) and moods (features.moods), the page traqfreq's (TX4)",
+        "unit": "track"
+      },
+      {
+        "id": "tags.sound_plays",
+        "kind": "track",
+        "label": "px.metric.tags.sound_plays",
+        "module": "T",
+        "params": [
+          {
+            "name": "style",
+            "required": false,
+            "type": "str"
+          },
+          {
+            "name": "mood",
+            "required": false,
+            "type": "str"
+          },
+          {
+            "name": "also",
+            "required": false,
+            "type": "str"
+          },
+          {
+            "name": "artist_key",
+            "required": false,
+            "type": "int"
+          },
+          {
+            "name": "album_key",
+            "required": false,
+            "type": "int"
+          }
+        ],
+        "rowless": false,
+        "shown_on": [
+          "/tags"
+        ],
+        "source": "jimbo-dj's analyzer styles (genres.Styles, vendored) and moods (features.moods), the page traqfreq's (TX4)",
+        "unit": "play"
+      },
+      {
+        "id": "tags.spelling",
+        "kind": "album",
+        "label": "px.metric.tags.spelling",
+        "module": "T",
+        "params": [
+          {
+            "name": "raw",
+            "required": true,
+            "type": "str"
+          },
+          {
+            "name": "of",
+            "required": false,
+            "type": "str"
+          }
+        ],
+        "rowless": false,
+        "shown_on": [
+          "/tags"
+        ],
+        "source": "jimbo-dj's tag rules (vendored), the ladder traqfreq's (T20)",
+        "unit": "row"
       },
       {
         "id": "tags.tags",
@@ -36008,6 +36205,622 @@
     "value_from": "page",
     "why": null
   },
+  "/api/numbers/tags.sound_plays?mood=happy": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {
+      "album": [
+        {
+          "href": "/tags/n/sound_plays?mood=happy&album_key=202&name=Low+Tide+Radio+%C2%B7+The+Paper+Lanterns",
+          "key": "202",
+          "name": "Low Tide Radio · The Paper Lanterns",
+          "value": 1
+        },
+        {
+          "href": "/tags/n/sound_plays?mood=happy&album_key=201&name=Ringbahn+%C2%B7+Kollektiv+Nord",
+          "key": "201",
+          "name": "Ringbahn · Kollektiv Nord",
+          "value": 1
+        }
+      ],
+      "artist": [
+        {
+          "href": "/tags/n/sound_plays?mood=happy&artist_key=301&name=Kollektiv+Nord",
+          "key": "301",
+          "name": "Kollektiv Nord",
+          "value": 1
+        },
+        {
+          "href": "/tags/n/sound_plays?mood=happy&artist_key=302&name=The+Paper+Lanterns",
+          "key": "302",
+          "name": "The Paper Lanterns",
+          "value": 1
+        }
+      ]
+    },
+    "id": "tags.sound_plays",
+    "kind": "track",
+    "label": "px.metric.tags.sound_plays",
+    "module": "T",
+    "name": "happy",
+    "params": {
+      "mood": "happy"
+    },
+    "periods": null,
+    "query": "tagpages.sound_rows(mood='happy')",
+    "query_params": [],
+    "rows": {
+      "api": "/api/tags/mood/happy",
+      "first": [
+        {
+          "album": "Ringbahn",
+          "album_key": 201,
+          "artist": "Kollektiv Nord",
+          "artist_key": 301,
+          "plays": 1,
+          "rating_key": 101,
+          "title": "Westkreuz"
+        },
+        {
+          "album": "Low Tide Radio",
+          "album_key": 202,
+          "artist": "The Paper Lanterns",
+          "artist_key": 302,
+          "plays": 1,
+          "rating_key": 103,
+          "title": "Harbour Lights"
+        }
+      ],
+      "href": "/tags/mood/happy",
+      "kind": "track",
+      "lines": [
+        {
+          "fact": null,
+          "key": 101,
+          "link": "track",
+          "sub": "Kollektiv Nord · Ringbahn",
+          "title": "Westkreuz"
+        },
+        {
+          "fact": null,
+          "key": 103,
+          "link": "track",
+          "sub": "The Paper Lanterns · Low Tide Radio",
+          "title": "Harbour Lights"
+        }
+      ],
+      "sum": 2,
+      "total": 2
+    },
+    "rule": "HISTORY's counted plays (counted = 1) of those tracks, all time",
+    "rules": {
+      "tracks": "live tracks whose analysis keeps the mood (features.moods: jimbo-dj's mood filter, browse.py)"
+    },
+    "shown_on": [
+      "/tags"
+    ],
+    "source": "jimbo-dj's analyzer styles (genres.Styles, vendored) and moods (features.moods), the page traqfreq's (TX4)",
+    "timezone": null,
+    "unit": "play",
+    "value": 2,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/tags.sound_plays?mood=happy&album_key=201&name=Ringbahn+%C2%B7+Kollektiv+Nord": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {
+      "artist": [
+        {
+          "href": "/tags/n/sound_plays?mood=happy&album_key=201&artist_key=301&name=Kollektiv+Nord",
+          "key": "301",
+          "name": "Kollektiv Nord",
+          "value": 1
+        }
+      ]
+    },
+    "id": "tags.sound_plays",
+    "kind": "track",
+    "label": "px.metric.tags.sound_plays",
+    "module": "T",
+    "name": "Ringbahn · Kollektiv Nord",
+    "params": {
+      "album_key": 201,
+      "mood": "happy"
+    },
+    "periods": null,
+    "query": "tagpages.sound_rows(mood='happy')",
+    "query_params": [],
+    "rows": {
+      "api": "/api/tags/mood/happy?album_key=201",
+      "first": [
+        {
+          "album": "Ringbahn",
+          "album_key": 201,
+          "artist": "Kollektiv Nord",
+          "artist_key": 301,
+          "plays": 1,
+          "rating_key": 101,
+          "title": "Westkreuz"
+        }
+      ],
+      "href": "/tags/mood/happy?album_key=201&name=Ringbahn+%C2%B7+Kollektiv+Nord",
+      "kind": "track",
+      "lines": [
+        {
+          "fact": null,
+          "key": 101,
+          "link": "track",
+          "sub": "Kollektiv Nord · Ringbahn",
+          "title": "Westkreuz"
+        }
+      ],
+      "sum": 1,
+      "total": 1
+    },
+    "rule": "HISTORY's counted plays (counted = 1) of those tracks, all time",
+    "rules": {
+      "tracks": "live tracks whose analysis keeps the mood (features.moods: jimbo-dj's mood filter, browse.py)"
+    },
+    "shown_on": [
+      "/tags"
+    ],
+    "source": "jimbo-dj's analyzer styles (genres.Styles, vendored) and moods (features.moods), the page traqfreq's (TX4)",
+    "timezone": null,
+    "unit": "play",
+    "value": 1,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/tags.sound_plays?mood=happy&album_key=202&name=Low+Tide+Radio+%C2%B7+The+Paper+Lanterns": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {
+      "artist": [
+        {
+          "href": "/tags/n/sound_plays?mood=happy&album_key=202&artist_key=302&name=The+Paper+Lanterns",
+          "key": "302",
+          "name": "The Paper Lanterns",
+          "value": 1
+        }
+      ]
+    },
+    "id": "tags.sound_plays",
+    "kind": "track",
+    "label": "px.metric.tags.sound_plays",
+    "module": "T",
+    "name": "Low Tide Radio · The Paper Lanterns",
+    "params": {
+      "album_key": 202,
+      "mood": "happy"
+    },
+    "periods": null,
+    "query": "tagpages.sound_rows(mood='happy')",
+    "query_params": [],
+    "rows": {
+      "api": "/api/tags/mood/happy?album_key=202",
+      "first": [
+        {
+          "album": "Low Tide Radio",
+          "album_key": 202,
+          "artist": "The Paper Lanterns",
+          "artist_key": 302,
+          "plays": 1,
+          "rating_key": 103,
+          "title": "Harbour Lights"
+        }
+      ],
+      "href": "/tags/mood/happy?album_key=202&name=Low+Tide+Radio+%C2%B7+The+Paper+Lanterns",
+      "kind": "track",
+      "lines": [
+        {
+          "fact": null,
+          "key": 103,
+          "link": "track",
+          "sub": "The Paper Lanterns · Low Tide Radio",
+          "title": "Harbour Lights"
+        }
+      ],
+      "sum": 1,
+      "total": 1
+    },
+    "rule": "HISTORY's counted plays (counted = 1) of those tracks, all time",
+    "rules": {
+      "tracks": "live tracks whose analysis keeps the mood (features.moods: jimbo-dj's mood filter, browse.py)"
+    },
+    "shown_on": [
+      "/tags"
+    ],
+    "source": "jimbo-dj's analyzer styles (genres.Styles, vendored) and moods (features.moods), the page traqfreq's (TX4)",
+    "timezone": null,
+    "unit": "play",
+    "value": 1,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/tags.sound_plays?mood=happy&artist_key=301&name=Kollektiv+Nord": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {
+      "album": [
+        {
+          "href": "/tags/n/sound_plays?mood=happy&artist_key=301&album_key=201&name=Ringbahn+%C2%B7+Kollektiv+Nord",
+          "key": "201",
+          "name": "Ringbahn · Kollektiv Nord",
+          "value": 1
+        }
+      ]
+    },
+    "id": "tags.sound_plays",
+    "kind": "track",
+    "label": "px.metric.tags.sound_plays",
+    "module": "T",
+    "name": "Kollektiv Nord",
+    "params": {
+      "artist_key": 301,
+      "mood": "happy"
+    },
+    "periods": null,
+    "query": "tagpages.sound_rows(mood='happy')",
+    "query_params": [],
+    "rows": {
+      "api": "/api/tags/mood/happy?artist_key=301",
+      "first": [
+        {
+          "album": "Ringbahn",
+          "album_key": 201,
+          "artist": "Kollektiv Nord",
+          "artist_key": 301,
+          "plays": 1,
+          "rating_key": 101,
+          "title": "Westkreuz"
+        }
+      ],
+      "href": "/tags/mood/happy?artist_key=301&name=Kollektiv+Nord",
+      "kind": "track",
+      "lines": [
+        {
+          "fact": null,
+          "key": 101,
+          "link": "track",
+          "sub": "Kollektiv Nord · Ringbahn",
+          "title": "Westkreuz"
+        }
+      ],
+      "sum": 1,
+      "total": 1
+    },
+    "rule": "HISTORY's counted plays (counted = 1) of those tracks, all time",
+    "rules": {
+      "tracks": "live tracks whose analysis keeps the mood (features.moods: jimbo-dj's mood filter, browse.py)"
+    },
+    "shown_on": [
+      "/tags"
+    ],
+    "source": "jimbo-dj's analyzer styles (genres.Styles, vendored) and moods (features.moods), the page traqfreq's (TX4)",
+    "timezone": null,
+    "unit": "play",
+    "value": 1,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/tags.sound_plays?mood=happy&artist_key=302&name=The+Paper+Lanterns": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {
+      "album": [
+        {
+          "href": "/tags/n/sound_plays?mood=happy&artist_key=302&album_key=202&name=Low+Tide+Radio+%C2%B7+The+Paper+Lanterns",
+          "key": "202",
+          "name": "Low Tide Radio · The Paper Lanterns",
+          "value": 1
+        }
+      ]
+    },
+    "id": "tags.sound_plays",
+    "kind": "track",
+    "label": "px.metric.tags.sound_plays",
+    "module": "T",
+    "name": "The Paper Lanterns",
+    "params": {
+      "artist_key": 302,
+      "mood": "happy"
+    },
+    "periods": null,
+    "query": "tagpages.sound_rows(mood='happy')",
+    "query_params": [],
+    "rows": {
+      "api": "/api/tags/mood/happy?artist_key=302",
+      "first": [
+        {
+          "album": "Low Tide Radio",
+          "album_key": 202,
+          "artist": "The Paper Lanterns",
+          "artist_key": 302,
+          "plays": 1,
+          "rating_key": 103,
+          "title": "Harbour Lights"
+        }
+      ],
+      "href": "/tags/mood/happy?artist_key=302&name=The+Paper+Lanterns",
+      "kind": "track",
+      "lines": [
+        {
+          "fact": null,
+          "key": 103,
+          "link": "track",
+          "sub": "The Paper Lanterns · Low Tide Radio",
+          "title": "Harbour Lights"
+        }
+      ],
+      "sum": 1,
+      "total": 1
+    },
+    "rule": "HISTORY's counted plays (counted = 1) of those tracks, all time",
+    "rules": {
+      "tracks": "live tracks whose analysis keeps the mood (features.moods: jimbo-dj's mood filter, browse.py)"
+    },
+    "shown_on": [
+      "/tags"
+    ],
+    "source": "jimbo-dj's analyzer styles (genres.Styles, vendored) and moods (features.moods), the page traqfreq's (TX4)",
+    "timezone": null,
+    "unit": "play",
+    "value": 1,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/tags.sound_tracks?style=Dark+Ambient": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {
+      "album": [
+        {
+          "href": "/tags/n/sound_tracks?style=Dark+Ambient&album_key=201&name=Ringbahn+%C2%B7+Kollektiv+Nord",
+          "key": "201",
+          "name": "Ringbahn · Kollektiv Nord",
+          "value": 1
+        }
+      ],
+      "artist": [
+        {
+          "href": "/tags/n/sound_tracks?style=Dark+Ambient&artist_key=301&name=Kollektiv+Nord",
+          "key": "301",
+          "name": "Kollektiv Nord",
+          "value": 1
+        }
+      ]
+    },
+    "id": "tags.sound_tracks",
+    "kind": "track",
+    "label": "px.metric.tags.sound_tracks",
+    "module": "T",
+    "name": "Dark Ambient",
+    "params": {
+      "style": "Dark Ambient"
+    },
+    "periods": null,
+    "query": "tagpages.sound_rows(style='Dark Ambient')",
+    "query_params": [],
+    "rows": {
+      "api": "/api/tags/style/Dark%20Ambient",
+      "first": [
+        {
+          "album": "Ringbahn",
+          "album_key": 201,
+          "artist": "Kollektiv Nord",
+          "artist_key": 301,
+          "plays": 1,
+          "rating_key": 101,
+          "title": "Westkreuz"
+        }
+      ],
+      "href": "/tags/style/Dark%20Ambient",
+      "kind": "track",
+      "lines": [
+        {
+          "fact": null,
+          "key": 101,
+          "link": "track",
+          "sub": "Kollektiv Nord · Ringbahn",
+          "title": "Westkreuz"
+        }
+      ],
+      "sum": null,
+      "total": 1
+    },
+    "rule": "live tracks whose analyzer styles keep the style (genres.Styles.sound_genres: jimbo-dj's strict test)",
+    "rules": {},
+    "shown_on": [
+      "/tags"
+    ],
+    "source": "jimbo-dj's analyzer styles (genres.Styles, vendored) and moods (features.moods), the page traqfreq's (TX4)",
+    "timezone": null,
+    "unit": "track",
+    "value": 1,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/tags.sound_tracks?style=Dark+Ambient&album_key=201&name=Ringbahn+%C2%B7+Kollektiv+Nord": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {
+      "artist": [
+        {
+          "href": "/tags/n/sound_tracks?style=Dark+Ambient&album_key=201&artist_key=301&name=Kollektiv+Nord",
+          "key": "301",
+          "name": "Kollektiv Nord",
+          "value": 1
+        }
+      ]
+    },
+    "id": "tags.sound_tracks",
+    "kind": "track",
+    "label": "px.metric.tags.sound_tracks",
+    "module": "T",
+    "name": "Ringbahn · Kollektiv Nord",
+    "params": {
+      "album_key": 201,
+      "style": "Dark Ambient"
+    },
+    "periods": null,
+    "query": "tagpages.sound_rows(style='Dark Ambient')",
+    "query_params": [],
+    "rows": {
+      "api": "/api/tags/style/Dark%20Ambient?album_key=201",
+      "first": [
+        {
+          "album": "Ringbahn",
+          "album_key": 201,
+          "artist": "Kollektiv Nord",
+          "artist_key": 301,
+          "plays": 1,
+          "rating_key": 101,
+          "title": "Westkreuz"
+        }
+      ],
+      "href": "/tags/style/Dark%20Ambient?album_key=201&name=Ringbahn+%C2%B7+Kollektiv+Nord",
+      "kind": "track",
+      "lines": [
+        {
+          "fact": null,
+          "key": 101,
+          "link": "track",
+          "sub": "Kollektiv Nord · Ringbahn",
+          "title": "Westkreuz"
+        }
+      ],
+      "sum": null,
+      "total": 1
+    },
+    "rule": "live tracks whose analyzer styles keep the style (genres.Styles.sound_genres: jimbo-dj's strict test)",
+    "rules": {},
+    "shown_on": [
+      "/tags"
+    ],
+    "source": "jimbo-dj's analyzer styles (genres.Styles, vendored) and moods (features.moods), the page traqfreq's (TX4)",
+    "timezone": null,
+    "unit": "track",
+    "value": 1,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/tags.sound_tracks?style=Dark+Ambient&artist_key=301&name=Kollektiv+Nord": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {
+      "album": [
+        {
+          "href": "/tags/n/sound_tracks?style=Dark+Ambient&artist_key=301&album_key=201&name=Ringbahn+%C2%B7+Kollektiv+Nord",
+          "key": "201",
+          "name": "Ringbahn · Kollektiv Nord",
+          "value": 1
+        }
+      ]
+    },
+    "id": "tags.sound_tracks",
+    "kind": "track",
+    "label": "px.metric.tags.sound_tracks",
+    "module": "T",
+    "name": "Kollektiv Nord",
+    "params": {
+      "artist_key": 301,
+      "style": "Dark Ambient"
+    },
+    "periods": null,
+    "query": "tagpages.sound_rows(style='Dark Ambient')",
+    "query_params": [],
+    "rows": {
+      "api": "/api/tags/style/Dark%20Ambient?artist_key=301",
+      "first": [
+        {
+          "album": "Ringbahn",
+          "album_key": 201,
+          "artist": "Kollektiv Nord",
+          "artist_key": 301,
+          "plays": 1,
+          "rating_key": 101,
+          "title": "Westkreuz"
+        }
+      ],
+      "href": "/tags/style/Dark%20Ambient?artist_key=301&name=Kollektiv+Nord",
+      "kind": "track",
+      "lines": [
+        {
+          "fact": null,
+          "key": 101,
+          "link": "track",
+          "sub": "Kollektiv Nord · Ringbahn",
+          "title": "Westkreuz"
+        }
+      ],
+      "sum": null,
+      "total": 1
+    },
+    "rule": "live tracks whose analyzer styles keep the style (genres.Styles.sound_genres: jimbo-dj's strict test)",
+    "rules": {},
+    "shown_on": [
+      "/tags"
+    ],
+    "source": "jimbo-dj's analyzer styles (genres.Styles, vendored) and moods (features.moods), the page traqfreq's (TX4)",
+    "timezone": null,
+    "unit": "track",
+    "value": 1,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/tags.spelling?raw=2010s": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "tags.spelling",
+    "kind": "album",
+    "label": "px.metric.tags.spelling",
+    "module": "T",
+    "name": "2010s",
+    "params": {
+      "raw": "2010s"
+    },
+    "periods": null,
+    "query": "tagpages.spelling_rows(raw='2010s', of='albums')",
+    "query_params": [],
+    "rows": {
+      "api": "/api/tags/spelled?raw=2010s",
+      "first": [
+        {
+          "album_key": 203,
+          "artist": "Ada Vey",
+          "artist_key": 303,
+          "title": "Quiet Engines",
+          "year": 2023
+        }
+      ],
+      "href": "/tags/spelling/2010s#albums",
+      "kind": "album",
+      "lines": [
+        {
+          "fact": null,
+          "key": 203,
+          "link": "album",
+          "sub": "Ada Vey · 2023",
+          "title": "Quiet Engines"
+        }
+      ],
+      "sum": null,
+      "total": 1
+    },
+    "rule": "the albums, artists and live tracks whose Plex genres spell the tag this way",
+    "rules": {},
+    "shown_on": [
+      "/tags"
+    ],
+    "source": "jimbo-dj's tag rules (vendored), the ladder traqfreq's (T20)",
+    "timezone": null,
+    "unit": "row",
+    "value": 1,
+    "value_from": "rows",
+    "why": null
+  },
   "/api/numbers/tags.tags": {
     "adds_up": true,
     "elsewhere": [],
@@ -38324,7 +39137,7 @@
       ]
     },
     "script": "python scripts/p5_gate.py --url http://macmini:4492 --jimbodj http://macmini:4490",
-    "stamp": "[[[\"/private/var/folders/6r/2w0n2y551ws85t74tc3d24jh0000gn/T/tmpoe0_q173/jimbodj.sqlite\", 4, 1793844000, \"1793844000\"], 0], [6, 1793819100], [10, 1793844280]]",
+    "stamp": "[[[\"/private/var/folders/6r/2w0n2y551ws85t74tc3d24jh0000gn/T/tmpng1xrj8k/jimbodj.sqlite\", 4, 1793844000, \"1793844000\"], 0], [6, 1793819100], [10, 1793844280]]",
     "trees": [
       {
         "features": [
@@ -41841,7 +42654,298 @@
     "tolerance_ms": 2000,
     "version": 1
   },
+  "/api/tags/album/201": {
+    "album_key": 201,
+    "artist": "Kollektiv Nord",
+    "artist_key": 301,
+    "check": {
+      "styles": 2,
+      "tags": 2,
+      "tracks": 2
+    },
+    "differ": 1,
+    "from_tracks": [
+      {
+        "album": true,
+        "broad": "Metal",
+        "files": 1.0,
+        "key": "black metal",
+        "name": "Black Metal",
+        "on_ladder": true,
+        "rung": 1,
+        "speaks": true,
+        "status": "keep",
+        "tracks": 1.0
+      },
+      {
+        "album": false,
+        "broad": "Electronic",
+        "files": 0.5,
+        "key": "ambient",
+        "name": "Ambient",
+        "on_ladder": true,
+        "rung": 1,
+        "speaks": true,
+        "status": "suggest",
+        "tracks": 0.5
+      },
+      {
+        "album": true,
+        "broad": "Metal",
+        "files": 0.5,
+        "key": "atmospheric black metal",
+        "name": "Atmospheric Black Metal",
+        "on_ladder": true,
+        "rung": 2,
+        "speaks": true,
+        "status": "niche",
+        "tracks": 0
+      }
+    ],
+    "rules": {
+      "album": "the album's Plex genres (albums.genres)",
+      "artist": "the artist's Plex genres (artists.genres)",
+      "check": "for every live track: the tags built here from its sources equal jimbo-dj's _genre_tags (vendored, run here), and the styles shown as kept equal genres.Styles.sound_genres (vendored), same order",
+      "differs": "tags the track carries that its album doesn't (its own Plex genres beyond the album's)",
+      "file": "every genre value in the track's file, as jimbo-dj read it (file_tags)",
+      "mb-artist": "MusicBrainz genres of the artist, with votes (mb_artists)",
+      "mb-release": "MusicBrainz genres of the album's release and release group, with votes (mb_releases)",
+      "sound": "the analyzer's Discogs styles with their scores (features.genres); kept: jimbo-dj's strict test (genres.Styles: the metadata names the style or its family, or the sound alone is at least 0.8 with no metadata against it; scores from 0.15)",
+      "speaks": "a tag on at least 50% of the album's tracks (their Plex genres) or files speaks for the album (jimbo-dj's TRACK_SHARE, as its suggestions read it)",
+      "tags": "jimbo-dj's per-track rule (history._genre_tags): the album's Plex genres, then the track's own, through the tag rules, junk left out, each once",
+      "track": "the track's own Plex genres (tracks.plex_genres: what Plex read from the file, its first few values)"
+    },
+    "tags": [
+      {
+        "name": "Atmospheric Black Metal",
+        "status": "niche"
+      },
+      {
+        "name": "Black Metal",
+        "status": "ok"
+      },
+      {
+        "name": "Metal",
+        "status": "ok"
+      }
+    ],
+    "title": "Ringbahn",
+    "track_share": 0.5,
+    "tracks": [
+      {
+        "album": "Ringbahn",
+        "album_key": 201,
+        "artist": "Kollektiv Nord",
+        "artist_key": 301,
+        "check": {
+          "jimbodj_styles": [
+            "Rock---Black Metal",
+            "Electronic---Ambient",
+            "Electronic---Dark Ambient"
+          ],
+          "jimbodj_tags": [
+            "atmospheric black metal",
+            "black metal",
+            "metal",
+            "ambient"
+          ],
+          "styles": true,
+          "tags": true
+        },
+        "differs": [
+          {
+            "album": false,
+            "broad": "Electronic",
+            "key": "ambient",
+            "name": "Ambient",
+            "on_ladder": true,
+            "rung": 1,
+            "sources": [
+              "track",
+              "file",
+              "sound"
+            ]
+          }
+        ],
+        "disc": 1,
+        "live": true,
+        "rating_key": 101,
+        "styles": [
+          {
+            "broad": "Metal",
+            "discogs": "Rock---Black Metal",
+            "junk": null,
+            "kept": true,
+            "key": "black metal",
+            "name": "Black Metal",
+            "on_ladder": true,
+            "raw": "Black Metal",
+            "rung": 1,
+            "score": 0.62
+          },
+          {
+            "broad": "Electronic",
+            "discogs": "Electronic---Ambient",
+            "junk": null,
+            "kept": true,
+            "key": "ambient",
+            "name": "Ambient",
+            "on_ladder": true,
+            "raw": "Ambient",
+            "rung": 1,
+            "score": 0.48
+          },
+          {
+            "broad": "Electronic",
+            "discogs": "Electronic---Dark Ambient",
+            "junk": null,
+            "kept": true,
+            "key": "dark ambient",
+            "name": "Dark Ambient",
+            "on_ladder": false,
+            "raw": "Dark Ambient",
+            "rung": null,
+            "score": 0.3
+          }
+        ],
+        "tags": [
+          {
+            "album": true,
+            "broad": "Metal",
+            "key": "atmospheric black metal",
+            "name": "Atmospheric Black Metal",
+            "on_ladder": true,
+            "rung": 2,
+            "sources": [
+              "album"
+            ]
+          },
+          {
+            "album": true,
+            "broad": "Metal",
+            "key": "black metal",
+            "name": "Black Metal",
+            "on_ladder": true,
+            "rung": 1,
+            "sources": [
+              "track",
+              "file",
+              "album",
+              "artist",
+              "sound"
+            ]
+          },
+          {
+            "album": true,
+            "broad": "Metal",
+            "key": "metal",
+            "name": "Metal",
+            "on_ladder": true,
+            "rung": 0,
+            "sources": [
+              "album"
+            ]
+          },
+          {
+            "album": false,
+            "broad": "Electronic",
+            "key": "ambient",
+            "name": "Ambient",
+            "on_ladder": true,
+            "rung": 1,
+            "sources": [
+              "track",
+              "file",
+              "sound"
+            ]
+          }
+        ],
+        "title": "Westkreuz",
+        "track_no": 1
+      },
+      {
+        "album": "Ringbahn",
+        "album_key": 201,
+        "artist": "Kollektiv Nord",
+        "artist_key": 301,
+        "check": {
+          "jimbodj_styles": [
+            "Rock---Black Metal"
+          ],
+          "jimbodj_tags": [
+            "atmospheric black metal",
+            "black metal",
+            "metal"
+          ],
+          "styles": true,
+          "tags": true
+        },
+        "differs": [],
+        "disc": 1,
+        "live": true,
+        "rating_key": 102,
+        "styles": [
+          {
+            "broad": "Metal",
+            "discogs": "Rock---Black Metal",
+            "junk": null,
+            "kept": true,
+            "key": "black metal",
+            "name": "Black Metal",
+            "on_ladder": true,
+            "raw": "Black Metal",
+            "rung": 1,
+            "score": 0.7
+          }
+        ],
+        "tags": [
+          {
+            "album": true,
+            "broad": "Metal",
+            "key": "atmospheric black metal",
+            "name": "Atmospheric Black Metal",
+            "on_ladder": true,
+            "rung": 2,
+            "sources": [
+              "file",
+              "album"
+            ]
+          },
+          {
+            "album": true,
+            "broad": "Metal",
+            "key": "black metal",
+            "name": "Black Metal",
+            "on_ladder": true,
+            "rung": 1,
+            "sources": [
+              "track",
+              "file",
+              "album",
+              "artist",
+              "sound"
+            ]
+          },
+          {
+            "album": true,
+            "broad": "Metal",
+            "key": "metal",
+            "name": "Metal",
+            "on_ladder": true,
+            "rung": 0,
+            "sources": [
+              "album"
+            ]
+          }
+        ],
+        "title": "Ostkreuz",
+        "track_no": 2
+      }
+    ],
+    "year": 2019
+  },
   "/api/tags/albums?tag=metal&set=carries&offset=0": {
+    "also": null,
     "items": [
       {
         "album_key": 201,
@@ -42648,6 +43752,653 @@
       "tags": 12
     }
   },
+  "/api/tags/map": {
+    "alone": [
+      {
+        "albums": 1,
+        "key": "soundtrack",
+        "movements": [],
+        "name": "Soundtrack",
+        "under": 1
+      }
+    ],
+    "cache": {
+      "built_at": 1794200400.0,
+      "hit": false,
+      "key": "g2|m1:aae18f4a|v1|[1793844000,1793844000,\"1793844000\",1793845800,null]",
+      "name": "tags.map",
+      "seconds": 0.0
+    },
+    "lines": [
+      {
+        "albums": 1,
+        "in_use": true,
+        "key": "metal",
+        "missing": 1,
+        "movements": [],
+        "name": "Metal",
+        "stations": [
+          {
+            "albums": 1,
+            "also": [],
+            "in_use": true,
+            "key": "black metal",
+            "movements": [],
+            "name": "Black Metal",
+            "rung": 1,
+            "stations": [
+              {
+                "albums": 1,
+                "also": [],
+                "in_use": true,
+                "key": "atmospheric black metal",
+                "movements": [
+                  "blackgaze"
+                ],
+                "name": "Atmospheric Black Metal",
+                "rung": 2,
+                "stations": [],
+                "under": 1
+              }
+            ],
+            "under": 1
+          },
+          {
+            "albums": 1,
+            "also": [],
+            "in_use": true,
+            "key": "doom metal",
+            "movements": [
+              "doom-drone"
+            ],
+            "name": "Doom Metal",
+            "rung": 1,
+            "stations": [
+              {
+                "albums": 1,
+                "also": [
+                  "Death Metal"
+                ],
+                "in_use": true,
+                "key": "death-doom metal",
+                "movements": [],
+                "name": "Death-Doom Metal",
+                "rung": 2,
+                "stations": [],
+                "under": 1
+              }
+            ],
+            "under": 1
+          },
+          {
+            "albums": 0,
+            "also": [],
+            "in_use": true,
+            "key": "death metal",
+            "movements": [],
+            "name": "Death Metal",
+            "rung": 1,
+            "stations": [
+              {
+                "albums": 1,
+                "also": [
+                  "Doom Metal"
+                ],
+                "in_use": true,
+                "key": "death-doom metal",
+                "movements": [],
+                "name": "Death-Doom Metal",
+                "rung": 2,
+                "stations": [],
+                "under": 1
+              }
+            ],
+            "under": 1
+          }
+        ],
+        "stops": 6,
+        "tags": 5,
+        "under": 2
+      },
+      {
+        "albums": 0,
+        "in_use": true,
+        "key": "hip hop",
+        "missing": 1,
+        "movements": [],
+        "name": "Hip Hop",
+        "stations": [
+          {
+            "albums": 1,
+            "also": [],
+            "in_use": true,
+            "key": "lo-fi hip hop",
+            "movements": [],
+            "name": "Lo-Fi Hip Hop",
+            "rung": 1,
+            "stations": [],
+            "under": 1
+          }
+        ],
+        "stops": 1,
+        "tags": 1,
+        "under": 1
+      },
+      {
+        "albums": 1,
+        "in_use": true,
+        "key": "punk",
+        "missing": 0,
+        "movements": [],
+        "name": "Punk",
+        "stations": [],
+        "stops": 0,
+        "tags": 0,
+        "under": 1
+      },
+      {
+        "albums": 0,
+        "in_use": false,
+        "key": "electronic",
+        "missing": 0,
+        "movements": [],
+        "name": "Electronic",
+        "stations": [
+          {
+            "albums": 0,
+            "also": [],
+            "in_use": true,
+            "key": "ambient",
+            "movements": [],
+            "name": "Ambient",
+            "rung": 1,
+            "stations": [],
+            "under": 0
+          }
+        ],
+        "stops": 1,
+        "tags": 1,
+        "under": 0
+      },
+      {
+        "albums": 0,
+        "in_use": false,
+        "key": "rock",
+        "missing": 0,
+        "movements": [],
+        "name": "Rock",
+        "stations": [
+          {
+            "albums": 0,
+            "also": [],
+            "in_use": true,
+            "key": "post-punk",
+            "movements": [
+              "post-punk"
+            ],
+            "name": "Post-Punk",
+            "rung": 1,
+            "stations": [],
+            "under": 0
+          }
+        ],
+        "stops": 1,
+        "tags": 1,
+        "under": 0
+      }
+    ],
+    "movements": [
+      {
+        "about": "Black metal played with the walls of guitar and the haze of shoegaze, from the late 2000s on.",
+        "broads": [
+          "Metal",
+          "Rock",
+          "Pop"
+        ],
+        "id": "blackgaze",
+        "in_use": 1,
+        "name": "Blackgaze",
+        "tags": [
+          {
+            "albums": 0,
+            "artists": 0,
+            "broad": "Metal",
+            "in_use": false,
+            "key": "blackgaze",
+            "name": "Blackgaze",
+            "rung": null
+          },
+          {
+            "albums": 1,
+            "artists": 0,
+            "broad": "Metal",
+            "in_use": true,
+            "key": "atmospheric black metal",
+            "name": "Atmospheric Black Metal",
+            "rung": 2
+          },
+          {
+            "albums": 0,
+            "artists": 0,
+            "broad": "Metal",
+            "in_use": false,
+            "key": "post-black metal",
+            "name": "Post-Black Metal",
+            "rung": null
+          },
+          {
+            "albums": 0,
+            "artists": 0,
+            "broad": "Rock",
+            "in_use": false,
+            "key": "shoegaze",
+            "name": "Shoegaze",
+            "rung": null
+          },
+          {
+            "albums": 0,
+            "artists": 0,
+            "broad": "Rock",
+            "in_use": false,
+            "key": "post-rock",
+            "name": "Post-Rock",
+            "rung": null
+          },
+          {
+            "albums": 0,
+            "artists": 0,
+            "broad": "Pop",
+            "in_use": false,
+            "key": "dream pop",
+            "name": "Dream Pop",
+            "rung": null
+          }
+        ]
+      },
+      {
+        "about": "What came out of punk at the end of the 1970s: post-punk, gothic rock and new wave, and the synth and dark wave sounds that grew from them.",
+        "broads": [
+          "Rock",
+          "Electronic"
+        ],
+        "id": "post-punk",
+        "in_use": 1,
+        "name": "Post-punk and after",
+        "tags": [
+          {
+            "albums": 0,
+            "artists": 1,
+            "broad": "Rock",
+            "in_use": true,
+            "key": "post-punk",
+            "name": "Post-Punk",
+            "rung": 1
+          },
+          {
+            "albums": 0,
+            "artists": 0,
+            "broad": "Rock",
+            "in_use": false,
+            "key": "gothic rock",
+            "name": "Gothic Rock",
+            "rung": null
+          },
+          {
+            "albums": 0,
+            "artists": 0,
+            "broad": "Rock",
+            "in_use": false,
+            "key": "new wave",
+            "name": "New Wave",
+            "rung": null
+          },
+          {
+            "albums": 0,
+            "artists": 0,
+            "broad": "Electronic",
+            "in_use": false,
+            "key": "coldwave",
+            "name": "Coldwave",
+            "rung": null
+          },
+          {
+            "albums": 0,
+            "artists": 0,
+            "broad": "Electronic",
+            "in_use": false,
+            "key": "darkwave",
+            "name": "Darkwave",
+            "rung": null
+          },
+          {
+            "albums": 0,
+            "artists": 0,
+            "broad": "Electronic",
+            "in_use": false,
+            "key": "synth-pop",
+            "name": "Synth-Pop",
+            "rung": null
+          },
+          {
+            "albums": 0,
+            "artists": 0,
+            "broad": "Rock",
+            "in_use": false,
+            "key": "post-punk revival",
+            "name": "Post-Punk Revival",
+            "rung": null
+          }
+        ]
+      },
+      {
+        "about": "Noise, machines and rhythm, from the industrial records of the late 1970s to the body music and the metal and rock bands that took them up.",
+        "broads": [
+          "Electronic",
+          "Metal"
+        ],
+        "id": "industrial",
+        "in_use": 0,
+        "name": "Industrial",
+        "tags": [
+          {
+            "albums": 0,
+            "artists": 0,
+            "broad": "Electronic",
+            "in_use": false,
+            "key": "industrial",
+            "name": "Industrial",
+            "rung": null
+          },
+          {
+            "albums": 0,
+            "artists": 0,
+            "broad": "Electronic",
+            "in_use": false,
+            "key": "ebm",
+            "name": "EBM",
+            "rung": null
+          },
+          {
+            "albums": 0,
+            "artists": 0,
+            "broad": "Electronic",
+            "in_use": false,
+            "key": "electro-industrial",
+            "name": "Electro-Industrial",
+            "rung": null
+          },
+          {
+            "albums": 0,
+            "artists": 0,
+            "broad": "Electronic",
+            "in_use": false,
+            "key": "industrial rock",
+            "name": "Industrial Rock",
+            "rung": null
+          },
+          {
+            "albums": 0,
+            "artists": 0,
+            "broad": "Metal",
+            "in_use": false,
+            "key": "industrial metal",
+            "name": "Industrial Metal",
+            "rung": null
+          },
+          {
+            "albums": 0,
+            "artists": 0,
+            "broad": null,
+            "in_use": false,
+            "key": "noise",
+            "name": "Noise",
+            "rung": null
+          }
+        ]
+      },
+      {
+        "about": "Hardcore punk turned inward, from the mid-1980s on: emo, post-hardcore and screamo, and the math rock and pop punk around them.",
+        "broads": [
+          "Punk",
+          "Rock"
+        ],
+        "id": "emo",
+        "in_use": 0,
+        "name": "Emo and post-hardcore",
+        "tags": [
+          {
+            "albums": 0,
+            "artists": 0,
+            "broad": "Punk",
+            "in_use": false,
+            "key": "emo",
+            "name": "Emo",
+            "rung": null
+          },
+          {
+            "albums": 0,
+            "artists": 0,
+            "broad": "Punk",
+            "in_use": false,
+            "key": "post-hardcore",
+            "name": "Post-Hardcore",
+            "rung": null
+          },
+          {
+            "albums": 0,
+            "artists": 0,
+            "broad": "Punk",
+            "in_use": false,
+            "key": "screamo",
+            "name": "Screamo",
+            "rung": null
+          },
+          {
+            "albums": 0,
+            "artists": 0,
+            "broad": "Punk",
+            "in_use": false,
+            "key": "midwest emo",
+            "name": "Midwest Emo",
+            "rung": null
+          },
+          {
+            "albums": 0,
+            "artists": 0,
+            "broad": "Rock",
+            "in_use": false,
+            "key": "math rock",
+            "name": "Math Rock",
+            "rung": null
+          },
+          {
+            "albums": 0,
+            "artists": 0,
+            "broad": "Punk",
+            "in_use": false,
+            "key": "pop punk",
+            "name": "Pop Punk",
+            "rung": null
+          }
+        ]
+      },
+      {
+        "about": "Slow, heavy and long: doom and sludge metal, stoner rock, and the drone and dark ambient records that stretch the sound out further.",
+        "broads": [
+          "Metal",
+          "Rock",
+          "Electronic"
+        ],
+        "id": "doom-drone",
+        "in_use": 1,
+        "name": "Doom and drone",
+        "tags": [
+          {
+            "albums": 1,
+            "artists": 0,
+            "broad": "Metal",
+            "in_use": true,
+            "key": "doom metal",
+            "name": "Doom Metal",
+            "rung": 1
+          },
+          {
+            "albums": 0,
+            "artists": 0,
+            "broad": "Metal",
+            "in_use": false,
+            "key": "sludge metal",
+            "name": "Sludge Metal",
+            "rung": null
+          },
+          {
+            "albums": 0,
+            "artists": 0,
+            "broad": "Metal",
+            "in_use": false,
+            "key": "drone metal",
+            "name": "Drone Metal",
+            "rung": null
+          },
+          {
+            "albums": 0,
+            "artists": 0,
+            "broad": "Rock",
+            "in_use": false,
+            "key": "stoner rock",
+            "name": "Stoner Rock",
+            "rung": null
+          },
+          {
+            "albums": 0,
+            "artists": 0,
+            "broad": null,
+            "in_use": false,
+            "key": "drone",
+            "name": "Drone",
+            "rung": null
+          },
+          {
+            "albums": 0,
+            "artists": 0,
+            "broad": "Electronic",
+            "in_use": false,
+            "key": "dark ambient",
+            "name": "Dark Ambient",
+            "rung": null
+          }
+        ]
+      }
+    ],
+    "rules": {
+      "albums": "the top 10 albums by the counted plays of the tag's tracks on them",
+      "artists": "the top 10 artists by the counted plays of the tag's tracks (the tag's plays, by artist), then the top 10 by the albums carrying the tag",
+      "children": "the tags whose nearest head is this one",
+      "ladders": "every path from the tag up to its broad tag, through its parents (the nearest heads in use under the same broad tag)",
+      "line": "one line per broad tag: its tags as stations, each on its rung (a tag under two parents is a station on both branches)",
+      "mood": "live tracks whose analysis keeps the mood (features.moods: jimbo-dj's mood filter, browse.py)",
+      "movement": "a named set of tags across broad tags, from traqfreq's movements.json; it changes no ladder and no count",
+      "neighbours": "its parents, its children and its siblings (the other children of its parents) on the ladder, each ranked by the albums carrying it, most first, ties by name; siblings capped at 12",
+      "periods": "the counted plays of the tag's tracks per year in the listening time zone (HISTORY's rows with the tag filter: jimbo-dj's Top genres rule)",
+      "playlists": "traqfreq's saved playlists touching the tag: names it (a genre or style condition in its tree names it), reaches it (a condition names another tag of its movement), holds it (at least 10% of its live stored tracks carry it); ranked in that order, then by share",
+      "plays": "HISTORY's counted plays (counted = 1) of those tracks, all time: jimbo-dj's Top genres rule (a play counts for every tag its library track carries; a play with no library track has no genre)",
+      "profile": "what the tag's plays sounded like: the analysis of its tracks, each weighted by its plays (jimbo-dj's history.sound_of; at least 20 analysed plays)",
+      "sound": "albums whose analyzer styles name the tag (a style counts for an album when at least 40% of its analysed tracks keep it: jimbo-dj's sound count)",
+      "sound_plays": "HISTORY's counted plays (counted = 1) of those tracks, all time",
+      "spelling": "the albums, artists and live tracks whose Plex genres spell the tag this way",
+      "spellings": "each way Plex spells the tag (album, artist and track genres) and the tag rules that turned it into this tag (jimbo-dj's tag_rules.json)",
+      "style": "live tracks whose analyzer styles keep the style (genres.Styles.sound_genres: jimbo-dj's strict test)",
+      "together": "the tags carried by the same albums, scored by the cosine of the two album sets (shared / √(albums × albums)); only pairs sharing at least 3 albums, its own parents and children left out; the top 12 by score, then by shared albums",
+      "together_tracks": "the styles or moods kept by the same tracks, scored by the cosine of the two track sets (shared / √(tracks × tracks)); only pairs sharing at least 3 tracks; the top 12 by score, then by shared tracks",
+      "tracks": "live tracks carrying the tag by jimbo-dj's per-track rule (history._genre_tags: the album's Plex genres, then the track's own, through the tag rules, junk left out)"
+    },
+    "summary": {
+      "alone": 1,
+      "deepest": 2,
+      "lines": 5,
+      "movements": 5,
+      "shared": 1,
+      "tags": 12
+    }
+  },
+  "/api/tags/mood/happy": {
+    "album_key": null,
+    "also": null,
+    "artist_key": null,
+    "genre": null,
+    "history": true,
+    "items": [
+      {
+        "album": "Ringbahn",
+        "album_key": 201,
+        "artist": "Kollektiv Nord",
+        "artist_key": 301,
+        "plays": 1,
+        "rating_key": 101,
+        "title": "Westkreuz"
+      },
+      {
+        "album": "Low Tide Radio",
+        "album_key": 202,
+        "artist": "The Paper Lanterns",
+        "artist_key": 302,
+        "plays": 1,
+        "rating_key": 103,
+        "title": "Harbour Lights"
+      }
+    ],
+    "limit": 50,
+    "numbers": {
+      "plays": 2,
+      "tracks": 2
+    },
+    "offset": 0,
+    "related": {
+      "albums": [
+        {
+          "album_key": 202,
+          "artist": "The Paper Lanterns",
+          "plays": 1,
+          "title": "Low Tide Radio"
+        },
+        {
+          "album_key": 201,
+          "artist": "Kollektiv Nord",
+          "plays": 1,
+          "title": "Ringbahn"
+        }
+      ],
+      "artists": {
+        "by_albums": [],
+        "by_plays": [
+          {
+            "artist_key": 301,
+            "name": "Kollektiv Nord",
+            "plays": 1
+          },
+          {
+            "artist_key": 302,
+            "name": "The Paper Lanterns",
+            "plays": 1
+          }
+        ]
+      },
+      "together": []
+    },
+    "rules": {
+      "albums": "the top 10 albums by the counted plays of the tag's tracks on them",
+      "artists": "the top 10 artists by the counted plays of the tag's tracks (the tag's plays, by artist), then the top 10 by the albums carrying the tag",
+      "plays": "HISTORY's counted plays (counted = 1) of those tracks, all time",
+      "together": "the styles or moods kept by the same tracks, scored by the cosine of the two track sets (shared / √(tracks × tracks)); only pairs sharing at least 3 tracks; the top 12 by score, then by shared tracks",
+      "tracks": "live tracks whose analysis keeps the mood (features.moods: jimbo-dj's mood filter, browse.py)"
+    },
+    "tag": {
+      "key": "happy",
+      "kind": "mood",
+      "name": "happy"
+    },
+    "total": 2
+  },
   "/api/tags/proposals": {
     "cache": {
       "built_at": 1794200400.0,
@@ -43330,6 +45081,1099 @@
     },
     "total": 3,
     "value": null
+  },
+  "/api/tags/spelled?raw=2010s&of=albums": {
+    "items": [
+      {
+        "album_key": 203,
+        "artist": "Ada Vey",
+        "artist_key": 303,
+        "title": "Quiet Engines",
+        "year": 2023
+      }
+    ],
+    "limit": 50,
+    "of": "albums",
+    "offset": 0,
+    "raw": "2010s",
+    "rule": "the albums, artists and live tracks whose Plex genres spell the tag this way",
+    "total": 1
+  },
+  "/api/tags/spelling/2010s": {
+    "junk": [
+      {
+        "id": "decades",
+        "label": "Decades aren't genres",
+        "why": "\"80s\" says when, not what. The year is already on the album."
+      }
+    ],
+    "makes": [
+      {
+        "junk": "decades",
+        "key": "2010s",
+        "name": "2010s"
+      }
+    ],
+    "numbers": {
+      "albums": 1,
+      "artists": 0,
+      "tracks": 0
+    },
+    "opens": null,
+    "raw": "2010s",
+    "rules": {
+      "spelling": "the albums, artists and live tracks whose Plex genres spell the tag this way",
+      "spellings": "each way Plex spells the tag (album, artist and track genres) and the tag rules that turned it into this tag (jimbo-dj's tag_rules.json)"
+    },
+    "tag": {
+      "key": "2010s",
+      "kind": "spelling",
+      "name": "2010s"
+    }
+  },
+  "/api/tags/style/Black%20Metal": {
+    "album_key": null,
+    "also": null,
+    "artist_key": null,
+    "genre": {
+      "key": "black metal",
+      "name": "Black Metal"
+    },
+    "history": true,
+    "items": [
+      {
+        "album": "Ringbahn",
+        "album_key": 201,
+        "artist": "Kollektiv Nord",
+        "artist_key": 301,
+        "plays": 1,
+        "rating_key": 102,
+        "title": "Ostkreuz"
+      },
+      {
+        "album": "Ringbahn",
+        "album_key": 201,
+        "artist": "Kollektiv Nord",
+        "artist_key": 301,
+        "plays": 1,
+        "rating_key": 101,
+        "title": "Westkreuz"
+      }
+    ],
+    "limit": 50,
+    "numbers": {
+      "plays": 2,
+      "tracks": 2
+    },
+    "offset": 0,
+    "related": {
+      "albums": [
+        {
+          "album_key": 201,
+          "artist": "Kollektiv Nord",
+          "plays": 2,
+          "title": "Ringbahn"
+        }
+      ],
+      "artists": {
+        "by_albums": [],
+        "by_plays": [
+          {
+            "artist_key": 301,
+            "name": "Kollektiv Nord",
+            "plays": 2
+          }
+        ]
+      },
+      "together": []
+    },
+    "rules": {
+      "albums": "the top 10 albums by the counted plays of the tag's tracks on them",
+      "artists": "the top 10 artists by the counted plays of the tag's tracks (the tag's plays, by artist), then the top 10 by the albums carrying the tag",
+      "plays": "HISTORY's counted plays (counted = 1) of those tracks, all time",
+      "together": "the styles or moods kept by the same tracks, scored by the cosine of the two track sets (shared / √(tracks × tracks)); only pairs sharing at least 3 tracks; the top 12 by score, then by shared tracks",
+      "tracks": "live tracks whose analyzer styles keep the style (genres.Styles.sound_genres: jimbo-dj's strict test)"
+    },
+    "tag": {
+      "key": "black metal",
+      "kind": "style",
+      "name": "Black Metal"
+    },
+    "total": 2
+  },
+  "/api/tags/style/Dark%20Ambient": {
+    "album_key": null,
+    "also": null,
+    "artist_key": null,
+    "genre": null,
+    "history": true,
+    "items": [
+      {
+        "album": "Ringbahn",
+        "album_key": 201,
+        "artist": "Kollektiv Nord",
+        "artist_key": 301,
+        "plays": 1,
+        "rating_key": 101,
+        "title": "Westkreuz"
+      }
+    ],
+    "limit": 50,
+    "numbers": {
+      "plays": 1,
+      "tracks": 1
+    },
+    "offset": 0,
+    "related": {
+      "albums": [
+        {
+          "album_key": 201,
+          "artist": "Kollektiv Nord",
+          "plays": 1,
+          "title": "Ringbahn"
+        }
+      ],
+      "artists": {
+        "by_albums": [],
+        "by_plays": [
+          {
+            "artist_key": 301,
+            "name": "Kollektiv Nord",
+            "plays": 1
+          }
+        ]
+      },
+      "together": []
+    },
+    "rules": {
+      "albums": "the top 10 albums by the counted plays of the tag's tracks on them",
+      "artists": "the top 10 artists by the counted plays of the tag's tracks (the tag's plays, by artist), then the top 10 by the albums carrying the tag",
+      "plays": "HISTORY's counted plays (counted = 1) of those tracks, all time",
+      "together": "the styles or moods kept by the same tracks, scored by the cosine of the two track sets (shared / √(tracks × tracks)); only pairs sharing at least 3 tracks; the top 12 by score, then by shared tracks",
+      "tracks": "live tracks whose analyzer styles keep the style (genres.Styles.sound_genres: jimbo-dj's strict test)"
+    },
+    "tag": {
+      "key": "dark ambient",
+      "kind": "style",
+      "name": "Dark Ambient"
+    },
+    "total": 1
+  },
+  "/api/tags/tag/2010s": {
+    "below": 0,
+    "broad": null,
+    "broad_rule": null,
+    "cache": {
+      "built_at": 1794200400.0,
+      "hit": false,
+      "key": "g2|m1:aae18f4a|v1|[1793844000,1793844000,\"1793844000\",1793845800,null]|v2|1793847900.5|3|1793844000|America/Denver",
+      "name": "tags.tag:2010s",
+      "seconds": 0.0
+    },
+    "children": [],
+    "history": true,
+    "in_use": true,
+    "issues": [
+      {
+        "kind": "junk",
+        "op": "remove",
+        "rule": "decades"
+      }
+    ],
+    "junk": {
+      "id": "decades",
+      "label": "Decades aren't genres",
+      "why": "\"80s\" says when, not what. The year is already on the album."
+    },
+    "key": "2010s",
+    "ladders": [],
+    "movements": [],
+    "name": "2010s",
+    "numbers": {
+      "albums": 1,
+      "artists": 0,
+      "missing": null,
+      "musicbrainz": 0,
+      "plays": 0,
+      "sound": 0,
+      "tracks": 0,
+      "under": 0
+    },
+    "other_heads": [],
+    "parents": [],
+    "profile": null,
+    "related": {
+      "albums": [],
+      "artists": {
+        "by_albums": [
+          {
+            "albums": 1,
+            "artist_key": 303,
+            "name": "Ada Vey"
+          }
+        ],
+        "by_plays": []
+      },
+      "movement": [],
+      "neighbours": {
+        "children": [],
+        "parents": [],
+        "siblings": [],
+        "siblings_of": null,
+        "siblings_total": 0
+      },
+      "periods": {
+        "best": null,
+        "busiest": null,
+        "first": null,
+        "years": []
+      },
+      "playlists": [],
+      "together": []
+    },
+    "root": false,
+    "rules": {
+      "albums": "the top 10 albums by the counted plays of the tag's tracks on them",
+      "artists": "the top 10 artists by the counted plays of the tag's tracks (the tag's plays, by artist), then the top 10 by the albums carrying the tag",
+      "children": "the tags whose nearest head is this one",
+      "ladders": "every path from the tag up to its broad tag, through its parents (the nearest heads in use under the same broad tag)",
+      "line": "one line per broad tag: its tags as stations, each on its rung (a tag under two parents is a station on both branches)",
+      "mood": "live tracks whose analysis keeps the mood (features.moods: jimbo-dj's mood filter, browse.py)",
+      "movement": "a named set of tags across broad tags, from traqfreq's movements.json; it changes no ladder and no count",
+      "neighbours": "its parents, its children and its siblings (the other children of its parents) on the ladder, each ranked by the albums carrying it, most first, ties by name; siblings capped at 12",
+      "periods": "the counted plays of the tag's tracks per year in the listening time zone (HISTORY's rows with the tag filter: jimbo-dj's Top genres rule)",
+      "playlists": "traqfreq's saved playlists touching the tag: names it (a genre or style condition in its tree names it), reaches it (a condition names another tag of its movement), holds it (at least 10% of its live stored tracks carry it); ranked in that order, then by share",
+      "plays": "HISTORY's counted plays (counted = 1) of those tracks, all time: jimbo-dj's Top genres rule (a play counts for every tag its library track carries; a play with no library track has no genre)",
+      "profile": "what the tag's plays sounded like: the analysis of its tracks, each weighted by its plays (jimbo-dj's history.sound_of; at least 20 analysed plays)",
+      "sound": "albums whose analyzer styles name the tag (a style counts for an album when at least 40% of its analysed tracks keep it: jimbo-dj's sound count)",
+      "sound_plays": "HISTORY's counted plays (counted = 1) of those tracks, all time",
+      "spelling": "the albums, artists and live tracks whose Plex genres spell the tag this way",
+      "spellings": "each way Plex spells the tag (album, artist and track genres) and the tag rules that turned it into this tag (jimbo-dj's tag_rules.json)",
+      "style": "live tracks whose analyzer styles keep the style (genres.Styles.sound_genres: jimbo-dj's strict test)",
+      "together": "the tags carried by the same albums, scored by the cosine of the two album sets (shared / √(albums × albums)); only pairs sharing at least 3 albums, its own parents and children left out; the top 12 by score, then by shared albums",
+      "together_tracks": "the styles or moods kept by the same tracks, scored by the cosine of the two track sets (shared / √(tracks × tracks)); only pairs sharing at least 3 tracks; the top 12 by score, then by shared tracks",
+      "tracks": "live tracks carrying the tag by jimbo-dj's per-track rule (history._genre_tags: the album's Plex genres, then the track's own, through the tag rules, junk left out)"
+    },
+    "rung": null,
+    "spellings": [
+      {
+        "albums": 1,
+        "artists": 0,
+        "raw": "2010s",
+        "rules": [
+          {
+            "id": "decades",
+            "label": "Decades aren't genres"
+          }
+        ],
+        "same": true,
+        "split": false,
+        "tracks": 0
+      }
+    ]
+  },
+  "/api/tags/tag/black%20metal": {
+    "below": 1,
+    "broad": "Metal",
+    "broad_rule": {
+      "broad": "Metal",
+      "family": "Metal",
+      "how": "family",
+      "match": "metal"
+    },
+    "cache": {
+      "built_at": 1794200400.0,
+      "hit": false,
+      "key": "g2|m1:aae18f4a|v1|[1793844000,1793844000,\"1793844000\",1793845800,null]|v2|1793847900.5|3|1793844000|America/Denver",
+      "name": "tags.tag:black metal",
+      "seconds": 0.0
+    },
+    "children": [
+      {
+        "albums": 1,
+        "children": 0,
+        "key": "atmospheric black metal",
+        "name": "Atmospheric Black Metal",
+        "parents": 1,
+        "rung": 2,
+        "under": 1
+      }
+    ],
+    "history": true,
+    "in_use": true,
+    "issues": [],
+    "junk": null,
+    "key": "black metal",
+    "ladders": [
+      [
+        {
+          "key": "metal",
+          "name": "Metal",
+          "rung": 0
+        },
+        {
+          "key": "black metal",
+          "name": "Black Metal",
+          "rung": 1
+        }
+      ]
+    ],
+    "movements": [],
+    "name": "Black Metal",
+    "numbers": {
+      "albums": 1,
+      "artists": 1,
+      "missing": null,
+      "musicbrainz": 0,
+      "plays": 2,
+      "sound": 1,
+      "tracks": 2,
+      "under": 1
+    },
+    "other_heads": [],
+    "parents": [
+      {
+        "albums": 1,
+        "children": 3,
+        "key": "metal",
+        "name": "Metal",
+        "parents": 0,
+        "rung": 0,
+        "under": 2
+      }
+    ],
+    "profile": null,
+    "related": {
+      "albums": [
+        {
+          "album_key": 201,
+          "artist": "Kollektiv Nord",
+          "plays": 2,
+          "title": "Ringbahn"
+        }
+      ],
+      "artists": {
+        "by_albums": [
+          {
+            "albums": 1,
+            "artist_key": 301,
+            "name": "Kollektiv Nord"
+          }
+        ],
+        "by_plays": [
+          {
+            "artist_key": 301,
+            "name": "Kollektiv Nord",
+            "plays": 2
+          }
+        ]
+      },
+      "movement": [],
+      "neighbours": {
+        "children": [
+          {
+            "albums": 1,
+            "key": "atmospheric black metal",
+            "name": "Atmospheric Black Metal"
+          }
+        ],
+        "parents": [
+          {
+            "albums": 1,
+            "key": "metal",
+            "name": "Metal"
+          }
+        ],
+        "siblings": [
+          {
+            "albums": 1,
+            "key": "doom metal",
+            "name": "Doom Metal"
+          },
+          {
+            "albums": 0,
+            "key": "death metal",
+            "name": "Death Metal"
+          }
+        ],
+        "siblings_of": {
+          "albums": 1,
+          "key": "metal",
+          "name": "Metal"
+        },
+        "siblings_total": 2
+      },
+      "periods": {
+        "best": {
+          "all": 1,
+          "plays": 1,
+          "share": 100.0,
+          "year": 2025
+        },
+        "busiest": {
+          "month": "2026-11",
+          "plays": 1
+        },
+        "first": "2025-12-31",
+        "years": [
+          {
+            "plays": 1,
+            "year": 2025
+          },
+          {
+            "plays": 1,
+            "year": 2026
+          }
+        ]
+      },
+      "playlists": [
+        {
+          "held": 2,
+          "how": "names",
+          "live": 3,
+          "ref": "blend-black-metal-doom-metal",
+          "share": 66.7,
+          "title": "🎧 Blend: Black Metal / Doom Metal"
+        },
+        {
+          "held": 2,
+          "how": "holds",
+          "live": 2,
+          "ref": "kollektiv-nord-live",
+          "share": 100.0,
+          "title": "🎤 Kollektiv Nord live"
+        },
+        {
+          "held": 2,
+          "how": "holds",
+          "live": 2,
+          "ref": "more-like-westkreuz",
+          "share": 100.0,
+          "title": "🔁 More like Westkreuz"
+        },
+        {
+          "held": 2,
+          "how": "holds",
+          "live": 4,
+          "ref": "night-lines",
+          "share": 50.0,
+          "title": "🧭 Night lines"
+        },
+        {
+          "held": 1,
+          "how": "holds",
+          "live": 3,
+          "ref": "daily-mix",
+          "share": 33.3,
+          "title": "🎧 Daily mix"
+        },
+        {
+          "held": 1,
+          "how": "holds",
+          "live": 3,
+          "ref": "top-songs-of-2026",
+          "share": 33.3,
+          "title": "🎧 Top songs of 2026"
+        },
+        {
+          "held": 1,
+          "how": "holds",
+          "live": 3,
+          "ref": "inside-the-lines",
+          "share": 33.3,
+          "title": "🧭 Inside the lines"
+        }
+      ],
+      "together": []
+    },
+    "root": false,
+    "rules": {
+      "albums": "the top 10 albums by the counted plays of the tag's tracks on them",
+      "artists": "the top 10 artists by the counted plays of the tag's tracks (the tag's plays, by artist), then the top 10 by the albums carrying the tag",
+      "children": "the tags whose nearest head is this one",
+      "ladders": "every path from the tag up to its broad tag, through its parents (the nearest heads in use under the same broad tag)",
+      "line": "one line per broad tag: its tags as stations, each on its rung (a tag under two parents is a station on both branches)",
+      "mood": "live tracks whose analysis keeps the mood (features.moods: jimbo-dj's mood filter, browse.py)",
+      "movement": "a named set of tags across broad tags, from traqfreq's movements.json; it changes no ladder and no count",
+      "neighbours": "its parents, its children and its siblings (the other children of its parents) on the ladder, each ranked by the albums carrying it, most first, ties by name; siblings capped at 12",
+      "periods": "the counted plays of the tag's tracks per year in the listening time zone (HISTORY's rows with the tag filter: jimbo-dj's Top genres rule)",
+      "playlists": "traqfreq's saved playlists touching the tag: names it (a genre or style condition in its tree names it), reaches it (a condition names another tag of its movement), holds it (at least 10% of its live stored tracks carry it); ranked in that order, then by share",
+      "plays": "HISTORY's counted plays (counted = 1) of those tracks, all time: jimbo-dj's Top genres rule (a play counts for every tag its library track carries; a play with no library track has no genre)",
+      "profile": "what the tag's plays sounded like: the analysis of its tracks, each weighted by its plays (jimbo-dj's history.sound_of; at least 20 analysed plays)",
+      "sound": "albums whose analyzer styles name the tag (a style counts for an album when at least 40% of its analysed tracks keep it: jimbo-dj's sound count)",
+      "sound_plays": "HISTORY's counted plays (counted = 1) of those tracks, all time",
+      "spelling": "the albums, artists and live tracks whose Plex genres spell the tag this way",
+      "spellings": "each way Plex spells the tag (album, artist and track genres) and the tag rules that turned it into this tag (jimbo-dj's tag_rules.json)",
+      "style": "live tracks whose analyzer styles keep the style (genres.Styles.sound_genres: jimbo-dj's strict test)",
+      "together": "the tags carried by the same albums, scored by the cosine of the two album sets (shared / √(albums × albums)); only pairs sharing at least 3 albums, its own parents and children left out; the top 12 by score, then by shared albums",
+      "together_tracks": "the styles or moods kept by the same tracks, scored by the cosine of the two track sets (shared / √(tracks × tracks)); only pairs sharing at least 3 tracks; the top 12 by score, then by shared tracks",
+      "tracks": "live tracks carrying the tag by jimbo-dj's per-track rule (history._genre_tags: the album's Plex genres, then the track's own, through the tag rules, junk left out)"
+    },
+    "rung": 1,
+    "spellings": [
+      {
+        "albums": 1,
+        "artists": 1,
+        "raw": "Black Metal",
+        "rules": [],
+        "same": true,
+        "split": false,
+        "tracks": 2
+      }
+    ]
+  },
+  "/api/tags/tag/metal": {
+    "below": 5,
+    "broad": "Metal",
+    "broad_rule": {
+      "broad": "Metal",
+      "family": "Metal",
+      "how": "family",
+      "match": "metal"
+    },
+    "cache": {
+      "built_at": 1794200400.0,
+      "hit": false,
+      "key": "g2|m1:aae18f4a|v1|[1793844000,1793844000,\"1793844000\",1793845800,null]|v2|1793847900.5|3|1793844000|America/Denver",
+      "name": "tags.tag:metal",
+      "seconds": 0.0
+    },
+    "children": [
+      {
+        "albums": 1,
+        "children": 1,
+        "key": "black metal",
+        "name": "Black Metal",
+        "parents": 1,
+        "rung": 1,
+        "under": 1
+      },
+      {
+        "albums": 1,
+        "children": 1,
+        "key": "doom metal",
+        "name": "Doom Metal",
+        "parents": 1,
+        "rung": 1,
+        "under": 1
+      },
+      {
+        "albums": 0,
+        "children": 1,
+        "key": "death metal",
+        "name": "Death Metal",
+        "parents": 1,
+        "rung": 1,
+        "under": 1
+      }
+    ],
+    "history": true,
+    "in_use": true,
+    "issues": [],
+    "junk": null,
+    "key": "metal",
+    "ladders": [
+      [
+        {
+          "key": "metal",
+          "name": "Metal",
+          "rung": 0
+        }
+      ]
+    ],
+    "movements": [],
+    "name": "Metal",
+    "numbers": {
+      "albums": 1,
+      "artists": 0,
+      "missing": 1,
+      "musicbrainz": 0,
+      "plays": 2,
+      "sound": 0,
+      "tracks": 2,
+      "under": 2
+    },
+    "other_heads": [],
+    "parents": [],
+    "profile": null,
+    "related": {
+      "albums": [
+        {
+          "album_key": 201,
+          "artist": "Kollektiv Nord",
+          "plays": 2,
+          "title": "Ringbahn"
+        }
+      ],
+      "artists": {
+        "by_albums": [
+          {
+            "albums": 1,
+            "artist_key": 301,
+            "name": "Kollektiv Nord"
+          }
+        ],
+        "by_plays": [
+          {
+            "artist_key": 301,
+            "name": "Kollektiv Nord",
+            "plays": 2
+          }
+        ]
+      },
+      "movement": [],
+      "neighbours": {
+        "children": [
+          {
+            "albums": 1,
+            "key": "black metal",
+            "name": "Black Metal"
+          },
+          {
+            "albums": 1,
+            "key": "doom metal",
+            "name": "Doom Metal"
+          },
+          {
+            "albums": 0,
+            "key": "death metal",
+            "name": "Death Metal"
+          }
+        ],
+        "parents": [],
+        "siblings": [],
+        "siblings_of": null,
+        "siblings_total": 0
+      },
+      "periods": {
+        "best": {
+          "all": 1,
+          "plays": 1,
+          "share": 100.0,
+          "year": 2025
+        },
+        "busiest": {
+          "month": "2026-11",
+          "plays": 1
+        },
+        "first": "2025-12-31",
+        "years": [
+          {
+            "plays": 1,
+            "year": 2025
+          },
+          {
+            "plays": 1,
+            "year": 2026
+          }
+        ]
+      },
+      "playlists": [
+        {
+          "held": 2,
+          "how": "holds",
+          "live": 2,
+          "ref": "kollektiv-nord-live",
+          "share": 100.0,
+          "title": "🎤 Kollektiv Nord live"
+        },
+        {
+          "held": 2,
+          "how": "holds",
+          "live": 2,
+          "ref": "more-like-westkreuz",
+          "share": 100.0,
+          "title": "🔁 More like Westkreuz"
+        },
+        {
+          "held": 2,
+          "how": "holds",
+          "live": 3,
+          "ref": "blend-black-metal-doom-metal",
+          "share": 66.7,
+          "title": "🎧 Blend: Black Metal / Doom Metal"
+        },
+        {
+          "held": 2,
+          "how": "holds",
+          "live": 4,
+          "ref": "night-lines",
+          "share": 50.0,
+          "title": "🧭 Night lines"
+        },
+        {
+          "held": 1,
+          "how": "holds",
+          "live": 3,
+          "ref": "daily-mix",
+          "share": 33.3,
+          "title": "🎧 Daily mix"
+        },
+        {
+          "held": 1,
+          "how": "holds",
+          "live": 3,
+          "ref": "top-songs-of-2026",
+          "share": 33.3,
+          "title": "🎧 Top songs of 2026"
+        },
+        {
+          "held": 1,
+          "how": "holds",
+          "live": 3,
+          "ref": "inside-the-lines",
+          "share": 33.3,
+          "title": "🧭 Inside the lines"
+        }
+      ],
+      "together": []
+    },
+    "root": true,
+    "rules": {
+      "albums": "the top 10 albums by the counted plays of the tag's tracks on them",
+      "artists": "the top 10 artists by the counted plays of the tag's tracks (the tag's plays, by artist), then the top 10 by the albums carrying the tag",
+      "children": "the tags whose nearest head is this one",
+      "ladders": "every path from the tag up to its broad tag, through its parents (the nearest heads in use under the same broad tag)",
+      "line": "one line per broad tag: its tags as stations, each on its rung (a tag under two parents is a station on both branches)",
+      "mood": "live tracks whose analysis keeps the mood (features.moods: jimbo-dj's mood filter, browse.py)",
+      "movement": "a named set of tags across broad tags, from traqfreq's movements.json; it changes no ladder and no count",
+      "neighbours": "its parents, its children and its siblings (the other children of its parents) on the ladder, each ranked by the albums carrying it, most first, ties by name; siblings capped at 12",
+      "periods": "the counted plays of the tag's tracks per year in the listening time zone (HISTORY's rows with the tag filter: jimbo-dj's Top genres rule)",
+      "playlists": "traqfreq's saved playlists touching the tag: names it (a genre or style condition in its tree names it), reaches it (a condition names another tag of its movement), holds it (at least 10% of its live stored tracks carry it); ranked in that order, then by share",
+      "plays": "HISTORY's counted plays (counted = 1) of those tracks, all time: jimbo-dj's Top genres rule (a play counts for every tag its library track carries; a play with no library track has no genre)",
+      "profile": "what the tag's plays sounded like: the analysis of its tracks, each weighted by its plays (jimbo-dj's history.sound_of; at least 20 analysed plays)",
+      "sound": "albums whose analyzer styles name the tag (a style counts for an album when at least 40% of its analysed tracks keep it: jimbo-dj's sound count)",
+      "sound_plays": "HISTORY's counted plays (counted = 1) of those tracks, all time",
+      "spelling": "the albums, artists and live tracks whose Plex genres spell the tag this way",
+      "spellings": "each way Plex spells the tag (album, artist and track genres) and the tag rules that turned it into this tag (jimbo-dj's tag_rules.json)",
+      "style": "live tracks whose analyzer styles keep the style (genres.Styles.sound_genres: jimbo-dj's strict test)",
+      "together": "the tags carried by the same albums, scored by the cosine of the two album sets (shared / √(albums × albums)); only pairs sharing at least 3 albums, its own parents and children left out; the top 12 by score, then by shared albums",
+      "together_tracks": "the styles or moods kept by the same tracks, scored by the cosine of the two track sets (shared / √(tracks × tracks)); only pairs sharing at least 3 tracks; the top 12 by score, then by shared tracks",
+      "tracks": "live tracks carrying the tag by jimbo-dj's per-track rule (history._genre_tags: the album's Plex genres, then the track's own, through the tag rules, junk left out)"
+    },
+    "rung": 0,
+    "spellings": [
+      {
+        "albums": 1,
+        "artists": 0,
+        "raw": "Metal",
+        "rules": [],
+        "same": true,
+        "split": false,
+        "tracks": 0
+      }
+    ]
+  },
+  "/api/tags/track/101": {
+    "album": "Ringbahn",
+    "album_key": 201,
+    "album_tags": [
+      {
+        "name": "Atmospheric Black Metal",
+        "status": "niche"
+      },
+      {
+        "name": "Black Metal",
+        "status": "ok"
+      },
+      {
+        "name": "Metal",
+        "status": "ok"
+      }
+    ],
+    "artist": "Kollektiv Nord",
+    "artist_key": 301,
+    "check": {
+      "jimbodj_styles": [
+        "Rock---Black Metal",
+        "Electronic---Ambient",
+        "Electronic---Dark Ambient"
+      ],
+      "jimbodj_tags": [
+        "atmospheric black metal",
+        "black metal",
+        "metal",
+        "ambient"
+      ],
+      "styles": true,
+      "tags": true
+    },
+    "differs": [
+      {
+        "album": false,
+        "broad": "Electronic",
+        "key": "ambient",
+        "name": "Ambient",
+        "on_ladder": true,
+        "rung": 1,
+        "sources": [
+          "track",
+          "file",
+          "sound"
+        ]
+      }
+    ],
+    "disc": 1,
+    "live": true,
+    "rating_key": 101,
+    "rules": {
+      "album": "the album's Plex genres (albums.genres)",
+      "artist": "the artist's Plex genres (artists.genres)",
+      "check": "for every live track: the tags built here from its sources equal jimbo-dj's _genre_tags (vendored, run here), and the styles shown as kept equal genres.Styles.sound_genres (vendored), same order",
+      "differs": "tags the track carries that its album doesn't (its own Plex genres beyond the album's)",
+      "file": "every genre value in the track's file, as jimbo-dj read it (file_tags)",
+      "mb-artist": "MusicBrainz genres of the artist, with votes (mb_artists)",
+      "mb-release": "MusicBrainz genres of the album's release and release group, with votes (mb_releases)",
+      "sound": "the analyzer's Discogs styles with their scores (features.genres); kept: jimbo-dj's strict test (genres.Styles: the metadata names the style or its family, or the sound alone is at least 0.8 with no metadata against it; scores from 0.15)",
+      "speaks": "a tag on at least 50% of the album's tracks (their Plex genres) or files speaks for the album (jimbo-dj's TRACK_SHARE, as its suggestions read it)",
+      "tags": "jimbo-dj's per-track rule (history._genre_tags): the album's Plex genres, then the track's own, through the tag rules, junk left out, each once",
+      "track": "the track's own Plex genres (tracks.plex_genres: what Plex read from the file, its first few values)"
+    },
+    "sources": {
+      "album": {
+        "tags": [
+          {
+            "broad": "Metal",
+            "junk": null,
+            "key": "atmospheric black metal",
+            "name": "Atmospheric Black Metal",
+            "on_ladder": true,
+            "raw": "Atmospheric Black Metal",
+            "rung": 2
+          },
+          {
+            "broad": "Metal",
+            "junk": null,
+            "key": "black metal",
+            "name": "Black Metal",
+            "on_ladder": true,
+            "raw": "Black Metal",
+            "rung": 1
+          },
+          {
+            "broad": "Metal",
+            "junk": null,
+            "key": "metal",
+            "name": "Metal",
+            "on_ladder": true,
+            "raw": "Metal",
+            "rung": 0
+          }
+        ]
+      },
+      "artist": {
+        "tags": [
+          {
+            "broad": "Metal",
+            "junk": null,
+            "key": "black metal",
+            "name": "Black Metal",
+            "on_ladder": true,
+            "raw": "Black Metal",
+            "rung": 1
+          }
+        ]
+      },
+      "file": {
+        "error": null,
+        "read": true,
+        "tags": [
+          {
+            "broad": "Metal",
+            "junk": null,
+            "key": "black metal",
+            "name": "Black Metal",
+            "on_ladder": true,
+            "raw": "Black Metal",
+            "rung": 1
+          },
+          {
+            "broad": "Electronic",
+            "junk": null,
+            "key": "ambient",
+            "name": "Ambient",
+            "on_ladder": true,
+            "raw": "Ambient",
+            "rung": 1
+          }
+        ]
+      },
+      "mb-artist": {
+        "found": false,
+        "tags": []
+      },
+      "mb-release": {
+        "found": false,
+        "tags": []
+      },
+      "sound": {
+        "analysed": true,
+        "tags": [
+          {
+            "broad": "Metal",
+            "discogs": "Rock---Black Metal",
+            "junk": null,
+            "kept": true,
+            "key": "black metal",
+            "name": "Black Metal",
+            "on_ladder": true,
+            "raw": "Black Metal",
+            "rung": 1,
+            "score": 0.62
+          },
+          {
+            "broad": "Electronic",
+            "discogs": "Electronic---Ambient",
+            "junk": null,
+            "kept": true,
+            "key": "ambient",
+            "name": "Ambient",
+            "on_ladder": true,
+            "raw": "Ambient",
+            "rung": 1,
+            "score": 0.48
+          },
+          {
+            "broad": "Electronic",
+            "discogs": "Electronic---Dark Ambient",
+            "junk": null,
+            "kept": true,
+            "key": "dark ambient",
+            "name": "Dark Ambient",
+            "on_ladder": false,
+            "raw": "Dark Ambient",
+            "rung": null,
+            "score": 0.3
+          },
+          {
+            "broad": "Punk",
+            "discogs": "Rock---Punk",
+            "junk": null,
+            "kept": false,
+            "key": "punk",
+            "name": "Punk",
+            "on_ladder": true,
+            "raw": "Punk",
+            "rung": 0,
+            "score": 0.2
+          }
+        ]
+      },
+      "track": {
+        "tags": [
+          {
+            "broad": "Electronic",
+            "junk": null,
+            "key": "ambient",
+            "name": "Ambient",
+            "on_ladder": true,
+            "raw": "Ambient",
+            "rung": 1
+          },
+          {
+            "broad": "Metal",
+            "junk": null,
+            "key": "black metal",
+            "name": "Black Metal",
+            "on_ladder": true,
+            "raw": "Black Metal",
+            "rung": 1
+          }
+        ]
+      }
+    },
+    "styles": [
+      {
+        "broad": "Metal",
+        "discogs": "Rock---Black Metal",
+        "junk": null,
+        "kept": true,
+        "key": "black metal",
+        "name": "Black Metal",
+        "on_ladder": true,
+        "raw": "Black Metal",
+        "rung": 1,
+        "score": 0.62
+      },
+      {
+        "broad": "Electronic",
+        "discogs": "Electronic---Ambient",
+        "junk": null,
+        "kept": true,
+        "key": "ambient",
+        "name": "Ambient",
+        "on_ladder": true,
+        "raw": "Ambient",
+        "rung": 1,
+        "score": 0.48
+      },
+      {
+        "broad": "Electronic",
+        "discogs": "Electronic---Dark Ambient",
+        "junk": null,
+        "kept": true,
+        "key": "dark ambient",
+        "name": "Dark Ambient",
+        "on_ladder": false,
+        "raw": "Dark Ambient",
+        "rung": null,
+        "score": 0.3
+      }
+    ],
+    "tags": [
+      {
+        "album": true,
+        "broad": "Metal",
+        "key": "atmospheric black metal",
+        "name": "Atmospheric Black Metal",
+        "on_ladder": true,
+        "rung": 2,
+        "sources": [
+          "album"
+        ]
+      },
+      {
+        "album": true,
+        "broad": "Metal",
+        "key": "black metal",
+        "name": "Black Metal",
+        "on_ladder": true,
+        "rung": 1,
+        "sources": [
+          "track",
+          "file",
+          "album",
+          "artist",
+          "sound"
+        ]
+      },
+      {
+        "album": true,
+        "broad": "Metal",
+        "key": "metal",
+        "name": "Metal",
+        "on_ladder": true,
+        "rung": 0,
+        "sources": [
+          "album"
+        ]
+      },
+      {
+        "album": false,
+        "broad": "Electronic",
+        "key": "ambient",
+        "name": "Ambient",
+        "on_ladder": true,
+        "rung": 1,
+        "sources": [
+          "track",
+          "file",
+          "sound"
+        ]
+      }
+    ],
+    "title": "Westkreuz",
+    "track_no": 1
   },
   "/api/tags/tracks/check": {
     "cache": {

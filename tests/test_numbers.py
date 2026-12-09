@@ -113,7 +113,8 @@ def test_number_pages_only_read(client, legacy_db):
              "library.playlist_copies": "?ref=night-lines&server=plex",
              "tags.albums": "?tag=metal", "tags.artists": "?tag=metal", "tags.tracks": "?tag=metal",
              "tags.plays": "?tag=metal", "setup.table_rows": "?table=tracks",
-             "setup.compared": "?gate=history"}.get(metric, "")
+             "setup.compared": "?gate=history", "tags.sound_tracks": "?style=Black%20Metal",
+             "tags.sound_plays": "?mood=happy", "tags.spelling": "?raw=2010s"}.get(metric, "")
         assert client.get(f"/api/numbers/{metric}{q}").status_code == 200
     assert legacy_db.read_bytes() == before
 
@@ -278,12 +279,17 @@ def ts_client(legacy_db, tmp_path):
 
 TS_PARAMS = {
     "tags.albums": [{"tag": "metal"}, {"tag": "metal", "set": "under"}, {"tag": "metal", "set": "missing"},
+                    {"tag": "metal", "also": "black metal"},
                     {"tag": "black metal", "set": "sound"}, {"tag": "metal", "set": "under", "decade": "2010"}],
     "tags.artists": [{"tag": "black metal"}, {"tag": "rock"}],
     "tags.tracks": [{"tag": "metal"}, {"tag": "doom metal"}],
     "tags.plays": [{"tag": "metal"}, {"tag": "doom metal"}],
     "tags.tags": [{}, {"show": "roots"}, {"show": "shared"}, {"show": "alone"}, {"show": "deepest"},
                   {"show": "tags", "broad": "Metal"}],
+    "tags.sound_tracks": [{"style": "Black Metal"}, {"style": "Dark Ambient"}, {"mood": "happy"},
+                          {"mood": "happy", "artist_key": "301"}, {"mood": "sad", "also": "relaxed"}],
+    "tags.sound_plays": [{"style": "Black Metal"}, {"mood": "happy", "album_key": "202"}],
+    "tags.spelling": [{"raw": "2010s"}, {"raw": "2010s", "of": "tracks"}, {"raw": "Hip-Hop", "of": "artists"}],
     "tags.proposals": [{}, {"group": "kind", "value": "broad"}, {"group": "suggest", "value": "drone"},
                        {"group": "ladder", "value": "death metal"}],
     "setup.copies": [{}, {"has_file": "true"}, {"issue": "multi_part"}, {"issue": "no_path"}, {"versions": "true"}],

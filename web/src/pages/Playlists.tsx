@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { Fragment, useState, type ReactNode } from 'react';
 import { Columns, List, Page, Section, SectionMark } from '@/components/ui/kit';
 import { ProgressBar, Stepper } from '@/components/ui/feedback';
 import { ConditionGroup, type ConditionChip, type ConditionRow } from '@/components/ui/forms';
@@ -6,9 +6,10 @@ import { TrackRow } from '@/components/jimbo-pending/TrackRow';
 import { JunctionDrawing } from '@/components/JunctionDrawing';
 import { ModuleHead } from '@/components/ModuleHead';
 import { NumLink } from '@/components/NumLink';
+import { TagLink, type TagKind } from '@/components/TagLink';
 import { copiesNum, playlistNum } from '@/app/numbers';
 import { StatusBadge, type StatusState } from '@/components/StatusBadge';
-import { t, tf, type StringKey } from '@/copy/t';
+import { t, tf, tfParts, type StringKey } from '@/copy/t';
 import { useGet } from '@/app/api';
 import { MODULE_SECTION, badge } from '@/app/modules';
 import { trackHref } from '@/app/entities';
@@ -16,7 +17,7 @@ import { formatUtc } from '@/app/time';
 import {
   JUNCTION_PATH, PLAYLISTS_PATH, copiesApi, count, junctionApi, junctionHref, kindName, playlistApi,
   playlistHref, reachApi, reachRowsApi, reachRowsHref, rowsApi, serverName, sourceRowsHref, treeQuery,
-  type Copies, type CopyRows, type Group, type Line as LineData, type LineRows, type Lines, type Node,
+  type Condition, type Copies, type CopyRows, type Group, type Line as LineData, type LineRows, type Lines, type Node,
   type PlaylistList, type PlaylistPage, type PlaylistRow, type Reach, type ReachLine, type ReachRows as ReachRowsData,
   type Picked, type ReachTag, type Source, type Stop, type Switch, type TrackRow as TrackRowData, type Transition, type Which,
 } from '@/app/playlists';
@@ -257,12 +258,23 @@ function treeRows(node: Node, chip: (x: Node) => ConditionChip): ConditionRow[] 
   return OPS.filter((o) => node[o.part]?.length).map((o) => ({ kind: o.part, title: t(o.label), chips: node[o.part]!.map(chip) }));
 }
 
+/** TX4: a style or mood condition's value opens its tag page (jimbo-dj's `genre` condition is an analyzer style). */
+const CONDITION_TAG: Record<string, TagKind> = { genre: 'style', style: 'style', mood: 'mood' };
+function conditionLabel(x: Condition): ReactNode {
+  const kind = CONDITION_TAG[x.f];
+  if (!kind || !x.v) return x.text;
+  const at = x.text.toLowerCase().lastIndexOf(x.v.toLowerCase());
+  const link = <TagLink kind={kind} k={x.v} name={at >= 0 ? x.text.slice(at, at + x.v.length) : x.v} />;
+  if (at < 0) return <>{x.text} {link}</>;
+  return <>{x.text.slice(0, at)}{link}{x.text.slice(at + x.v.length)}</>;
+}
+
 const groupLabel = (g: Group) => `${t('playlists.group')}: ${g.words}`;
 
 /** A line's conditions, each with its count opening its rows (F8, F1). */
 export function Tree({ node, src, line }: { node: Node; src: Source; line: string }) {
   const chip = (x: Node): ConditionChip => x.type === 'condition'
-    ? { id: x.path, label: x.text, meta: <Count n={x.count} to={numOrRows(src, line, 'count', x.path)} of={x.text} /> }
+    ? { id: x.path, label: conditionLabel(x), meta: <Count n={x.count} to={numOrRows(src, line, 'count', x.path)} of={x.text} /> }
     : { id: x.path, label: groupLabel(x), meta: <Count n={x.count} to={numOrRows(src, line, 'count', x.path)} of={x.words} />, rows: treeRows(x, chip) };
   return <ConditionGroup rows={treeRows(node, chip)} />;
 }
@@ -472,13 +484,17 @@ function JunctionLoad({ tree }: { tree: string }) {
 
 const stopName = (s: Stop) => t(`reach.stop.${s}` as StringKey);
 
-/** A tag a stop takes in, in words: its name, how it came in, and whether any album carries it yet. */
-function tagText(x: ReachTag): string {
+/** A tag a stop takes in, in words: its name (TX4: a link to its page when it is in use), how it came in, and
+ *  whether any album carries it yet. */
+function tagText(x: ReachTag): ReactNode {
   const how = x.via === 'ladder' ? t('reach.via.ladder')
     : x.via === 'movement' ? tf('reach.via.movement', { name: x.movement_name ?? x.movement ?? '' })
       : x.via === 'neighbour' ? tf('reach.via.neighbour', { of: x.of ?? '' }) : '';
-  return [x.name, how && `(${how}${x.in_use ? '' : `, ${t('reach.notInUse')}`})`].filter(Boolean).join(' ');
+  return <>{x.in_use ? <TagLink k={x.key} name={x.name} /> : x.name}{how && ` (${how}${x.in_use ? '' : `, ${t('reach.notInUse')}`})`}</>;
 }
+
+/** Nodes joined with ", ". */
+const joinNodes = (xs: ReactNode[]) => xs.map((x, i) => <Fragment key={i}>{i > 0 && ', '}{x}</Fragment>);
 
 /** How far each line could reach if it followed its tag: rooted (the tag alone), its ladder, its movement and its
  *  neighbours on the map. Per line: a read-only slider drawn as four stops with the line at rooted (jimbo-dj's lines
@@ -507,7 +523,7 @@ function ReachLineView({ x, r, tree, slug }: { x: ReachLine; r: Reach; tree: str
   return (
     <Section title={name} flush>
       <Pad>
-        <p>{tf('reach.follows', { tags: x.follows.map((f) => f.name).join(', ') })}</p>
+        <p>{tfParts('reach.follows', { tags: joinNodes(x.follows.map((f) => <TagLink key={f.key} k={f.key} name={f.name} />)) }).map((y, i) => <Fragment key={i}>{y}</Fragment>)}</p>
         <Note>{named.length ? tf('reach.namedBy', { movements: named.join(', ') }) : t('reach.noMovement')}</Note>
         <p className="sr-only">
           {tf('reach.summary', {
@@ -532,7 +548,7 @@ function ReachLineView({ x, r, tree, slug }: { x: ReachLine; r: Reach; tree: str
               </NumRow>
             )}
           </Rows>
-          <Pad><Note>{s.new_tags.length ? tf('reach.takesIn', { tags: s.new_tags.map(tagText).join(', ') }) : t('reach.takesNothing')}</Note></Pad>
+          <Pad><Note>{s.new_tags.length ? tfParts('reach.takesIn', { tags: joinNodes(s.new_tags.map(tagText)) }).map((y, i) => <Fragment key={i}>{y}</Fragment>) : t('reach.takesNothing')}</Note></Pad>
         </div>
       ))}
     </Section>

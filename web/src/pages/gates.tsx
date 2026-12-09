@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { List, Section } from '@/components/ui/kit';
 import { StatusBadge } from '@/components/StatusBadge';
 import { Fragment, type ReactNode } from 'react';
+import { TagLink } from '@/components/TagLink';
 import { NumLink } from '@/components/NumLink';
 import { comparedNum } from '@/app/numbers';
 import { t, tf, tfParts, tMaybe } from '@/copy/t';
@@ -120,7 +121,7 @@ function AuditLines({ c }: { c: GateAudit }) {
         <ul className="space-y-1" aria-label={t('p4gate.audit.differing')}>
           {c.tags.differing.map((d) => (
             <li key={d.key} className="min-w-0 break-words">
-              <Link className="link-action" to={tagHref(d.key)}>{d.name}</Link>
+              <TagLink k={d.key} name={d.name} />
               <span className="meta" aria-hidden="true">{' · '}</span>
               <span className="meta">{`${Object.entries(d.fields).map(([f, [a, b]]) =>
                 (typeof a === 'number' && typeof b === 'number'

@@ -280,3 +280,158 @@ def test_ladder_and_sound_kept_with_the_library(legacy_db):
     # jimbo-dj counts sound only for tags in use; the index also holds styles nobody carries (Shoegaze here).
     assert {k: len(v) for k, v in idx.items() if k in lib.index} == {r["key"]: r["sound"] for r in lib.tag_rows() if r["sound"]}
     assert "shoegaze" in idx and "shoegaze" not in lib.index
+
+
+# --- TX4: every tag a page (gate check 3 on the fixture) ----------------------------------------------------------
+
+def _num(client, mid, **p):
+    r = client.get(f"/api/numbers/{mid}", params=p)
+    assert r.status_code == 200, (mid, p, r.text)
+    return r.json()["value"]
+
+
+def _fixture_tags(legacy_db):
+    conn = _conn(legacy_db)
+    lib, lad = tags._ready(conn)
+    sets = tagpages.sound_sets(conn, lib)
+    genres = sorted(set(lad["nodes"]) | set(lib.index))
+    spellings = sorted({raw for e in lib.index.values() for raw in e["variants"]})
+    return genres, sorted(v[0] for v in sets["style"].values()), sorted(v[0] for v in sets["mood"].values()), spellings
+
+
+def test_every_tag_of_each_kind_has_a_page(client, legacy_db):
+    genres, styles, moods, spellings = _fixture_tags(legacy_db)
+    assert genres and styles and moods and spellings
+    for k in genres:
+        assert client.get(f"/api/tags/tag/{k}").status_code == 200, k
+    for s in styles:
+        assert client.get(f"/api/tags/style/{s}").status_code == 200, s
+    for m in moods:
+        assert client.get(f"/api/tags/mood/{m}").status_code == 200, m
+    for raw in spellings:
+        assert client.get(f"/api/tags/spelling/{raw}").status_code == 200, raw
+    assert client.get("/api/tags/style/Nope").status_code == 404
+    assert client.get("/api/tags/mood/nope").status_code == 404
+    assert client.get("/api/tags/spelling/Nope").status_code == 404
+
+
+def test_related_items_resolve_and_add_up(client, legacy_db):
+    """Each related item opens a page, and each count beside it equals its number's value (its rows)."""
+    genres, *_ = _fixture_tags(legacy_db)
+    for k in genres:
+        d = client.get(f"/api/tags/tag/{k}").json()
+        r = d["related"]
+        nb = r["neighbours"]
+        for x in nb["parents"] + nb["children"] + nb["siblings"]:
+            assert client.get(f"/api/tags/tag/{x['key']}").status_code == 200
+            assert x["albums"] == _num(client, "tags.albums", tag=x["key"])
+        for m in r["movement"]:
+            for x in m["tags"]:
+                if x["in_use"]:
+                    assert client.get(f"/api/tags/tag/{x['key']}").status_code == 200
+        for x in r["together"]:
+            assert x["shared"] == _num(client, "tags.albums", tag=d["key"], also=x["key"])
+        for a in r["artists"]["by_plays"]:
+            assert a["plays"] == _num(client, "tags.plays", tag=d["key"], artist_key=a["artist_key"])
+        for a in r["artists"]["by_albums"]:
+            assert a["albums"] == _num(client, "tags.albums", tag=d["key"], artist_key=a["artist_key"])
+        for a in r["albums"]:
+            assert a["plays"] == _num(client, "tags.plays", tag=d["key"], album_key=a["album_key"])
+        for p in r["playlists"]:
+            assert client.get(f"/api/playlists/{p['ref']}").status_code == 200
+        per = r["periods"]
+        if d["key"] in client.get("/api/tags/ladder").json()["nodes"]:
+            assert sum(y["plays"] for y in per["years"]) == _num(client, "history.plays", tag=d["key"]) \
+                == (d["numbers"]["plays"] or 0) == _num(client, "tags.plays", tag=d["key"])
+        for y in per["years"]:
+            assert y["plays"] == _num(client, "history.plays", tag=d["key"], period=str(y["year"]))
+        if per["busiest"]:
+            assert per["busiest"]["plays"] == _num(client, "history.plays", tag=d["key"], period=per["busiest"]["month"])
+            assert per["best"]["all"] == _num(client, "history.plays", period=str(per["best"]["year"]))
+
+
+def test_black_metal_related(client):
+    r = client.get("/api/tags/tag/black metal").json()["related"]
+    nb = r["neighbours"]
+    assert [x["key"] for x in nb["parents"]] == ["metal"]
+    assert [x["key"] for x in nb["children"]] == ["atmospheric black metal"]
+    assert [x["key"] for x in nb["siblings"]] == ["doom metal", "death metal"]  # by albums, then name
+    assert r["artists"]["by_plays"] == [{"artist_key": 301, "name": "Kollektiv Nord", "plays": 2}]
+    assert r["albums"][0]["album_key"] == 201
+    hows = {p["ref"]: p["how"] for p in r["playlists"]}
+    assert hows["blend-black-metal-doom-metal"] == "names"  # a blend part names the style that names the tag
+    assert all(p["share"] >= tagpages.HOLDS_SHARE * 100 for p in r["playlists"] if p["how"] == "holds")
+    assert sum(y["plays"] for y in r["periods"]["years"]) == 2
+
+
+def test_together_is_the_cosine_of_album_sets():
+    pairs = tagpages._cosine_pairs({"a": {1, 2, 3, 4}, "b": {1, 2, 3}, "c": {1, 2}, "d": {5}})
+    assert pairs["a"] == [("b", 3, round(3 / (4 * 3) ** 0.5, 3))]  # a and c share only 2: under TOGETHER_MIN
+    assert pairs["b"] == [("a", 3, round(3 / 12 ** 0.5, 3))]
+    assert "c" not in pairs and "d" not in pairs
+
+
+def test_together_leaves_out_parents_and_children(legacy_db, monkeypatch):
+    conn = _conn(legacy_db)
+    lib, lad = tags._ready(conn)
+    fake = {"black metal": [("metal", 3, 0.9), ("atmospheric black metal", 3, 0.8), ("doom metal", 3, 0.5),
+                            ("punk", 4, 0.5)]}
+    monkeypatch.setattr(tagpages, "together_index", lambda _lib: fake)
+    got = tagpages._together(lib, lad, "black metal")
+    assert [x["key"] for x in got] == ["punk", "doom metal"]  # same score: more shared first
+
+
+def test_styles_moods_and_spellings(client):
+    s = client.get("/api/tags/style/black metal").json()
+    assert s["tag"] == {"key": "black metal", "name": "Black Metal", "kind": "style"}
+    assert s["genre"] == {"key": "black metal", "name": "Black Metal"}
+    assert s["numbers"] == {"tracks": 2, "plays": 2}
+    assert client.get("/api/tags/style/Dark Ambient").json()["genre"] is None  # no tag in use: its own page
+    m = client.get("/api/tags/mood/happy").json()
+    assert m["numbers"]["tracks"] == 2 and {x["rating_key"] for x in m["items"]} == {101, 103}
+    assert client.get("/api/tags/mood/happy", params={"artist_key": 302}).json()["total"] == 1
+    sp = client.get("/api/tags/spelling/Hip-Hop").json()
+    assert sp["opens"] == {"key": "hip hop", "name": "Hip Hop", "spelling": 0}
+    junk = client.get("/api/tags/spelling/2010s").json()
+    assert junk["opens"] is None and junk["junk"][0]["id"] == "decades"
+    assert junk["numbers"] == {"albums": 1, "artists": 0, "tracks": 0}
+    assert client.get("/api/tags/spelled", params={"raw": "2010s"}).json()["items"][0]["album_key"] == 203
+    assert client.get("/api/tags/spelled", params={"raw": "2010s", "of": "x"}).status_code == 400
+
+
+def test_tag_filter_on_listens(client):
+    """A tag's listens are HISTORY's rows of the tracks carrying it: the tag page's plays, its rule naming them."""
+    j = client.get("/api/history/listens", params={"tag": "black metal"}).json()
+    assert j["total"] == client.get("/api/tags/tag/black metal").json()["numbers"]["plays"] == 2
+    assert "IN (the tracks carrying the tag)" in j["rule"] and "101" not in j["rule"]
+    assert client.get("/api/history/listens", params={"tag": "nothing here"}).json()["total"] == 0
+
+
+def test_also_on_tag_albums(client):
+    j = client.get("/api/tags/albums", params={"tag": "metal", "also": "black metal"}).json()
+    assert j["total"] == 1 and j["also"] == {"key": "black metal", "name": "Black Metal"}
+    assert client.get("/api/tags/albums", params={"tag": "metal", "also": "nope"}).status_code == 404
+
+
+def test_entity_tags(client, legacy_db):
+    al = client.get("/api/library/album/201").json()["tags"]
+    assert [x["name"] for x in al["items"]] == ["Atmospheric Black Metal", "Black Metal", "Metal"]
+    ar = client.get("/api/library/artist/301").json()["tags"]
+    assert all(x["albums"] == 1 for x in ar["items"])
+    tr = client.get("/api/library/track/101").json()["tags"]
+    want = set(tags.jimbodj_track_tags(_conn(legacy_db))[101])
+    assert {x["key"] for x in tr["items"]} == want and "black metal" in want and tr["rule"]
+
+
+def test_tag_page_is_cached_per_stamp(client):
+    first = client.get("/api/tags/tag/metal").json()
+    assert not first["cache"]["hit"] and client.get("/api/tags/tag/metal").json()["cache"]["hit"]
+
+
+def test_tx4_never_writes(legacy_db, client):
+    before = legacy_db.read_bytes()
+    for path in ("/api/tags/tag/black metal", "/api/tags/style/Black Metal", "/api/tags/mood/happy",
+                 "/api/tags/spelling/2010s", "/api/tags/spelled?raw=2010s", "/api/history/listens?tag=metal",
+                 "/api/library/track/101"):
+        assert client.get(path).status_code == 200
+    assert legacy_db.read_bytes() == before

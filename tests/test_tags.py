@@ -141,8 +141,10 @@ def test_rows(legacy_db):
             tags.albums(conn, "Black Metal", "missing")
         with pytest.raises(ValueError):
             tags.albums(conn, "metal", "everything")
+        # TX4: a junk tag in use (a decade) lists its albums too, as its page shows them; an unknown one is not found.
+        assert tags.albums(conn, "2010s")["total"] == 1
         with pytest.raises(tags.NotFound):
-            tags.albums(conn, "2010s")
+            tags.albums(conn, "nothing here")
     finally:
         conn.close()
 

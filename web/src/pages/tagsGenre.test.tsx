@@ -54,20 +54,19 @@ describe('a tag\'s page', () => {
     expect(screen.getByText(/jimbo-dj's rules find the Metal family in “doom”/)).toBeTruthy();
   });
 
-  it('opens every number\'s rows, and shows a zero without a link', async () => {
+  it('opens every number\'s page (TX4), a zero too', async () => {
     open('/tags/tag/black%20metal');
     const nums = within(await screen.findByRole('list', { name: 'Its numbers' }));
-    expect(nums.getByRole('link', { name: 'Carried by 1 album, Black Metal' }).getAttribute('href')).toBe('/tags/albums?tag=black%20metal&set=carries');
-    expect(nums.getByRole('link', { name: '2 tracks carrying it, Black Metal' }).getAttribute('href')).toBe('/tags/tracks?tag=black%20metal&sort=album');
-    expect(nums.getByRole('link', { name: '2 plays of those tracks, Black Metal' }).getAttribute('href')).toBe('/tags/tracks?tag=black%20metal');
+    expect(nums.getByRole('link', { name: 'Carried by 1 album, Black Metal' }).getAttribute('href')).toBe('/tags/n/albums?tag=black+metal');
+    expect(nums.getByRole('link', { name: '2 tracks carrying it, Black Metal' }).getAttribute('href')).toBe('/tags/n/tracks?tag=black+metal');
+    expect(nums.getByRole('link', { name: '2 plays of those tracks, Black Metal' }).getAttribute('href')).toBe('/tags/n/plays?tag=black+metal');
     const sound = within(screen.getByRole('list', { name: 'Its sound' }));
-    expect(sound.getByRole('link', { name: '1 album by the analyzer\'s styles, Black Metal' }).getAttribute('href')).toBe('/tags/albums?tag=black%20metal&set=sound');
+    expect(sound.getByRole('link', { name: '1 album by the analyzer\'s styles, Black Metal' }).getAttribute('href')).toBe('/tags/n/albums?tag=black+metal&set=sound');
     expect(screen.getByText('Too few analysed plays to say what its plays sounded like.')).toBeTruthy();
     cleanup();
     open('/tags/tag/hip%20hop', { ...A, '/api/tags/tag/hip%20hop': { ...A['/api/tags/tag/metal'], key: 'hip hop', name: 'Hip Hop', numbers: { ...A['/api/tags/tag/metal'].numbers, plays: 0 } } });
     const zero = within(await screen.findByRole('list', { name: 'Its numbers' }));
-    expect(zero.getByText('0 plays of those tracks')).toBeTruthy();
-    expect(zero.queryByRole('link', { name: /0 plays/ })).toBeNull();
+    expect(zero.getByRole('link', { name: /0 plays/ }).getAttribute('href')).toBe('/tags/n/plays?tag=hip+hop');
   });
 
   it('names its spellings and the rules that made them, and links its issue to the inbox', async () => {

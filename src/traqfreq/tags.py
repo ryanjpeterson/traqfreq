@@ -345,22 +345,20 @@ def _page(rows: list, limit: int, offset: int) -> tuple[list, int, int]:
 
 
 def album_rows(conn: sqlite3.Connection, tag: str, which: str = "carries", artist_key: int | None = None,
-               decade: int | None = None) -> dict:
+               decade: int | None = None, also: str | None = None) -> dict:
     """PX (TX3): the one place a tag's album sets are chosen (the rows page and the number page): the tag, its node,
     every album in the set (sorted as the rows page lists them), the albums carrying it and, per album, the tags below
-    this one it carries."""
+    this one it carries. ``also`` (TX4): only the albums carrying a second tag too (the tag page's "tagged together")."""
     if which not in SETS:
         raise ValueError(f"set is one of {', '.join(SETS)}")
     lib = library(conn)
     lad = ladder(lib)
     k = jd.norm(tag)
-    if k not in lad["nodes"]:
-        raise NotFound(f"no tag {tag!r} in use")
-    n = lad["nodes"][k]
+    n = node_of(lib, lad, k)
     if which == "missing" and not n["root"]:
         raise ValueError("only a broad tag has albums missing it")
     have = lib.index[k]["albums"] if k in lib.index else set()
-    below = descendants_of(lad, k)
+    below = descendants_of(lad, k) if k in lad["nodes"] else set()
     via: dict[int, list[str]] = defaultdict(list)
     for d in below:
         for a in lib.index[d]["albums"]:
@@ -377,23 +375,45 @@ def album_rows(conn: sqlite3.Connection, tag: str, which: str = "carries", artis
         if decade % 10:
             raise ValueError("decade is a year ending in 0")
         rows = [a for a in rows if a["year"] and decade <= a["year"] < decade + 10]
+    if also is not None:
+        ak = jd.norm(also)
+        if ak not in lib.index or lib.index[ak]["junk"]:
+            raise NotFound(f"no tag {also!r} in use")
+        both = lib.index[ak]["albums"]
+        rows = [a for a in rows if a["album_key"] in both]
     rows.sort(key=lambda a: ((a["artist"] or "").lower(), a["year"] or 0, (a["title"] or "").lower()))
-    return {"key": k, "node": n, "rows": rows, "have": have, "via": via}
+    out = {"key": k, "node": n, "rows": rows, "have": have, "via": via}
+    if also is not None:
+        out["also"] = {"key": ak, "name": lib.index[ak]["name"]}
+    return out
 
 
 def albums(conn: sqlite3.Connection, tag: str, which: str = "carries", limit: int = 50, offset: int = 0,
-           artist_key: int | None = None, decade: int | None = None) -> dict:
+           artist_key: int | None = None, decade: int | None = None, also: str | None = None) -> dict:
     """The albums behind a tag's number: carrying it, under it, (a broad tag) missing it, or (T23) named by the
     analyzer's styles. Each with its Plex album tags as they are and the tags below this one it carries. PX (TX3):
     ``artist_key`` and ``decade`` (the album's year) narrow them."""
-    q = album_rows(conn, tag, which, artist_key, decade)
+    q = album_rows(conn, tag, which, artist_key, decade, also)
     k, n, rows, have, via = q["key"], q["node"], q["rows"], q["have"], q["via"]
     page, limit, offset = _page(rows, limit, offset)
     items = [{"album_key": a["album_key"], "title": a["title"], "artist": a["artist"], "artist_key": a["artist_key"],
               "year": a["year"], "tags": [t["name"] for t in a["tags"]], "carries": a["album_key"] in have,
               "via": sorted(via.get(a["album_key"], []))} for a in page]
     return {"tag": {"key": k, "name": n["name"], "root": n["root"]}, "set": which, "rule": RULES[which],
-            "total": len(rows), "limit": limit, "offset": offset, "items": items}
+            "also": q.get("also"), "total": len(rows), "limit": limit, "offset": offset, "items": items}
+
+
+def node_of(lib: jd.Library, lad: dict, k: str) -> dict:
+    """A tag's node on the ladder; TX4: for a tag in use off the ladder (a junk one such as a decade, whose page
+    still shows its numbers), a node of its own with no rung, parent or child, so its albums and artists list."""
+    if k in lad["nodes"]:
+        return lad["nodes"][k]
+    e = lib.index.get(k)
+    if e is None:
+        raise NotFound(f"no tag {k!r} in use")
+    return {"key": k, "name": e["name"], "root": False, "albums": len(e["albums"]), "under": len(e["albums"]),
+            "missing": None, "artists": len(e["artists"]), "parents": [], "children": [], "rung": None,
+            "broad": None, "in_use": True, "off_ladder": True}
 
 
 def artist_rows(conn: sqlite3.Connection, tag: str) -> tuple[str, dict, list[dict]]:
@@ -401,11 +421,10 @@ def artist_rows(conn: sqlite3.Connection, tag: str) -> tuple[str, dict, list[dic
     lib = library(conn)
     lad = ladder(lib)
     k = jd.norm(tag)
-    if k not in lad["nodes"]:
-        raise NotFound(f"no tag {tag!r} in use")
+    n = node_of(lib, lad, k)
     have = lib.index[k]["artists"] if k in lib.index else set()
     rows = sorted((lib.artist_rows[a] for a in have if a in lib.artist_rows), key=lambda a: (a["name"] or "").lower())
-    return k, lad["nodes"][k], rows
+    return k, n, rows
 
 
 def artists(conn: sqlite3.Connection, tag: str, limit: int = 50, offset: int = 0) -> dict:

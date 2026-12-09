@@ -206,6 +206,8 @@ export type TagPageData = {
   numbers: { albums: number; under: number; missing: number | null; artists: number; tracks: number;
     plays: number | null; sound: number; musicbrainz: number };
   history: boolean; profile: SoundProfile | null; movements: Movement[]; rules: Record<string, string>;
+  /** TX4 */
+  related: TagRelated;
 };
 export type TagTrackItem = { rating_key: number; title: string | null; artist: string | null; album: string | null;
   album_key: number | null; disc: number | null; track_no: number | null; plays: number };
@@ -251,6 +253,51 @@ export const tagTracksHref = (tag: string, sort: 'plays' | 'album' = 'plays', of
   `${TAGS_TRACKS}?${q({ tag, sort: sort === 'plays' ? undefined : sort, offset: offset || undefined })}`;
 export const tagTracksApi = (tag: string, sort: string, offset: number) =>
   `/api/tags/tracks?${q({ tag, sort, offset: offset || undefined })}`;
+
+// --- TX4: every tag a page: a genre's related parts, styles, moods and spellings --------------------------------
+
+export type RelChip = { key: string; name: string; albums: number; in_use?: boolean };
+export type TagRelated = {
+  neighbours: { parents: RelChip[]; children: RelChip[]; siblings: RelChip[]; siblings_total: number; siblings_of: RelChip | null };
+  movement: { id: string; name: string; tags: RelChip[] }[];
+  together: { key: string; name: string; shared: number; score: number; albums: number }[];
+  artists: { by_plays: { artist_key: number; name: string; plays: number }[]; by_albums: { artist_key: number; name: string; albums: number }[] };
+  albums: { album_key: number; title: string; artist: string; plays: number }[];
+  playlists: { ref: string; title: string; how: 'names' | 'reaches' | 'holds'; held: number; live: number; share: number }[];
+  periods: null | { years: { year: number; plays: number }[]; first: string | null;
+    busiest: { month: string; plays: number } | null;
+    best: { year: number; plays: number; all: number; share: number | null } | null };
+};
+export type SoundKind = 'style' | 'mood';
+export type SoundTagPage = {
+  tag: { key: string; name: string; kind: SoundKind }; also: { key: string; name: string } | null;
+  artist_key: number | null; album_key: number | null;
+  genre: { key: string; name: string } | null;
+  numbers: { tracks: number; plays: number | null }; history: boolean; rules: Record<string, string>;
+  related: { together: { key: string; name: string; shared: number; score: number; tracks: number }[];
+    artists: TagRelated['artists']; albums: TagRelated['albums'] };
+  total: number; limit: number; offset: number;
+  items: { rating_key: number; title: string | null; artist: string | null; artist_key: number | null; album: string | null;
+    album_key: number | null; plays: number }[];
+};
+export type SpellingPage = {
+  raw: string; opens: { key: string; name: string; spelling: number } | null;
+  tag?: { key: string; name: string; kind: 'spelling' };
+  junk?: { id: string; label: string; why: string | null }[];
+  makes?: { key: string; name: string; junk: string | null }[];
+  numbers?: { albums: number; artists: number; tracks: number }; rules?: Record<string, string>;
+};
+export type Spelled = { raw: string; of: 'albums' | 'artists' | 'tracks'; rule: string; total: number; limit: number; offset: number;
+  items: { album_key?: number; artist_key?: number; rating_key?: number; title?: string | null; name?: string | null;
+    artist?: string | null; album?: string | null; year?: number | null }[] };
+
+export const styleHref = (name: string) => `/tags/style/${encodeURIComponent(name)}`;
+export const moodHref = (name: string) => `/tags/mood/${encodeURIComponent(name)}`;
+export const spellingHref = (raw: string) => `/tags/spelling/${encodeURIComponent(raw)}`;
+export const soundApi = (kind: SoundKind, name: string, query = '') =>
+  `/api/tags/${kind}/${encodeURIComponent(name)}${query}`;
+export const spellingApi = (raw: string) => `/api/tags/spelling/${encodeURIComponent(raw)}`;
+export const spelledApi = (raw: string, of: string) => `/api/tags/spelled?${q({ raw, of })}`;
 
 /** Every station on a line, depth first (a shared tag once per branch). */
 export function stationsOf(st: Station[]): Station[] {

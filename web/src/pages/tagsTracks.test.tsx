@@ -45,7 +45,10 @@ describe('an album, track by track', () => {
     const west = screen.getByRole('link', { name: 'Westkreuz' });
     expect(west.getAttribute('href')).toBe('/tags/track/101');
     // Westkreuz's row is open: it differs (an ambient intro on a black metal album).
-    expect(screen.getByText(/^Beyond the album: Ambient · styles kept: Black Metal 0.62, Ambient 0.48, Dark Ambient 0.3 · Same as jimbo-dj's per-track rule$/)).toBeTruthy();
+    expect(screen.getByText((_, el) => el?.tagName === 'DIV' && el.id.endsWith('-detail')
+      && el.textContent === "Beyond the album: Ambient · styles kept: Black Metal 0.62, Ambient 0.48, Dark Ambient 0.3 · Same as jimbo-dj's per-track rule")).toBeTruthy();
+    // TX4: each tag and style in it opens its page.
+    expect(screen.getAllByRole('link', { name: 'Dark Ambient' })[0].getAttribute('href')).toBe('/tags/style/Dark%20Ambient');
     const which = within(screen.getByRole('navigation', { name: 'Which tracks' }));
     expect(which.getByRole('link', { name: 'All: 2 tracks' }).getAttribute('aria-current')).toBe('page');
     expect(which.getByRole('link', { name: 'Differ from the album: 1 track' }).getAttribute('href')).toBe('/tags/album/201?show=differs');
@@ -58,10 +61,10 @@ describe('an album, track by track', () => {
     expect(screen.queryByRole('link', { name: 'Ostkreuz' })).toBeNull();
   });
 
-  it('shows the tags its tracks speak for, each opening its albums', async () => {
+  it('shows the tags its tracks speak for, each opening its page', async () => {
     open('/tags/album/201');
     const from = within(await screen.findByRole('list', { name: 'From its tracks' }));
-    expect(from.getByRole('link', { name: 'Ambient, Albums carrying it' }).getAttribute('href')).toBe('/tags/albums?tag=ambient&set=carries');
+    expect(from.getByRole('link', { name: 'Ambient' }).getAttribute('href')).toBe('/tags/tag/ambient');
     expect(from.getByText("on 50 % of its tracks' Plex genres, 50 % of its files · rung 1 · Electronic")).toBeTruthy();
     expect(from.getAllByText('speaks for the album · not on the album')).toHaveLength(1);
   });

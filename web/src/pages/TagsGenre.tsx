@@ -1,20 +1,23 @@
 import { Fragment, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { Columns, Page, Section, ViewSwitch } from '@/components/ui/kit';
+import { BarChart, Columns, LinkChips, Page, Section, ViewSwitch } from '@/components/ui/kit';
 import { LineMap } from '@/components/LineMap';
 import { ModuleHead } from '@/components/ModuleHead';
-import { NumLink } from '@/components/NumLink';
+import { NumLink, Px } from '@/components/NumLink';
+import { TagLink } from '@/components/TagLink';
 import { StatusBadge } from '@/components/StatusBadge';
 import { t, tf, tfParts, tMaybe, type StringKey } from '@/copy/t';
-import { tagTracksNum } from '@/app/numbers';
+import { historyNum, numHref, tagAlbumsNum, tagArtistsNum, tagTracksNum } from '@/app/numbers';
 import { useGet } from '@/app/api';
-import { playsHref, trackHref } from '@/app/entities';
-import { count, fmt } from '@/app/history';
+import { albumHref, artistHref, playsHref, trackHref } from '@/app/entities';
+import { count, dayLabel, fmt, monthLabel } from '@/app/history';
+import { wrappedHref } from '@/app/periods';
+import { playlistHref } from '@/app/playlists';
 import { MODULE_SECTION, badge } from '@/app/modules';
 import {
   MAP_API, TAGS_MAP, albumsHref, artistsHref, listHref, params, proposalsHref,
   tagApi, tagHref, tagTracksApi, tagTracksHref,
-  type GenreMapData, type MapLine, type Movement, type Station, type TagPageData, type TagTracksPage,
+  type GenreMapData, type MapLine, type Movement, type RelChip, type Station, type TagPageData, type TagTracksPage,
 } from '@/app/tags';
 import { Label, Line, Links, MoreToggle, Note, Onward, Pad, Rows, Waiting } from './blocks';
 import { Failed, OffsetPager, tagsMark } from './Tags';
@@ -23,12 +26,10 @@ import { TrackItems, trackArt, useTrackLayout } from './TrackItems';
 /** T23 on jimbo-ui (T31f): a page per tag, the genre map with its movements, the tracks behind a tag. The P4 gate
  *  card is `gates.tsx`'s, shared with SETUP. */
 
-/** A number opening its rows (F1); a zero is shown without a link: it has no rows. */
-function Num({ to, text, of, n }: { to: string; text: string; of?: string; n?: number }) {
-  return <NumLink to={n === 0 ? null : to} text={text} of={of} />;
+/** A number opening its rows (F1); PX (TX4): a zero opens its page too, which says it has no rows. */
+function Num({ to, text, of }: { to: string; text: string; of?: string; n?: number }) {
+  return <NumLink to={to} text={text} of={of} />;
 }
-
-const TagLink = ({ k, name }: { k: string; name: string }) => <NumLink to={tagHref(k)} text={name} />;
 
 // --- a tag's page -----------------------------------------------------------------------------------------
 
@@ -64,7 +65,7 @@ function TagBody({ d }: { d: TagPageData }) {
     <>
       {d.junk && (
         <Section title={t('tags.page.junkLabel')} action={<StatusBadge state="off" label={d.junk.label} />}>
-          {d.junk.why ? <p className="text-15">{d.junk.why}</p> : <Note>{d.junk.label}</Note>}
+          {d.junk.why ? <p className="text-15" data-px="rule">{d.junk.why}</p> : <Note>{d.junk.label}</Note>}
         </Section>
       )}
 
@@ -87,7 +88,7 @@ function TagBody({ d }: { d: TagPageData }) {
                 </li>
               ))}
             </ul>
-            {d.rung !== null && <Note>{`${tf('tags.why.rung', { n: d.rung })}. ${d.rules.ladders}.`}</Note>}
+            {d.rung !== null && <Note><Px kind="rule">{`${tf('tags.why.rung', { n: d.rung })}. ${d.rules.ladders}.`}</Px></Note>}
           </Pad>
         )}
         {d.children.length > 0 && (
@@ -107,20 +108,21 @@ function TagBody({ d }: { d: TagPageData }) {
 
       <Section title={t('tags.page.numbers')} flush>
         <Rows label={t('tags.page.numbers')}>
-          <NumLine text={tf('tags.num.albums', { n: count(n.albums, 'album') })} rule={t('tags.page.rule.carries')} to={albumsHref(d.key)} n={n.albums} of={name} />
-          {d.below > 0 && <NumLine text={tf('tags.num.under', { n: count(n.under, 'album') })} rule={t('tags.page.rule.under')} to={albumsHref(d.key, 'under')} n={n.under} of={name} />}
-          {n.missing !== null && <NumLine text={tf('tags.num.missing', { n: count(n.missing, 'album') })} rule={t('tags.page.rule.missing')} to={albumsHref(d.key, 'missing')} n={n.missing} of={name} />}
-          <NumLine text={tf('tags.num.artists', { n: count(n.artists, 'artist') })} rule={t('tags.page.rule.artists')} to={artistsHref(d.key)} n={n.artists} of={name} />
-          <NumLine text={tf('tags.page.tracks', { n: count(n.tracks, 'track') })} rule={d.rules.tracks} to={tagTracksHref(d.key, 'album')} n={n.tracks} of={name} />
+          <NumLine text={tf('tags.num.albums', { n: count(n.albums, 'album') })} rule={t('tags.page.rule.carries')} to={tagAlbumsNum(d.key)} n={n.albums} of={name} />
+          {d.below > 0 && <NumLine text={tf('tags.num.under', { n: count(n.under, 'album') })} rule={t('tags.page.rule.under')} to={tagAlbumsNum(d.key, 'under')} n={n.under} of={name} />}
+          {n.missing !== null && <NumLine text={tf('tags.num.missing', { n: count(n.missing, 'album') })} rule={t('tags.page.rule.missing')} to={tagAlbumsNum(d.key, 'missing')} n={n.missing} of={name} />}
+          <NumLine text={tf('tags.num.artists', { n: count(n.artists, 'artist') })} rule={t('tags.page.rule.artists')} to={tagArtistsNum(d.key)} n={n.artists} of={name} />
+          <NumLine text={tf('tags.page.tracks', { n: count(n.tracks, 'track') })} rule={d.rules.tracks} to={tagTracksNum(d.key)} n={n.tracks} of={name} />
           {n.plays !== null
-            ? <NumLine text={tf('tags.page.plays', { n: count(n.plays, 'play') })} rule={d.rules.plays} to={tagTracksHref(d.key)} n={n.plays} of={name} />
+            ? <NumLine text={tf('tags.page.plays', { n: count(n.plays, 'play') })} rule={d.rules.plays} to={tagTracksNum(d.key, true)} n={n.plays} of={name} />
             : <Line label={t('tags.page.noHistory')} />}
         </Rows>
       </Section>
 
+      <div id="sound" className="scroll-mt-24">
       <Section title={t('tags.page.sound')} flush>
         <Rows label={t('tags.page.sound')}>
-          <NumLine text={tf('tags.page.soundAlbums', { n: count(n.sound, 'album') })} rule={d.rules.sound} to={albumsHref(d.key, 'sound')} n={n.sound} of={name} />
+          <NumLine text={tf('tags.page.soundAlbums', { n: count(n.sound, 'album') })} rule={d.rules.sound} to={tagAlbumsNum(d.key, 'sound')} n={n.sound} of={name} />
         </Rows>
         {d.profile ? (
           <>
@@ -134,14 +136,15 @@ function TagBody({ d }: { d: TagPageData }) {
             </Rows>
           </>
         ) : <Pad><p>{t('tags.page.noProfile')}</p></Pad>}
-        <Pad><Note>{`${d.rules.profile}.`}</Note></Pad>
+        <Pad><Note><Px kind="rule">{`${d.rules.profile}.`}</Px></Note></Pad>
       </Section>
+      </div>
 
       <Section title={t('tags.page.name')} flush>
         {d.spellings.length === 0 ? <Pad><p>{t('tags.page.noSpellings')}</p></Pad> : (
           <Rows label={t('tags.page.name')}>
-            {d.spellings.map((s) => (
-              <Line key={s.raw} label={s.raw}
+            {d.spellings.map((s, i) => (
+              <Line key={s.raw} label={<span id={`spelling-${i}`} data-px="label" className="scroll-mt-24">{s.raw}</span>}
                 hint={[s.same ? t('tags.page.asIs') : '', s.split ? t('tags.page.split') : '',
                   s.rules.length ? tf('tags.page.rules', { s: s.rules.map((r) => r.label).join(', ') }) : ''].filter(Boolean).join(' · ') || undefined} />
             ))}
@@ -155,21 +158,150 @@ function TagBody({ d }: { d: TagPageData }) {
               ))}
             </Links>
           )}
-          <Note>{`${d.rules.spellings}.`}</Note>
+          <Note><Px kind="rule">{`${d.rules.spellings}.`}</Px></Note>
         </Pad>
       </Section>
 
       <Section title={t('tags.page.movements')} flush>
         {d.movements.length === 0 ? <Pad><p>{t('tags.page.noMovements')}</p></Pad>
           : d.movements.map((m) => <MovementBlock key={m.id} m={m} here={d.key} />)}
-        <Pad><Note>{`${d.rules.movement}.`}</Note></Pad>
+        <Pad><Note><Px kind="rule">{`${d.rules.movement}.`}</Px></Note></Pad>
+      </Section>
+
+      {d.related && <Related d={d} />}
+    </>
+  );
+}
+
+// --- TX4: a tag's related parts ----------------------------------------------------------------------------
+
+const chips = (xs: RelChip[]) => xs.map((x) => ({ to: tagHref(x.key), label: x.name, sub: count(x.albums, 'album') }));
+
+function ChipPart({ label, items }: { label: string; items: RelChip[] }) {
+  if (items.length === 0) return null;
+  return <div className="space-y-2"><Label>{label}</Label><LinkChips items={chips(items)} /></div>;
+}
+
+/** The tag's related items (TX4, spec "A tag's page"): neighbours on the ladder, its movements, the tags carried by the
+ *  same albums, its artists, albums, playlists and periods, each with its rule. */
+function Related({ d }: { d: TagPageData }) {
+  const r = d.related;
+  const nb = r.neighbours;
+  const name = d.name;
+  const p = r.periods;
+  return (
+    <>
+      <h2 className="h-section">{t('tags.rel.title')}</h2>
+      <Columns>
+        <Section title={t('tags.rel.neighbours')}>
+          <div className="space-y-3">
+            <ChipPart label={t('tags.rel.parents')} items={nb.parents} />
+            <ChipPart label={t('tags.rel.children')} items={nb.children} />
+            <ChipPart label={t('tags.rel.siblings')} items={nb.siblings} />
+            {nb.siblings_total > nb.siblings.length && nb.siblings_of && (
+              <Onward to={tagHref(nb.siblings_of.key)} label={tf('tags.rel.allSiblings', { n: fmt(nb.siblings_total) })} of={nb.siblings_of.name} />
+            )}
+            {nb.parents.length + nb.children.length + nb.siblings.length === 0 && <p>{t('tags.rel.noNeighbours')}</p>}
+            <Note><Px kind="rule">{`${d.rules.neighbours}.`}</Px></Note>
+          </div>
+        </Section>
+
+        <Section title={t('tags.rel.movement')}>
+          <div className="space-y-3">
+            {r.movement.length === 0 ? <p>{t('tags.page.noMovements')}</p>
+              : r.movement.map((m) => <ChipPart key={m.id} label={m.name} items={m.tags.filter((x) => x.in_use)} />)}
+          </div>
+        </Section>
+      </Columns>
+
+      <Section title={t('tags.rel.together')} flush>
+        {r.together.length === 0 ? <Pad><p>{t('tags.rel.noTogether')}</p></Pad> : (
+          <Rows label={t('tags.rel.together')}>
+            {r.together.map((x) => (
+              <Line key={x.key} label={<TagLink k={x.key} name={x.name} />}
+                hint={<Px kind="fact">{tf('tags.rel.score', { s: x.score.toFixed(2) })}</Px>}>
+                <NumLink to={tagAlbumsNum(d.key, 'carries', { also: x.key })} text={tf('tags.rel.togetherN', { n: count(x.shared, 'album') })} of={`${name}, ${x.name}`} />
+              </Line>
+            ))}
+          </Rows>
+        )}
+        <Pad><Note><Px kind="rule">{`${d.rules.together}.`}</Px></Note></Pad>
+      </Section>
+
+      <Columns>
+        <Section title={t('tags.rel.artistsPlays')} flush>
+          {r.artists.by_plays.length === 0 ? <Pad><p>{t('tags.rel.noPlays')}</p></Pad> : (
+            <Rows label={t('tags.rel.artistsPlays')}>
+              {r.artists.by_plays.map((a) => (
+                <Line key={a.artist_key} label={<NumLink to={artistHref(a.artist_key)} text={a.name} />}>
+                  <NumLink to={numHref('tags.plays', { tag: d.key, artist_key: a.artist_key, name: a.name })} text={count(a.plays, 'play')} of={`${a.name}, ${name}`} />
+                </Line>
+              ))}
+            </Rows>
+          )}
+        </Section>
+        <Section title={t('tags.rel.artistsAlbums')} flush>
+          {r.artists.by_albums.length === 0 ? <Pad><p>{t('tags.rel.noAlbums')}</p></Pad> : (
+            <Rows label={t('tags.rel.artistsAlbums')}>
+              {r.artists.by_albums.map((a) => (
+                <Line key={a.artist_key} label={<NumLink to={artistHref(a.artist_key)} text={a.name} />}>
+                  <NumLink to={tagAlbumsNum(d.key, 'carries', { artist_key: a.artist_key, name: a.name })} text={count(a.albums, 'album')} of={`${a.name}, ${name}`} />
+                </Line>
+              ))}
+            </Rows>
+          )}
+        </Section>
+      </Columns>
+      <Pad><Note><Px kind="rule">{`${d.rules.artists}.`}</Px></Note></Pad>
+
+      <Section title={t('tags.rel.albums')} flush>
+        {r.albums.length === 0 ? <Pad><p>{t('tags.rel.noPlays')}</p></Pad> : (
+          <Rows label={t('tags.rel.albums')}>
+            {r.albums.map((a) => (
+              <Line key={a.album_key} label={<NumLink to={albumHref(a.album_key)} text={a.title} />} hint={a.artist}>
+                <NumLink to={numHref('tags.plays', { tag: d.key, album_key: a.album_key, name: `${a.title} · ${a.artist}` })} text={count(a.plays, 'play')} of={`${a.title}, ${name}`} />
+              </Line>
+            ))}
+          </Rows>
+        )}
+        <Pad><Note><Px kind="rule">{`${d.rules.albums}.`}</Px></Note></Pad>
+      </Section>
+
+      <Section title={t('tags.rel.playlists')} flush>
+        {r.playlists.length === 0 ? <Pad><p>{t('tags.rel.noPlaylists')}</p></Pad> : (
+          <Rows label={t('tags.rel.playlists')}>
+            {r.playlists.map((x) => (
+              <Line key={x.ref} label={<NumLink to={playlistHref(x.ref)} text={x.title} />} hint={t(`tags.rel.how.${x.how}` as StringKey)}>
+                <NumLink to={playlistHref(x.ref)} text={tf('tags.rel.held', { n: fmt(x.held), all: count(x.live, 'track'), s: `${x.share}%` })} of={x.title} />
+              </Line>
+            ))}
+          </Rows>
+        )}
+        <Pad><Note><Px kind="rule">{`${d.rules.playlists}.`}</Px></Note></Pad>
+      </Section>
+
+      <Section title={t('tags.rel.periods')}>
+        <div className="space-y-3">
+          {!p ? <p>{t('tags.page.noHistory')}</p> : p.years.length === 0 ? <p>{t('tags.rel.noPlays')}</p> : (
+            <>
+              <div data-px="axis"><BarChart title={t('tags.rel.periods')} direction="vertical" format={(n) => fmt(n)}
+                items={p.years.map((y) => ({ id: String(y.year), label: String(y.year), value: y.plays, to: historyNum({ tag: d.key, period: String(y.year) }) }))} /></div>
+              <Links>
+                {p.first && <NumLink to={wrappedHref(p.first)} text={tf('tags.rel.first', { d: dayLabel(p.first) })} />}
+                {p.busiest && <NumLink to={historyNum({ tag: d.key, period: p.busiest.month })} text={tf('tags.rel.busiest', { m: monthLabel(p.busiest.month), n: count(p.busiest.plays, 'play') })} of={name} />}
+                {p.best && p.best.share != null && <NumLink to={historyNum({ period: String(p.best.year) })} text={tf('tags.rel.share', { s: `${p.best.share}%`, y: String(p.best.year) })} />}
+              </Links>
+            </>
+          )}
+          <Note><Px kind="rule">{`${d.rules.periods}.`}</Px></Note>
+        </div>
       </Section>
     </>
   );
 }
 
 function NumLine({ text, rule, to, n, of }: { text: string; rule: string; to: string; n: number; of: string }) {
-  return <Line label={<Num to={to} n={n} text={text} of={of} />} hint={rule} />;
+  return <Line label={<Num to={to} n={n} text={text} of={of} />} hint={<Px kind="rule">{rule}</Px>} />;
 }
 
 /** A movement across the lines: what it is, the broad tags it crosses, and its tags. */
@@ -292,7 +424,7 @@ function MapBody({ m }: { m: GenreMapData }) {
             id: l.key, name: l.name, on: l.under > 0, section: MODULE_SECTION.T, code: badge('T'),
             stops: l.stations.slice(0, DRAWN_STOPS).map((st) => st.movements.length > 0),
           }))} />
-          <Note>{`${m.rules.line}.`}</Note>
+          <Note><Px kind="rule">{`${m.rules.line}.`}</Px></Note>
         </div>
       </Section>
 
@@ -303,7 +435,7 @@ function MapBody({ m }: { m: GenreMapData }) {
 
       <div id="gm-movements" className="space-y-3">
         <h2 className="h-section">{t('tags.map.movements')}</h2>
-        <Note>{`${m.rules.movement}.`}</Note>
+        <Note><Px kind="rule">{`${m.rules.movement}.`}</Px></Note>
         {m.movements.length === 0 ? <p>{t('tags.map.noMovements')}</p> : (
           <Columns>
             {m.movements.map((x) => <Section key={x.id} title={x.name} flush><MovementBlock m={x} title={false} /></Section>)}

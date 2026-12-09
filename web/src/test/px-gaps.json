@@ -540,6 +540,30 @@
       "jimbo-dj's rules run here: 3 of 3 broad tags match.",
       "jimbo-dj's stored audit, stored with jimbo-dj's latest data: 3 of 3 broad tags match."
     ],
+    "/tags/album/201": [
+      "1",
+      "2",
+      "Kollektiv Nord · 2019",
+      "Rule: a tag on at least 50% of the album's tracks (their Plex genres) or files speaks for the album (jimbo-dj's TRACK...",
+      "T3",
+      "jimbo-dj's per-track rule: 2 of 2 tracks the same. Styles: 2 of 2 tracks the same as its strict test.",
+      "on 0 % of its tracks' Plex genres, 50 % of its files · rung 2 · Metal",
+      "on 100 % of its tracks' Plex genres, 100 % of its files · rung 1 · Metal",
+      "on 50 % of its tracks' Plex genres, 50 % of its files · rung 1 · Electronic"
+    ],
+    "/tags/map": [
+      "5 lines, one per broad tag: Metal, 2 albums under it, 5 tags; Hip Hop, 1 album under it, 1 tag; Punk, 1 album under i...",
+      "Across Electronic, Metal: 0 of its 6 tags in use.",
+      "Across Metal, Rock, Electronic: 1 of its 6 tags in use.",
+      "Across Metal, Rock, Pop: 1 of its 6 tags in use.",
+      "Across Punk, Rock: 0 of its 6 tags in use.",
+      "Across Rock, Electronic: 1 of its 7 tags in use.",
+      "Black metal played with the walls of guitar and the haze of shoegaze, from the late 2000s on.",
+      "Hardcore punk turned inward, from the mid-1980s on: emo, post-hardcore and screamo, and the math rock and pop punk ar...",
+      "Noise, machines and rhythm, from the industrial records of the late 1970s to the body music and the metal and rock ba...",
+      "T3",
+      "What came out of punk at the end of the 1970s: post-punk, gothic rock and new wave, and the synth and dark wave sound..."
+    ],
     "/tags/proposals": [
       "0 albums in the library",
       "1 album in the library",
@@ -557,6 +581,29 @@
       "The gate waits for cut-over 5's copy: nothing to check yet.",
       "Until cut-over 5's copy (traqfreq-cutover copy tags) jimbo-dj's file_tags job reads the files' genre tags. After it, ...",
       "python scripts/c5_gate.py --url <traqfreq> prints the same. Live: preview, apply and undo one batch on the proposals ..."
+    ],
+    "/tags/tag/black%20metal": [
+      "Below it (1 tag)",
+      "Its ladders up to the broad tag (1 ladder)"
+    ],
+    "/tags/tag/metal": [
+      "Below it (3 tags)",
+      "Its ladders up to the broad tag (1 ladder)"
+    ],
+    "/tags/track/101": [
+      "Rule: the analyzer's Discogs styles with their scores (features.genres); kept: jimbo-dj's strict test (genres.Styles:...",
+      "not on the ladder · score 0.3 · kept",
+      "rung 0 · Metal",
+      "rung 0 · Metal · from album",
+      "rung 0 · Punk · score 0.2 · not kept",
+      "rung 1 · Electronic",
+      "rung 1 · Electronic · from track, file, sound",
+      "rung 1 · Electronic · score 0.48 · kept",
+      "rung 1 · Metal",
+      "rung 1 · Metal · from track, file, album, artist, sound",
+      "rung 1 · Metal · score 0.62 · kept",
+      "rung 2 · Metal",
+      "rung 2 · Metal · from album"
     ]
   }
 }
