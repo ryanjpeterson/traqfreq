@@ -1,10 +1,13 @@
 import { Link } from 'react-router-dom';
 import { BarChart, CodeBlock, KeyValue, List, Page, RankedList, Section, StatGrid, StatTile } from '@/components/ui/kit';
+import { NumLink } from '@/components/NumLink';
 import { Accordion } from '@/components/ui/data';
 import { ModuleHead } from '@/components/ModuleHead';
 import { t, tf, tMaybe, type StringKey } from '@/copy/t';
 import { useGet } from '@/app/api';
-import { trackHref } from '@/app/entities';
+import { albumHref, artistHref, trackHref } from '@/app/entities';
+import { libraryNum } from '@/app/numbers';
+import { fmt1, valueLabel } from '@/app/library';
 import { count, dayLabel, fmt, localTime, monthLabel, sourceName } from '@/app/history';
 import { numApi, numModule, type NumberAnswer } from '@/app/numbers';
 import { NotFound } from './NotFound';
@@ -32,8 +35,28 @@ function paramWords(a: NumberAnswer): string[] {
   if (p.of != null) out.push(tf('history.sources.dupOf', { source: sourceName(String(p.of)) }));
   if (p.gap != null) out.push(tf('px.param.gap', { gap: String(p.gap) }));
   if (p.import != null) out.push(tf('px.param.import', { n: String(p.import) }));
+  if (a.module !== 'L') return out;
+  // LIBRARY (TX2): the tracks' filters, a playlist's line and which number, a server's copies.
+  for (const k of ['codec', 'container', 'bitrate'] as const) if (p[k] != null) out.push(valueLabel(String(p[k])));
+  if (p.decade != null) out.push(tf('px.param.decade', { d: String(p.decade) }));
+  if (!a.name) {
+    if (p.artist != null && a.id !== 'library.listens') out.push(tf('px.param.artist', { n: String(p.artist) }));
+    if (p.track != null) out.push(tf('px.param.track', { n: String(p.track) }));
+    if (p.album != null) out.push(tf('px.param.album', { n: String(p.album) }));
+    if (p.album_key != null) out.push(tf('px.param.album', { n: String(p.album_key) }));
+    if (p.artist_key != null) out.push(tf('px.param.artist', { n: String(p.artist_key) }));
+  }
+  if (p.song === true) out.push(t('px.param.song'));
+  if (p.ref != null) out.push(String(p.ref));
+  if (p.line != null) out.push(tf('px.param.line', { l: String(p.line) }));
+  if (p.which != null && p.which !== 'count') out.push(tMaybe(`px.param.which.${p.which}`) ?? String(p.which));
+  if (p.server != null) out.push(String(p.server));
+  if (p.missing === true) out.push(t('px.param.missing'));
   return out;
 }
+
+/** A value as its page shows it: hours and GB keep their one decimal. */
+const valueText = (a: { unit: string; value: number }) => (a.unit === 'hour' || a.unit === 'gb' ? fmt1(a.value) : fmt(a.value));
 
 const unitOf = (u: string, n: number) => tMaybe(`unit.${u}.${n === 1 ? 'one' : 'other'}`) ?? u;
 
@@ -63,11 +86,11 @@ function NumberBody({ a }: { a: NumberAnswer }) {
     <>
       <ModuleHead module={a.module} screen={[label, ...words].join(' · ')} back lede={t('px.lede')} />
       <StatGrid>
-        <StatTile label={label} value={fmt(a.value)} accent="accent" sub={unitOf(a.unit, a.value)}
+        <StatTile label={label} value={valueText(a)} accent="accent" sub={unitOf(a.unit, a.value)}
           to={a.rows ? a.rows.href : undefined} />
       </StatGrid>
       {!a.adds_up && a.rows && (
-        <Problem title={t('px.differs')} body={tf('px.differsBody', { value: fmt(a.value), rows: fmt(a.rows.total) })} />
+        <Problem title={t('px.differs')} body={tf('px.differsBody', { value: valueText(a), rows: valueText({ unit: a.unit, value: a.rows.sum ?? a.rows.total }) })} />
       )}
 
       <Section title={t('px.how')} flush>
@@ -118,7 +141,7 @@ function NumberBody({ a }: { a: NumberAnswer }) {
           <List bare>
             {a.elsewhere.map((e) => (
               <KeyValue key={e.id} label={tMaybe(`px.metric.${e.id}`) ?? e.id} hint={e.differs}>
-                <Link to={e.href} className="link-action underline underline-offset-4">{count(e.value, 'play')}</Link>
+                <Link to={e.href} className="link-action underline underline-offset-4">{`${valueText({ unit: e.unit ?? 'play', value: e.value })} ${unitOf(e.unit ?? 'play', e.value)}`}</Link>
               </KeyValue>
             ))}
             {a.shown_on.map((p) => (
@@ -137,24 +160,61 @@ function RowsPart({ a }: { a: NumberAnswer }) {
   const rows = a.rows!;
   const [layout, layoutSwitch] = useTrackLayout('number-rows');
   const tz = a.timezone ?? 'UTC';
+  const lib = a.module === 'L';
   return (
     <Section title={t('px.rows')}
       action={rows.total > 0 ? <Onward to={rows.href} label={tf('px.allRows', { n: fmt(rows.total) })} /> : undefined}>
       <div className="space-y-3">
-        {rows.first.length === 0 ? <p>{t('rows.none')}</p> : (
+        {rows.first.length === 0 ? <p>{t('rows.none')}</p> : rows.kind === 'album' || rows.kind === 'artist' ? (
+          <EntityRows a={a} />
+        ) : (
           <>
             <div className="flex justify-end">{layoutSwitch}</div>
-            <TrackItems layout={layout} items={rows.first.map((r, i) => ({
-              key: r.id, position: i + 1, title: r.title || t('rows.untitled'),
-              subtitle: [r.artist || t('rows.unknown'), r.album].filter(Boolean).join(' · '),
+            <TrackItems layout={layout} items={rows.kind === 'track' ? rows.first.map((r, i) => {
+              const x = r as unknown as LibTrack;
+              return {
+                key: String(x.rating_key ?? i), position: i + 1, title: x.title || t('rows.untitled'),
+                subtitle: [x.artist || t('rows.unknown'), x.album].filter(Boolean).join(' · '),
+                facts: x.plays != null ? count(x.plays, 'play') : x.year != null ? String(x.year) : undefined,
+                imageUrl: trackArt(x.rating_key), to: x.rating_key != null ? trackHref(x.rating_key) : undefined, tileTo: rows.href,
+              };
+            }) : rows.first.map((r, i) => ({
+              key: r.id ?? `${r.started_at}-${i}`, position: i + 1, title: r.title || t('rows.untitled'),
+              subtitle: [r.artist || t('rows.unknown'), r.album, lib && (r as unknown as { source?: string }).source ? sourceName((r as unknown as { source: string }).source) : null].filter(Boolean).join(' · '),
               facts: r.started_at ? localTime(r.started_at, tz) : t('rows.noTime'),
               imageUrl: trackArt(r.rating_key), to: r.rating_key != null ? trackHref(r.rating_key) : undefined,
               tileTo: rows.href,
             }))} />
           </>
         )}
-        {rows.total > rows.first.length && <Note>{tf('px.firstOf', { n: fmt(rows.first.length), total: fmt(rows.total) })}</Note>}
+        {rows.total > rows.first.length && (
+          <Note>{tf(rows.kind === 'listen' ? 'px.firstOf' : 'px.firstRows', { n: fmt(rows.first.length), total: fmt(rows.total) })}</Note>
+        )}
       </div>
     </Section>
+  );
+}
+
+type LibTrack = { rating_key: number | null; title: string | null; artist: string | null; album: string | null; plays?: number; year?: number | null };
+type LibEntity = { key: number; name: string | null; artist: string | null; tracks: number; plays: number; year: number | null; rows: string };
+
+/** LIBRARY's album and artist rows (TX2), as the list page shows them: each opens its page, its counts their numbers. */
+function EntityRows({ a }: { a: NumberAnswer }) {
+  const albums = a.rows!.kind === 'album';
+  return (
+    <List bare>
+      {a.rows!.first.map((r, n) => {
+        const i = r as unknown as LibEntity;
+        return (
+          <KeyValue key={i.key} hint={<span data-px="fact">{[albums && i.artist, i.year ? String(i.year) : t('entity.noYear')].filter(Boolean).join(' · ')}</span>}
+            label={<><span data-px="rank">{`${n + 1}. `}</span><Link className="link-action" to={albums ? albumHref(i.key) : artistHref(i.key)}>{i.name || t('rows.untitled')}</Link></>}>
+            <span className="inline-flex gap-3">
+              <NumLink text={count(i.tracks, 'track')} to={i.tracks ? libraryNum('library.tracks', i.rows) : null} of={t('px.of')} />
+              <NumLink text={count(i.plays, 'play')} to={i.plays ? libraryNum('library.plays', i.rows) : null} of={t('px.of')} />
+            </span>
+          </KeyValue>
+        );
+      })}
+    </List>
   );
 }

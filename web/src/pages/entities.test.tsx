@@ -57,9 +57,10 @@ describe('album and artist lists', () => {
     const items = listRows(list);
     expect(items).toHaveLength(3);
     expect(within(items[0]).getByRole('link', { name: 'Ringbahn' }).getAttribute('href')).toBe('/library/album/201');
-    expect(within(items[0]).getByRole('link', { name: '2 tracks, show the tracks' }).getAttribute('href')).toBe('/library/tracks?album_key=201');
-    expect(within(items[0]).getByRole('link', { name: '4 plays, show the tracks' }).getAttribute('href'))
-      .toBe('/library/tracks?album_key=201&sort=plex_plays');
+    expect(within(items[0]).getByRole('link', { name: '2 tracks, about this number' }).getAttribute('href')).toBe('/library/n/tracks?album_key=201');
+    expect(within(items[0]).getByRole('link', { name: '4 plays, about this number' }).getAttribute('href'))
+      .toBe('/library/n/plays?album_key=201');
+    expect(screen.getByRole('link', { name: 'About this number' }).getAttribute('href')).toBe('/library/n/albums');
     expect(items[0].textContent).toContain('Kollektiv Nord · 2019 · added 1 Mar 2025');
     expect(screen.getByText('3 albums in all, most plays first. Showing 1 to 3.')).toBeTruthy();
     const sort = screen.getByRole('navigation', { name: 'Order' });
@@ -109,21 +110,23 @@ describe('album page', () => {
     expect(within(facts).getByText('2020')).toBeTruthy();
     expect(within(facts).getByText('2021')).toBeTruthy();
     expect(facts.textContent).toContain("MusicBrainz's first release year");
-    expect(within(facts).getByRole('link', { name: '3 plays, show the tracks' })).toBeTruthy();
+    expect(within(facts).getByRole('link', { name: '3 plays, about this number' }).getAttribute('href')).toBe('/library/n/plays?album_key=202');
+    expect(within(facts).getByRole('link', { name: '2020' }).getAttribute('href')).toBe('/history/wrapped?period=2020');
     expect(within(facts).getByText('8 min')).toBeTruthy();
     const mb = section('MusicBrainz');
     expect(within(mb).getByText('1 Oct 2020')).toBeTruthy();
     expect(screen.getByText(/album art \(jimbo-dj fetches it from Plex\)/)).toBeTruthy();
   });
-  it('shows its listens by source and year as bars with a summary (L6), each opening the listens', async () => {
+  it('shows its listens by source and year as bars with a summary (L6), each opening its number', async () => {
     api(answers);
     open('/library/album/202');
     const card = await findSection('Listens');
-    expect(within(card).getByRole('link', { name: '2 plays, show the listens' }).getAttribute('href')).toBe('/library/plays?album=202');
+    expect(within(card).getByRole('link', { name: '2 plays, about this number' }).getAttribute('href')).toBe('/library/n/listens?album=202');
     expect(within(card).getByText('2 sources; most from Plex, 1 play.')).toBeTruthy();
     const sources = chart(card, 'By source');
     expect(barLabels(sources)).toHaveLength(2);
-    expect(within(sources).getAllByRole('link')[1].getAttribute('href')).toBe('/library/plays?album=202&source=spotify');
+    expect(within(sources).getAllByRole('link')[1].getAttribute('href')).toBe('/library/n/listens?album=202&source=spotify');
+    expect(within(chart(card, 'By year')).getAllByRole('link')[0].getAttribute('href')).toBe('/library/n/listens?album=202&year=2026');
     expect(within(card).getByText('1 year; most in 2026, 2 plays.')).toBeTruthy();
     expect(within(card).getByText('first 1 Nov 2026, last 2 Nov 2026')).toBeTruthy();  // in America/Denver
   });
@@ -139,15 +142,16 @@ describe('artist page', () => {
     api({ '/api/modules': MODULES, '/api/library/artist/302': A['/api/library/artist/302'] });
     open('/library/artist/302');
     const facts = await findSection('The artist');
-    expect(within(facts).getByRole('link', { name: '2 tracks, show the tracks' }).getAttribute('href'))
-      .toBe('/library/tracks?artist_key=302&name=The+Paper+Lanterns');
-    expect(within(facts).getByRole('link', { name: '3 plays, show the tracks' })).toBeTruthy();
+    expect(within(facts).getByRole('link', { name: '2 tracks, about this number' }).getAttribute('href'))
+      .toBe('/library/n/tracks?artist=302&name=The+Paper+Lanterns');
+    expect(within(facts).getByRole('link', { name: '3 plays, about this number' }).getAttribute('href'))
+      .toBe('/library/n/plays?artist=302&name=The+Paper+Lanterns');
     const albums = section('Albums');
     expect(within(albums).getByRole('link', { name: 'Low Tide Radio' }).getAttribute('href')).toBe('/library/album/202');
     expect(screen.getByText('1 album of its own, and on 0 of other people\'s.')).toBeTruthy();
     expect(trackRows(section('Top songs')).map(rowTitle)).toEqual(['Static Gulls', 'Harbour Lights']);
     expect(screen.getByText(/every copy's plays_of added up/)).toBeTruthy();
-    expect(screen.getByRole('link', { name: '2 plays, show the listens' }).getAttribute('href')).toBe('/library/plays?artist=302');
+    expect(screen.getByRole('link', { name: '2 plays, about this number' }).getAttribute('href')).toBe('/library/n/listens?artist=302');
   });
 });
 
@@ -159,7 +163,8 @@ describe('track page', () => {
     expect(await screen.findByRole('heading', { name: 'Westkreuz' })).toBeTruthy();
     const plays = section('Plays');
     expect(within(plays).getAllByText('3 plays')).toHaveLength(2);  // plays_of, and Plex's
-    expect(within(plays).getAllByRole('link', { name: '1 play, show the listens' })[0].getAttribute('href')).toBe('/library/plays?track=101');
+    expect(within(plays).getByRole('link', { name: '3 plays, about this number' }).getAttribute('href')).toBe('/library/n/plex_plays?track=101');
+    expect(within(plays).getAllByRole('link', { name: '1 play, about this number' })[0].getAttribute('href')).toBe('/library/n/listens?track=101');
     const file = section('File');
     expect(within(file).getByText('1,011 kbps')).toBeTruthy();
     expect(within(file).getByText('39.4 MB')).toBeTruthy();
@@ -185,7 +190,8 @@ describe('track page', () => {
     const song = await findSection('Other copies of this song');
     expect(within(song).getByRole('link', { name: 'Westkreuz' }).getAttribute('href')).toBe('/library/track/101');
     expect(song.textContent).toContain('Ringbahn · 2019 · original');
-    expect(within(song).getByRole('link', { name: '2 plays, show the listens' }).getAttribute('href')).toBe('/library/plays?track=107&song=true');
+    expect(within(song).getByRole('link', { name: '2 plays, about this number' }).getAttribute('href')).toBe('/library/n/listens?track=107&song=true');
+    expect(within(song).getByRole('link', { name: '3 plays, about this number' }).getAttribute('href')).toBe('/library/n/plays?track=101');
     expect(screen.getByText('Track · live')).toBeTruthy();
     expect(screen.getByText(/Removed 5 Nov 2026/)).toBeTruthy();
   });

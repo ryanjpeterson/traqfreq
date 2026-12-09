@@ -4,7 +4,9 @@ import { Button } from '@/components/ui/button';
 import { BarChart, Columns, List, Page, Pager, PillTabs, Section, StatTile } from '@/components/ui/kit';
 import { KeyValue } from '@/components/ui/kit';
 import { ModuleHead } from '@/components/ModuleHead';
-import { NumLink } from '@/components/NumLink';
+import { NumLink, Px } from '@/components/NumLink';
+import { libraryNum, listensNum, numHref } from '@/app/numbers';
+import { wrappedHref } from '@/app/periods';
 import { StatusBadge } from '@/components/StatusBadge';
 import { t, tf, type StringKey } from '@/copy/t';
 import { useGet, useModules, type Load } from '@/app/api';
@@ -20,7 +22,7 @@ import { TracksLink } from './Library';
 import { LibraryTrackRow } from './LibraryRows';
 import { TrackItems, trackArt, useTrackLayout } from './TrackItems';
 import { OnServers } from './Servers';
-import { Note, Pad, Problem, Waiting } from './blocks';
+import { Note, Onward, Pad, Problem, Waiting } from './blocks';
 
 /** LIBRARY's albums, artists, an album, an artist, a track and the listens behind their numbers (T11). On jimbo-ui
  *  from T31d. */
@@ -33,9 +35,9 @@ const len = (ms: number | null | undefined) => (ms != null ? duration(Math.round
 /** BackButton says "Back to …" itself: the page's name from a "Back to the track" string. */
 const backTo = (key: StringKey) => t(key).replace(/^Back to /, '');
 
-/** A number of listens that opens them (W3): /library/plays?… */
+/** A number of listens that opens its number page (W3, PX: library.listens over /library/plays?…). */
 function PlaysLink({ n, query, extra }: { n: number; query: string; extra?: Record<string, string | number | undefined> }) {
-  return <NumLink text={count(n, 'play')} to={n === 0 ? null : playsHref(query, extra)} of={t('entity.plays.show')} />;
+  return <NumLink text={count(n, 'play')} to={n === 0 ? null : listensNum(query, extra)} of={t('px.of')} />;
 }
 
 function Loaded<T>({ load, notFound, children }: { load: Load<T>; notFound: StringKey; children: (data: T) => ReactNode }) {
@@ -55,7 +57,7 @@ function ShareBars({ label, items, summary }: {
       <p className="eyebrow">{label}</p>
       <p className="text-15">{summary}</p>
       <BarChart title={label} format={(n) => n.toLocaleString('en')}
-        items={items.map((i) => ({ id: i.key, label: i.name, value: i.n, to: i.query != null && i.n ? playsHref(i.query, i.extra) : undefined }))} />
+        items={items.map((i) => ({ id: i.key, label: i.name, value: i.n, to: i.query != null && i.n ? listensNum(i.query, i.extra) : undefined }))} />
     </div>
   );
 }
@@ -92,14 +94,14 @@ function Listens({ h, query, label, rules }: { h: Summary; query: string; label:
         <ShareBars
           label={t('entity.hist.years')}
           summary={topYear ? tf('entity.hist.yearsSummary', { n: count(years.length, 'year'), top: String(topYear.year), m: count(topYear.plays, 'play') }) : ''}
-          items={years.map((y) => ({ key: String(y.year), name: String(y.year), n: y.plays }))}
+          items={years.map((y) => ({ key: String(y.year), name: String(y.year), n: y.plays, query, extra: { year: y.year } }))}
         />
         {h.recent && h.recent.length > 0 && (
           <>
             <p className="eyebrow">{t('entity.hist.recent')}</p>
             <ul className="space-y-1" aria-label={t('entity.hist.recent')}>
               {h.recent.slice(0, 5).map((r, i) => (
-                <li key={`${r.at}-${r.source}-${i}`} className="flex justify-between gap-3"><code>{r.local}</code><span className="meta">{sourceName(r.source)}</span></li>
+                <li key={`${r.at}-${r.source}-${i}`} className="flex justify-between gap-3"><code data-px="time">{r.local}</code><span className="meta">{sourceName(r.source)}</span></li>
               ))}
             </ul>
           </>
@@ -125,6 +127,7 @@ export function LibraryList({ kind, query }: { kind: ListKind; query: string }) 
         <PillTabs<ListSort> value={sort} onChange={(s) => navigate(listHref(kind, s))}
           options={LIST_SORTS.map((s) => ({ value: s, label: t(`entity.list.sort.${s}` as StringKey) }))} />
       </nav>
+      <div className="controls"><Onward to={numHref(`library.${kind}`)} label={t('px.about')} /></div>
       <Loaded load={load} notFound="empty.L">{(l) => <ListBody l={l} />}</Loaded>
     </Page>
   );
@@ -149,7 +152,7 @@ function ListBody({ l }: { l: EntityList }) {
                 <KeyValue key={i.key} hint={sub} label={<>{`${l.offset + n + 1}. `}<Link className="link-action" to={href}>{i.name || t('rows.untitled')}</Link></>}>
                   <span className="inline-flex gap-3">
                     <TracksLink text={count(i.tracks, 'track')} n={i.tracks} query={i.rows} />
-                    <TracksLink text={count(i.plays, 'play')} n={i.plays} query={`${i.rows}&sort=plex_plays`} />
+                    <TracksLink text={count(i.plays, 'play')} n={i.plays} query={i.rows} metric="library.plays" />
                   </span>
                 </KeyValue>
               );
@@ -200,12 +203,14 @@ function AlbumBody({ a }: { a: Album }) {
               <TracksLink text={count(a.tracks.length, 'track')} n={a.tracks.length} query={a.rows.tracks} />
             </KeyValue>
             <KeyValue label={t('entity.plays')} hint={rule(a.rules.plays)}>
-              <TracksLink text={count(a.plays, 'play')} n={a.plays} query={`${a.rows.tracks}&sort=plex_plays`} />
+              <TracksLink text={count(a.plays, 'play')} n={a.plays} query={a.rows.tracks} metric="library.plays" />
             </KeyValue>
-            <KeyValue label={t('entity.album.year')} hint={rule(a.rules.year)}>{info.year ?? t('entity.none')}</KeyValue>
-            <KeyValue label={t('entity.album.length')} hint={rule(a.rules.minutes)}>{tf('unit.min', { n: fmt(a.minutes) })}</KeyValue>
-            {info.plex_year != null && <KeyValue label={t('entity.album.plexYear')}>{info.plex_year}</KeyValue>}
-            {info.released && <KeyValue label={t('entity.album.released')}>{day(info.released)}</KeyValue>}
+            <KeyValue label={t('entity.album.year')} hint={rule(a.rules.year)}>
+              {info.year != null ? <Link className="link-action" to={wrappedHref(String(info.year))}>{info.year}</Link> : t('entity.none')}
+            </KeyValue>
+            <KeyValue label={t('entity.album.length')} hint={rule(a.rules.minutes)}><Px kind="fact">{tf('unit.min', { n: fmt(a.minutes) })}</Px></KeyValue>
+            {info.plex_year != null && <KeyValue label={t('entity.album.plexYear')}><Px kind="fact">{info.plex_year}</Px></KeyValue>}
+            {info.released && <KeyValue label={t('entity.album.released')}><Px kind="date">{day(info.released)}</Px></KeyValue>}
             {info.label && <KeyValue label={t('entity.album.label')}>{info.label}</KeyValue>}
           </List>
         </Section>
@@ -266,10 +271,10 @@ function ArtistBody({ a }: { a: Artist }) {
       <Section title={t('entity.artist.facts')} flush>
         <List bare>
           <KeyValue label={t('entity.tracks')} hint={rule(a.rules.tracks)}>
-            <TracksLink text={count(a.tracks, 'track')} n={a.tracks} query={a.rows.tracks} />
+            <TracksLink text={count(a.tracks, 'track')} n={a.tracks} query={`artist=${a.artist.artist_key}`} extra={{ name: a.artist.name ?? '' }} />
           </KeyValue>
           <KeyValue label={t('entity.plays')} hint={rule(a.rules.plays)}>
-            <TracksLink text={count(a.plays, 'play')} n={a.plays} query={`${a.rows.tracks}&sort=plex_plays`} />
+            <TracksLink text={count(a.plays, 'play')} n={a.plays} query={`artist=${a.artist.artist_key}`} extra={{ name: a.artist.name ?? '' }} metric="library.plays" />
           </KeyValue>
         </List>
       </Section>
@@ -280,8 +285,8 @@ function ArtistBody({ a }: { a: Artist }) {
             <KeyValue key={x.album_key} label={<Link className="link-action" to={albumHref(x.album_key)}>{x.title || t('rows.untitled')}</Link>}
               hint={[x.year ?? t('entity.noYear'), x.appears_on && tf('entity.artist.appearsOn', { artist: x.artist ?? '' })].filter(Boolean).join(' · ')}>
               <span className="inline-flex gap-3">
-                <TracksLink text={count(x.tracks, 'track')} n={x.tracks} query={x.rows} />
-                <span>{count(x.plays, 'play')}</span>
+                <TracksLink text={count(x.tracks, 'track')} n={x.tracks} query={`${x.rows}&artist=${a.artist.artist_key}`} />
+                <TracksLink text={count(x.plays, 'play')} n={x.plays} query={`${x.rows}&artist=${a.artist.artist_key}`} metric="library.plays" />
               </span>
             </KeyValue>
           ))}
@@ -347,13 +352,16 @@ function TrackBody({ d }: { d: Track }) {
       {!d.live && <div><StatusBadge state="off" label={tf('entity.track.removed', { d: day(tr.removed_at) })} /></div>}
       <Columns>
         <Section title={t('entity.plays')} flush>
-          <Pad><StatTile label={t('entity.plays')} value={count(p.plays, 'play')} accent="accent" sub={rule(d.rules.plays)} /></Pad>
+          <Pad><StatTile label={t('entity.plays')} value={count(p.plays, 'play')} accent="accent" sub={rule(d.rules.plays)}
+            to={numHref('library.plays', { track: tr.rating_key })} /></Pad>
           <List bare>
-            <KeyValue label={t('entity.track.plex')} hint={t('entity.track.plexWhat')}>{count(p.plex, 'play')}</KeyValue>
+            <KeyValue label={t('entity.track.plex')} hint={t('entity.track.plexWhat')}>
+              <NumLink text={count(p.plex, 'play')} to={numHref('library.plex_plays', { track: tr.rating_key })} of={t('px.of')} />
+            </KeyValue>
             <KeyValue label={t('entity.track.history')} hint={rule(d.rules.history)}>
               <PlaysLink n={p.history} query={d.rows.plays} />
             </KeyValue>
-            <KeyValue label={t('entity.track.last')}>{p.last_played ? day(p.last_played) : t('entity.never')}</KeyValue>
+            <KeyValue label={t('entity.track.last')}><Px kind="date">{p.last_played ? day(p.last_played) : t('entity.never')}</Px></KeyValue>
           </List>
         </Section>
         <Listens h={d.history} query={d.rows.plays} label={d.song.copies > 1 ? t('entity.hist.copy') : t('entity.hist')} rules={d.rules} />
@@ -363,8 +371,8 @@ function TrackBody({ d }: { d: Track }) {
             <List bare>
               {d.song.versions.map((v) => (
                 <KeyValue key={v.rating_key} label={<Link className="link-action" to={trackHref(v.rating_key)}>{v.title || t('rows.untitled')}</Link>}
-                  hint={[v.album, v.year, kindLabel(v.kind)].filter(Boolean).join(' · ')}>
-                  {count(v.plays, 'play')}
+                  hint={<Px kind="fact">{[v.album, v.year, kindLabel(v.kind)].filter(Boolean).join(' · ')}</Px>}>
+                  <NumLink text={count(v.plays, 'play')} to={v.plays ? libraryNum('library.plays', `track=${v.rating_key}`) : null} of={t('px.of')} />
                 </KeyValue>
               ))}
               {d.song.history && (
@@ -378,7 +386,8 @@ function TrackBody({ d }: { d: Track }) {
         )}
         {d.live && <OnServers rk={tr.rating_key} plexPlays={p.plex} />}
         <Section title={t('entity.file')} flush>
-          <List bare>
+          {/* One track's own facts (PX: fact). */}
+          <div data-px="fact"><List bare>
             <KeyValue label={t('entity.file.codec')}>{[str(tr.codec) ?? t('library.none'), str(tr.container) && tr.container !== tr.codec ? tf('library.why.in', { c: String(tr.container) }) : ''].filter(Boolean).join(' ')}</KeyValue>
             <KeyValue label={t('entity.file.bitrate')}>{bitrate != null ? tf('unit.kbps', { n: fmt(bitrate) }) : t('library.why.noBitrate')}</KeyValue>
             {depth != null && <KeyValue label={t('entity.file.depth')}>{tf('unit.bit', { n: depth })}</KeyValue>}
@@ -393,12 +402,12 @@ function TrackBody({ d }: { d: Track }) {
             {num(tr.user_rating) != null && <KeyValue label={t('entity.file.rating')}>{fmt(num(tr.user_rating)!)}</KeyValue>}
             {str(tr.added_at) && <KeyValue label={t('entity.file.added')}>{day(str(tr.added_at))}</KeyValue>}
             {str(tr.updated_at) && <KeyValue label={t('entity.file.updated')}>{day(str(tr.updated_at))}</KeyValue>}
-          </List>
+          </List></div>
         </Section>
         <Section title={t('entity.analysis')} flush>
-          <Pad><p>{analysisLine}</p></Pad>
+          <Pad><p data-px="fact">{analysisLine}</p></Pad>
           {(f || an?.analyzed_at) && (
-            <List bare>
+            <div data-px="fact"><List bare>
               {an?.analyzed_at && <KeyValue label={t('entity.analysis.at')}>{day(an.analyzed_at)}</KeyValue>}
               {f?.key && <KeyValue label={t('entity.feat.key')}>{`${f.key} ${f.scale ?? ''}`.trim()}</KeyValue>}
               {f?.camelot && <KeyValue label={t('entity.feat.camelot')}>{String(f.camelot)}</KeyValue>}
@@ -406,7 +415,7 @@ function TrackBody({ d }: { d: Track }) {
               {num(f?.loudness_lufs) != null && <KeyValue label={t('entity.feat.loudness')}>{tf('unit.lufs', { n: fmt1(num(f?.loudness_lufs)!) })}</KeyValue>}
               {num(f?.danceability) != null && <KeyValue label={t('entity.feat.dance')}>{fmt1(num(f?.danceability)!)}</KeyValue>}
               {f && f.moods.length > 0 && <KeyValue label={t('entity.feat.moods')}>{f.moods.join(', ')}</KeyValue>}
-            </List>
+            </List></div>
           )}
           <Pad>
             {f && an && !an.current && <Note>{tf('entity.feat.older', { v: an.version })}</Note>}
@@ -428,6 +437,7 @@ export function LibraryPlays({ query }: { query: string }) {
   const album = pick('album');
   const artist = pick('artist');
   const source = q.get('source') ?? undefined;
+  const year = pick('year');
   const song = q.get('song') === 'true';
   const offset = pick('offset') ?? 0;
   const base = new URLSearchParams();
@@ -436,23 +446,25 @@ export function LibraryPlays({ query }: { query: string }) {
   else if (artist != null) base.set('artist', String(artist));
   if (song) base.set('song', 'true');
   const baseQ = base.toString();
-  const api = `/api/library/plays?${playsHref(baseQ, { source, offset }).replace(/^[^?]*\?/, '')}`;
+  const api = `/api/library/plays?${playsHref(baseQ, { source, year, offset }).replace(/^[^?]*\?/, '')}`;
   const load = useGet<Plays>(api);
   const back = track != null ? trackHref(track) : album != null ? albumHref(album) : artist != null ? artistHref(artist) : MODULE_PATH.L;
   const what = track != null ? (song ? 'song' : 'track') : album != null ? 'album' : 'artist';
   const title = [
     what === 'artist' ? tf('entity.plays.title.artist', { name: load.state === 'ok' ? load.data.name ?? '' : '' }) : t(`entity.plays.title.${what}` as StringKey),
     source && sourceName(source),
+    year != null && String(year),
   ].filter(Boolean).join(' · ');
   return (
     <Page>
       <ModuleHead module="L" screen={title} back={{ to: back, label: backTo(`entity.plays.back.${what === 'song' ? 'track' : what}` as StringKey) }} />
-      <Loaded load={load} notFound="entity.plays.notFound">{(l) => <PlaysBody l={l} baseQ={baseQ} source={source} />}</Loaded>
+      <div className="controls"><Onward to={listensNum(baseQ, { source, year })} label={t('px.about')} /></div>
+      <Loaded load={load} notFound="entity.plays.notFound">{(l) => <PlaysBody l={l} baseQ={baseQ} source={source} year={year} />}</Loaded>
     </Page>
   );
 }
 
-function PlaysBody({ l, baseQ, source }: { l: Plays; baseQ: string; source?: string }) {
+function PlaysBody({ l, baseQ, source, year }: { l: Plays; baseQ: string; source?: string; year?: number }) {
   const navigate = useNavigate();
   const [layout, layoutSwitch] = useTrackLayout('library-plays');
   const a = l.total ? l.offset + 1 : 0;
@@ -476,11 +488,11 @@ function PlaysBody({ l, baseQ, source }: { l: Plays; baseQ: string; source?: str
           subtitle: [r.artist || t('rows.unknown'), r.album].filter(Boolean).join(' · '),
           facts: r.started_at ? localTime(r.started_at, l.timezone) : t('rows.noTime'),
           imageUrl: trackArt(r.rating_key), to: r.rating_key != null ? trackHref(r.rating_key) : undefined,
-          tileTo: playsHref(baseQ, { source }),
+          tileTo: playsHref(baseQ, { source, year }),
         }))} />
       )}
       <Pager page={Math.floor(l.offset / l.limit) + 1} totalPages={Math.ceil(l.total / l.limit)} total={l.total} pageSize={l.limit}
-        onPage={(p) => navigate(playsHref(baseQ, { source, offset: (p - 1) * l.limit || undefined }))} />
+        onPage={(p) => navigate(playsHref(baseQ, { source, year, offset: (p - 1) * l.limit || undefined }))} />
     </>
   );
 }

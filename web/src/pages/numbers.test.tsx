@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen, within } from '@testing-library/react';
 import { Shell } from '../App';
 import { parseRoute } from '../app/route';
-import { historyNum, numHref, rowsToNumber } from '../app/numbers';
+import { historyNum, libraryNum, numHref, playlistNum, rowsToNumber } from '../app/numbers';
 import ANSWERS from './numbers.answers.json';
 import { barLabels, findSection } from '../test/find';
 
@@ -33,7 +33,15 @@ describe('PX number pages (TX1)', () => {
     expect(historyNum({ status: 'any' })).toBe('/history/n/listens');
     expect(rowsToNumber('/history/listens?status=repeat&source=plex&offset=50')).toBe('/history/n/repeats?source=plex');
     expect(rowsToNumber('/history/listens?status=play&artist=a&name=A')).toBe('/history/n/plays?artist=a&name=A');
-    expect(rowsToNumber('/library/tracks?x=1')).toBeNull();
+    // TX2: LIBRARY's rows pages map back too; their order isn't a filter.
+    expect(rowsToNumber('/library/tracks?codec=flac&sort=plays&offset=50')).toBe('/library/n/tracks?codec=flac');
+    expect(rowsToNumber('/library/tracks?played=true&sort=plex_plays')).toBe('/library/n/plex_plays?played=true');
+    expect(rowsToNumber('/library/plays?album=201&source=plex')).toBe('/library/n/listens?album=201&source=plex');
+    expect(rowsToNumber('/library/albums?sort=name')).toBe('/library/n/albums');
+    expect(rowsToNumber('/library/playlists/rows?ref=x&line=a&which=got')).toBe('/library/n/playlist_tracks?ref=x&line=a&which=got');
+    expect(rowsToNumber('/library/junction/rows?b=x')).toBeNull();
+    expect(libraryNum('library.plays', 'artist_key=301&heard=true&sort=plays', { name: 'K' })).toBe('/library/n/plays?artist_key=301&heard=true&name=K');
+    expect(playlistNum('night-lines', '', 'picked')).toBe('/library/n/playlist_tracks?ref=night-lines&which=picked');
   });
 
   it('shows the value, how it is counted, the first rows, the rows over time and what is in them', async () => {

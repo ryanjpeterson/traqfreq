@@ -80,14 +80,14 @@ describe('a playlist\'s lines', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Night lines' })).toBeTruthy();
     expect(screen.getByText(/3 lines meeting in one playlist of 20 tracks\. Between them they match 4 tracks of the library's 5 tracks\./)).toBeTruthy();
     const a = within(card('Line a · Ringbahn, not sad'));
-    expect(a.getByRole('link', { name: '1 track, 2010s · not sad' }).getAttribute('href')).toBe('/library/playlists/rows?ref=night-lines&line=a');
+    expect(a.getByRole('link', { name: '1 track, 2010s · not sad' }).getAttribute('href')).toBe('/library/n/playlist_tracks?ref=night-lines&line=a');
     expect(chipsIn(card('Line a · Ringbahn, not sad'), 'NOT: none of these')).toHaveLength(1);
-    expect(a.getByRole('link', { name: '1 track, sad' }).getAttribute('href')).toBe('/library/playlists/rows?ref=night-lines&line=a&path=not.0');
+    expect(a.getByRole('link', { name: '1 track, sad' }).getAttribute('href')).toBe('/library/n/playlist_tracks?ref=night-lines&line=a&path=not.0');
     const b = within(card('Line b'));
     expect(chipsIn(card('Line b'), 'OR: any one of these')).toHaveLength(2);
     // The line is one OR group, so the line's count and the group's are the same number, each opening its rows.
     expect(b.getAllByRole('link', { name: '2 tracks, (Ada Vey or played in 2025)' }).map((x) => x.getAttribute('href')))
-      .toEqual(['/library/playlists/rows?ref=night-lines&line=b', '/library/playlists/rows?ref=night-lines&line=b&path=all.0']);
+      .toEqual(['/library/n/playlist_tracks?ref=night-lines&line=b', '/library/n/playlist_tracks?ref=night-lines&line=b&path=all.0']);
     expect(b.getByRole('link', { name: '1 track, played in 2025' })).toBeTruthy();
   });
 
@@ -103,7 +103,7 @@ describe('a playlist\'s lines', () => {
     const sw = within((await screen.findByText('Where it goes')).closest('section') as HTMLElement);
     expect(sw.getAllByRole('link', { name: '4 of 4 tracks have a copy, tracks with a copy on Plex' })).toHaveLength(1);
     const miss = sw.getByRole('link', { name: '1 track without: path hidden 1, tracks with a copy on Navidrome' });
-    expect(miss.getAttribute('href')).toBe('/library/playlists/copies?ref=night-lines&server=navidrome&missing=true');
+    expect(miss.getAttribute('href')).toBe('/library/n/playlist_copies?ref=night-lines&server=navidrome&missing=true');
   });
 
   it('opens the tracks without a copy, each with its reason', async () => {
@@ -144,14 +144,14 @@ describe('T25 the Junction', () => {
   it('shows what the lines pick: numbers with their rows, the drawing\'s summary, read-only levers', async () => {
     open('/library/playlists/night-lines');
     const nums = within(await screen.findByRole('list', { name: 'What the lines pick' }));
-    expect(nums.getByRole('link', { name: '4 tracks of 20' }).getAttribute('href')).toBe('/library/playlists/rows?ref=night-lines&line=&which=picked');
-    expect(nums.getByRole('link', { name: '4 tracks' }).getAttribute('href')).toBe('/library/playlists/rows?ref=night-lines&line=&which=total');
+    expect(nums.getByRole('link', { name: '4 tracks of 20' }).getAttribute('href')).toBe('/library/n/playlist_tracks?ref=night-lines&which=picked');
+    expect(nums.getByRole('link', { name: '4 tracks' }).getAttribute('href')).toBe('/library/n/playlist_tracks?ref=night-lines&which=total');
     expect(nums.getByText('0 songs, 1 artist, 0 styles')).toBeTruthy();
     expect(screen.getByText(/3 lines meet in one playlist of 4 tracks, out of 20 asked for\. Line a · Ringbahn, not sad brings 1 track of its share of 8/)).toBeTruthy();
     const b = within(screen.getByRole('list', { name: 'Numbers for Line b' }));
-    expect(b.getByRole('link', { name: '2 tracks, Matches, Line b' }).getAttribute('href')).toBe('/library/playlists/rows?ref=night-lines&line=b');
-    expect(b.getByRole('link', { name: '1 track, Got, Line b' }).getAttribute('href')).toBe('/library/playlists/rows?ref=night-lines&line=b&which=got');
-    expect(b.getByRole('link', { name: '2 tracks, Could choose from, Line b' }).getAttribute('href')).toBe('/library/playlists/rows?ref=night-lines&line=b&which=available');
+    expect(b.getByRole('link', { name: '2 tracks, Matches, Line b' }).getAttribute('href')).toBe('/library/n/playlist_tracks?ref=night-lines&line=b');
+    expect(b.getByRole('link', { name: '1 track, Got, Line b' }).getAttribute('href')).toBe('/library/n/playlist_tracks?ref=night-lines&line=b&which=got');
+    expect(b.getByRole('link', { name: '2 tracks, Could choose from, Line b' }).getAttribute('href')).toBe('/library/n/playlist_tracks?ref=night-lines&line=b&which=available');
     expect(screen.queryAllByRole('slider')).toHaveLength(0); // read-only levers
     expect(screen.getByText('At most per artist')).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Open in the Junction' }).getAttribute('href')).toBe(`/library/junction?${TREE}`);

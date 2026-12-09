@@ -63,11 +63,13 @@ export type TrackFilter = {
   facet?: Facet; value?: string;
   /** Played anywhere (plays_of > 0), and tracks with counted listens from one source. */
   heard?: boolean; source?: string;
+  /** PX (TX2): one copy, its album's decade (1990), an artist page's tracks (its albums and its songs on others'). */
+  track?: number; decade?: number; artist?: number;
   /** The artist's name, for the heading only; the API filters by its key. */
   name?: string;
 };
 const BOOLS = ['played', 'heard', 'rated', 'sonic', 'mapped', 'multi_part', 'removed'] as const;
-const ORDER: (keyof TrackFilter)[] = ['codec', 'container', 'bitrate', ...BOOLS, 'source', 'analysis', 'artist_key', 'album_key', 'facet', 'value', 'sort', 'offset', 'name'];
+const ORDER: (keyof TrackFilter)[] = ['codec', 'container', 'bitrate', ...BOOLS, 'source', 'analysis', 'artist_key', 'album_key', 'artist', 'track', 'decade', 'facet', 'value', 'sort', 'offset', 'name'];
 
 export function parseTrackFilter(query: string): TrackFilter {
   const q = new URLSearchParams(query);
@@ -85,9 +87,12 @@ export function parseTrackFilter(query: string): TrackFilter {
     analysis: ANALYSIS.find((x) => x === a),
     artist_key: num('artist_key'),
     album_key: num('album_key'),
+    track: num('track'),
+    decade: num('decade'),
+    artist: num('artist'),
     sort: SORTS.find((x) => x === s),
     offset: num('offset'),
-    name: (q.get('artist_key') && q.get('name')) || undefined,
+    name: ((q.get('artist_key') || q.get('artist')) && q.get('name')) || undefined,
     facet: facet && q.get('value') != null ? facet : undefined,
     value: (facet && q.get('value')) ?? undefined,
   };
