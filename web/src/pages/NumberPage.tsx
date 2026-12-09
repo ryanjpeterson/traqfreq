@@ -9,7 +9,8 @@ import { albumHref, artistHref, trackHref } from '@/app/entities';
 import { libraryNum } from '@/app/numbers';
 import { fmt1, valueLabel } from '@/app/library';
 import { count, dayLabel, fmt, localTime, monthLabel, sourceName } from '@/app/history';
-import { numApi, numModule, type NumberAnswer } from '@/app/numbers';
+import { numApi, numModule, type NumberAnswer, type NumberLine } from '@/app/numbers';
+import { tagHref } from '@/app/tags';
 import { NotFound } from './NotFound';
 import { Group, Note, Onward, Pad, Problem, Waiting } from './blocks';
 import { TrackItems, trackArt, useTrackLayout } from './TrackItems';
@@ -35,6 +36,7 @@ function paramWords(a: NumberAnswer): string[] {
   if (p.of != null) out.push(tf('history.sources.dupOf', { source: sourceName(String(p.of)) }));
   if (p.gap != null) out.push(tf('px.param.gap', { gap: String(p.gap) }));
   if (p.import != null) out.push(tf('px.param.import', { n: String(p.import) }));
+  if (a.module === 'T' || a.module === 'S') return [...out, ...tsWords(a)];
   if (a.module !== 'L') return out;
   // LIBRARY (TX2): the tracks' filters, a playlist's line and which number, a server's copies.
   for (const k of ['codec', 'container', 'bitrate'] as const) if (p[k] != null) out.push(valueLabel(String(p[k])));
@@ -52,6 +54,24 @@ function paramWords(a: NumberAnswer): string[] {
   if (p.which != null && p.which !== 'count') out.push(tMaybe(`px.param.which.${p.which}`) ?? String(p.which));
   if (p.server != null) out.push(String(p.server));
   if (p.missing === true) out.push(t('px.param.missing'));
+  return out;
+}
+
+/** TAGS' and SETUP's params in words (TX3): the tag, list or table by its name; each other param by its value's
+ *  words where it has them ("under it", "matched"), else the value itself (a server, a tier, a job). */
+const TS_PARAMS = ['set', 'show', 'broad', 'group', 'value', 'issue', 'has_file', 'versions', 'server', 'tier', 'reason',
+  'side', 'job', 'failed', 'table', 'gate', 'matches', 'song', 'file', 'rating_key', 'artist_key', 'album_key', 'decade'] as const;
+function tsWords(a: NumberAnswer): string[] {
+  const p = a.params;
+  const out: string[] = [];
+  if (a.name) out.push(a.name);
+  else if (p.tag != null) out.push(String(p.tag));
+  for (const k of TS_PARAMS) {
+    if (p[k] == null || (a.name && (k === 'table' || k === 'artist_key' || k === 'album_key'))) continue;
+    if (k === 'decade') out.push(tf('px.param.decade', { d: String(p[k]) }));
+    else if (k === 'rating_key') out.push(tf('px.param.track', { n: String(p[k]) }));
+    else out.push(tMaybe(`px.param.${k}.${String(p[k])}`) ?? String(p[k]));
+  }
   return out;
 }
 
@@ -86,8 +106,9 @@ function NumberBody({ a }: { a: NumberAnswer }) {
     <>
       <ModuleHead module={a.module} screen={[label, ...words].join(' · ')} back lede={t('px.lede')} />
       <StatGrid>
+        {/* The tile opens the rows; a number with no rows served (TX3) opens the page that shows it. */}
         <StatTile label={label} value={valueText(a)} accent="accent" sub={unitOf(a.unit, a.value)}
-          to={a.rows ? a.rows.href : undefined} />
+          to={a.rows ? a.rows.href : a.shown_on[0]} />
       </StatGrid>
       {!a.adds_up && a.rows && (
         <Problem title={t('px.differs')} body={tf('px.differsBody', { value: valueText(a), rows: valueText({ unit: a.unit, value: a.rows.sum ?? a.rows.total }) })} />
@@ -165,7 +186,7 @@ function RowsPart({ a }: { a: NumberAnswer }) {
     <Section title={t('px.rows')}
       action={rows.total > 0 ? <Onward to={rows.href} label={tf('px.allRows', { n: fmt(rows.total) })} /> : undefined}>
       <div className="space-y-3">
-        {rows.first.length === 0 ? <p>{t('rows.none')}</p> : rows.kind === 'album' || rows.kind === 'artist' ? (
+        {rows.first.length === 0 ? <p>{t('rows.none')}</p> : rows.lines ? <LineRows lines={rows.lines} /> : rows.kind === 'album' || rows.kind === 'artist' ? (
           <EntityRows a={a} />
         ) : (
           <>
@@ -192,6 +213,37 @@ function RowsPart({ a }: { a: NumberAnswer }) {
         )}
       </div>
     </Section>
+  );
+}
+
+/** A line's page by what it opens (TX3): an album's, artist's or track's page, or a tag's. */
+function lineHref(l: NumberLine): string | undefined {
+  if (l.key == null || !l.link) return undefined;
+  if (l.link === 'album') return albumHref(Number(l.key));
+  if (l.link === 'artist') return artistHref(Number(l.key));
+  if (l.link === 'track') return trackHref(Number(l.key));
+  if (l.link === 'tag') return tagHref(String(l.key));
+  return undefined;
+}
+
+/** TAGS' and SETUP's rows (TX3), one line each as the answer gives them: what it is (opening its page), a sub line,
+ *  and the row's own fact. A row that opens nothing (a run, a stored row) is a label: its digits name it. */
+function LineRows({ lines }: { lines: NumberLine[] }) {
+  return (
+    <List bare>
+      {lines.map((l, n) => {
+        const to = lineHref(l);
+        return (
+          <KeyValue key={`${l.key ?? l.title}-${n}`}
+            hint={l.sub ? <span data-px={to ? 'fact' : 'label'}>{l.sub}</span> : undefined}
+            label={<><span data-px="rank">{`${n + 1}. `}</span>{to
+              ? <Link className="link-action" to={to}>{l.title}</Link>
+              : <span data-px="label">{l.title}</span>}</>}>
+            {l.fact ? <span data-px="fact">{tMaybe(`px.line.${l.fact}`) ?? l.fact}</span> : null}
+          </KeyValue>
+        );
+      })}
+    </List>
   );
 }
 

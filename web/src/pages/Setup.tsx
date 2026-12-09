@@ -8,6 +8,8 @@ import { t, tMaybe, type StringKey } from '@/copy/t';
 import { useGet, type Activity, type Measure, type ModuleSwitch, type Summary } from '@/app/api';
 import { MODULE_SECTION, badge } from '@/app/modules';
 import { formatUtc } from '@/app/time';
+import { numHref, tableNum } from '@/app/numbers';
+import { NumLink } from '@/components/NumLink';
 import { LIBRARY_COMPARE } from '@/app/route';
 import type { Compare } from '@/app/periods';
 import type { LibraryGate } from '@/app/library';
@@ -53,7 +55,7 @@ export function Setup({ modules }: { modules: ModuleSwitch[] }) {
               <Pad><p className="eyebrow">{t('setup.db.raw')}</p></Pad>
               <Group label={t('setup.db')}><List bare>
                 {Object.entries(summary.data.counts).map(([table, n]) => (
-                  <KeyValue key={table} label={<code>{table}</code>}>{`${n.toLocaleString('en')} ${t('setup.db.rows')}`}</KeyValue>
+                  <KeyValue key={table} label={<code>{table}</code>}><NumLink to={tableNum(table)} text={`${n.toLocaleString('en')} ${t('setup.db.rows')}`} /></KeyValue>
                 ))}
               </List></Group>
               <Pad>
@@ -75,7 +77,7 @@ export function Setup({ modules }: { modules: ModuleSwitch[] }) {
           <Section title={t('setup.modules')} flush>
             <Group label={t('setup.modules')}><List bare>
               {modules.map((m) => (
-                <KeyValue key={m.id} label={<span className="inline-flex items-center gap-2"><SectionMark section={MODULE_SECTION[m.id]} code={badge(m.id)} size="sm" />{t(`module.${m.id}` as StringKey)}</span>}>
+                <KeyValue key={m.id} label={<span className="inline-flex items-center gap-2" data-px="label"><SectionMark section={MODULE_SECTION[m.id]} code={badge(m.id)} size="sm" />{t(`module.${m.id}` as StringKey)}</span>}>
                   <StatusBadge state={m.on ? 'ready' : 'off'} label={t(m.on ? 'status.on' : 'status.off')} />
                 </KeyValue>
               ))}
@@ -95,7 +97,7 @@ export function Setup({ modules }: { modules: ModuleSwitch[] }) {
 
       <h2 className="h-section">{t('setup.gates')}</h2>
       <Columns>
-        <GateCard load={libraryGate} label={t('libcompare.card')} href={LIBRARY_COMPARE} />
+        <GateCard load={libraryGate} label={t('libcompare.card')} href={LIBRARY_COMPARE} gate="library" />
         {historyOn && <HistoryGate />}
         <ServersGateCard />
         {tagsOn && <TagsGateCard />}
@@ -148,6 +150,11 @@ export function Setup({ modules }: { modules: ModuleSwitch[] }) {
   );
 }
 
+/** PX (TX3): each of jimbo-dj's numbers on SETUP is a number of LIBRARY's or HISTORY's, counted the same way. */
+const MEASURE_METRIC: Record<string, string> = {
+  tracks: 'library.tracks', albums: 'library.albums', artists: 'library.artists', plays: 'history.plays',
+};
+
 /** One of jimbo-dj's numbers with the rule it uses (W3) and how it compares with jimbo-dj's stored copy. */
 function MeasureRow({ m }: { m: Measure }) {
   const compare = m.jimbodj == null ? t('setup.measure.unstored')
@@ -155,7 +162,7 @@ function MeasureRow({ m }: { m: Measure }) {
       : `${t('setup.measure.differs')}: ${m.jimbodj.value.toLocaleString('en')}`;
   return (
     <KeyValue label={t(`setup.measure.${m.id}` as StringKey)} hint={`${t(`setup.measure.${m.id}.rule` as StringKey)} ${compare}`}>
-      {m.value.toLocaleString('en')}
+      <NumLink to={MEASURE_METRIC[m.id] ? numHref(MEASURE_METRIC[m.id]) : null} text={m.value.toLocaleString('en')} />
     </KeyValue>
   );
 }
@@ -163,5 +170,5 @@ function MeasureRow({ m }: { m: Measure }) {
 /** The P1 gate (T8): HISTORY's numbers next to jimbo-dj's stored ones. Only when HISTORY is on (L2). */
 function HistoryGate() {
   const load = useGet<Compare>('/api/history/compare');
-  return <GateCard load={load} />;
+  return <GateCard load={load} gate="history" />;
 }

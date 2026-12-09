@@ -2,7 +2,10 @@ import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { List, Section } from '@/components/ui/kit';
 import { StatusBadge } from '@/components/StatusBadge';
-import { t, tf, tMaybe } from '@/copy/t';
+import { Fragment, type ReactNode } from 'react';
+import { NumLink } from '@/components/NumLink';
+import { comparedNum } from '@/app/numbers';
+import { t, tf, tfParts, tMaybe } from '@/copy/t';
 import { useGet, type Load } from '@/app/api';
 import { HISTORY_COMPARE } from '@/app/route';
 import { count, fmt } from '@/app/history';
@@ -20,8 +23,8 @@ import { Check, Note, Pad, Waiting } from './blocks';
  */
 
 /** A compare gate in one card: passed or not, in words (F4), the summary, and the compare page. */
-export function GateCard({ load, label = t('compare.card'), href = HISTORY_COMPARE }: {
-  load: Load<GateSummary>; label?: string; href?: string;
+export function GateCard({ load, label = t('compare.card'), href = HISTORY_COMPARE, gate }: {
+  load: Load<GateSummary>; label?: string; href?: string; gate?: 'history' | 'library';
 }) {
   const state = load.state === 'ok' ? <StatusBadge state={load.data.passed ? 'ready' : 'needs'} label={t(load.data.passed ? 'compare.passed' : 'compare.notPassed')} />
     : load.state === 'failed' ? <StatusBadge state="needs" label={t('history.failed')} /> : undefined;
@@ -29,10 +32,24 @@ export function GateCard({ load, label = t('compare.card'), href = HISTORY_COMPA
     <Section title={label} action={state}>
       <div className="space-y-3">
         {load.state === 'loading' && <Waiting text={t('compare.loading')} />}
-        {load.state === 'ok' && <p className="text-15">{summary(load.data)}</p>}
+        {load.state === 'ok' && <p className="text-15">{gate ? <SummaryLinks c={load.data} gate={gate} /> : summary(load.data)}</p>}
         <Button asChild variant="secondary" size="sm"><Link to={href}>{t('compare.open')}<span className="sr-only">{`, ${label}`}</span></Link></Button>
       </div>
     </Section>
+  );
+}
+
+/** PX (TX3): the summary with its stored rows and the matching ones opening their number pages. */
+function SummaryLinks({ c, gate }: { c: GateSummary; gate: 'history' | 'library' }) {
+  return (
+    <>
+      {tfParts('compare.summary', {
+        rows: <NumLink text={count(c.stored, 'row')} to={comparedNum(gate)} />,
+        matching: <NumLink text={fmt(c.matching)} to={comparedNum(gate, true)} />,
+        fields: count(c.fields, 'field'), mf: fmt(c.matching_fields),
+        stale: c.differ ? tf('compare.staleNote', { differ: fmt(c.differ), explained: fmt(c.explained) }) : '',
+      }).map((x, i) => <Fragment key={i}>{x}</Fragment>)}
+    </>
   );
 }
 

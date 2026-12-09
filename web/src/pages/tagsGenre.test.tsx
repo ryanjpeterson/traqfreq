@@ -110,7 +110,8 @@ describe('the tracks behind a tag', () => {
   it('lists each track with its plays, by plays or by album', async () => {
     open('/tags/tracks?tag=doom%20metal');
     expect(await screen.findByText('Tracks carrying Doom Metal')).toBeTruthy();
-    expect(screen.getByText('2 tracks, 2 plays in all.')).toBeTruthy();
+    expect(screen.getByText((_, el) => el?.tagName === 'P' && el.textContent === '2 tracks, 2 plays in all.')).toBeTruthy();
+    expect(screen.getByRole('link', { name: '2 tracks' }).getAttribute('href')).toBe('/tags/n/tracks?tag=doom+metal');
     expect(screen.getByRole('link', { name: 'Static Gulls' }).getAttribute('href')).toBe('/library/track/104');
     expect(screen.getByRole('link', { name: 'Static Gulls: its 1 play' }).getAttribute('href')).toBe('/library/plays?track=104');
     expect(screen.getByRole('link', { name: 'Most plays' }).getAttribute('aria-current')).toBe('page');

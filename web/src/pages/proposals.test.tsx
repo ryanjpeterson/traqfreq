@@ -52,20 +52,20 @@ describe('the proposals inbox', () => {
 
   it('groups like jimbo-dj, each count opening its albums', async () => {
     open('/tags/proposals');
-    expect((await screen.findByRole('link', { name: '3 albums with a proposed change' })).getAttribute('href')).toBe('/tags/proposals/albums?group=all');
+    expect((await screen.findByRole('link', { name: '3 albums with a proposed change' })).getAttribute('href')).toBe('/tags/n/proposals');  // PX (TX3): its number page
     const kinds = within(screen.getByRole('list', { name: 'By kind of issue' }));
-    expect(kinds.getByRole('link', { name: '2 albums, Missing its broad tag' }).getAttribute('href')).toBe('/tags/proposals/albums?group=kind&value=broad');
+    expect(kinds.getByRole('link', { name: '2 albums, Missing its broad tag' }).getAttribute('href')).toBe('/tags/n/proposals?group=kind&value=broad');
     expect(kinds.getByRole('link', { name: '2 albums, Too niche' })).toBeTruthy();
     const fixes = within(screen.getByRole('list', { name: 'By fix' }));
     const metal = INBOX.fixes.find((x) => x.tag === 'Metal')!;
-    expect(fixes.getByRole('link', { name: '1 album, Add Metal' }).getAttribute('href')).toBe(`/tags/proposals/albums?group=fix&value=${metal.id}`);
+    expect(fixes.getByRole('link', { name: '1 album, Add Metal' }).getAttribute('href')).toBe(`/tags/n/proposals?group=fix&value=${metal.id}`);
     expect(fixes.getByText('Rename doom metal to Doom Metal')).toBeTruthy();
     const recs = within(screen.getByRole('list', { name: 'Suggested genres' }));
-    expect(recs.getByRole('link', { name: '1 album, Drone' }).getAttribute('href')).toBe('/tags/proposals/albums?group=suggest&value=drone');
+    expect(recs.getByRole('link', { name: '1 album, Drone' }).getAttribute('href')).toBe('/tags/n/proposals?group=suggest&value=drone');
     expect(recs.getByText('not in use yet')).toBeTruthy();
     const ladder = within(screen.getByRole('list', { name: 'Ladder proposals' }));
     expect(ladder.getByText('Add Death Metal')).toBeTruthy();
-    expect(ladder.getByRole('link', { name: '1 album, Death Metal' }).getAttribute('href')).toBe('/tags/proposals/albums?group=ladder&value=death%20metal');
+    expect(ladder.getByRole('link', { name: '1 album, Death Metal' }).getAttribute('href')).toBe('/tags/n/proposals?group=ladder&value=death+metal');
     expect(screen.getAllByText(/^traqfreq's own, not jimbo-dj's\./).length).toBe(2);
     expect(screen.getByText(/^None: every broad tag rests on a tag's last word/)).toBeTruthy();
   });

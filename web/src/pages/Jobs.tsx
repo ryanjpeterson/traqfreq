@@ -11,6 +11,8 @@ import { useGet, type Posted } from '@/app/api';
 import { unixUtc } from '@/app/cutovers';
 import { failure } from '@/app/imports';
 import { count } from '@/app/history';
+import { runsNum } from '@/app/numbers';
+import { NumLink } from '@/components/NumLink';
 import {
   JOBS_API, JOBS_GATE_API, SETUP_LOG, runJob, runsUrl, switchJob,
   type C6Check, type C6Gate, type C6JobRow, type C6OwnedRow, type JobsState, type RunsLog, type SchedJob,
@@ -185,9 +187,12 @@ const ALL = '_all';
 /** SETUP → Log (T42): every run in traqfreq's log, newest first, each with its reason and how to undo it; one job's or
  *  only the runs that didn't end well; a page at a time. Read-only: an undo is made where the change was (its undo
  *  says where). */
-export function SetupLog() {
-  const [job, setJob] = useState(ALL);
-  const [failed, setFailed] = useState(false);
+export function SetupLog({ query = '' }: { query?: string }) {
+  // PX (TX3): the job and "failed only" start from the URL (/setup/log?job=…&failed=true), so a number page's rows open
+  // the same runs.
+  const q = new URLSearchParams(query);
+  const [job, setJob] = useState(q.get('job') || ALL);
+  const [failed, setFailed] = useState(q.get('failed') === 'true');
   const [offset, setOffset] = useState(0);
   const load = useGet<RunsLog>(runsUrl(offset, PAGE, job === ALL ? '' : job, failed));
   const log = load.state === 'ok' ? load.data : null;
@@ -197,7 +202,7 @@ export function SetupLog() {
     <Page>
       <ModuleHead module="S" screen={t('log.title')} back={{ to: '/setup', label: t('log.back') }} lede={t('log.lede')} />
       <Section title={t('log.runs')} flush
-        action={log ? <StatusBadge state="off" label={count(log.total, 'run')} /> : undefined}>
+        action={log ? <NumLink text={count(log.total, 'run')} to={runsNum(job === ALL ? undefined : job, failed)} /> : undefined}>
         <Pad>
           <SelectField label={t('log.job')} value={job} options={options} onChange={(v) => { setJob(v); setOffset(0); }} />
         </Pad>
@@ -220,6 +225,7 @@ export function SetupLog() {
           </>
         )}
         <Pad><Note>{t('log.source')}</Note></Pad>
+        <Pad><Onward to={runsNum(job === ALL ? undefined : job, failed)} label={t('px.about')} /></Pad>
       </Section>
     </Page>
   );

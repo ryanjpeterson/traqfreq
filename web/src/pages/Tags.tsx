@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { List, Page, Pager, Section, SectionMark, ViewSwitch } from '@/components/ui/kit';
+import { KeyValue, List, Page, Pager, Section, SectionMark, ViewSwitch } from '@/components/ui/kit';
 import { TrackRow } from '@/components/ui/kit';
 import { ModuleHead } from '@/components/ModuleHead';
 import { NumLink } from '@/components/NumLink';
@@ -10,6 +10,7 @@ import { useGet } from '@/app/api';
 import { albumHref, artistHref } from '@/app/entities';
 import { count, fmt } from '@/app/history';
 import { MODULE_SECTION, badge } from '@/app/modules';
+import { tagAlbumsNum, tagArtistsNum, tagListNum } from '@/app/numbers';
 import {
   LADDER_API, TAGS_MAP, TAGS_PROPOSALS, TAG_SETS, tagHref, TAG_SHOWS, albumsApi, albumsHref, artistsApi, artistsHref, listHref, params, shown,
   type CheckRow, type Ladder, type TagAlbums, type TagArtists, type TagNode, type TagSet, type TagShow,
@@ -48,10 +49,10 @@ export function tagWhy(l: Ladder, n: TagNode): string {
 function Numbers({ n }: { n: TagNode }) {
   return (
     <Links>
-      <NumLink to={albumsHref(n.key)} text={tf('tags.num.albums', { n: count(n.albums, 'album') })} of={n.name} />
-      {n.below > 0 && <NumLink to={albumsHref(n.key, 'under')} text={tf('tags.num.under', { n: count(n.under, 'album') })} of={n.name} />}
-      {n.root && n.missing !== null && <NumLink to={albumsHref(n.key, 'missing')} text={tf('tags.num.missing', { n: count(n.missing, 'album') })} of={n.name} />}
-      <NumLink to={artistsHref(n.key)} text={tf('tags.num.artists', { n: count(n.artists, 'artist') })} of={n.name} />
+      <NumLink to={tagAlbumsNum(n.key)} text={tf('tags.num.albums', { n: count(n.albums, 'album') })} of={n.name} />
+      {n.below > 0 && <NumLink to={tagAlbumsNum(n.key, 'under')} text={tf('tags.num.under', { n: count(n.under, 'album') })} of={n.name} />}
+      {n.root && n.missing !== null && <NumLink to={tagAlbumsNum(n.key, 'missing')} text={tf('tags.num.missing', { n: count(n.missing, 'album') })} of={n.name} />}
+      <NumLink to={tagArtistsNum(n.key)} text={tf('tags.num.artists', { n: count(n.artists, 'artist') })} of={n.name} />
     </Links>
   );
 }
@@ -65,7 +66,8 @@ function Rung({ l, k, from }: { l: Ladder; k: string; from?: string }) {
     <div role="listitem" className="min-w-0 space-y-1.5 py-3 pl-4" data-tag={n.key}>
       <div className="min-w-0 space-y-1 pr-4">
         <p className="text-15 font-semibold break-words"><NumLink to={tagHref(n.key)} text={n.name} /></p>
-        <Note>{`${tagWhy(l, n)}${also.length > 0 ? ` · ${tf('tags.why.also', { p: names(l, also) })}` : ''}`}</Note>
+        {/* The tag's rung and spellings are its own facts (PX). */}
+        <div data-px="fact"><Note>{`${tagWhy(l, n)}${also.length > 0 ? ` · ${tf('tags.why.also', { p: names(l, also) })}` : ''}`}</Note></div>
         <Numbers n={n} />
         {n.children.length > 0 && (
           <MoreToggle open={open} onToggle={() => setOpen(!open)} of={n.name}
@@ -160,7 +162,8 @@ function LadderBody({ l }: { l: Ladder }) {
     <>
       <Section title={t('tags.sum.label')} flush>
         <Rows label={t('tags.sum.label')}>
-          {TAG_SHOWS.map((k) => <Line key={k} label={<NumLink to={listHref(k)} text={SUMMARY[k](s)} />} />)}
+          {/* Each count opens its number page; the deepest rung is a rung, not a count, so it opens its tags. */}
+          {TAG_SHOWS.map((k) => <Line key={k} label={<NumLink to={k === 'deepest' ? listHref(k) : tagListNum(k)} text={SUMMARY[k](s)} />} />)}
         </Rows>
         <Pad><Note>{tf('tags.sum.note', { albums: count(s.albums, 'album'), artists: count(s.artists, 'artist'), junk: count(s.junk, 'tag') })}</Note></Pad>
       </Section>
@@ -195,11 +198,11 @@ function LadderBody({ l }: { l: Ladder }) {
   );
 }
 
-/** The rows total and the rule that selected them (W3). */
-function RowsRule({ total, unit, rule }: { total: number; unit: 'album' | 'artist'; rule: string }) {
+/** The rows total (opening its number page, PX) and the rule that selected them (W3). */
+function RowsRule({ total, unit, rule, about }: { total: number; unit: 'album' | 'artist'; rule: string; about: string | null }) {
   return (
     <div className="space-y-1">
-      <p className="text-15">{tf('tags.rows.total', { n: count(total, unit) })}</p>
+      <p className="text-15"><NumLink to={about} text={tf('tags.rows.total', { n: count(total, unit) })} /></p>
       <Note>{`${t('rows.rule')}: ${rule}.`}</Note>
     </div>
   );
@@ -218,11 +221,15 @@ export function TagList({ query }: { query: string }) {
       {load.state === 'ok' && (
         <>
           <Note>{`${t('rows.rule')}: ${t(`tags.list.rule.${show}` as StringKey)}.`}</Note>
-          <List>
+          {show !== 'deepest' && <div className="controls"><Onward to={tagListNum(show)} label={t('px.about')} /></div>}
+          {/* PX (TX3): each tag opens its page and its albums their number; its rank and its rung are its own facts. */}
+          <List bare>
             {shown(load.data, show).map((n, i) => (
-              <TrackRow key={n.key} position={i + 1} mark={tagsMark()} title={n.name} to={tagHref(n.key)}
-                subtitle={[n.broad ?? t('tags.noBroad'), count(n.under, 'album')].join(' · ')}
-                detail={tagWhy(load.data, n)} showLabel={t('kit.why.show')} hideLabel={t('kit.why.hide')} />
+              <KeyValue key={n.key}
+                label={<><span data-px="rank">{`${i + 1}. `}</span><NumLink to={tagHref(n.key)} text={n.name} /></>}
+                hint={<><span className="block">{n.broad ?? t('tags.noBroad')}</span><span className="block" data-px="fact">{tagWhy(load.data, n)}</span></>}>
+                <NumLink to={tagAlbumsNum(n.key, 'under')} text={count(n.under, 'album')} of={n.name} />
+              </KeyValue>
             ))}
           </List>
         </>
@@ -261,7 +268,8 @@ export function TagAlbumRows({ query }: { query: string }) {
             <NumLink to={artistsHref(d.tag.key)} text={t('tags.set.artists')} of={d.tag.name} />
             <NumLink to={tagHref(d.tag.key)} text={t('tags.page.open')} of={d.tag.name} />
           </nav>
-          <RowsRule total={d.total} unit="album" rule={d.rule} />
+          <RowsRule total={d.total} unit="album" rule={d.rule} about={tagAlbumsNum(d.tag.key, set)} />
+          <div className="controls"><Onward to={tagAlbumsNum(d.tag.key, set)} label={t('px.about')} /></div>
           {d.items.length === 0 ? <p>{t('tags.rows.none')}</p> : (
             <List>
               {d.items.map((a, i) => (
@@ -296,7 +304,8 @@ export function TagArtistRows({ query }: { query: string }) {
       {d && (
         <>
           <Links><NumLink to={albumsHref(d.tag.key)} text={t('tags.artists.toAlbums')} /></Links>
-          <RowsRule total={d.total} unit="artist" rule={d.rule} />
+          <RowsRule total={d.total} unit="artist" rule={d.rule} about={tagArtistsNum(d.tag.key)} />
+          <div className="controls"><Onward to={tagArtistsNum(d.tag.key)} label={t('px.about')} /></div>
           {d.items.length === 0 ? <p>{t('tags.rows.none')}</p> : (
             <List>
               {d.items.map((a, i) => (

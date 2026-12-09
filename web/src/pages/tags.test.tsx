@@ -42,7 +42,7 @@ describe('the ladder', () => {
   it('shows the summary, each number opening its tags', async () => {
     open('/tags');
     const sum = within(await screen.findByRole('list', { name: 'In use' }));
-    expect(sum.getByRole('link', { name: '12 tags in use' }).getAttribute('href')).toBe('/tags/list?show=tags');
+    expect(sum.getByRole('link', { name: '12 tags in use' }).getAttribute('href')).toBe('/tags/n/tags');
     expect(sum.getByRole('link', { name: '5 broad tags' })).toBeTruthy();
     expect(sum.getByRole('link', { name: 'Deepest rung: 2' }).getAttribute('href')).toBe('/tags/list?show=deepest');
     expect(sum.getByRole('link', { name: '1 tag with more than one parent' })).toBeTruthy();
@@ -53,8 +53,8 @@ describe('the ladder', () => {
     open('/tags');
     const ladder = within(await screen.findByRole('list', { name: 'Broad to specific' }));
     expect(ladder.getByText('Metal')).toBeTruthy();
-    expect(ladder.getByRole('link', { name: '1 album missing it, Metal' }).getAttribute('href')).toBe('/tags/albums?tag=metal&set=missing');
-    expect(ladder.getByRole('link', { name: '2 albums under it, Metal' }).getAttribute('href')).toBe('/tags/albums?tag=metal&set=under');
+    expect(ladder.getByRole('link', { name: '1 album missing it, Metal' }).getAttribute('href')).toBe('/tags/n/albums?tag=metal&set=missing');
+    expect(ladder.getByRole('link', { name: '2 albums under it, Metal' }).getAttribute('href')).toBe('/tags/n/albums?tag=metal&set=under');
     await userEvent.click(ladder.getByRole('button', { name: 'Show the 3 below, Metal' }));
     const below = within(screen.getByRole('list', { name: 'Below Metal' }));
     expect(below.getAllByText('Under Metal, its broad tag · rung 1')).toHaveLength(2);  // Black and Death Metal

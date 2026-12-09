@@ -250,9 +250,11 @@ def tag(conn: sqlite3.Connection, key: str, default_tz: str | None = None, mvs: 
     }
 
 
-def tag_tracks(conn: sqlite3.Connection, key: str, sort: str = "plays", limit: int = 50, offset: int = 0,
-               default_tz: str | None = None) -> dict:
-    """The live tracks carrying a tag (jimbo-dj's per-track rule), each with its counted plays."""
+def track_rows(conn: sqlite3.Connection, key: str, sort: str = "plays", default_tz: str | None = None,
+               artist_key: int | None = None, album_key: int | None = None) -> dict:
+    """PX (TX3): the one place a tag's tracks are chosen (the rows page and the number page): its key and name, and
+    every live track carrying it (jimbo-dj's per-track rule) with its counted plays, sorted as the rows page lists
+    them; ``artist_key`` and ``album_key`` narrow them."""
     if sort not in ("plays", "album"):
         raise ValueError("sort is plays or album")
     lib, lad = tags._ready(conn)
@@ -266,16 +268,28 @@ def tag_tracks(conn: sqlite3.Connection, key: str, sort: str = "plays", limit: i
     for i in range(0, len(keys), 900):
         part = keys[i:i + 900]
         rows += [dict(r) for r in conn.execute(
-            "SELECT rating_key, title, artist, album, album_key, disc, track_no FROM tracks "
+            "SELECT rating_key, title, artist, artist_key, album, album_key, disc, track_no FROM tracks "
             f"WHERE rating_key IN ({','.join('?' * len(part))})", part)]
+    if artist_key is not None:
+        rows = [r for r in rows if r["artist_key"] == artist_key]
+    if album_key is not None:
+        rows = [r for r in rows if r["album_key"] == album_key]
     for r in rows:
         r["plays"] = played.get(r["rating_key"], 0)
     by_album = lambda r: ((r["artist"] or "").lower(), (r["album"] or "").lower(), r["disc"] or 0, r["track_no"] or 0,  # noqa: E731
                           (r["title"] or "").lower())
     rows.sort(key=(lambda r: (-r["plays"], *by_album(r))) if sort == "plays" else by_album)
-    page, limit, offset = tags._page(rows, limit, offset)
     name = n["name"] if n else lib.index[k]["name"]
-    return {"tag": {"key": k, "name": name, "root": bool(n and n["root"])}, "sort": sort, "rule": RULES["tracks"],
+    return {"key": k, "name": name, "root": bool(n and n["root"]), "rows": rows}
+
+
+def tag_tracks(conn: sqlite3.Connection, key: str, sort: str = "plays", limit: int = 50, offset: int = 0,
+               default_tz: str | None = None, artist_key: int | None = None, album_key: int | None = None) -> dict:
+    """The live tracks carrying a tag (jimbo-dj's per-track rule), each with its counted plays."""
+    q = track_rows(conn, key, sort, default_tz, artist_key, album_key)
+    rows = q["rows"]
+    page, limit, offset = tags._page(rows, limit, offset)
+    return {"tag": {"key": q["key"], "name": q["name"], "root": q["root"]}, "sort": sort, "rule": RULES["tracks"],
             "plays_rule": RULES["plays"], "total": len(rows), "plays": sum(r["plays"] for r in rows),
             "limit": limit, "offset": offset, "items": page}
 

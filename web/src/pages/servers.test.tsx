@@ -96,15 +96,13 @@ describe('the SERVERS page', () => {
 
   it('shows the identity counts, each opening its copies', async () => {
     api(all());
-    const user = userEvent.setup();
     open('/setup/servers');
-    expect(await screen.findByText('5 copies, 5 files and 5 songs; 4 copies with no issue.')).toBeTruthy();
+    expect(await screen.findByText((_, el) => el?.tagName === 'P' && el.textContent === '5 copies, 5 files and 5 songs; 4 copies with no issue.')).toBeTruthy();
     const issues = screen.getByRole('group', { name: 'Issues' });
     const multi = within(issues).getByRole('link', { name: /show the rows: Multi-part/ });
-    expect(multi.getAttribute('href')).toBe('/setup/servers/copies?issue=multi_part');
-    expect(within(issues).queryByRole('link', { name: /No path/ })).toBeNull();  // zero opens nothing
-    await user.click(multi);
-    expect(window.location.pathname + window.location.search).toBe('/setup/servers/copies?issue=multi_part');
+    expect(multi.getAttribute('href')).toBe('/setup/n/copies?issue=multi_part');  // PX (TX3): its number page
+    expect(within(issues).getByRole('link', { name: /No path/ }).getAttribute('href')).toBe('/setup/n/copies?issue=no_path');  // zero too
+    open('/setup/servers/copies?issue=multi_part');
     expect(await screen.findByText('Copies · with Multi-part')).toBeTruthy();
     expect(screen.getByText('Static Gulls')).toBeTruthy();
     expect(screen.getByText(/Rule: live copies, with multi_part/)).toBeTruthy();
@@ -113,10 +111,10 @@ describe('the SERVERS page', () => {
   it('shows each pair by tier and by reason (bars as a list with a summary), each count opening its rows', async () => {
     api(all());
     open('/setup/servers');
-    expect(await screen.findByText('4 matched: 5 Plex copies to 4 of 9 Navidrome items. Not matched: 1 Plex copy, 5 Navidrome items.')).toBeTruthy();
+    expect(await screen.findByText((_, el) => el?.tagName === 'P' && el.textContent === '4 matched: 5 Plex copies to 4 of 9 Navidrome items. Not matched: 1 Plex copy, 5 Navidrome items.')).toBeTruthy();
     const tiers = screen.getByRole('group', { name: 'Plex and Navidrome: matched by tier' });
     expect(listRows(tiers)).toHaveLength(3);
-    expect(within(tiers).getByRole('link', { name: /By tags/ }).getAttribute('href')).toBe('/setup/servers/matches?server=navidrome&tier=tags');
+    expect(within(tiers).getByRole('link', { name: /By tags/ }).getAttribute('href')).toBe('/setup/n/matches?server=navidrome&tier=tags');
     const reasons = screen.getByRole('group', { name: 'Plex and Navidrome: not matched by reason' });
     const hidden = within(reasons).getByRole('link', { name: /Path hidden/ });
     expect(hidden.textContent).toMatch(/^3/);

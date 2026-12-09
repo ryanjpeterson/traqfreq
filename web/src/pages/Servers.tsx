@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { Fragment, useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { BarChart, Columns, List, Page, Pager, PillTabs, Section, SectionMark } from '@/components/ui/kit';
@@ -7,19 +7,20 @@ import { TrackRow } from '@/components/ui/kit';
 import { ModuleHead } from '@/components/ModuleHead';
 import { NumLink } from '@/components/NumLink';
 import { StatusBadge } from '@/components/StatusBadge';
-import { t, tf, tMaybe, type StringKey } from '@/copy/t';
+import { t, tf, tfParts, tMaybe, type StringKey } from '@/copy/t';
+import { copiesNumOf, matchesNum, rowsToNumber } from '@/app/numbers';
 import { post, useGet, type Load, type Posted } from '@/app/api';
 import { MODULE_SECTION, badge, type ModuleId } from '@/app/modules';
 import { duration, fmt } from '@/app/history';
 import { trackHref } from '@/app/entities';
 import { formatUtc } from '@/app/time';
 import {
-  OTHER_SERVERS, SERVERS_PATH, ageLabel, copiesApi, matchesApi, copiesHref, copiesTitle, copyQuery, matchQuery, matchesHref, matchesTitle,
+  OTHER_SERVERS, SERVERS_PATH, SERVER_COPIES, SERVER_MATCHES, ageLabel, copiesApi, matchesApi, copiesHref, copiesTitle, copyQuery, matchQuery, matchesHref, matchesTitle,
   pairName, reasonName, refreshApi, refreshesApi, serverName, tierIn, tierName,
   type Copies, type Copy, type Identity, type Item, type MatchRow, type Matches, type Pair, type PairId, type ServerId,
   type RefreshEntry, type RefreshState, type ServerStatus, type Servers, type Snapshot,
 } from '@/app/servers';
-import { Group, Note, Pad, Problem, Waiting } from './blocks';
+import { Group, Note, Onward, Pad, Problem, Waiting } from './blocks';
 
 /** SETUP → SERVERS (T15–T18) and the servers on a LIBRARY track's page. On jimbo-ui from T31d. */
 
@@ -216,6 +217,15 @@ function SnapshotLine({ snap, s }: { snap?: Snapshot; s: ServerId }) {
   );
 }
 
+/** PX (TX3): each identity count's number: the copies, or the distinct files, songs or match keys among them. */
+const COUNT_METRIC: Record<string, string> = {
+  copies: 'setup.copies', with_file: 'setup.copies', files: 'setup.files', songs: 'setup.songs',
+  songs_with_versions: 'setup.songs', match_keys: 'setup.match_keys',
+};
+
+/** Pieces of a sentence as children, each with its own key. */
+const withKeys = (parts: ReactNode[]) => parts.map((x, i) => <Fragment key={i}>{x}</Fragment>);
+
 const COUNTS: { key: string; unit: Unit }[] = [
   { key: 'copies', unit: 'copy' }, { key: 'with_file', unit: 'copy' }, { key: 'files', unit: 'file' },
   { key: 'songs', unit: 'song' }, { key: 'songs_with_versions', unit: 'song' }, { key: 'match_keys', unit: 'key' },
@@ -232,25 +242,28 @@ function IdentityCard({ load }: { load: Load<Identity> }) {
         const issues = Object.entries(d.issues);
         return (
           <>
-            <Pad><p>{tf('servers.identity.summary', {
-              copies: n(d.counts.copies, 'copy'), files: n(d.counts.files, 'file'), songs: n(d.counts.songs, 'song'), clean: fmt(d.clean),
-            })}</p></Pad>
+            <Pad><p>{withKeys(tfParts('servers.identity.summary', {
+              copies: <NumLink text={n(d.counts.copies, 'copy')} to={copiesNumOf('setup.copies')} />,
+              files: <NumLink text={n(d.counts.files, 'file')} to={copiesNumOf('setup.files', d.rows.files)} />,
+              songs: <NumLink text={n(d.counts.songs, 'song')} to={copiesNumOf('setup.songs')} />,
+              clean: <span data-px="fact">{fmt(d.clean)}</span>,
+            }))}</p></Pad>
             <Group label={t('servers.identity')}><List bare>
               {COUNTS.map(({ key, unit }) => (
                 <KeyValue key={key} label={t(`servers.count.${key}` as StringKey)} hint={d.rules[key]}>
-                  <NumLink text={n(d.counts[key], unit)} to={d.counts[key] ? copiesHref(d.rows[key] ?? '') : null} of={rowsOf(t(`servers.count.${key}` as StringKey))} />
+                  <NumLink text={n(d.counts[key], unit)} to={copiesNumOf(COUNT_METRIC[key], d.rows[key] ?? '')} of={rowsOf(t(`servers.count.${key}` as StringKey))} />
                 </KeyValue>
               ))}
             </List></Group>
             <Pad>
               <p className="eyebrow">{t('servers.issues')}</p>
               <BarChart title={t('servers.issues')} format={(v) => v.toLocaleString('en')}
-                items={issues.map(([k, v]) => ({ id: k, label: t(`servers.issue.${k}` as StringKey), value: v, to: v ? copiesHref(d.rows[k]) : undefined }))} />
+                items={issues.map(([k, v]) => ({ id: k, label: t(`servers.issue.${k}` as StringKey), value: v, to: copiesNumOf('setup.copies', d.rows[k]) }))} />
             </Pad>
             <Group label={t('servers.issues')}><List bare>
               {issues.map(([k, v]) => (
                 <KeyValue key={k} label={t(`servers.issue.${k}` as StringKey)} hint={d.rules[k]}>
-                  <NumLink text={n(v, 'copy')} to={v ? copiesHref(d.rows[k]) : null} of={rowsOf(t(`servers.issue.${k}` as StringKey))} />
+                  <NumLink text={n(v, 'copy')} to={copiesNumOf('setup.copies', d.rows[k])} of={rowsOf(t(`servers.issue.${k}` as StringKey))} />
                 </KeyValue>
               ))}
             </List></Group>
@@ -280,18 +293,22 @@ function PairCard({ p }: { p: Pair }) {
   return (
     <Section title={pairName(p.pair)} flush>
       <Pad>
-        <p>{tf('servers.pair.summary', {
-          matched: fmt(c.matched), left: sideName(c[lname], p.left), im: fmt(c.items_matched), items: sideName(c.items, p.right),
-          lu: sideName(c[`${lname}_unmatched`], p.left), iu: sideName(c.items_unmatched, p.right),
-        })}</p>
+        {/* PX (TX3): the matched and unmatched counts open their number pages; Plex's copies too. */}
+        <p>{withKeys(tfParts('servers.pair.summary', {
+          matched: <NumLink text={fmt(c.matched)} to={matchesNum(`server=${p.pair}&side=both`)} />,
+          left: p.left === 'plex' ? <NumLink text={sideName(c[lname], p.left)} to={copiesNumOf('setup.copies')} /> : sideName(c[lname], p.left),
+          im: fmt(c.items_matched), items: sideName(c.items, p.right),
+          lu: <NumLink text={sideName(c[`${lname}_unmatched`], p.left)} to={matchesNum(`server=${p.pair}&side=left`)} />,
+          iu: <NumLink text={sideName(c.items_unmatched, p.right)} to={matchesNum(`server=${p.pair}&side=right`)} />,
+        }))}</p>
         <p className="eyebrow">{t('servers.byTier')}</p>
         <BarChart title={tf('servers.byTierOf', { p: pairName(p.pair) })} format={(v) => v.toLocaleString('en')}
-          items={tiers.map(([k, v]) => ({ id: k, label: tierName(k), value: v, to: v ? matchesHref(p.rows[k]) : undefined }))} />
+          items={tiers.map(([k, v]) => ({ id: k, label: tierName(k), value: v, to: matchesNum(p.rows[k]) }))} />
       </Pad>
       <Group label={tf('servers.byTierOf', { p: pairName(p.pair) })}><List bare>
         {tiers.map(([k, v]) => (
           <KeyValue key={k} label={tierName(k)} hint={p.rules[k]}>
-            <NumLink text={fmt(v)} to={v ? matchesHref(p.rows[k]) : null} of={rowsOf(`${pairName(p.pair)}, ${tierName(k)}`)} />
+            <NumLink text={fmt(v)} to={matchesNum(p.rows[k])} of={rowsOf(`${pairName(p.pair)}, ${tierName(k)}`)} />
           </KeyValue>
         ))}
       </List></Group>
@@ -310,7 +327,7 @@ function PairCard({ p }: { p: Pair }) {
             const split = [l ? sideName(l, p.left) : '', i ? sideName(i, p.right) : ''].filter(Boolean).join(', ');
             return (
               <KeyValue key={r} label={reasonName(r)} hint={split}>
-                <NumLink text={fmt(l + i)} to={matchesHref(p.rows[r])} of={rowsOf(`${pairName(p.pair)}, ${reasonName(r)}`)} />
+                <NumLink text={fmt(l + i)} to={matchesNum(p.rows[r])} of={rowsOf(`${pairName(p.pair)}, ${reasonName(r)}`)} />
               </KeyValue>
             );
           })}
@@ -470,6 +487,12 @@ export function copyWhy(c: Copy): string {
   ].filter(Boolean).join(' · ');
 }
 
+/** PX (TX3): a rows page's link back to its number page, "About this number". */
+function AboutNumber({ rows }: { rows: string }) {
+  const to = rowsToNumber(rows);
+  return to ? <div className="controls"><Onward to={to} label={t('px.about')} /></div> : null;
+}
+
 /** The copies behind an identity count, 50 a page, with the rule that selected them. */
 export function ServerCopies({ query }: { query: string }) {
   const q = copyQuery(query);
@@ -485,6 +508,7 @@ export function ServerCopies({ query }: { query: string }) {
         return (
           <>
             <p className="text-15">{tf('servers.rows.total', { n: n(l.total, 'copy'), a: fmt(l.total ? l.offset + 1 : 0), b: fmt(l.offset + l.copies.length) })}</p>
+            <AboutNumber rows={`${SERVER_COPIES}${query ? `?${query.replace(/^\?/, '')}` : ''}`} />
             <Note>{`${t('rows.rule')}: ${l.rule}.`}</Note>
             {l.copies.length === 0 ? <p>{t('servers.rows.none')}</p> : (
               <List>
@@ -552,6 +576,7 @@ export function ServerMatches({ query }: { query: string }) {
         return (
           <>
             <p className="text-15">{tf('servers.rows.totalRows', { n: fmt(rows.total), a: fmt(rows.total ? rows.offset + 1 : 0), b: fmt(rows.offset + rows.rows.length) })}</p>
+            <AboutNumber rows={`${SERVER_MATCHES}${query ? `?${query.replace(/^\?/, '')}` : ''}`} />
             <Note>{`${t('rows.rule')}: ${rows.rule}. ${load.data.read_only}`}</Note>
             {rows.rows.length === 0 ? <p>{t('servers.rows.none')}</p> : (
               <List>

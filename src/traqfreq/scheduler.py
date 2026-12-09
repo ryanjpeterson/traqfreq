@@ -426,6 +426,18 @@ def state(settings: Settings) -> dict:
 
 
 # --- the log page ----------------------------------------------------------------------------------------------------
+def run_where(job: str | None = None, failed: bool = False) -> tuple[str, list]:
+    """PX (TX3): the one place the log's filters become SQL (the log page and the number page): one job's runs, only
+    those that didn't end well."""
+    where, args = [], []
+    if job:
+        where.append("job = ?")
+        args.append(job)
+    if failed:
+        where.append("ok = 0")
+    return (" WHERE " + " AND ".join(where)) if where else "", args
+
+
 def runs_log(settings: Settings, limit: int = 50, offset: int = 0, job: str | None = None,
              failed: bool = False) -> dict:
     """Every run in ``runs``, newest first, ``limit`` at a time from ``offset``, optionally one job's or only the ones
@@ -441,13 +453,7 @@ def runs_log(settings: Settings, limit: int = 50, offset: int = 0, job: str | No
     try:
         if not con.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'runs'").fetchone():
             return out
-        where, args = [], []
-        if job:
-            where.append("job = ?")
-            args.append(job)
-        if failed:
-            where.append("ok = 0")
-        w = (" WHERE " + " AND ".join(where)) if where else ""
+        w, args = run_where(job, failed)
         out["total"] = con.execute(f"SELECT COUNT(*) FROM runs{w}", args).fetchone()[0]
         out["runs"] = [{**dict(r), "ok": bool(r["ok"]), "counts": json.loads(r["counts"])} for r in
                        con.execute(f"SELECT * FROM runs{w} ORDER BY id DESC LIMIT ? OFFSET ?", args + [limit, offset])]

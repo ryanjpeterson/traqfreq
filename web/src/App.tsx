@@ -136,7 +136,7 @@ function Frame({ config = false }: { config?: boolean }) {
 
 /** SETUP's pages (jimbo-ui from T31d): the overview, SERVERS with the rows behind its counts (T15), the log (T42). */
 function SetupPage({ sub, modules, query }: { sub?: string; modules: ModuleSwitch[]; query: string }) {
-  if (sub === 'log') return <SetupLog />;
+  if (sub === 'log') return <SetupLog query={query} />;
   if (sub === 'servers') return <SetupServers query={query} />;
   if (sub === 'serverCopies') return <ServerCopies query={query} />;
   if (sub === 'serverMatches') return <ServerMatches query={query} />;
