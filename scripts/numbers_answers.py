@@ -53,7 +53,7 @@ LIBRARY_NUMBERS = [
     ("library.listens", {"track": 101}), ("library.tracks", {"artist": 301}), ("library.plays", {"track": 101}),
     ("library.playlist_tracks", {"ref": "night-lines", "line": "a"}),
     ("library.playlist_tracks", {"ref": "night-lines", "which": "picked"}),
-    ("library.playlist_copies", {"ref": "night-lines", "server": "plex"}),
+    ("library.playlist_copies", {"ref": "night-lines", "server": "plex", "missing": "false"}),
 ]
 
 

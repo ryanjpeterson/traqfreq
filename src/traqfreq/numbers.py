@@ -818,12 +818,10 @@ def _playlist_value(ctx: Ctx, m: Metric, params: dict) -> tuple[int, int | None,
     if m.id == "library.playlist_copies":
         r = playlists.copy_rows(ctx.conn, ref, params["server"], params.get("missing"), FIRST, 0, ctx.data_dir,
                                 ctx.roots)
-        page = None
-        if params.get("missing") is not False:
-            pl = playlists.playlist(ctx.conn, ref, 1, 0, ctx.tz, ctx.data_dir, ctx.roots)
-            c = next((s_.get("copies") for s_ in pl["playlist"]["switches"] if s_["server"] == params["server"]), None)
-            if c:
-                page = c["missing"] if params.get("missing") else c["count"]
+        pl = playlists.playlist(ctx.conn, ref, 1, 0, ctx.tz, ctx.data_dir, ctx.roots)
+        c = next((s_.get("copies") for s_ in pl["playlist"]["switches"] if s_["server"] == params["server"]), None)
+        # The page's "N have a copy" is missing=false, "M without one" missing=true, the stored tracks ("of") neither.
+        page = c[{True: "missing", False: "count", None: "of"}[params.get("missing")]] if c else None
         return r["count"], page, r
     which = params.get("which", "count")
     if which not in junction.WHICH:

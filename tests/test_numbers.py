@@ -158,6 +158,7 @@ LIB_PARAMS = {
                                 {"ref": "night-lines", "which": "picked"}, {"ref": "night-lines", "which": "total"},
                                 {"ref": "night-lines", "line": "b", "path": "all.0"}],
     "library.playlist_copies": [{"ref": "night-lines", "server": "plex"},
+                                {"ref": "night-lines", "server": "plex", "missing": "false"},
                                 {"ref": "night-lines", "server": "navidrome", "missing": "true"}],
 }
 

@@ -67,7 +67,7 @@ function SwitchLine({ switches, slug }: { switches: Switch[]; slug: string }) {
         <span key={s.server} className="inline-flex flex-wrap items-center gap-2">
           <StatusBadge state={switchState(s).state} label={tf('playlists.switch.summary', { name: serverName(s.server), state: switchState(s).label })} />
           {s.copies && s.copies.snapshot && (
-            <NumLink to={copiesNum(slug, s.server)} text={copiesText(s.copies)} of={tf('playlists.copies.on', { name: serverName(s.server) })} />
+            <NumLink to={copiesNum(slug, s.server, false)} text={copiesText(s.copies)} of={tf('playlists.copies.on', { name: serverName(s.server) })} />
           )}
         </span>
       ))}
@@ -86,7 +86,7 @@ function CopiesLine({ s, slug }: { s: Switch; slug: string }) {
   const on = tf('playlists.copies.on', { name: serverName(s.server) });
   return (
     <span className="flex flex-wrap gap-x-4">
-      <NumLink to={copiesNum(slug, s.server)} text={tf('playlists.copies.have', { n: c.count, of: count(c.of, 'track') })} of={on} />
+      <NumLink to={copiesNum(slug, s.server, false)} text={tf('playlists.copies.have', { n: c.count, of: count(c.of, 'track') })} of={on} />
       {c.missing > 0 && <NumLink to={copiesNum(slug, s.server, true)} text={tf('playlists.copies.missing', { n: count(c.missing, 'track'), why })} of={on} />}
     </span>
   );

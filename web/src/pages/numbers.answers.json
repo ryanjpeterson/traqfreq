@@ -4845,7 +4845,7 @@
   },
   "/api/history/period?kind=year": {
     "before": {
-      "end": 1765285221,
+      "end": 1765285479,
       "first": "2025-01-01",
       "last": "2025-12-31",
       "period": "2025",
@@ -4859,7 +4859,7 @@
       "name": "history.recap:year:2026-01-01",
       "seconds": 0.0
     },
-    "end": 1796821222,
+    "end": 1796821480,
     "first": "2026-01-01",
     "kind": "year",
     "last": "2026-12-31",
@@ -22539,7 +22539,7 @@
     "value_from": "page",
     "why": null
   },
-  "/api/numbers/library.playlist_copies?ref=night-lines&server=plex": {
+  "/api/numbers/library.playlist_copies?ref=night-lines&server=plex&missing=false": {
     "adds_up": true,
     "elsewhere": [],
     "facets": {},
@@ -22549,14 +22549,15 @@
     "module": "L",
     "name": null,
     "params": {
+      "missing": false,
       "ref": "night-lines",
       "server": "plex"
     },
     "periods": null,
-    "query": "a live Plex copy: the stored rating key is in jimbo-dj's tracks and not removed",
+    "query": "a live Plex copy: the stored rating key is in jimbo-dj's tracks and not removed; only the tracks with one",
     "query_params": [],
     "rows": {
-      "api": "/api/playlists/night-lines/copies?server=plex",
+      "api": "/api/playlists/night-lines/copies?server=plex&missing=false",
       "first": [
         {
           "album": "Ringbahn",
@@ -22603,13 +22604,15 @@
           "year": 2023
         }
       ],
-      "href": "/library/playlists/copies?ref=night-lines&server=plex",
+      "href": "/library/playlists/copies?ref=night-lines&server=plex&missing=false",
       "kind": "track",
       "sum": null,
       "total": 4
     },
     "rule": "a live Plex copy: the stored rating key is in jimbo-dj's tracks and not removed",
-    "rules": {},
+    "rules": {
+      "missing": "a live Plex copy: the stored rating key is in jimbo-dj's tracks and not removed; only the tracks with one"
+    },
     "shown_on": [
       "/library/playlists"
     ],
@@ -28985,7 +28988,7 @@
       ]
     },
     "script": "python scripts/p5_gate.py --url http://macmini:4492 --jimbodj http://macmini:4490",
-    "stamp": "[[[\"/private/var/folders/6r/2w0n2y551ws85t74tc3d24jh0000gn/T/tmpv58lqtv7/jimbodj.sqlite\", 4, 1793844000, \"1793844000\"], 0], [6, 1793819100], [10, 1793844280]]",
+    "stamp": "[[[\"/private/var/folders/6r/2w0n2y551ws85t74tc3d24jh0000gn/T/tmpqc3_ib9c/jimbodj.sqlite\", 4, 1793844000, \"1793844000\"], 0], [6, 1793819100], [10, 1793844280]]",
     "trees": [
       {
         "features": [
