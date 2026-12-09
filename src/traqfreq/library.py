@@ -71,6 +71,9 @@ SORTS = {
     "plays": "plays(t.rating_key, t.view_count) DESC, t.artist COLLATE NOCASE, t.title COLLATE NOCASE, t.rating_key",
 }
 # A track's counted listens, as jimbo-dj's _track_stats finds them (its own rating_key, else its match's).
+# TX2: a track's decade is its album's year as the album list shows it (MAX(year) of the album's live tracks).
+DECADE = (f"t.album_key IN (SELECT album_key FROM tracks WHERE {LIVE} GROUP BY album_key "
+          "HAVING MAX(year) >= ? AND MAX(year) < ?)")
 HEARD_FROM = ("t.rating_key IN (SELECT COALESCE(l.rating_key, m.rating_key) FROM listens l LEFT JOIN listen_matches m "
               "ON m.match_key = l.match_key WHERE l.counted = 1 AND l.source = ?)")
 
@@ -218,18 +221,19 @@ def _bool(v: bool, yes: str, no: str) -> str:
     return yes if v else no
 
 
-def tracks(conn: sqlite3.Connection, codec: str | None = None, container: str | None = None,
-           bitrate: str | None = None, played: bool | None = None, rated: bool | None = None,
-           sonic: bool | None = None, analysis: str | None = None, mapped: bool | None = None,
-           multi_part: bool | None = None, removed: bool = False, artist_key: int | None = None,
-           album_key: int | None = None, sort: str = "artist", limit: int = 50, offset: int = 0,
-           default_tz: str | None = None, facet: str | None = None, value: str | None = None,
-           heard: bool | None = None, source: str | None = None) -> dict:
-    """The rows behind a LIBRARY number: live tracks (or, with ``removed``, the tracks a sync no longer saw)
-    with one codec or container (``?`` = none), in one bitrate bucket, played or not, rated or not, Plex
-    sonic-analysed or not, analysed by jimbo-dj's analyzer (``analysis`` ok, error, older, none), mapped or
-    not, multi-part or not, of one artist or album, or (T12) behind one bar of jimbo-dj's Library charts
-    (``facet`` and ``value``, its facets.members); each with its plays (jimbo-dj's ``plays_of``)."""
+def track_where(conn: sqlite3.Connection, codec: str | None = None, container: str | None = None,
+                bitrate: str | None = None, played: bool | None = None, rated: bool | None = None,
+                sonic: bool | None = None, analysis: str | None = None, mapped: bool | None = None,
+                multi_part: bool | None = None, removed: bool = False, artist_key: int | None = None,
+                album_key: int | None = None, default_tz: str | None = None, facet: str | None = None,
+                value: str | None = None, heard: bool | None = None, source: str | None = None,
+                track: int | None = None, decade: int | None = None, artist: int | None = None) -> dict:
+    """The one place the tracks' filters become SQL (PX, TX2): ``tracks`` (the rows page) and the number pages'
+    sums and facets all count through it, so a number page counts exactly the rows its rows page lists. Gives the
+    FROM and WHERE, their args, and what ``tracks`` shows besides (the chart rule, the analysis columns). It also
+    gives the connection ``plays(rating_key, view_count)``, jimbo-dj's plays_of. TX2 adds ``track`` (one copy),
+    ``decade`` (its album's year, MAX(year) of the album's live tracks, as the album list shows it) and ``artist``
+    (an artist page's tracks: pages._library_of, its albums and its songs on other people's)."""
     tables = _tables(conn)
     where, args = [("removed_at IS NOT NULL" if removed else LIVE).replace("removed_at", "t.removed_at")], []
     for col, v in (("codec", codec), ("container", container)):
@@ -254,21 +258,40 @@ def tracks(conn: sqlite3.Connection, codec: str | None = None, container: str | 
         where.append(f"t.local_path IS {_bool(mapped, 'NOT ', '')}NULL")
     if multi_part is not None:
         where.append(_bool(multi_part, "t.parts > 1", "(t.parts IS NULL OR t.parts <= 1)"))
-    for col, v in (("artist_key", artist_key), ("album_key", album_key)):
+    for col, v in (("artist_key", artist_key), ("album_key", album_key), ("rating_key", track)):
         if v is not None:
             where.append(f"t.{col} = ?")
             args.append(v)
-    chart_rule = keys_arg = None
+    if decade is not None:
+        if decade % 10:
+            raise ValueError("decade is a year ending in 0, like 1990")
+        where.append(DECADE)
+        args += [decade, decade + 10]
+    hist = track_plays(conn, default_tz)
+    keys_args: list = []
+    artist_rule = None
+    if artist is not None:
+        from .vendor import jimbodj_pages as jp  # an artist page's tracks, as entities.artist finds them
+        with jp.using(hist):
+            try:
+                ak, name, _ = jp.resolve_artist(conn, artist, None)
+            except KeyError as e:
+                raise ValueError(str(e)) from e
+            mine, _ = jp._library_of(conn, ak, name, hist)
+        where.append("t.rating_key IN (SELECT value FROM json_each(?))")
+        keys_args.append(json.dumps([t_["rating_key"] for t_ in mine]))
+        args.append(keys_args[-1])
+        artist_rule = f"the tracks of artist {artist} ({name}): its albums and its songs on other people's (pages._library_of)"
+    chart_rule = None
     if facet is not None or value is not None:
         from . import library_gate  # the P2 gate's charts (T12)
         if facet is None or value is None:
             raise ValueError("facet and value go together")
         zone = library_gate.zone(conn, default_tz)
         where.append("t.rating_key IN (SELECT value FROM json_each(?))")
-        keys_arg = json.dumps(library_gate.facet_keys(conn, facet, value, zone))
-        args.append(keys_arg)
+        keys_args.append(json.dumps(library_gate.facet_keys(conn, facet, value, zone)))
+        args.append(keys_args[-1])
         chart_rule = f"{facet} is {value} (jimbo-dj's chart rule, facets.members; time zone {zone})"
-    hist = track_plays(conn, default_tz)
     # plays(rating_key, view_count) = jimbo-dj's plays_of, for heard and the plays order (every source)
     conn.create_function("plays", 2, lambda rk, vc: jd.plays_of({"rating_key": rk, "view_count": vc}, hist),
                          deterministic=True)
@@ -280,7 +303,6 @@ def tracks(conn: sqlite3.Connection, codec: str | None = None, container: str | 
         where.append(HEARD_FROM)
         args.append(source)
     has_analysis = "analysis" in tables
-    has_features = "features" in tables
     if analysis is not None:
         if analysis not in ANALYSIS:
             raise ValueError(f"analysis is one of {', '.join(ANALYSIS)}")
@@ -288,10 +310,38 @@ def tracks(conn: sqlite3.Connection, codec: str | None = None, container: str | 
             raise ValueError("analysis needs jimbo-dj's analysis table")
         where.append({"ok": ANALYZED, "error": ANALYSIS_ERROR, "older": f"a.version < {jd.ANALYZER_VERSION}",
                       "none": "a.rating_key IS NULL"}[analysis])
+    frm = "FROM tracks t" + (" LEFT JOIN analysis a ON a.rating_key = t.rating_key" if has_analysis else "")
+    w = " AND ".join(where)
+    rule = w.replace("t.", "").replace("a.", "analysis.")
+    # The json_each lists are long: the rule says what they are instead, and the shown params leave them out.
+    parts = [p for p in (artist_rule, chart_rule) if p]
+    for p in parts:
+        rule = rule.replace("rating_key IN (SELECT value FROM json_each(?))", p, 1)
+    return {"tables": tables, "frm": frm, "where": w, "args": args, "hist": hist, "rule": f"tracks WHERE {rule}",
+            "params": [a for a in args if not any(a is k for k in keys_args)]}
+
+
+def tracks(conn: sqlite3.Connection, codec: str | None = None, container: str | None = None,
+           bitrate: str | None = None, played: bool | None = None, rated: bool | None = None,
+           sonic: bool | None = None, analysis: str | None = None, mapped: bool | None = None,
+           multi_part: bool | None = None, removed: bool = False, artist_key: int | None = None,
+           album_key: int | None = None, sort: str = "artist", limit: int = 50, offset: int = 0,
+           default_tz: str | None = None, facet: str | None = None, value: str | None = None,
+           heard: bool | None = None, source: str | None = None, track: int | None = None,
+           decade: int | None = None, artist: int | None = None) -> dict:
+    """The rows behind a LIBRARY number: live tracks (or, with ``removed``, the tracks a sync no longer saw)
+    with one codec or container (``?`` = none), in one bitrate bucket, played or not, rated or not, Plex
+    sonic-analysed or not, analysed by jimbo-dj's analyzer (``analysis`` ok, error, older, none), mapped or
+    not, multi-part or not, of one artist or album, or (T12) behind one bar of jimbo-dj's Library charts
+    (``facet`` and ``value``, its facets.members); each with its plays (jimbo-dj's ``plays_of``). TX2: one copy
+    (``track``), one decade, an artist page's tracks (``artist``)."""
     if sort not in SORTS:
         raise ValueError(f"sort is one of {', '.join(SORTS)}")
-
-    frm = "FROM tracks t" + (" LEFT JOIN analysis a ON a.rating_key = t.rating_key" if has_analysis else "")
+    q = track_where(conn, codec, container, bitrate, played, rated, sonic, analysis, mapped, multi_part, removed,
+                    artist_key, album_key, default_tz, facet, value, heard, source, track, decade, artist)
+    tables, frm, w, args, hist = q["tables"], q["frm"], q["where"], q["args"], q["hist"]
+    has_analysis = "analysis" in tables
+    has_features = "features" in tables
     good = ANALYZED if has_analysis else "0"
     feats = ""
     if has_features:
@@ -301,7 +351,6 @@ def tracks(conn: sqlite3.Connection, codec: str | None = None, container: str | 
         feats = ", NULL camelot, NULL bpm"
     an = ", a.status analysis_status, a.version analysis_version" if has_analysis else \
         ", NULL analysis_status, NULL analysis_version"
-    w = " AND ".join(where)
     total = conn.execute(f"SELECT COUNT(*) {frm} WHERE {w}", args).fetchone()[0]
     limit = max(1, min(limit, 500))
     offset = max(0, offset)
@@ -320,15 +369,12 @@ def tracks(conn: sqlite3.Connection, codec: str | None = None, container: str | 
                          "last_viewed_at": legacy._iso(m["last_viewed_at"]) if m["last_viewed_at"] else None,
                          "added_at": legacy._iso(m["added_at"]) if m["added_at"] else None,
                          "removed_at": legacy._iso(m["removed_at"]) if m["removed_at"] else None})
-    rule = w.replace("t.", "").replace("a.", "analysis.")
-    if chart_rule:
-        rule = rule.replace("rating_key IN (SELECT value FROM json_each(?))", chart_rule)
-    shown = [a for a in args if a is not keys_arg]
     return {
         "filters": {"codec": codec, "container": container, "bitrate": bitrate, "played": played, "rated": rated,
                     "sonic": sonic, "analysis": analysis, "mapped": mapped, "multi_part": multi_part,
                     "removed": removed, "artist_key": artist_key, "album_key": album_key, "facet": facet,
-                    "value": value, "heard": heard, "source": source},
+                    "value": value, "heard": heard, "source": source, "track": track, "decade": decade,
+                    "artist": artist},
         "sort": sort, "total": total, "limit": limit, "offset": offset,
-        "rule": f"tracks WHERE {rule}", "params": shown, "plays_rule": RULES["plays"], "rows": out_rows,
+        "rule": q["rule"], "params": q["params"], "plays_rule": RULES["plays"], "rows": out_rows,
     }
