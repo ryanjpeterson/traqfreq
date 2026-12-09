@@ -1,4 +1,4 @@
-"""PX TX1: the numbers registry and number pages (HISTORY), on the fixture only."""
+"""PX TX1–TX2: the numbers registry and number pages (HISTORY, LIBRARY), on the fixture only."""
 from urllib.parse import urlsplit
 
 import pytest
@@ -16,7 +16,7 @@ def _api(href: str) -> str:
     """A number page's href (/history/n/plays?…) as its API URL."""
     parts = urlsplit(href)
     module, _, name = parts.path.strip("/").split("/")
-    mid = {"history": "history"}[module] + "." + name
+    mid = module + "." + name
     return f"/api/numbers/{mid}" + (f"?{parts.query}" if parts.query else "")
 
 
@@ -29,7 +29,11 @@ def test_listing_names_every_metric(client):
         assert all(p["name"] in numbers.PARAM_TYPES for p in n["params"])
 
 
-@pytest.mark.parametrize("metric", sorted(numbers.REGISTRY))
+HISTORY = sorted(m for m in numbers.REGISTRY if m.startswith("history."))
+LIBRARY = sorted(m for m in numbers.REGISTRY if m.startswith("library."))
+
+
+@pytest.mark.parametrize("metric", HISTORY)
 @pytest.mark.parametrize("params", PARAMS, ids=lambda p: "&".join(f"{k}={v}" for k, v in p.items()) or "none")
 def test_every_number_equals_its_rows(client, metric, params):
     """Gate check 2 on the fixture: the value equals its rows' total, the rule isn't empty, the rows page lists the
@@ -64,7 +68,7 @@ def test_the_value_is_the_pages_own(client):
 
 def test_periods_and_facets_open_numbers_that_add_up(client):
     """Each bar over time and each facet opens the same number narrowed, and that number's value is the one shown."""
-    for metric in numbers.REGISTRY:
+    for metric in HISTORY:
         j = client.get(f"/api/numbers/{metric}").json()
         assert sum(p["value"] for p in j["periods"]) == j["value"]
         links = [(p["href"], p["value"]) for p in j["periods"]]
@@ -104,7 +108,10 @@ def test_listens_any_status_and_the_import_filter(client, legacy_db, tmp_path):
 def test_number_pages_only_read(client, legacy_db):
     before = legacy_db.read_bytes()
     for metric in numbers.REGISTRY:
-        client.get(f"/api/numbers/{metric}")
+        q = {"library.source_plays": "?source=plex", "library.listens": "?album=201",
+             "library.playlist_tracks": "?ref=night-lines&which=picked",
+             "library.playlist_copies": "?ref=night-lines&server=plex"}.get(metric, "")
+        assert client.get(f"/api/numbers/{metric}{q}").status_code == 200
     assert legacy_db.read_bytes() == before
 
 
@@ -125,3 +132,117 @@ def test_every_number_the_pages_link_to_adds_up(client, metric, query):
     assert r.status_code == 200, (query, r.text)
     j = r.json()
     assert j["rule"] and j["adds_up"], query
+
+
+# --- LIBRARY (TX2) ---------------------------------------------------------------------------------------------
+
+LIB_PARAMS = {
+    "library.tracks": [{}, {"codec": "flac"}, {"container": "?"}, {"bitrate": "320k"}, {"played": "true"},
+                       {"rated": "true"}, {"sonic": "true"}, {"analysis": "ok"}, {"analysis": "error"},
+                       {"mapped": "true"}, {"mapped": "false"}, {"multi_part": "true"}, {"removed": "true"},
+                       {"heard": "true"}, {"source": "lastfm"}, {"album_key": "201"}, {"artist_key": "301"},
+                       {"artist": "301"}, {"track": "101"}, {"decade": "2010"}],
+    "library.plays": [{}, {"heard": "true"}, {"album_key": "201"}, {"artist": "301"}, {"track": "101"},
+                      {"artist_key": "301", "heard": "true"}, {"decade": "2020"}],
+    "library.plex_plays": [{}, {"played": "true"}, {"track": "101"}, {"artist_key": "301", "played": "true"}],
+    "library.hours": [{}, {"artist_key": "301"}],
+    "library.size_gb": [{}],
+    "library.source_plays": [{"source": "plex"}, {"source": "lastfm"}],
+    "library.albums": [{}, {"artist_key": "302"}, {"decade": "2020"}],
+    "library.artists": [{}],
+    "library.listens": [{"album": "201"}, {"artist": "301"}, {"track": "101"}, {"track": "101", "song": "true"},
+                        {"album": "202", "source": "lastfm"}, {"artist": "301", "year": "2026"}],
+    "library.playlist_tracks": [{"ref": "night-lines", "line": "a"}, {"ref": "night-lines", "line": "b", "which": "got"},
+                                {"ref": "night-lines", "line": "b", "which": "available"},
+                                {"ref": "night-lines", "line": "a", "which": "banned"},
+                                {"ref": "night-lines", "which": "picked"}, {"ref": "night-lines", "which": "total"},
+                                {"ref": "night-lines", "line": "b", "path": "all.0"}],
+    "library.playlist_copies": [{"ref": "night-lines", "server": "plex"},
+                                {"ref": "night-lines", "server": "plex", "missing": "false"},
+                                {"ref": "night-lines", "server": "navidrome", "missing": "true"}],
+}
+
+
+@pytest.mark.parametrize("metric,params", [(m, p) for m, ps in LIB_PARAMS.items() for p in ps],
+                         ids=lambda x: x if isinstance(x, str) else "&".join(f"{k}={v}" for k, v in x.items()) or "none")
+def test_every_library_number_equals_its_rows(client, metric, params):
+    """Gate check 2 on LIBRARY: the value (the page's own where a page shows it) equals its rows' count or sum, and
+    the rows page lists the same rows."""
+    r = client.get(f"/api/numbers/{metric}", params=params)
+    assert r.status_code == 200, r.text
+    j = r.json()
+    assert j["adds_up"], j
+    assert j["rule"] and j["rows"]["href"]
+    total = j["rows"]["sum"] if j["rows"]["sum"] is not None else j["rows"]["total"]
+    assert j["value"] == total
+    rows = client.get(j["rows"]["api"]).json()
+    assert rows.get("total", rows.get("count")) == j["rows"]["total"]
+    key = "items" if j["kind"] in ("album", "artist") else "rows"
+    assert rows[key][:numbers.FIRST] == j["rows"]["first"]
+
+
+def test_library_values_are_the_pages_own(client):
+    s = client.get("/api/library/stats").json()
+    v = lambda mid, **p: client.get(f"/api/numbers/{mid}", params=p).json()  # noqa: E731
+    assert v("library.tracks")["value"] == s["tracks"] and v("library.tracks")["value_from"] == "page"
+    assert v("library.albums")["value"] == s["albums"] and v("library.artists")["value"] == s["artists"]
+    assert v("library.hours")["value"] == s["hours"] and v("library.size_gb")["value"] == s["size_gb"]
+    assert v("library.plays")["value"] == s["plays_all"]["plays"]
+    assert v("library.plex_plays")["value"] == s["play_history"]["total_plays"]
+    for c, n in s["codecs"].items():
+        assert v("library.tracks", codec=c)["value"] == n
+    for src, n in s["plays_all"]["by_source"].items():
+        assert v("library.source_plays", source=src)["value"] == n
+    a = client.get("/api/library/album/201").json()
+    assert v("library.plays", album_key=201)["value"] == a["plays"]
+    assert v("library.listens", album=201)["value"] == a["history"]["plays"]
+    t = client.get("/api/library/track/101").json()
+    assert v("library.plex_plays", track=101)["value"] == t["plays"]["plex"]
+    assert v("library.listens", track=101)["value"] == t["plays"]["history"]
+    ar = client.get("/api/library/artist/301").json()
+    assert v("library.tracks", artist=301)["value"] == ar["tracks"]
+
+
+def test_library_facets_and_periods_open_numbers_that_add_up(client):
+    for metric, ps in LIB_PARAMS.items():
+        j = client.get(f"/api/numbers/{metric}", params=ps[0]).json()
+        links = [(p["href"], p["value"]) for p in j["periods"] or []]
+        if j["periods"]:
+            assert sum(p["value"] for p in j["periods"]) == j["value"]
+        for items in j["facets"].values():
+            links += [(x["href"], x["value"]) for x in items]
+        for href, value in links:
+            inner = client.get(_api(href))
+            assert inner.status_code == 200, (href, inner.text)
+            assert inner.json()["value"] == value and inner.json()["adds_up"], href
+    assert set(client.get("/api/numbers/library.tracks").json()["facets"]) == {"artist", "album", "decade"}
+    assert set(client.get("/api/numbers/library.albums").json()["facets"]) == {"artist", "decade"}
+
+
+def test_elsewhere_pairs_for_plays(client):
+    def pairs(mid, **p):
+        return {e["id"]: e for e in client.get(f"/api/numbers/{mid}", params=p).json()["elsewhere"]}
+    h = pairs("history.plays")
+    assert h["library.plays"]["value"] == client.get("/api/numbers/library.plays").json()["value"]
+    assert h["library.plays"]["differs"]
+    assert set(pairs("library.plays")) == {"history.plays", "library.plex_plays"}
+    t = pairs("library.listens", track=101)
+    assert set(t) == {"library.plex_plays", "library.plays"}
+    assert t["library.plex_plays"]["href"] == "/library/n/plex_plays?track=101"
+    assert pairs("library.listens", artist=301)["history.plays"]["href"] == "/history/n/plays?artist=kollektivnord"
+    assert pairs("history.plays", period="2026") == {}  # a pair only for params both answer for
+    line = pairs("library.playlist_tracks", ref="night-lines", line="a")
+    assert line["library.playlist_tracks"]["href"].endswith("which=got")
+
+
+def test_library_bad_params(client):
+    assert client.get("/api/numbers/library.source_plays").status_code == 400  # source is required
+    assert client.get("/api/numbers/library.listens").status_code == 400  # one of track, album, artist
+    assert client.get("/api/numbers/library.listens?album=201&artist=301").status_code == 400
+    assert client.get("/api/numbers/library.tracks?decade=1995").status_code == 400
+    assert client.get("/api/numbers/library.tracks?bitrate=loud").status_code == 400
+    assert client.get("/api/numbers/library.albums?codec=flac").status_code == 400
+    assert client.get("/api/numbers/library.listens?album=999").status_code == 404
+    listing = {n["id"]: n for n in client.get("/api/numbers").json()["numbers"]}
+    src = {p["name"]: p for p in listing["library.source_plays"]["params"]}
+    assert src["source"]["required"] and src["artist"]["type"] == "int"

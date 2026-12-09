@@ -456,8 +456,16 @@ def create_app(settings: Settings | None = None, server_transport=None, ask_tran
         except numbers.UnknownNumber as e:
             raise HTTPException(404, str(e))
         raw = dict(request.query_params)
-        return read_history(lambda c: numbers.answer(c, metric_id, raw, settings.tz,
-                                                     lambda: history_summary(c)[0]))
+        stats_of = lambda c: lambda: store.cached(settings.data_dir, "library.stats", library.cache_key(c),  # noqa: E731
+                                                  lambda: library.stats(c, settings.tz))[0]
+        answer = lambda c: numbers.answer(c, metric_id, raw, settings.tz,  # noqa: E731
+                                          lambda: history_summary(c)[0], stats_of(c), settings.data_dir,
+                                          settings.plex_roots)
+        if metric_id.startswith("library.playlist_"):
+            return read_playlists(answer)
+        if numbers.metric(metric_id).module == "L":
+            return read_entity(answer)
+        return read_history(answer)
 
     # --- T9: LIBRARY numbers and their rows -------------------------------------------------------------
 
@@ -488,15 +496,17 @@ def create_app(settings: Settings | None = None, server_transport=None, ask_tran
                        analysis: str | None = None, mapped: bool | None = None, multi_part: bool | None = None,
                        removed: bool = False, artist_key: int | None = None, album_key: int | None = None,
                        sort: str = "artist", limit: int = 50, offset: int = 0, facet: str | None = None,
-                       value: str | None = None, heard: bool | None = None, source: str | None = None) -> dict:
+                       value: str | None = None, heard: bool | None = None, source: str | None = None,
+                       track: int | None = None, decade: int | None = None, artist: int | None = None) -> dict:
         """The rows behind each LIBRARY number: live tracks (or removed ones) by codec, container, bitrate
         bucket, played, rated, Plex sonic analysis, jimbo-dj's analyzer (ok, error, older, none), mapped,
         multi-part, artist or album, or (T12) one bar of jimbo-dj's Library charts (facet and value, e.g.
-        facet=format&value=FLAC); each with its plays (jimbo-dj's plays_of)."""
+        facet=format&value=FLAC); each with its plays (jimbo-dj's plays_of). PX (TX2): one copy (track), its
+        album's decade (decade=1990), an artist page's tracks (artist: its albums and its songs on others')."""
         return read_library(lambda c: library.tracks(
             c, codec, container, bitrate or None, played, rated, sonic, analysis or None, mapped, multi_part,
             removed, artist_key, album_key, sort, limit, offset, settings.tz, facet or None,
-            value if facet else None, heard, source or None))
+            value if facet else None, heard, source or None, track, decade, artist))
 
     @app.get("/api/library/compare")
     def library_compare() -> dict:
@@ -523,10 +533,12 @@ def create_app(settings: Settings | None = None, server_transport=None, ask_tran
         return read_library(run)
 
     @app.get("/api/library/albums")
-    def library_albums(sort: str = "plays", limit: int = 50, offset: int = 0) -> dict:
+    def library_albums(sort: str = "plays", limit: int = 50, offset: int = 0, artist_key: int | None = None,
+                       decade: int | None = None) -> dict:
         """jimbo-dj's Library → Albums: every live album with its tracks, plays (SUM of plays_of), newest added
-        and year; sort plays, added (jimbo-dj's), name or year."""
-        return read_entity(lambda c: entities.entity_list(c, "albums", sort, limit, offset, settings.tz))
+        and year; sort plays, added (jimbo-dj's), name or year. PX (TX2): of one artist_key, of one decade."""
+        return read_entity(lambda c: entities.entity_list(c, "albums", sort, limit, offset, settings.tz,
+                                                          artist_key, decade))
 
     @app.get("/api/library/artists")
     def library_artists(sort: str = "plays", limit: int = 50, offset: int = 0) -> dict:
@@ -550,10 +562,12 @@ def create_app(settings: Settings | None = None, server_transport=None, ask_tran
 
     @app.get("/api/library/plays")
     def library_plays(track: int | None = None, album: int | None = None, artist: int | None = None,
-                      song: bool = False, source: str | None = None, limit: int = 50, offset: int = 0) -> dict:
-        """The counted listens behind an album's, artist's or track's history numbers, newest first."""
+                      song: bool = False, source: str | None = None, limit: int = 50, offset: int = 0,
+                      year: int | None = None) -> dict:
+        """The counted listens behind an album's, artist's or track's history numbers, newest first; PX (TX2):
+        of one year, in the listening time zone."""
         return read_entity(lambda c: entities.plays(c, track, album, artist, song, source or None, limit, offset,
-                                                    settings.tz))
+                                                    settings.tz, year))
 
     # --- T13: SERVERS, track identity (the Plex side) ------------------------------------------------------
 

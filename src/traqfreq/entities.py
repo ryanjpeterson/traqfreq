@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
+from datetime import datetime
 from urllib.parse import urlencode
 
 from . import history, legacy, library
@@ -93,20 +94,38 @@ def _iso(v) -> str | None:
 
 # --- Lists ------------------------------------------------------------------------------------------------
 
+def list_base(kind: str, artist_key: int | None = None, decade: int | None = None) -> tuple[str, list]:
+    """The FROM and WHERE of a list (browse._grouped's base) and its args. PX (TX2): albums of one artist_key or of
+    one decade (the album's year as the list shows it, MAX(year) of its live tracks: library.DECADE)."""
+    base = ("FROM tracks t LEFT JOIN features f ON f.rating_key = t.rating_key "
+            "LEFT JOIN analysis a ON a.rating_key = t.rating_key WHERE t.removed_at IS NULL")
+    args: list = []
+    if (artist_key is not None or decade is not None) and kind != "albums":
+        raise ValueError("artist_key and decade filter albums")
+    if artist_key is not None:
+        base += " AND t.artist_key = ?"
+        args.append(artist_key)
+    if decade is not None:
+        if decade % 10:
+            raise ValueError("decade is a year ending in 0, like 1990")
+        base += f" AND {library.DECADE}"
+        args += [decade, decade + 10]
+    return base, args
+
+
 def entity_list(conn: sqlite3.Connection, kind: str, sort: str = "plays", limit: int = 50, offset: int = 0,
-                default_tz: str | None = None) -> dict:
+                default_tz: str | None = None, artist_key: int | None = None, decade: int | None = None) -> dict:
     """jimbo-dj's Library → Albums or Artists (browse._grouped over every live track): each with its tracks,
-    plays (SUM of plays_of), newest added and year; 50 a page."""
+    plays (SUM of plays_of), newest added and year; 50 a page. TX2: albums of one artist or decade."""
     if kind not in KINDS:
         raise ValueError(f"kind is one of {', '.join(KINDS)}")
     if sort not in LIST_SORTS:
         raise ValueError(f"sort is one of {', '.join(LIST_SORTS)}")
     limit, offset = max(1, min(limit, 500)), max(0, offset)
-    base = ("FROM tracks t LEFT JOIN features f ON f.rating_key = t.rating_key "
-            "LEFT JOIN analysis a ON a.rating_key = t.rating_key WHERE t.removed_at IS NULL")
+    base, args = list_base(kind, artist_key, decade)
     with _ctx(conn, default_tz):
         jp._with_plays(conn)
-        total, rows = jp._grouped(conn, base, [], kind, sort, limit, offset)
+        total, rows = jp._grouped(conn, base, args, kind, sort, limit, offset)
     items = []
     for r in rows:
         key = {"albums": "album_key", "artists": "artist_key"}[kind]
@@ -114,6 +133,7 @@ def entity_list(conn: sqlite3.Connection, kind: str, sort: str = "plays", limit:
                       "tracks": r["tracks"], "plays": r["plays"], "added": _iso(r["added"]), "year": r["year"],
                       "rows": _q(**{key: r["key"]}, name=r["name"] if kind == "artists" else None)})
     return {"kind": kind, "sort": sort, "total": total, "limit": limit, "offset": offset, "items": items,
+            "filters": {"artist_key": artist_key, "decade": decade},
             "rules": {k.split(".", 1)[1]: v for k, v in RULES.items() if k.startswith("list.")}
             | {"total": RULES[f"list.{kind}"]}}
 
@@ -293,11 +313,10 @@ def track(conn: sqlite3.Connection, key: int, default_tz: str | None = None) -> 
 
 # --- The listens behind a history number -------------------------------------------------------------------
 
-def plays(conn: sqlite3.Connection, track: int | None = None, album: int | None = None, artist: int | None = None,
-          song: bool = False, source: str | None = None, limit: int = 50, offset: int = 0,
-          default_tz: str | None = None) -> dict:
-    """The counted listens a page's history numbers count (the same rows its summarise saw), newest first: of
-    one copy (``track``; with ``song``, every copy of its song), an album's copies or an artist."""
+def plays_rows(conn: sqlite3.Connection, track: int | None = None, album: int | None = None,
+               artist: int | None = None, song: bool = False, default_tz: str | None = None) -> tuple:
+    """Every counted listen a page's history numbers count, unsorted: (what, rule, tz, rows). ``plays`` (the rows
+    page) and the number pages (TX2) both read them here."""
     if sum(x is not None for x in (track, album, artist)) != 1:
         raise ValueError("give one of track, album or artist")
     tz = history.listen_tz(conn, default_tz)
@@ -324,13 +343,25 @@ def plays(conn: sqlite3.Connection, track: int | None = None, album: int | None 
             tracks, _ = jp._library_of(conn, key, name, hist)
             rows = _artist_rows(conn, name, [t["rating_key"] for t in tracks])
             what, rule = {"artist": artist, "name": name}, RULES["artist.history"]
+    return what, rule, tz, rows
+
+
+def plays(conn: sqlite3.Connection, track: int | None = None, album: int | None = None, artist: int | None = None,
+          song: bool = False, source: str | None = None, limit: int = 50, offset: int = 0,
+          default_tz: str | None = None, year: int | None = None) -> dict:
+    """The counted listens a page's history numbers count (the same rows its summarise saw), newest first: of
+    one copy (``track``; with ``song``, every copy of its song), an album's copies or an artist; TX2: of one
+    ``year`` in the listening time zone (summarise's years)."""
+    what, rule, tz, rows = plays_rows(conn, track, album, artist, song, default_tz)
     sources = sorted({x["source"] for x in rows})
     if source:
         rows = [x for x in rows if x["source"] == source]
+    if year is not None:
+        rows = [x for x in rows if datetime.fromtimestamp(x["started_at"], tz).year == year]
     rows = sorted(rows, key=lambda x: (-x["started_at"], x["source"]))
     limit, offset = max(1, min(limit, 500)), max(0, offset)
     out = [{"started_at": _iso(x["started_at"]), "source": x["source"], "name": SOURCES.get(x["source"], x["source"]),
             "artist": x["artist"], "title": x["title"], "album": x["album"],
             "rating_key": x["rk"], "album_key": x["album_key"]} for x in rows[offset:offset + limit]]
-    return {**what, "source": source, "sources": sources, "total": len(rows), "limit": limit, "offset": offset,
+    return {**what, "source": source, "year": year, "sources": sources, "total": len(rows), "limit": limit, "offset": offset,
             "rule": rule, "timezone": getattr(tz, "key", str(tz)), "rows": out}

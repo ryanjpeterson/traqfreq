@@ -11,7 +11,8 @@ import {
   SORTS, count, parseTrackFilter, trackQuery, tracksHref, valueLabel,
   type TrackFilter, type TrackRow, type TrackSort, type Tracks,
 } from '@/app/library';
-import { Note, Problem, Waiting } from './blocks';
+import { Note, Onward, Problem, Waiting } from './blocks';
+import { rowsToNumber } from '@/app/numbers';
 import { TrackItems, trackArt, useTrackLayout } from './TrackItems';
 
 const yesNo = (v: boolean | undefined, yes: StringKey, no: StringKey) => (v === true ? t(yes) : v === false ? t(no) : false);
@@ -33,6 +34,9 @@ export function filterTitle(f: TrackFilter): string {
     yesNo(f.multi_part, 'library.rows.multiPart', 'library.rows.onePart'),
     f.artist_key != null && (f.name ?? tf('library.rows.artistKey', { k: f.artist_key })),
     f.album_key != null && tf('library.rows.albumKey', { k: f.album_key }),
+    f.artist != null && (f.name ?? tf('px.param.artist', { n: f.artist })),
+    f.track != null && tf('px.param.track', { n: f.track }),
+    f.decade != null && tf('px.param.decade', { d: f.decade }),
     f.facet && f.value != null && tf('library.rows.facet', { facet: t(`library.facet.${f.facet}` as StringKey), v: valueLabel(f.value) }),
   ].filter(Boolean).join(' · ');
 }
@@ -46,15 +50,15 @@ export function LibraryRows({ query }: { query: string }) {
   const api = qs ? `/api/library/tracks?${qs}` : '/api/library/tracks';
   const load = useGet<Tracks>(api);
   const navigate = useNavigate();
+  const about = rowsToNumber(tracksHref(trackQuery({ ...f, offset: undefined })));
   return (
     <Page>
       <ModuleHead module="L" screen={filterTitle(f)} back />
-      {(f.artist_key != null || f.album_key != null) && (
-        <div className="controls">
-          {f.artist_key != null && <Button asChild variant="secondary" size="sm"><Link to={artistHref(f.artist_key)}>{t('entity.rows.artist')}</Link></Button>}
-          {f.album_key != null && <Button asChild variant="secondary" size="sm"><Link to={albumHref(f.album_key)}>{t('entity.rows.album')}</Link></Button>}
-        </div>
-      )}
+      <div className="controls">
+        {about && <Onward to={about} label={t('px.about')} />}
+        {(f.artist_key ?? f.artist) != null && <Button asChild variant="secondary" size="sm"><Link to={artistHref((f.artist_key ?? f.artist)!)}>{t('entity.rows.artist')}</Link></Button>}
+        {f.album_key != null && <Button asChild variant="secondary" size="sm"><Link to={albumHref(f.album_key)}>{t('entity.rows.album')}</Link></Button>}
+      </div>
       <nav aria-label={t('library.rows.sort')}>
         <PillTabs<TrackSort> value={f.sort ?? 'artist'} onChange={(s) => navigate(tracksHref(trackQuery({ ...f, sort: s, offset: undefined })))}
           options={SORTS.map((s) => ({ value: s, label: t(`library.rows.sort.${s}` as StringKey) }))} />
@@ -75,8 +79,9 @@ export function LibraryTrackRow({ position, title, subtitle, musicalKey, bpm, ra
   position: number; title: string; subtitle: string; musicalKey?: string | null; bpm?: number | null;
   ratingKey: number | null; facts?: string; to?: string;
 }) {
-  return <Row position={position} title={title} to={to} subtitle={subtitle} imageUrl={trackArt(ratingKey)}
-    facts={facts ?? trackFacts(musicalKey, bpm)} />;
+  // PX: a row's position and facts are its own (rank, fact), as TrackItems marks them.
+  return <div data-px="fact" className="contents"><Row position={position} title={title} to={to} subtitle={subtitle} imageUrl={trackArt(ratingKey)}
+    facts={facts ?? trackFacts(musicalKey, bpm)} /></div>;
 }
 
 function RowsBody({ l, f }: { l: Tracks; f: TrackFilter }) {
@@ -87,7 +92,7 @@ function RowsBody({ l, f }: { l: Tracks; f: TrackFilter }) {
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-15">{tf('library.rows.total', { n: count(l.total, 'track'), a: fmt(a), b: fmt(b), order: t(`library.rows.order.${l.sort}` as StringKey) })}</p>
+        <p className="text-15" data-px="pager">{tf('library.rows.total', { n: count(l.total, 'track'), a: fmt(a), b: fmt(b), order: t(`library.rows.order.${l.sort}` as StringKey) })}</p>
         {l.rows.length > 0 && layoutSwitch}
       </div>
       <Note>{`${t('rows.rule')}: ${l.rule}${l.params.length ? ` [${l.params.join(', ')}]` : ''}. ${t('library.rows.plays')}: ${l.plays_rule}. ${t('library.rows.code')}`}</Note>

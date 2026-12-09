@@ -6,6 +6,7 @@ import { TrackRow } from '@/components/jimbo-pending/TrackRow';
 import { JunctionDrawing } from '@/components/JunctionDrawing';
 import { ModuleHead } from '@/components/ModuleHead';
 import { NumLink } from '@/components/NumLink';
+import { copiesNum, playlistNum } from '@/app/numbers';
 import { StatusBadge, type StatusState } from '@/components/StatusBadge';
 import { t, tf, type StringKey } from '@/copy/t';
 import { useGet } from '@/app/api';
@@ -13,7 +14,7 @@ import { MODULE_SECTION, badge } from '@/app/modules';
 import { trackHref } from '@/app/entities';
 import { formatUtc } from '@/app/time';
 import {
-  JUNCTION_PATH, PLAYLISTS_PATH, copiesApi, copiesHref, count, junctionApi, junctionHref, kindName, playlistApi,
+  JUNCTION_PATH, PLAYLISTS_PATH, copiesApi, count, junctionApi, junctionHref, kindName, playlistApi,
   playlistHref, reachApi, reachRowsApi, reachRowsHref, rowsApi, serverName, sourceRowsHref, treeQuery,
   type Copies, type CopyRows, type Group, type Line as LineData, type LineRows, type Lines, type Node,
   type PlaylistList, type PlaylistPage, type PlaylistRow, type Reach, type ReachLine, type ReachRows as ReachRowsData,
@@ -38,6 +39,10 @@ export function Failed({ why }: { why?: string }) {
 
 /** LIBRARY's mark, for PLAYLISTS' numbered rows. */
 /** A count with nothing behind it is plain text; any other opens its rows (F1). */
+/** PX (TX2): a saved playlist's number opens its number page; a tree in the URL (the Junction) still opens its rows. */
+const numOrRows = (src: Source, line: string, which: Which = 'count', path = '') =>
+  ('ref' in src ? playlistNum(src.ref, line, which, path) : sourceRowsHref(src, line, which, path));
+
 const Count = ({ n, to, text, of }: { n: number; to: string; text?: string; of?: string }) =>
   <NumLink to={n > 0 ? to : null} text={text ?? count(n, 'track')} of={of} />;
 
@@ -62,7 +67,7 @@ function SwitchLine({ switches, slug }: { switches: Switch[]; slug: string }) {
         <span key={s.server} className="inline-flex flex-wrap items-center gap-2">
           <StatusBadge state={switchState(s).state} label={tf('playlists.switch.summary', { name: serverName(s.server), state: switchState(s).label })} />
           {s.copies && s.copies.snapshot && (
-            <NumLink to={copiesHref(slug, s.server)} text={copiesText(s.copies)} of={tf('playlists.copies.on', { name: serverName(s.server) })} />
+            <NumLink to={copiesNum(slug, s.server, false)} text={copiesText(s.copies)} of={tf('playlists.copies.on', { name: serverName(s.server) })} />
           )}
         </span>
       ))}
@@ -81,8 +86,8 @@ function CopiesLine({ s, slug }: { s: Switch; slug: string }) {
   const on = tf('playlists.copies.on', { name: serverName(s.server) });
   return (
     <span className="flex flex-wrap gap-x-4">
-      <NumLink to={copiesHref(slug, s.server)} text={tf('playlists.copies.have', { n: c.count, of: count(c.of, 'track') })} of={on} />
-      {c.missing > 0 && <NumLink to={copiesHref(slug, s.server, true)} text={tf('playlists.copies.missing', { n: count(c.missing, 'track'), why })} of={on} />}
+      <NumLink to={copiesNum(slug, s.server, false)} text={tf('playlists.copies.have', { n: c.count, of: count(c.of, 'track') })} of={on} />
+      {c.missing > 0 && <NumLink to={copiesNum(slug, s.server, true)} text={tf('playlists.copies.missing', { n: count(c.missing, 'track'), why })} of={on} />}
     </span>
   );
 }
@@ -229,7 +234,7 @@ function LineCard({ x, n, src }: { x: LineData; n: number; src: Source }) {
         <Pad><p>{x.words}</p></Pad>
         <Rows label={`${t('playlists.lineMatches')}, ${lineName(x)}`}>
           <Line label={t('playlists.lineMatches')} hint={tf('playlists.lineShare', { n: x.share, of: n })}>
-            <Count n={x.count} to={sourceRowsHref(src, x.id)} of={x.words} />
+            <Count n={x.count} to={numOrRows(src, x.id)} of={x.words} />
           </Line>
         </Rows>
         <Pad>
@@ -257,8 +262,8 @@ const groupLabel = (g: Group) => `${t('playlists.group')}: ${g.words}`;
 /** A line's conditions, each with its count opening its rows (F8, F1). */
 export function Tree({ node, src, line }: { node: Node; src: Source; line: string }) {
   const chip = (x: Node): ConditionChip => x.type === 'condition'
-    ? { id: x.path, label: x.text, meta: <Count n={x.count} to={sourceRowsHref(src, line, 'count', x.path)} of={x.text} /> }
-    : { id: x.path, label: groupLabel(x), meta: <Count n={x.count} to={sourceRowsHref(src, line, 'count', x.path)} of={x.words} />, rows: treeRows(x, chip) };
+    ? { id: x.path, label: x.text, meta: <Count n={x.count} to={numOrRows(src, line, 'count', x.path)} of={x.text} /> }
+    : { id: x.path, label: groupLabel(x), meta: <Count n={x.count} to={numOrRows(src, line, 'count', x.path)} of={x.words} />, rows: treeRows(x, chip) };
   return <ConditionGroup rows={treeRows(node, chip)} />;
 }
 
@@ -313,10 +318,10 @@ function NumRow({ label, rule, children }: { label: string; rule: string; childr
 function JunctionView({ l, src }: { l: Lines; src: Source }) {
   const p = l.picked;
   if (!p) return null;
-  const href = (line: string, which: Which) => sourceRowsHref(src, line, which);
-  const nums: { k: string; label: string; text: string; which: Which; n: number }[] = [
+  const href = (line: string, which: Which) => numOrRows(src, line, which);
+  const nums: { k: string; label: string; text: string; which: Which; n: number; rows?: boolean }[] = [
     { k: 'picked', label: t('junction.picked'), text: tf('junction.pickedOf', { n: count(p.count, 'track'), of: l.n }), which: 'picked', n: p.count },
-    { k: 'minutes', label: t('junction.minutes'), text: count(p.minutes, 'minute'), which: 'picked', n: p.count },
+    { k: 'minutes', label: t('junction.minutes'), text: count(p.minutes, 'minute'), which: 'picked', n: p.count, rows: true },
     { k: 'total', label: t('junction.total'), text: count(l.total, 'track'), which: 'total', n: l.total },
   ];
   const bans = l.bans ?? { songs: 0, artists: 0, styles: 0 };
@@ -327,7 +332,8 @@ function JunctionView({ l, src }: { l: Lines; src: Source }) {
         <Rows label={t('junction.numbers')}>
           {nums.map((h) => (
             <NumRow key={h.k} label={h.label} rule={`${t('playlists.rule')}: ${l.rules[h.k] ?? ''}`}>
-              <Count n={h.n} to={href('', h.which)} text={h.text} />
+              {/* Minutes aren't a count of the picks: they open the picks' rows, not the picks' number. */}
+              <Count n={h.n} to={h.rows ? sourceRowsHref(src, '', h.which) : href('', h.which)} text={h.text} />
             </NumRow>
           ))}
           <NumRow label={t('junction.bans')} rule={`${t('playlists.rule')}: ${l.rules.banned ?? ''}`}>
@@ -583,6 +589,7 @@ export function PlaylistRows({ query }: { query: string }) {
   return (
     <Page>
       <ModuleHead module="L" screen={t(ROW_TITLES[which] ?? 'playlists.rows.title')} back={backTo(q.get('ref'), query)} />
+      {q.get('ref') && <div className="controls"><Onward to={playlistNum(q.get('ref')!, q.get('line') ?? '', which, q.get('path') ?? '')} label={t('px.about')} /></div>}
       {load.state === 'loading' && <Waiting text={t('rows.loading')} />}
       {load.state === 'failed' && <Failed why={load.status === 404 ? t('playlists.notFound') : undefined} />}
       {load.state === 'ok' && (
@@ -606,6 +613,7 @@ export function PlaylistCopies({ query }: { query: string }) {
     <Page>
       <ModuleHead module="L" screen={t(q.get('missing') === 'true' ? 'playlists.copies.titleMissing' : 'playlists.copies.title')}
         back={{ to: playlistHref(ref), label: t('playlists.rows.backLabel') }} />
+      <div className="controls"><Onward to={copiesNum(ref, q.get('server') ?? '', q.has('missing') ? q.get('missing') === 'true' : undefined)} label={t('px.about')} /></div>
       {load.state === 'loading' && <Waiting text={t('rows.loading')} />}
       {load.state === 'failed' && <Failed why={load.status === 404 ? t('playlists.notFound') : undefined} />}
       {load.state === 'ok' && (

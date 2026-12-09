@@ -1,4 +1,5 @@
-"""Writes web/src/pages/numbers.answers.json (PX, TX1): the answers HISTORY's pages and the number pages get on the
+"""Writes web/src/pages/numbers.answers.json (PX, TX1; LIBRARY's pages from TX2): the answers HISTORY's and LIBRARY's
+pages and the number pages get on the
 fixture (invented rows), keyed by the URL each page asks for, so the crawl (web/src/test/px-crawl.test.tsx) and the
 number page's test render every HISTORY route on real answers. Each number page's answer is included for the metric
 with no params and for every period and facet link on it (one step down), so every link the crawl follows from a number
@@ -9,7 +10,7 @@ import sys
 import tempfile
 from pathlib import Path
 from unittest import mock
-from urllib.parse import urlsplit
+from urllib.parse import urlencode, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
@@ -24,6 +25,9 @@ mf = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(mf)
 
 NOW = 1794200400.0
+# The fixture's night-lines tree in jimbo-dj's URL form (as playlists.answers.json has it).
+TREE = ("b=decade%3A2010s%2C%21mood%3Asad%7E8%7ERingbahn%252C+not+sad&b=%28artist%3AAda+Vey%7Clistened%3A2025%29%7E6"
+        "&b=mood%3Ahappy%2C%28bpm%3A100-110%7Ckey%3A8A%29%7E6&n=20")
 
 # The URLs HISTORY's pages ask for when opened at the routes in web/src/test/px-routes.json.
 PAGES = [
@@ -31,6 +35,25 @@ PAGES = [
     "/api/history/years", "/api/history/period?kind=year", "/api/history/wrapped?period=2026",
     "/api/history/top?period=all&kind=artists&sort=plays&page=1", "/api/imports", "/api/imports/gate",
     "/api/history/listens?status=play", "/api/history/listens?status=any",
+    # TX2: LIBRARY's and PLAYLISTS' pages (the fixture's night-lines playlist and its tree in the Junction)
+    "/api/library/stats", "/api/library/compare", "/api/library/tracks?codec=flac", "/api/library/tracks",
+    "/api/library/albums?sort=plays", "/api/library/artists?sort=plays", "/api/library/plays?album=201",
+    "/api/library/album/201", "/api/library/artist/301", "/api/library/track/101", "/api/library/track/101/servers",
+    "/api/playlists", "/api/playlists/compare", "/api/playlists/gate", "/api/playlists/night-lines?limit=50",
+    "/api/playlists/night-lines/rows?line=a&limit=200", "/api/playlists/night-lines/copies?server=plex&limit=200",
+    "/api/playlists/night-lines/log", "/api/playlists/jobs", "/api/playlists/log", "/api/playlists/pushes/due",
+    f"/api/junction?{TREE}", f"/api/junction/reach?{TREE}", f"/api/junction/rows?{TREE}&line=b&limit=200&which=available",
+]
+
+# TX2: each LIBRARY number with the params its pages use first; its periods, facets and elsewhere one link deep.
+LIBRARY_NUMBERS = [
+    ("library.tracks", {}), ("library.plays", {}), ("library.plex_plays", {}), ("library.hours", {}),
+    ("library.size_gb", {}), ("library.source_plays", {"source": "lastfm"}), ("library.albums", {}),
+    ("library.artists", {}), ("library.listens", {"album": 201}), ("library.listens", {"artist": 301}),
+    ("library.listens", {"track": 101}), ("library.tracks", {"artist": 301}), ("library.plays", {"track": 101}),
+    ("library.playlist_tracks", {"ref": "night-lines", "line": "a"}),
+    ("library.playlist_tracks", {"ref": "night-lines", "which": "picked"}),
+    ("library.playlist_copies", {"ref": "night-lines", "server": "plex", "missing": "false"}),
 ]
 
 
@@ -50,13 +73,18 @@ with tempfile.TemporaryDirectory() as d, mock.patch("time.time", lambda: NOW):
         r = c.get(url)
         out[url] = r.json() if r.status_code == 200 else r.status_code
     out["/api/history/heatmap?year=2025"] = c.get("/api/history/heatmap?year=2025").json()
-    for mid in numbers.REGISTRY:
-        top = c.get(f"/api/numbers/{mid}").json()
-        out[f"/api/numbers/{mid}"] = top
+    firsts = [(mid, {}) for mid in numbers.REGISTRY if mid.startswith("history.")] + LIBRARY_NUMBERS
+    for mid, params in firsts:
+        url = f"/api/numbers/{mid}" + (f"?{urlencode(params)}" if params else "")
+        top = c.get(url).json()
+        out[url] = top
         links = [p["href"] for p in top["periods"] or []]
         links += [x["href"] for items in top["facets"].values() for x in items]
+        if mid.startswith("library."):
+            links += [e["href"] for e in top["elsewhere"]]
         for href in links:
-            out[api_of(href)] = c.get(api_of(href)).json()
+            r = c.get(api_of(href))
+            out[api_of(href)] = r.json() if r.status_code == 200 else r.status_code
     out["/api/numbers"] = c.get("/api/numbers").json()
 def _pin(x):
     """A cache's build time is pinned; so is how long it took (it differs every run)."""
