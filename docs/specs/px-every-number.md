@@ -293,6 +293,15 @@ One session = one 5-hour window = one branch (`claude/txN-<slug>`), from `main`.
 - The crawl over HISTORY and every number page; `px-routes.json` names each other route's session; `px-gaps.json` lists HISTORY's 165 remaining digits; `px-params.json` feeds `tests/test_numbers.py`.
 - Not yet: Not found with the API's reason; `elsewhere` (TX2); the `tag` facet of listens (TX4).
 
+### Built in TX2 (2026-12-09)
+- LIBRARY's metrics in `numbers.py`: `library.tracks` (every filter of `/api/library/tracks`), `library.plays`, `.plex_plays`, `.hours`, `.size_gb`, `.source_plays` (sums over the tracks, `Metric.sum`), `library.albums`, `library.artists`, `library.listens` (an album's, artist's or track's, by source and year). The value from `library.stats` or the album, artist or track page where it shows those params; else the rows' count or sum.
+- `library.track_where`, `entities.list_base`, `entities.plays_rows`: each row kind's filters in one place. New filters `track`, `decade`, `artist` (tracks), `artist_key`, `decade` (albums), `year` (listens).
+- Facets: track (artist, album, decade), album (artist, decade), listen of LIBRARY (source; years as periods). `elsewhere` pairs for plays (`numbers.ELSEWHERE`): HISTORY's and LIBRARY's plays, plays_of and Plex's count, a track's Plex plays and its listens, an album's or artist's plays and its listens, an artist's listens and HISTORY's plays by name, a line's count and what it got.
+- PLAYLISTS: `library.playlist_tracks` (a saved playlist's line: count, got, available, banned, picked, total) and `library.playlist_copies` (a switch's copies, missing).
+- `NumberPage`'s rows part per row kind (listen, track, album, artist); "About this number" on LIBRARY's and the saved playlists' rows pages.
+- The crawl over LIBRARY's routes and number pages; 201 LIBRARY gaps listed.
+- Not yet: number pages for the Junction's URL trees, reach and Ask (multi-valued `b` params); the bans line, push preview, log and jobs counts; the facets track→tag, server, playlist and artist→tag; "Playlists" on artist and album pages.
+
 ## Rules
 - Read-only, as P0–P5 were: no count, rule or stored value changes; no writes anywhere. The legacy DB is opened only through `traqfreq.legacy.connect()`.
 - One function per number. The registry calls the function the page's answer already calls, and never a second copy.
