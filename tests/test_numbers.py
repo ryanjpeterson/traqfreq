@@ -108,7 +108,9 @@ def test_listens_any_status_and_the_import_filter(client, legacy_db, tmp_path):
 def test_number_pages_only_read(client, legacy_db):
     before = legacy_db.read_bytes()
     for metric in numbers.REGISTRY:
-        q = "?source=plex" if metric == "library.source_plays" else "?album=201" if metric == "library.listens" else ""
+        q = {"library.source_plays": "?source=plex", "library.listens": "?album=201",
+             "library.playlist_tracks": "?ref=night-lines&which=picked",
+             "library.playlist_copies": "?ref=night-lines&server=plex"}.get(metric, "")
         assert client.get(f"/api/numbers/{metric}{q}").status_code == 200
     assert legacy_db.read_bytes() == before
 
@@ -150,6 +152,13 @@ LIB_PARAMS = {
     "library.artists": [{}],
     "library.listens": [{"album": "201"}, {"artist": "301"}, {"track": "101"}, {"track": "101", "song": "true"},
                         {"album": "202", "source": "lastfm"}, {"artist": "301", "year": "2026"}],
+    "library.playlist_tracks": [{"ref": "night-lines", "line": "a"}, {"ref": "night-lines", "line": "b", "which": "got"},
+                                {"ref": "night-lines", "line": "b", "which": "available"},
+                                {"ref": "night-lines", "line": "a", "which": "banned"},
+                                {"ref": "night-lines", "which": "picked"}, {"ref": "night-lines", "which": "total"},
+                                {"ref": "night-lines", "line": "b", "path": "all.0"}],
+    "library.playlist_copies": [{"ref": "night-lines", "server": "plex"},
+                                {"ref": "night-lines", "server": "navidrome", "missing": "true"}],
 }
 
 
@@ -166,7 +175,7 @@ def test_every_library_number_equals_its_rows(client, metric, params):
     total = j["rows"]["sum"] if j["rows"]["sum"] is not None else j["rows"]["total"]
     assert j["value"] == total
     rows = client.get(j["rows"]["api"]).json()
-    assert rows["total"] == j["rows"]["total"]
+    assert rows.get("total", rows.get("count")) == j["rows"]["total"]
     key = "items" if j["kind"] in ("album", "artist") else "rows"
     assert rows[key][:numbers.FIRST] == j["rows"]["first"]
 
@@ -221,6 +230,8 @@ def test_elsewhere_pairs_for_plays(client):
     assert t["library.plex_plays"]["href"] == "/library/n/plex_plays?track=101"
     assert pairs("library.listens", artist=301)["history.plays"]["href"] == "/history/n/plays?artist=kollektivnord"
     assert pairs("history.plays", period="2026") == {}  # a pair only for params both answer for
+    line = pairs("library.playlist_tracks", ref="night-lines", line="a")
+    assert line["library.playlist_tracks"]["href"].endswith("which=got")
 
 
 def test_library_bad_params(client):

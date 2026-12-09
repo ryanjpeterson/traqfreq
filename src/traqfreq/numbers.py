@@ -44,6 +44,8 @@ PARAM_TYPES: dict[str, type] = {
     "codec": str, "container": str, "bitrate": str, "played": bool, "rated": bool, "sonic": bool, "analysis": str,
     "mapped": bool, "multi_part": bool, "removed": bool, "artist_key": int, "album_key": int, "facet": str,
     "value": str, "heard": bool, "track": int, "decade": int, "song": str,
+    # PLAYLISTS (TX2): a saved playlist's rows and copies
+    "ref": str, "line": str, "path": str, "which": str, "server": str, "missing": bool,
 }
 # LIBRARY's rows endpoints use some of HISTORY's names for other things: an artist, album or track is its key there.
 LIBRARY_TYPES: dict[str, type] = {"artist": int, "album": int, "song": bool}
@@ -91,6 +93,7 @@ _TRACK_PARAMS = ("codec", "container", "bitrate", "played", "rated", "sonic", "a
 LIB = "jimbo-dj's rule (library.stats, vendored unchanged)"
 TQ_ALL = "traqfreq's count (T9): every source's plays per library track, by jimbo-dj's plays_of"
 LIST = "jimbo-dj's rule (Library → Albums and Artists, browse._grouped, vendored)"
+JUNCTION = "jimbo-dj's rule (rules.branch_sets and rules.build, vendored)"
 PAGES = "jimbo-dj's rule (its album, artist and song pages, vendored)"
 
 REGISTRY: dict[str, Metric] = {m.id: m for m in (
@@ -127,6 +130,12 @@ REGISTRY: dict[str, Metric] = {m.id: m for m in (
     Metric("library.listens", "L", "px.metric.library.listens", "listen", "play", "",
            ("track", "album", "artist", "song", "source", "year"), "history", PAGES,
            ("/library/albums", "/library/artists")),  # on each album's, artist's and track's page
+    # --- PLAYLISTS (TX2): a saved playlist's numbers ---
+    Metric("library.playlist_tracks", "L", "px.metric.library.playlist_tracks", "track", "track", "",
+           ("ref", "line", "path", "which"), "count", JUNCTION, ("/library/playlists",), required=("ref",)),
+    Metric("library.playlist_copies", "L", "px.metric.library.playlist_copies", "track", "track", "",
+           ("ref", "server", "missing"), "copies", "traqfreq's count (T25): P3's copies of the stored tracks",
+           ("/library/playlists",), required=("ref", "server")),
 )}
 
 
@@ -344,6 +353,8 @@ class Ctx:
     tz: str | None
     summary_of: Callable[[], dict] | None = None
     stats_of: Callable[[], dict] | None = None
+    data_dir: object = None
+    roots: tuple[str, ...] = ()
     _summary: dict | None = None
     _stats: dict | None = None
 
@@ -359,15 +370,18 @@ class Ctx:
 
 
 def answer(conn: sqlite3.Connection, metric_id: str, raw: dict[str, str], default_tz: str | None,
-           summary_of: Callable[[], dict] | None = None, stats_of: Callable[[], dict] | None = None) -> dict:
+           summary_of: Callable[[], dict] | None = None, stats_of: Callable[[], dict] | None = None,
+           data_dir=None, roots: tuple[str, ...] = ()) -> dict:
     """``GET /api/numbers/{id}``: a number's page. ``summary_of`` gives the cached HISTORY summary and ``stats_of``
     LIBRARY's cached stats (the value as the page shows it)."""
     m = metric(metric_id)
     params = parse_params(m, raw)
     name = raw.get("name") or None
-    ctx = Ctx(conn, default_tz, summary_of, stats_of)
+    ctx = Ctx(conn, default_tz, summary_of, stats_of, data_dir=data_dir, roots=roots)
     if m.module == "H":
         return _history_answer(ctx, m, params, name)
+    if m.id.startswith("library.playlist_"):
+        return _playlist_answer(ctx, m, params, name)
     if m.kind == "track":
         return _track_answer(ctx, m, params, name)
     if m.kind in ("album", "artist"):
@@ -706,7 +720,9 @@ def value_of(ctx: Ctx, metric_id: str, params: dict) -> int | float:
         _, w, args, _, _ = history.where(ctx.conn, default_tz=ctx.tz, **_filters(m, params))
         frm = history.where(ctx.conn, default_tz=ctx.tz, **_filters(m, params))[0]
         return ctx.conn.execute(f"SELECT COUNT(*) {frm} WHERE {w}", args).fetchone()[0]
-    if m.kind == "track":
+    if m.id.startswith("library.playlist_"):
+        total, page, _ = _playlist_value(ctx, m, params)
+    elif m.kind == "track":
         total, page = _track_value(ctx, m, params)
     elif m.kind in ("album", "artist"):
         total, page = _list_value(ctx, m, params)
@@ -726,6 +742,17 @@ _ENTITY = ("plays_of added up over its tracks: per track the larger of Plex's co
 _ARTIST_NAME = ("HISTORY finds an artist's plays by the listen's artist name alone; LIBRARY's artist page also counts "
                 "the listens matched to its tracks under another name")
 
+_LINE_PICKS = ("a line's count is every live track its conditions match; what it got is what it took toward its "
+               "share, after Never in mixes, the pool's cap and the other lines (rules.build)")
+
+
+def _line_pair(p: dict, which: str) -> dict | None:
+    if not p.get("line") or p.get("path") or p.get("which", "count") == which or p.get("which", "count") not in (
+            "count", "got"):
+        return None
+    return {**{k: v for k, v in p.items() if k != "which"}, **({"which": which} if which != "count" else {})}
+
+
 # Per metric: (when its params are these, the other number and its params, why they differ).
 ELSEWHERE: dict[str, list[tuple[Callable[[dict], dict | None], str, str]]] = {
     "history.plays": [(lambda p: {} if not p else None, "library.plays", _HIST_LIB)],
@@ -741,6 +768,10 @@ ELSEWHERE: dict[str, list[tuple[Callable[[dict], dict | None], str, str]]] = {
         (lambda p: {} if not p or p == {"played": True} else None, "library.plays", _PLEX_ALL),
         (lambda p: p if set(p) == {"track"} else None, "library.plays", _PLEX_ALL),
         (lambda p: p if set(p) == {"track"} else None, "library.listens", _TRACK_HIST),
+    ],
+    "library.playlist_tracks": [
+        (lambda p: _line_pair(p, "got"), "library.playlist_tracks", _LINE_PICKS),
+        (lambda p: _line_pair(p, "count"), "library.playlist_tracks", _LINE_PICKS),
     ],
     "library.listens": [
         (lambda p: p if set(p) == {"track"} else None, "library.plex_plays", _TRACK_HIST),
@@ -768,7 +799,76 @@ def _elsewhere(ctx: Ctx, m: Metric, params: dict) -> list[dict]:
                     continue
             o = metric(other)
             v = value_of(ctx, other, p)
-        except (LookupError, ValueError, history.NoHistory, library.NoLibrary):
+        except (LookupError, ValueError, TypeError, history.NoHistory, library.NoLibrary):
             continue
         out.append({"id": other, "value": v, "unit": o.unit, "href": href(o, p), "differs": why})
     return out
+
+
+# --- PLAYLISTS: a saved playlist's numbers (TX2) ---------------------------------------------------------------
+
+_WHICH_RULE = {"count": "count", "got": "got", "available": "available", "banned": "banned", "picked": "picked",
+               "total": "total"}
+
+
+def _playlist_value(ctx: Ctx, m: Metric, params: dict) -> tuple[int, int | None, dict]:
+    """(the rows' count, the playlist page's value or None, the rows answer's first page)."""
+    from . import junction, playlists
+    ref = params["ref"]
+    if m.id == "library.playlist_copies":
+        r = playlists.copy_rows(ctx.conn, ref, params["server"], params.get("missing"), FIRST, 0, ctx.data_dir,
+                                ctx.roots)
+        page = None
+        if params.get("missing") is not False:
+            pl = playlists.playlist(ctx.conn, ref, 1, 0, ctx.tz, ctx.data_dir, ctx.roots)
+            c = next((s_.get("copies") for s_ in pl["playlist"]["switches"] if s_["server"] == params["server"]), None)
+            if c:
+                page = c["missing"] if params.get("missing") else c["count"]
+        return r["count"], page, r
+    which = params.get("which", "count")
+    if which not in junction.WHICH:
+        raise ValueError(f"which must be one of {', '.join(junction.WHICH)}")
+    if which == "count":
+        r = playlists.playlist_rows(ctx.conn, ref, params.get("line", ""), params.get("path", ""), FIRST, 0, ctx.tz)
+    else:
+        tree = playlists.tree_of(playlists._get(ctx.conn, ref))
+        if not tree:
+            raise playlists.NotFound("this playlist has no lines")
+        r = junction.rows(ctx.conn, tree, params.get("line", ""), which, params.get("path", ""), FIRST, 0, ctx.tz)
+    page = None
+    if not params.get("path"):
+        pl = playlists.playlist(ctx.conn, ref, 1, 0, ctx.tz)
+        lines = pl.get("lines") or {}
+        if which == "picked":
+            page = (lines.get("picked") or {}).get("count")
+        elif which == "total":
+            page = lines.get("total")
+        else:
+            line = next((x for x in lines.get("lines", []) if x["id"] == params.get("line")), None)
+            page = line.get(which) if line else None
+    return r["count"], page, r
+
+
+def _playlist_answer(ctx: Ctx, m: Metric, params: dict, name: str | None) -> dict:
+    from . import junction, playlists
+    total, page, r = _playlist_value(ctx, m, params)
+    value = total if page is None else page
+    ref = params["ref"]
+    rest = {k: v for k, v in params.items() if k != "ref"}
+    if m.id == "library.playlist_copies":
+        api_path, href_path = f"/api/playlists/{ref}/copies", "/library/playlists/copies"
+        rule, parts = playlists.COPY_RULES.get(params["server"], ""), {"missing": r.get("rule")}
+    else:
+        api_path, href_path = f"/api/playlists/{ref}/rows", "/library/playlists/rows"
+        rule = junction.RULES.get(_WHICH_RULE.get(params.get("which", "count"), "count")) or r["rule"]
+        parts = {"rows": r["rule"]}
+    return {
+        **_base(m, params, name),
+        "value": value, "value_from": "rows" if page is None else "page", "adds_up": value == total,
+        "rule": rule, "query": r["rule"], "query_params": [], "rules": {k: v for k, v in parts.items() if v and v != rule},
+        "timezone": None,
+        "rows": {"kind": "track", "api": f"{api_path}?{_qs(rest)}" if rest else api_path,
+                 "href": f"{href_path}?{_qs({**params, **({'name': name} if name else {})})}",
+                 "total": total, "sum": None, "first": r["rows"]},
+        "periods": None, "facets": {}, "elsewhere": _elsewhere(ctx, m, params),
+    }

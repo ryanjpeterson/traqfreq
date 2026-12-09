@@ -459,7 +459,10 @@ def create_app(settings: Settings | None = None, server_transport=None, ask_tran
         stats_of = lambda c: lambda: store.cached(settings.data_dir, "library.stats", library.cache_key(c),  # noqa: E731
                                                   lambda: library.stats(c, settings.tz))[0]
         answer = lambda c: numbers.answer(c, metric_id, raw, settings.tz,  # noqa: E731
-                                          lambda: history_summary(c)[0], stats_of(c))
+                                          lambda: history_summary(c)[0], stats_of(c), settings.data_dir,
+                                          settings.plex_roots)
+        if metric_id.startswith("library.playlist_"):
+            return read_playlists(answer)
         if numbers.metric(metric_id).module == "L":
             return read_entity(answer)
         return read_history(answer)
