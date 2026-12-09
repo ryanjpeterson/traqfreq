@@ -333,11 +333,10 @@ def _of_copy(row: dict, rating_key: int) -> bool:
     return left.get("rating_key") == rating_key or row.get("via") == rating_key
 
 
-def report(conn, data_dir, env_roots: tuple[str, ...] = (), server: str | None = None, tier: str | None = None,
-           reason: str | None = None, limit: int = 50, offset: int = 0, rating_key: int | None = None) -> dict:
-    """``GET /api/servers/matches``: the snapshots, each pair's counts with their rules and rows queries, and
-    the rows asked for (``server`` = jellyfin, navidrome or jellyfin-navidrome; ``tier``; ``reason``;
-    ``rating_key``: one Plex copy's rows, for the track page's "On servers")."""
+SIDES = ("both", "left", "right")
+
+
+def _check(server: str | None, tier: str | None, reason: str | None, side: str | None = None) -> None:
     if server is not None and server not in PAIRS:
         raise ValueError(f"server must be one of {', '.join(PAIRS)}")
     if tier is not None and tier not in (*TIERS, "plex"):
@@ -346,6 +345,41 @@ def report(conn, data_dir, env_roots: tuple[str, ...] = (), server: str | None =
         raise ValueError(f"reason must be one of {', '.join(REASONS)}")
     if tier and reason:
         raise ValueError("ask for a tier (matched rows) or a reason (unmatched rows), not both")
+    if side is not None and side not in SIDES:
+        raise ValueError(f"side must be one of {', '.join(SIDES)}")
+
+
+def match_rows(m: "Matches", server: str | None = None, tier: str | None = None, reason: str | None = None,
+               rating_key: int | None = None, side: str | None = None) -> tuple[list[dict], str]:
+    """PX (TX3): the one place the matches' filters are applied (the rows page and the number page): (the rows, the
+    rule in words). ``side``: both (matched), left or right (unmatched on that side)."""
+    _check(server, tier, reason, side)
+    pairs = [p for p in PAIRS if p in m.result]
+    sel = [server] if server else pairs
+    if server and server not in m.result:
+        sel = []
+    rows = [r for p in sel for r in m.rows(p, tier, reason)]
+    rule = [f"pair {server}" if server else "every pair"]
+    if tier:
+        rule.append(f"matched at tier {tier}")
+    if reason:
+        rule.append(f"unmatched because {reason}")
+    if side:
+        rows = [r for r in rows if r["side"] == side]
+        rule.append({"both": "matched", "left": "unmatched on the left", "right": "unmatched on the right"}[side])
+    if rating_key is not None:
+        rows = [r for r in rows if _of_copy(r, rating_key)]
+        rule.append(f"Plex copy {rating_key} (its match or reason; Jellyfin ↔ Navidrome matched through it)")
+    return rows, ", ".join(rule)
+
+
+def report(conn, data_dir, env_roots: tuple[str, ...] = (), server: str | None = None, tier: str | None = None,
+           reason: str | None = None, limit: int = 50, offset: int = 0, rating_key: int | None = None,
+           side: str | None = None) -> dict:
+    """``GET /api/servers/matches``: the snapshots, each pair's counts with their rules and rows queries, and
+    the rows asked for (``server`` = jellyfin, navidrome or jellyfin-navidrome; ``tier``; ``reason``; ``side``;
+    ``rating_key``: one Plex copy's rows, for the track page's "On servers")."""
+    _check(server, tier, reason, side)
     limit = max(1, min(int(limit), 200))
     offset = max(0, int(offset))
     m = matches(conn, data_dir, env_roots)
@@ -361,20 +395,10 @@ def report(conn, data_dir, env_roots: tuple[str, ...] = (), server: str | None =
         "read_only": "Matched from stored snapshots; nothing is sent to any server.",
         "version": MATCH_VERSION,
     }
-    if server or tier or reason or rating_key is not None:
-        sel = [server] if server else pairs
-        if server and server not in m.result:
-            sel = []
-        rows = [r for p in sel for r in m.rows(p, tier, reason)]
-        rule = [f"pair {server}" if server else "every pair"]
-        if tier:
-            rule.append(f"matched at tier {tier}")
-        if reason:
-            rule.append(f"unmatched because {reason}")
+    if server or tier or reason or side or rating_key is not None:
+        rows, rule = match_rows(m, server, tier, reason, rating_key, side)
         if rating_key is not None:
-            rows = [r for r in rows if _of_copy(r, rating_key)]
-            rule.append(f"Plex copy {rating_key} (its match or reason; Jellyfin ↔ Navidrome matched through it)")
             out["copy"] = {"rating_key": rating_key, "live": rating_key in m.idn.by_key}
-        out["rows"] = {"total": len(rows), "offset": offset, "limit": limit, "rule": ", ".join(rule),
+        out["rows"] = {"total": len(rows), "offset": offset, "limit": limit, "rule": rule,
                        "rows": rows[offset:offset + limit]}
     return out

@@ -264,18 +264,13 @@ SORTS = {
 }
 
 
-def copies(conn: sqlite3.Connection, env_roots: tuple[str, ...] = (), issue: str | None = None,
-           song: str | None = None, file: str | None = None, has_file: bool | None = None,
-           versions: bool | None = None, rating_key: int | None = None, sort: str = "file",
-           limit: int = 50, offset: int = 0) -> dict:
-    """The copies behind an identity count, 50 a page: by issue, song key, file key (exact or loose), with a
-    file key or not, songs with more than one copy, or one rating key."""
+def copy_rows(conn: sqlite3.Connection, env_roots: tuple[str, ...] = (), issue: str | None = None,
+              song: str | None = None, file: str | None = None, has_file: bool | None = None,
+              versions: bool | None = None, rating_key: int | None = None) -> tuple[Identity, list[dict], str]:
+    """PX (TX3): the one place the copies' filters are applied (the rows page and the number page): (the identity,
+    the copies, the rule in words)."""
     if issue is not None and issue not in ISSUES:
         raise ValueError(f"issue must be one of {', '.join(ISSUES)}")
-    if sort not in SORTS:
-        raise ValueError(f"sort must be one of {', '.join(SORTS)}")
-    limit = max(1, min(int(limit), 200))
-    offset = max(0, int(offset))
     idn = identity(conn, env_roots)
     sel = idn.copies
     rule = ["live copies"]
@@ -299,6 +294,20 @@ def copies(conn: sqlite3.Connection, env_roots: tuple[str, ...] = (), issue: str
     if rating_key is not None:
         sel = [t for t in sel if t["rating_key"] == rating_key]
         rule.append(f"rating key {rating_key}")
+    return idn, sel, ", ".join(rule)
+
+
+def copies(conn: sqlite3.Connection, env_roots: tuple[str, ...] = (), issue: str | None = None,
+           song: str | None = None, file: str | None = None, has_file: bool | None = None,
+           versions: bool | None = None, rating_key: int | None = None, sort: str = "file",
+           limit: int = 50, offset: int = 0) -> dict:
+    """The copies behind an identity count, 50 a page: by issue, song key, file key (exact or loose), with a
+    file key or not, songs with more than one copy, or one rating key."""
+    if sort not in SORTS:
+        raise ValueError(f"sort must be one of {', '.join(SORTS)}")
+    limit = max(1, min(int(limit), 200))
+    offset = max(0, int(offset))
+    idn, sel, rule = copy_rows(conn, env_roots, issue, song, file, has_file, versions, rating_key)
     sel = sorted(sel, key=SORTS[sort])
     page = sel[offset:offset + limit]
     return {
@@ -306,6 +315,6 @@ def copies(conn: sqlite3.Connection, env_roots: tuple[str, ...] = (), issue: str
         "offset": offset,
         "limit": limit,
         "sort": sort,
-        "rule": ", ".join(rule),
+        "rule": rule,
         "copies": [{**{k: t[k] for k in COPY_FIELDS}, "song_copies": idn.song_copies[t["song"]]} for t in page],
     }

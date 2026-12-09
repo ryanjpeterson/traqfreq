@@ -223,11 +223,9 @@ def _kinds_for(group: str, value: str | None, fixes: dict[str, dict]) -> list[st
     return list(tagwrite.FIXABLE)
 
 
-def albums(conn: sqlite3.Connection, group: str = "all", value: str | None = None, limit: int = 50,
-           offset: int = 0) -> dict:
-    """The albums behind one of the inbox's numbers, each with its Plex tags before and after Fix in Plex's
-    preview (nothing applied), its issues with their fixes, its suggestions with their sources and votes,
-    jimbo-dj's proposed list, and traqfreq's ladder proposals."""
+def album_rows(conn: sqlite3.Connection, group: str = "all", value: str | None = None) -> dict:
+    """PX (TX3): the one place the inbox's album sets are chosen (the rows page and the number page): the title
+    parts, the albums (sorted as the rows page lists them), the fixes and the ladder proposals."""
     if group not in GROUPS:
         raise ValueError(f"group is one of {', '.join(GROUPS)}")
     if group != "all" and not value:
@@ -262,6 +260,16 @@ def albums(conn: sqlite3.Connection, group: str = "all", value: str | None = Non
     else:
         rows = [r for r in lib.albums.values() if _picked(r, group, value, fixes, lp, rq)]
     rows.sort(key=lambda x: ((x["artist"] or "").lower(), x["year"] or 0, (x["title"] or "").lower()))
+    return {"title": title, "rows": rows, "fixes": fixes, "lp": lp, "value": value}
+
+
+def albums(conn: sqlite3.Connection, group: str = "all", value: str | None = None, limit: int = 50,
+           offset: int = 0) -> dict:
+    """The albums behind one of the inbox's numbers, each with its Plex tags before and after Fix in Plex's
+    preview (nothing applied), its issues with their fixes, its suggestions with their sources and votes,
+    jimbo-dj's proposed list, and traqfreq's ladder proposals."""
+    q = album_rows(conn, group, value)
+    title, rows, fixes, lp, value = q["title"], q["rows"], q["fixes"], q["lp"], q["value"]
     kinds = _kinds_for(group, value, fixes)
     page, limit, offset = tags._page(rows, limit, offset)
     items = []

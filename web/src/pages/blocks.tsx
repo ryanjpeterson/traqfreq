@@ -47,10 +47,11 @@ export function Check({ name, state, label, rule, children }: {
   return (
     <div role="listitem" className="min-w-0 space-y-1.5 px-4 py-3" data-check={name}>
       <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
-        <p className="min-w-0 text-15 font-semibold break-words">{name}</p>
+        {/* PX (TX3): a check's name ("1. Ladders") is a label, its rule a rule's text. */}
+        <p className="min-w-0 text-15 font-semibold break-words" data-px="label">{name}</p>
         <StatusBadge state={state} label={label} />
       </div>
-      {rule && <Note>{rule}</Note>}
+      {rule && <div data-px="rule"><Note>{rule}</Note></div>}
       {children}
     </div>
   );

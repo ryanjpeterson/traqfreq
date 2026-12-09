@@ -1,11 +1,12 @@
-import { useState } from 'react';
+import { Fragment, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { Columns, Page, Section, ViewSwitch } from '@/components/ui/kit';
 import { LineMap } from '@/components/LineMap';
 import { ModuleHead } from '@/components/ModuleHead';
 import { NumLink } from '@/components/NumLink';
 import { StatusBadge } from '@/components/StatusBadge';
-import { t, tf, tMaybe, type StringKey } from '@/copy/t';
+import { t, tf, tfParts, tMaybe, type StringKey } from '@/copy/t';
+import { tagTracksNum } from '@/app/numbers';
 import { useGet } from '@/app/api';
 import { playsHref, trackHref } from '@/app/entities';
 import { count, fmt } from '@/app/history';
@@ -15,7 +16,7 @@ import {
   tagApi, tagHref, tagTracksApi, tagTracksHref,
   type GenreMapData, type MapLine, type Movement, type Station, type TagPageData, type TagTracksPage,
 } from '@/app/tags';
-import { Label, Line, Links, MoreToggle, Note, Pad, Rows, Waiting } from './blocks';
+import { Label, Line, Links, MoreToggle, Note, Onward, Pad, Rows, Waiting } from './blocks';
 import { Failed, OffsetPager, tagsMark } from './Tags';
 import { TrackItems, trackArt, useTrackLayout } from './TrackItems';
 
@@ -217,10 +218,14 @@ export function TagTrackRows({ query }: { query: string }) {
           </nav>
           <div className="space-y-1">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-15">{tf('tags.tracksPage.total', { n: count(d.total, 'track'), p: count(d.plays, 'play') })}</p>
+              <p className="text-15">{tfParts('tags.tracksPage.total', {
+                n: <NumLink to={tagTracksNum(d.tag.key)} text={count(d.total, 'track')} />,
+                p: <NumLink to={tagTracksNum(d.tag.key, true)} text={count(d.plays, 'play')} />,
+              }).map((x, i) => <Fragment key={i}>{x}</Fragment>)}</p>
               {d.items.length > 0 && layoutSwitch}
             </div>
             <Note>{`${t('rows.rule')}: ${d.rule}. ${d.plays_rule}.`}</Note>
+            <div className="controls"><Onward to={tagTracksNum(d.tag.key)} label={t('px.about')} /></div>
           </div>
           {d.items.length === 0 ? <p>{t('tags.rows.none')}</p> : (
             <TrackItems layout={layout} items={d.items.map((r, i) => ({

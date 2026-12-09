@@ -1,5 +1,7 @@
 """PX: every number opens its own page (docs/specs/px-every-number.md). TX1: the registry and HISTORY's metrics;
-TX2: LIBRARY's (row kinds track, album, artist, and an album's, artist's or track's listens).
+TX2: LIBRARY's (row kinds track, album, artist, and an album's, artist's or track's listens); TX3: TAGS' and SETUP's
+(row kinds album and artist of a tag, track of a tag, tag, the inbox's albums, copy, match, run, compare, and the
+``rowless`` table rows).
 
 A **metric** is an aggregate over rows that a page shows as a number. Each one is an entry in ``REGISTRY`` with its
 row kind, the filters it takes (the same names its rows endpoint takes), the rows function the rows page already
@@ -15,6 +17,12 @@ LIBRARY's numbers (TX2) count the same way through ``library.track_where`` (the 
 (the album list's) and ``entities.plays_rows`` (a page's listens). A LIBRARY number is a count of its rows or a sum
 over them (``Metric.sum``: plays_of, Plex's view_count, hours, GB, one source's listens); its value comes from
 ``library.stats`` or the album, artist or track page where that page shows it.
+
+TAGS' and SETUP's numbers (TX3) count through the row builders beside their rows endpoints: ``tags.album_rows``,
+``tags.artist_rows``, ``tags.shown`` (the ladder summary's lists), ``tagpages.track_rows``, ``proposals.album_rows``,
+``identity.copy_rows``, ``matching.match_rows``, ``scheduler.run_where``; their value comes from the cached ladder,
+inbox, identity summary, match report, runs log or legacy summary where a page shows it. A number whose rows aren't
+served (jimbo-dj's raw table rows) is ``rowless``, with ``why``.
 
 Read-only: nothing here writes anywhere.
 """
@@ -46,9 +54,16 @@ PARAM_TYPES: dict[str, type] = {
     "value": str, "heard": bool, "track": int, "decade": int, "song": str,
     # PLAYLISTS (TX2): a saved playlist's rows and copies
     "ref": str, "line": str, "path": str, "which": str, "server": str, "missing": bool,
+    # TAGS (TX3): a tag's albums, artists and tracks, the ladder summary's lists, the inbox's albums
+    "tag": str, "set": str, "show": str, "broad": str, "group": str,
+    # SETUP (TX3): the copies, the matches, the runs, jimbo-dj's tables, the compare gates
+    "issue": str, "file": str, "has_file": bool, "versions": bool, "rating_key": int, "tier": str, "reason": str,
+    "side": str, "job": str, "failed": bool, "table": str, "gate": str, "matches": bool,
 }
 # LIBRARY's rows endpoints use some of HISTORY's names for other things: an artist, album or track is its key there.
 LIBRARY_TYPES: dict[str, type] = {"artist": int, "album": int, "song": bool}
+# TAGS' rows narrow a tag's albums and tracks by an artist's or album's key, as LIBRARY's do.
+TAGS_TYPES: dict[str, type] = {"artist_key": int, "album_key": int, "decade": int}
 
 LISTEN_FACETS = ("artist", "album", "song", "source")  # year: the periods part
 
@@ -79,7 +94,11 @@ class Metric:
     required: tuple[str, ...] = ()
 
     def type_of(self, p: str) -> type:
-        return LIBRARY_TYPES.get(p, PARAM_TYPES[p]) if self.module == "L" else PARAM_TYPES[p]
+        if self.module == "L":
+            return LIBRARY_TYPES.get(p, PARAM_TYPES[p])
+        if self.module == "T":
+            return TAGS_TYPES.get(p, PARAM_TYPES[p])
+        return PARAM_TYPES[p]
 
 
 _PLAY_PARAMS = ("source", "year", "period", "artist", "artist_tag", "album", "song", "matched", "hour", "weekday",
@@ -95,6 +114,15 @@ TQ_ALL = "traqfreq's count (T9): every source's plays per library track, by jimb
 LIST = "jimbo-dj's rule (Library → Albums and Artists, browse._grouped, vendored)"
 JUNCTION = "jimbo-dj's rule (rules.branch_sets and rules.build, vendored)"
 PAGES = "jimbo-dj's rule (its album, artist and song pages, vendored)"
+
+TAGS_RULE = "jimbo-dj's tag rules (vendored), the ladder traqfreq's (T20)"
+TAG_PAGE = "jimbo-dj's per-track rule (history._genre_tags, vendored), the tag page traqfreq's (T23)"
+INBOX = "jimbo-dj's audit (library.tags, vendored), with traqfreq's ladder proposals and rule questions (T22)"
+IDENTITY = "traqfreq's identity of every live Plex copy (T13)"
+MATCHING = "traqfreq's matching on the stored snapshots (T14)"
+RUNS = "traqfreq's log of every run (T42: runs)"
+COMPARE = "the gate's compare: jimbo-dj's stored numbers next to traqfreq's (P1: T8, P2: T12)"
+_COPY_PARAMS = ("issue", "song", "file", "has_file", "versions", "rating_key")
 
 REGISTRY: dict[str, Metric] = {m.id: m for m in (
     Metric("history.plays", "H", "px.metric.history.plays", "listen", "play", "play", _PLAY_PARAMS, "play", VENDORED,
@@ -136,6 +164,39 @@ REGISTRY: dict[str, Metric] = {m.id: m for m in (
     Metric("library.playlist_copies", "L", "px.metric.library.playlist_copies", "track", "track", "",
            ("ref", "server", "missing"), "copies", "traqfreq's count (T25): P3's copies of the stored tracks",
            ("/library/playlists",), required=("ref", "server")),
+    # --- TAGS (TX3) ---
+    Metric("tags.albums", "T", "px.metric.tags.albums", "album", "album", "", ("tag", "set", "artist_key", "decade"),
+           "carries", TAGS_RULE, ("/tags",), required=("tag",)),
+    Metric("tags.artists", "T", "px.metric.tags.artists", "artist", "artist", "", ("tag",), "artists", TAGS_RULE,
+           ("/tags",), required=("tag",)),
+    Metric("tags.tracks", "T", "px.metric.tags.tracks", "track", "track", "", ("tag", "artist_key", "album_key"),
+           "tracks", TAG_PAGE, ("/tags/tracks",), required=("tag",)),
+    Metric("tags.plays", "T", "px.metric.tags.plays", "track", "play", "", ("tag", "artist_key", "album_key"),
+           "plays", TAG_PAGE, ("/tags/tracks",), required=("tag",), sum="plays"),
+    Metric("tags.tags", "T", "px.metric.tags.tags", "tag", "tag", "", ("show", "broad"), "node", TAGS_RULE,
+           ("/tags",)),
+    Metric("tags.proposals", "T", "px.metric.tags.proposals", "album", "album", "", ("group", "value"), "all",
+           INBOX, ("/tags/proposals",)),
+    # --- SETUP (TX3): SERVERS' identity and matches, the log, jimbo-dj's tables, the compare gates ---
+    Metric("setup.copies", "S", "px.metric.setup.copies", "copy", "copy", "", _COPY_PARAMS, "copies", IDENTITY,
+           ("/setup/servers",)),
+    Metric("setup.files", "S", "px.metric.setup.files", "copy", "file", "", _COPY_PARAMS, "files", IDENTITY,
+           ("/setup/servers",), sum="file"),
+    Metric("setup.songs", "S", "px.metric.setup.songs", "copy", "song", "", _COPY_PARAMS, "songs", IDENTITY,
+           ("/setup/servers",), sum="song"),
+    Metric("setup.match_keys", "S", "px.metric.setup.match_keys", "copy", "key", "", _COPY_PARAMS, "match_keys",
+           IDENTITY, ("/setup/servers",), sum="match_key"),
+    Metric("setup.matches", "S", "px.metric.setup.matches", "match", "row", "",
+           ("server", "tier", "reason", "side", "rating_key"), "matched", MATCHING, ("/setup/servers",)),
+    Metric("setup.runs", "S", "px.metric.setup.runs", "run", "run", "", ("job", "failed"), "runs", RUNS,
+           ("/setup/log",)),
+    Metric("setup.table_rows", "S", "px.metric.setup.table_rows", "row", "row", "", ("table",), "table",
+           "jimbo-dj's tables, counted by traqfreq (T1: legacy.summary)", ("/setup",), required=("table",),
+           rowless=True, why="jimbo-dj's raw rows: the table is counted with COUNT(*) through the read-only "
+                             "connection, and its rows are not served (each module's rows pages serve the rows it "
+                             "reads)"),
+    Metric("setup.compared", "S", "px.metric.setup.compared", "compare", "row", "", ("gate", "matches"), "stored",
+           COMPARE, ("/setup",), required=("gate",)),
 )}
 
 
@@ -355,8 +416,11 @@ class Ctx:
     stats_of: Callable[[], dict] | None = None
     data_dir: object = None
     roots: tuple[str, ...] = ()
+    settings: object = None
+    cache_of: Callable[[str], dict] | None = None  # TX3: a page's cached answer by name (tags.ladder, …)
     _summary: dict | None = None
     _stats: dict | None = None
+    _cached: dict = field(default_factory=dict)
 
     def summary(self) -> dict:
         if self._summary is None:
@@ -368,16 +432,27 @@ class Ctx:
             self._stats = self.stats_of() if self.stats_of else library.stats(self.conn, self.tz)
         return self._stats
 
+    def cached(self, name: str) -> dict:
+        """A page's own answer, as the app caches it (the ladder, the inbox, the identity summary, …); built here
+        when the app gives none."""
+        if name not in self._cached:
+            self._cached[name] = self.cache_of(name) if self.cache_of else _build(self, name)
+        return self._cached[name]
+
 
 def answer(conn: sqlite3.Connection, metric_id: str, raw: dict[str, str], default_tz: str | None,
            summary_of: Callable[[], dict] | None = None, stats_of: Callable[[], dict] | None = None,
-           data_dir=None, roots: tuple[str, ...] = ()) -> dict:
-    """``GET /api/numbers/{id}``: a number's page. ``summary_of`` gives the cached HISTORY summary and ``stats_of``
-    LIBRARY's cached stats (the value as the page shows it)."""
+           data_dir=None, roots: tuple[str, ...] = (), settings=None,
+           cache_of: Callable[[str], dict] | None = None) -> dict:
+    """``GET /api/numbers/{id}``: a number's page. ``summary_of`` gives the cached HISTORY summary, ``stats_of``
+    LIBRARY's cached stats and ``cache_of`` TAGS' and SETUP's cached answers (the value as the page shows it)."""
     m = metric(metric_id)
     params = parse_params(m, raw)
     name = raw.get("name") or None
-    ctx = Ctx(conn, default_tz, summary_of, stats_of, data_dir=data_dir, roots=roots)
+    ctx = Ctx(conn, default_tz, summary_of, stats_of, data_dir=data_dir, roots=roots, settings=settings,
+              cache_of=cache_of)
+    if m.module in ("T", "S"):
+        return _ts_answer(ctx, m, params, name)
     if m.module == "H":
         return _history_answer(ctx, m, params, name)
     if m.id.startswith("library.playlist_"):
@@ -713,6 +788,9 @@ def _listens_answer(ctx: Ctx, m: Metric, params: dict, name: str | None) -> dict
 def value_of(ctx: Ctx, metric_id: str, params: dict) -> int | float:
     """A number's value as its page gives it (the page's own, else its rows' count or sum)."""
     m = metric(metric_id)
+    if m.module in ("T", "S"):
+        r = _ts_rows(ctx, m, params, values_only=True)
+        return r["total"] if r["page"] is None else r["page"]
     if m.module == "H":
         page = _page_value(m, params, ctx.summary()["overview"], ctx.summary()["days"])
         if page is not None:
@@ -799,7 +877,7 @@ def _elsewhere(ctx: Ctx, m: Metric, params: dict) -> list[dict]:
                     continue
             o = metric(other)
             v = value_of(ctx, other, p)
-        except (LookupError, ValueError, TypeError, history.NoHistory, library.NoLibrary):
+        except (LookupError, ValueError, TypeError, history.NoHistory, library.NoLibrary, KeyError):
             continue
         out.append({"id": other, "value": v, "unit": o.unit, "href": href(o, p), "differs": why})
     return out
@@ -870,3 +948,384 @@ def _playlist_answer(ctx: Ctx, m: Metric, params: dict, name: str | None) -> dic
                  "total": total, "sum": None, "first": r["rows"]},
         "periods": None, "facets": {}, "elsewhere": _elsewhere(ctx, m, params),
     }
+
+
+# --- TAGS and SETUP (TX3) ---------------------------------------------------------------------------------------
+# Each row kind's rows come from the builder beside its rows endpoint; ``_ts_rows`` gives, for one metric and its
+# params: the rows' value (a count, a sum of plays, or a count of distinct keys), the page's own value (or None), the
+# first rows with a line each for the number page, the rule and its parts, the rows page's URL, and the facets.
+
+def _build(ctx: Ctx, name: str) -> dict:
+    """A page's answer when the app gives no cache (tests): built the way its endpoint builds it."""
+    from . import identity, matching, proposals, scheduler, tags
+    conn = ctx.conn
+    if name == "tags.ladder":
+        return tags.overview(conn)
+    if name == "tags.proposals":
+        return proposals.inbox(conn)
+    if name == "servers.identity":
+        return identity.summary(conn, ctx.roots)
+    if name == "servers.matches":
+        return matching.report(conn, ctx.data_dir, ctx.roots)
+    if name == "runs":
+        return scheduler.runs_log(ctx.settings, limit=1)
+    if name == "legacy.summary":
+        return legacy.summary(conn)
+    raise LookupError(f"no cached answer {name!r}")
+
+
+def _line(title, sub: str | None = None, link: str | None = None, key=None, fact: str | None = None) -> dict:
+    """One row as the number page lists it: its title, a sub line, and what it opens (``link``: album, artist,
+    track, tag, with ``key``)."""
+    return {"title": title, "sub": sub, "link": link, "key": key, "fact": fact}
+
+
+def _facet(m: Metric, params: dict, name: str, counts: Counter, names: dict, param: str | None = None,
+           named: bool = False) -> list[dict]:
+    param = param or name
+    top = sorted(((k, n) for k, n in counts.items() if n), key=lambda kv: (-kv[1], str(names.get(kv[0], kv[0])).lower()))
+    return [{"key": str(k), "name": str(names.get(k, k)), "value": n,
+             "href": href(m, {**params, param: k, **({"name": names.get(k, k)} if named else {})})}
+            for k, n in top[:FACET_TOP]]
+
+
+def _album_lines(rows: list[dict]) -> list[dict]:
+    return [_line(a["title"] or "?", " · ".join(str(x) for x in (a["artist"], a["year"]) if x), "album",
+                  a["album_key"]) for a in rows]
+
+
+def _tag_albums(ctx: Ctx, m: Metric, p: dict, values_only: bool) -> dict:
+    from . import tags
+    which = p.get("set", "carries")
+    q = tags.album_rows(ctx.conn, p["tag"], which, p.get("artist_key"), p.get("decade"))
+    rows, node = q["rows"], q["node"]
+    page = None
+    if set(p) <= {"tag", "set"}:
+        page = {"carries": node["albums"], "under": node["under"], "missing": node.get("missing")}.get(which)
+    out = {"total": len(rows), "page": page}
+    if values_only:
+        return out
+    facets = {}
+    if "artist_key" not in p:
+        c, nm = Counter(), {}
+        for a in rows:
+            if a["artist_key"] is not None:
+                c[a["artist_key"]] += 1
+                nm.setdefault(a["artist_key"], a["artist"] or "?")
+        facets["artist"] = _facet(m, p, "artist", c, nm, "artist_key", named=True)
+    if "decade" not in p:
+        c = Counter(a["year"] // 10 * 10 for a in rows if a["year"])
+        facets["decade"] = _facet(m, p, "decade", c, {d: f"{d}s" for d in c})
+    qs = _qs({k: v for k, v in p.items()})
+    return {**out, "first": rows[:FIRST], "lines": _album_lines(rows[:FIRST]), "rule": tags.RULES[which],
+            "rules": {"node": tags.RULES["node"], **({"decade": DECADE_RULE} if "decade" in p else {})},
+            "query": f"tags.album_rows(tag={q['key']!r}, set={which!r})", "api": f"/api/tags/albums?{qs}",
+            "href": f"/tags/albums?{qs}", "facets": facets, "name": node["name"]}
+
+
+def _tag_artists(ctx: Ctx, m: Metric, p: dict, values_only: bool) -> dict:
+    from . import tags
+    k, node, rows = tags.artist_rows(ctx.conn, p["tag"])
+    out = {"total": len(rows), "page": node["artists"]}
+    if values_only:
+        return out
+    qs = _qs(p)
+    return {**out, "first": rows[:FIRST],
+            "lines": [_line(a["name"] or "?", None, "artist", a["artist_key"]) for a in rows[:FIRST]],
+            "rule": tags.RULES["artists"], "rules": {"node": tags.RULES["node"]},
+            "query": f"tags.artist_rows(tag={k!r})", "api": f"/api/tags/artists?{qs}", "href": f"/tags/artists?{qs}",
+            "facets": {}, "name": node["name"]}
+
+
+def _tag_tracks(ctx: Ctx, m: Metric, p: dict, values_only: bool) -> dict:
+    from . import tagpages
+    q = tagpages.track_rows(ctx.conn, p["tag"], "plays", ctx.tz, p.get("artist_key"), p.get("album_key"))
+    rows = q["rows"]
+    total = sum(r["plays"] for r in rows) if m.sum == "plays" else len(rows)
+    out = {"total": total, "page": None, "count": len(rows)}
+    if values_only:
+        return out
+    facets = {}
+    for f, key, label in (("artist", "artist_key", "artist"), ("album", "album_key", "album")):
+        if key in p:
+            continue
+        c, nm = Counter(), {}
+        for r in rows:
+            if r[key] is not None:
+                c[r[key]] += r["plays"] if m.sum == "plays" else 1
+                nm.setdefault(r[key], r[label] if f == "artist" else f"{r['album'] or '?'} · {r['artist'] or '?'}")
+        facets[f] = _facet(m, p, f, c, nm, key, named=True)
+    qs = _qs(p)
+    rules = tagpages.RULES
+    return {**out, "first": rows[:FIRST],
+            "lines": [_line(r["title"] or "?", " · ".join(x for x in (r["artist"], r["album"]) if x), "track",
+                            r["rating_key"]) for r in rows[:FIRST]],
+            "rule": rules["plays"] if m.sum == "plays" else rules["tracks"],
+            "rules": {"tracks": rules["tracks"]} if m.sum == "plays" else {},
+            "query": f"tagpages.track_rows(tag={q['key']!r})", "api": f"/api/tags/tracks?{qs}",
+            "href": f"/tags/tracks?{qs}", "facets": facets, "name": q["name"], "kind": "track"}
+
+
+def _tag_list(ctx: Ctx, m: Metric, p: dict, values_only: bool) -> dict:
+    from . import tags
+    lad = ctx.cached("tags.ladder")
+    show = p.get("show", "tags")
+    rows = tags.shown(lad, show, p.get("broad"))
+    page = lad["summary"][show] if show != "deepest" and "broad" not in p else None
+    out = {"total": len(rows), "page": page}
+    if values_only:
+        return out
+    facets = {}
+    if "broad" not in p:
+        c = Counter(n["broad"] for n in rows if n["broad"])
+        facets["broad"] = _facet(m, p, "broad", c, {b: b for b in c})
+    qs = _qs(p)
+    return {**out, "first": [{"key": n["key"], "name": n["name"], "broad": n["broad"], "rung": n["rung"],
+                              "under": n["under"]} for n in rows[:FIRST]],
+            "lines": [_line(n["name"], n["broad"], "tag", n["key"]) for n in rows[:FIRST]],
+            "rule": tags.SHOW_RULES[show], "rules": {"node": tags.RULES["node"], "parent": tags.RULES["parent"]},
+            "query": f"tags.shown(ladder, show={show!r})", "api": "/api/tags/ladder",
+            "href": f"/tags/list?{qs}" if qs else "/tags/list", "facets": facets, "name": None}
+
+
+def _inbox_page(box: dict, group: str, value: str | None) -> int | None:
+    if group == "all":
+        return box["summary"]["proposed"]
+    lists = {"kind": (box["kinds"], "kind"), "fix": (box["fixes"], "id"), "suggest": (box["suggestions"], "key"),
+             "ladder": (box["ladder"], "key"), "rule": (box["rules"], "key")}
+    items, k = lists[group]
+    return next((x["albums"] for x in items if x.get(k) == value), None)
+
+
+def _proposals(ctx: Ctx, m: Metric, p: dict, values_only: bool) -> dict:
+    from . import proposals
+    group = p.get("group", "all")
+    q = proposals.album_rows(ctx.conn, group, p.get("value"))
+    rows = q["rows"]
+    out = {"total": len(rows), "page": _inbox_page(ctx.cached("tags.proposals"), group, q["value"])}
+    if values_only:
+        return out
+    qs = _qs(p)
+    return {**out, "first": rows[:FIRST], "lines": _album_lines(rows[:FIRST]), "rule": proposals.RULES[group],
+            "rules": {"before": proposals.RULES["before"], "after": proposals.RULES["after"]},
+            "query": f"proposals.album_rows(group={group!r}, value={q['value']!r})",
+            "api": f"/api/tags/proposals/albums?{qs}" if qs else "/api/tags/proposals/albums",
+            "href": f"/tags/proposals/albums?{qs}" if qs else "/tags/proposals/albums", "facets": {},
+            "name": q["title"].get("tag") or q["title"].get("label")}
+
+
+# The identity summary's counts by the copies' params (identity.summary's ``rows``): metric → params → count key.
+_COPY_PAGE = {
+    "setup.copies": {(): "copies", (("has_file", True),): "with_file"},
+    "setup.files": {(("has_file", True),): "files"},
+    "setup.songs": {(): "songs", (("versions", True),): "songs_with_versions"},
+    "setup.match_keys": {(): "match_keys"},
+}
+_DISTINCT = {"file": "file", "song": "song", "match_key": "match_key"}
+
+
+def _copies(ctx: Ctx, m: Metric, p: dict, values_only: bool) -> dict:
+    from . import identity
+    _, rows, rule = identity.copy_rows(ctx.conn, ctx.roots, p.get("issue"), p.get("song"), p.get("file"),
+                                       p.get("has_file"), p.get("versions"), p.get("rating_key"))
+    col = _DISTINCT.get(m.sum or "")
+    total = len({r[col] for r in rows if r[col]}) if col else len(rows)
+    summ = ctx.cached("servers.identity")
+    key = _COPY_PAGE[m.id].get(tuple(sorted(p.items())))
+    page = summ["counts"][key] if key else None
+    if m.id == "setup.copies" and set(p) == {"issue"}:
+        page = summ["issues"].get(p["issue"])
+    out = {"total": total, "page": page, "count": len(rows)}
+    if values_only:
+        return out
+    facets = {}
+    if "issue" not in p:
+        c = Counter(i for r in rows for i in r["issues"])
+        facets["issue"] = _facet(m, p, "issue", c, {i: i for i in c})
+    qs = _qs(p)
+    rows = sorted(rows, key=identity.SORTS["file"])
+    rules = identity.RULES
+    return {**out, "first": [{k: r[k] for k in ("rating_key", "title", "artist", "album", "file", "song", "issues")}
+                             for r in rows[:FIRST]],
+            "lines": [_line(r["title"] or "?", r["file"] or " · ".join(r["issues"]) or None, "track", r["rating_key"])
+                      for r in rows[:FIRST]],
+            "rule": rules.get(m.rule_key) or rule, "rules": {"rows": rule},
+            "query": f"identity.copy_rows({qs or ''})", "api": f"/api/servers/copies?{qs}" if qs else "/api/servers/copies",
+            "href": f"/setup/servers/copies?{qs}" if qs else "/setup/servers/copies", "facets": facets, "name": None}
+
+
+def _match_page(rep: dict, p: dict) -> int | None:
+    pair = next((x for x in rep["pairs"] if x["pair"] == p.get("server")), None)
+    if pair is None or "rating_key" in p:
+        return None
+    rest = set(p) - {"server"}
+    lname = "copies" if pair["left"] == "plex" else "left"
+    if rest == {"tier"}:
+        return pair["tiers"].get(p["tier"])
+    if rest == {"reason"}:
+        r = p["reason"]
+        return pair["unmatched_left"].get(r, 0) + pair["unmatched_items"].get(r, 0)
+    if rest == {"side"}:
+        return pair["counts"][{"both": "matched", "left": f"{lname}_unmatched", "right": "items_unmatched"}[p["side"]]]
+    return None
+
+
+def _matches(ctx: Ctx, m: Metric, p: dict, values_only: bool) -> dict:
+    from . import matching
+    mt = matching.matches(ctx.conn, ctx.data_dir, ctx.roots)
+    if values_only and p.get("server") and p["server"] not in mt.result:
+        raise LookupError(f"no snapshot for {p['server']}")  # an elsewhere pair is shown only when both answer
+    rows, rule = matching.match_rows(mt, p.get("server"), p.get("tier"), p.get("reason"), p.get("rating_key"),
+                                     p.get("side"))
+    out = {"total": len(rows), "page": _match_page(ctx.cached("servers.matches"), p)}
+    if values_only:
+        return out
+    facets = {}
+    if "server" not in p:
+        facets["server"] = _facet(m, p, "server", Counter(r["pair"] for r in rows), {})
+    if "tier" not in p and "reason" not in p:
+        facets["tier"] = _facet(m, p, "tier", Counter(r["tier"] for r in rows if r["tier"]), {})
+        facets["reason"] = _facet(m, p, "reason", Counter(r["reason"] for r in rows if r["reason"]), {})
+    qs = _qs(p)
+
+    def title(r):
+        x = r["left"] or r["right"] or {}
+        return x.get("title") or "?"
+    return {**out, "first": rows[:FIRST],
+            "lines": [_line(title(r), " · ".join(x for x in (r["pair"], r["tier"] or r["reason"]) if x),
+                            "track" if (r["left"] or {}).get("rating_key") is not None else None,
+                            (r["left"] or {}).get("rating_key")) for r in rows[:FIRST]],
+            "rule": rule, "rules": {**({"tier": matching.TIER_RULES[p["tier"]]} if "tier" in p else {}),
+                                    **({"reason": matching.REASON_RULES[p["reason"]]} if "reason" in p else {})},
+            "query": f"matching.match_rows({qs})", "api": f"/api/servers/matches?{qs}",
+            "href": f"/setup/servers/matches?{qs}", "facets": facets, "name": None}
+
+
+def _runs(ctx: Ctx, m: Metric, p: dict, values_only: bool) -> dict:
+    import json as _json
+    from urllib.parse import quote
+    from . import own, scheduler
+    w, args = scheduler.run_where(p.get("job"), bool(p.get("failed")))
+    log = ctx.cached("runs")
+    page = None
+    if not p:
+        page = log["total"] if not log.get("job") and not log.get("failed") else None
+    elif set(p) <= {"job", "failed"} and "job" in p:
+        row = next((j for j in log["jobs"] if j["job"] == p["job"]), None)
+        page = (row["failed"] if p.get("failed") else row["runs"]) if row else 0
+    rows: list = []
+    path = own.path(ctx.settings.data_dir) if ctx.settings is not None else None
+    if path is not None and path.is_file():
+        con = sqlite3.connect(f"file:{quote(str(path.resolve()))}?mode=ro", uri=True)
+        con.row_factory = sqlite3.Row
+        try:
+            if con.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'runs'").fetchone():
+                rows = [dict(r) for r in con.execute(f"SELECT * FROM runs{w} ORDER BY id DESC", args)]
+        finally:
+            con.close()
+    out = {"total": len(rows), "page": page}
+    if values_only:
+        return out
+    facets = {}
+    if "job" not in p:
+        facets["job"] = _facet(m, p, "job", Counter(r["job"] for r in rows), {})
+    if "failed" not in p:
+        c = Counter("true" for r in rows if not r["ok"])
+        facets["failed"] = _facet(m, p, "failed", c, {"true": "failed"})
+    qs = _qs(p)
+    first = [{**r, "ok": bool(r["ok"]), "counts": _json.loads(r["counts"])} for r in rows[:FIRST]]
+    return {**out, "first": first,
+            "lines": [_line(f"{r['job']} #{r['id']}", r["reason"] or r["note"] or None, None, None,
+                            "ok" if r["ok"] else "failed") for r in rows[:FIRST]],
+            "rule": scheduler.runs_log.__doc__.split(".")[0].strip(), "rules": {},
+            "query": f"SELECT * FROM runs{w} ORDER BY id DESC", "query_params": args,
+            "api": f"/api/runs?{qs}" if qs else "/api/runs", "href": f"/setup/log?{qs}" if qs else "/setup/log",
+            "facets": facets, "name": None}
+
+
+def _table_rows(ctx: Ctx, m: Metric, p: dict, values_only: bool) -> dict:
+    summ = ctx.cached("legacy.summary")
+    if p["table"] not in legacy.KEY_TABLES:
+        raise ValueError(f"table is one of {', '.join(legacy.KEY_TABLES)}")
+    v = summ["counts"].get(p["table"])
+    if v is None:
+        raise LookupError(f"jimbo-dj's database has no table {p['table']!r}")
+    out = {"total": v, "page": v}
+    if values_only:
+        return out
+    return {**out, "first": None, "lines": None, "rule": f"COUNT(*) of jimbo-dj's {p['table']} table, read-only",
+            "rules": {}, "query": f'SELECT COUNT(*) FROM "{p["table"]}"', "api": None, "href": None, "facets": {},
+            "name": p["table"]}
+
+
+_GATES = {"history": ("/history/compare", "history.compare"), "library": ("/library/compare", "library.compare")}
+
+
+def _compared(ctx: Ctx, m: Metric, p: dict, values_only: bool) -> dict:
+    if p["gate"] not in _GATES:
+        raise ValueError(f"gate is one of {', '.join(_GATES)}")
+    page_path, name = _GATES[p["gate"]]
+    c = ctx.cached(name)
+    rows = c["rows"]
+    if "matches" in p:
+        rows = [r for r in rows if bool(r["matches"]) == p["matches"]]
+    page = c["stored"] if "matches" not in p else c["matching"] if p["matches"] else c["stored"] - c["matching"]
+    out = {"total": len(rows), "page": page}
+    if values_only:
+        return out
+    return {**out, "first": rows[:FIRST],
+            "lines": [_line(r["name"], r["params"] or None, None, None, "ok" if r["matches"] else "differs")
+                      for r in rows[:FIRST]],
+            "rule": (c.get("rules") or {}).get("passed") or COMPARE, "rules": {},
+            "query": f"{name}: every stored row", "api": f"/api{page_path}", "href": page_path, "facets": {},
+            "name": None}
+
+
+_TS = {
+    "tags.albums": _tag_albums, "tags.artists": _tag_artists, "tags.tracks": _tag_tracks, "tags.plays": _tag_tracks,
+    "tags.tags": _tag_list, "tags.proposals": _proposals,
+    "setup.copies": _copies, "setup.files": _copies, "setup.songs": _copies, "setup.match_keys": _copies,
+    "setup.matches": _matches, "setup.runs": _runs, "setup.table_rows": _table_rows, "setup.compared": _compared,
+}
+
+
+def _ts_rows(ctx: Ctx, m: Metric, params: dict, values_only: bool = False) -> dict:
+    return _TS[m.id](ctx, m, params, values_only)
+
+
+def _ts_answer(ctx: Ctx, m: Metric, params: dict, name: str | None) -> dict:
+    """A TAGS or SETUP number's page (TX3): dispatched by its row kind to the builder beside its rows endpoint."""
+    r = _ts_rows(ctx, m, params)
+    total, page = r["total"], r["page"]
+    value = total if page is None else page
+    rows = None
+    if not m.rowless:
+        rows = {"kind": r.get("kind", m.kind), "api": r["api"], "href": _with_name(r["href"], name),
+                "total": r.get("count", total), "sum": total if m.sum else None, "first": r["first"],
+                "lines": r["lines"]}
+    return {
+        **_base(m, params, name or r.get("name")),
+        "value": value, "value_from": "rows" if page is None else "page", "adds_up": value == total,
+        "rule": r["rule"], "query": r["query"], "query_params": r.get("query_params", []),
+        "rules": {k: v for k, v in r["rules"].items() if v and v != r["rule"]}, "timezone": None,
+        "rows": rows, "why": m.why if m.rowless else None,
+        "periods": None, "facets": {k: v for k, v in r["facets"].items() if v},
+        "elsewhere": _elsewhere(ctx, m, params),
+    }
+
+
+def _with_name(url: str, name: str | None) -> str:
+    if not name:
+        return url
+    return f"{url}{'&' if '?' in url else '?'}{urlencode({'name': name})}"
+
+
+# P3's copies per server: the live Plex copies, and those matched one to one on each other server.
+_P3 = ("every live Plex copy (identity); a server's matched copies are only those matched one to one to an item of "
+       "its stored snapshot (file, MusicBrainz IDs, then tags), so the rest is unmatched, each with its reason")
+ELSEWHERE["setup.copies"] = [
+    (lambda p, s=s: {"server": s, "side": "both"} if not p else None, "setup.matches", _P3)
+    for s in ("jellyfin", "navidrome")]
+ELSEWHERE["setup.matches"] = [
+    (lambda p: {} if set(p) == {"server", "side"} and p["side"] == "both" and p["server"] != "jellyfin-navidrome"
+     else None, "setup.copies", _P3)]

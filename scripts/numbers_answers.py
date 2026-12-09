@@ -45,6 +45,32 @@ PAGES = [
     f"/api/junction?{TREE}", f"/api/junction/reach?{TREE}", f"/api/junction/rows?{TREE}&line=b&limit=200&which=available",
 ]
 
+# TX3: TAGS' and SETUP's pages (the fixture's ladder, inbox, servers with its snapshots, log, gates).
+PAGES += [
+    "/api/tags/ladder", "/api/tags/gate", "/api/tags/compare", "/api/tags/tracks/check", "/api/tags/proposals",
+    "/api/tags/albums?tag=metal&set=carries&offset=0", "/api/tags/artists?tag=black+metal&offset=0",
+    "/api/tags/tracks?tag=metal&sort=plays&offset=0", "/api/tags/proposals/albums?group=all&offset=0",
+    "/api/legacy/summary", "/api/legacy/activity", "/api/servers/identity", "/api/servers/matches",
+    "/api/servers/compare", "/api/servers/copies?sort=file&offset=0", "/api/servers/matches?server=jellyfin&offset=0",
+    "/api/runs?limit=50&offset=0", "/api/cutovers", "/api/analysis/status", "/api/analysis/control",
+    "/api/analysis/gate", "/api/analysis/log", "/api/jobs", "/api/jobs/gate", "/api/backups", "/api/backups/gate",
+    "/api/tags/files", "/api/imports", "/api/servers", "/api/tags/fix/batches",
+    "/api/servers/copies?sort=artist&limit=5&offset=0",
+]
+
+# TX3: each TAGS and SETUP number with the params its pages use first; facets and elsewhere one link deep.
+TAGS_NUMBERS = [
+    ("tags.albums", {"tag": "metal"}), ("tags.albums", {"tag": "metal", "set": "under"}),
+    ("tags.artists", {"tag": "black metal"}), ("tags.tracks", {"tag": "metal"}), ("tags.plays", {"tag": "metal"}),
+    ("tags.tags", {}), ("tags.tags", {"show": "roots"}), ("tags.proposals", {}),
+]
+SETUP_NUMBERS = [
+    ("setup.copies", {}), ("setup.files", {"has_file": "true"}), ("setup.songs", {}), ("setup.match_keys", {}),
+    ("setup.matches", {"server": "jellyfin", "side": "both"}), ("setup.runs", {}),
+    ("setup.table_rows", {"table": "tracks"}), ("setup.compared", {"gate": "history"}),
+    ("setup.compared", {"gate": "library"}),
+]
+
 # TX2: each LIBRARY number with the params its pages use first; its periods, facets and elsewhere one link deep.
 LIBRARY_NUMBERS = [
     ("library.tracks", {}), ("library.plays", {}), ("library.plex_plays", {}), ("library.hours", {}),
@@ -66,6 +92,7 @@ def api_of(href: str) -> str:
 
 with tempfile.TemporaryDirectory() as d, mock.patch("time.time", lambda: NOW):
     legacy_db = mf.build(Path(d) / "jimbodj.sqlite")
+    mf.load_snapshots(Path(d) / "data")  # TX3: SERVERS' matches on the fixture's invented snapshots
     s = Settings(data_dir=Path(d) / "data", legacy_db=legacy_db, port=4492, host="127.0.0.1", tz="America/Denver")
     c = TestClient(create_app(s))
     out: dict = {}
@@ -73,14 +100,14 @@ with tempfile.TemporaryDirectory() as d, mock.patch("time.time", lambda: NOW):
         r = c.get(url)
         out[url] = r.json() if r.status_code == 200 else r.status_code
     out["/api/history/heatmap?year=2025"] = c.get("/api/history/heatmap?year=2025").json()
-    firsts = [(mid, {}) for mid in numbers.REGISTRY if mid.startswith("history.")] + LIBRARY_NUMBERS
+    firsts = [(mid, {}) for mid in numbers.REGISTRY if mid.startswith("history.")] + LIBRARY_NUMBERS + TAGS_NUMBERS + SETUP_NUMBERS
     for mid, params in firsts:
         url = f"/api/numbers/{mid}" + (f"?{urlencode(params)}" if params else "")
         top = c.get(url).json()
         out[url] = top
         links = [p["href"] for p in top["periods"] or []]
         links += [x["href"] for items in top["facets"].values() for x in items]
-        if mid.startswith("library."):
+        if not mid.startswith("history."):
             links += [e["href"] for e in top["elsewhere"]]
         for href in links:
             r = c.get(api_of(href))

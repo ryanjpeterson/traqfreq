@@ -101,7 +101,7 @@ describe('PX crawl', () => {
 
     for (const a of container.querySelectorAll<HTMLAnchorElement>('a[href^="/"]')) {
       const href = a.getAttribute('href')!;
-      if (href.startsWith('/api/')) continue;
+      if (href.startsWith('/api/') || href === '/jimbo-ui') continue;  // the config page: its own route, outside ROUTES
       expect(parseRoute(href).page, `${url}: ${href}`).not.toBe('notFound');
       const num = /^\/([a-z]+)\/n\/([a-z_]+)(\?.*)?$/.exec(href);
       if (num) {

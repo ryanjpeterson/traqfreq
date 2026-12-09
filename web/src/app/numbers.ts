@@ -17,13 +17,19 @@ export type NumberAnswer = {
   timezone?: string;
   /** The first rows, in the shape of the row kind's own rows endpoint (listen, track, album, artist). TX2: `sum` is
    *  the rows' sum for a number that adds a value up over them (plays, hours, GB), else null. */
-  rows: null | { kind: string; api: string; href: string; total: number; sum?: number | null; first: ListenRow[] & Record<string, unknown>[] };
+  rows: null | { kind: string; api: string; href: string; total: number; sum?: number | null; first: ListenRow[] & Record<string, unknown>[];
+    /** TX3: TAGS' and SETUP's rows, one line each (what it is, what it opens, its fact). */
+    lines?: NumberLine[] | null };
   why: string | null;
   periods: null | { period: string; value: number; href: string }[];
   facets: Record<string, { key: string; name: string; value: number; href: string }[]>;
   elsewhere: { id: string; value: number; unit?: string; href: string; differs: string }[];
   shown_on: string[];
 };
+
+/** TX3: one of TAGS' or SETUP's rows on a number page: its title, a sub line, what it opens (an album's, artist's,
+ *  track's or tag's page, by `key`) and its own fact (ok, failed, differs). */
+export type NumberLine = { title: string; sub: string | null; link: 'album' | 'artist' | 'track' | 'tag' | null; key: string | number | null; fact: string | null };
 
 /** A metric id's module path: "history.plays" → /history. */
 function modulePath(metric: string): string {
@@ -122,5 +128,51 @@ function libraryRowsToNumber(path: string, q: URLSearchParams): string | null {
   if (path === LIBRARY_PLAYS) return numHref('library.listens', params);
   if (path === '/library/playlists/rows' && q.has('ref')) return numHref('library.playlist_tracks', params);
   if (path === '/library/playlists/copies' && q.has('ref')) return numHref('library.playlist_copies', params);
-  return null;
+  return tsRowsToNumber(path, q);
+}
+
+// --- TAGS and SETUP (TX3) ---------------------------------------------------------------------------------------
+
+/** TAGS (TX3): a tag's albums (carrying it, under it, missing it, named by the analyzer's styles). */
+export const tagAlbumsNum = (tag: string, set = 'carries', extra: NumParams = {}) =>
+  numHref('tags.albums', { tag, set: set === 'carries' ? undefined : set, ...extra });
+/** TAGS (TX3): the artists whose Plex artist genres name a tag. */
+export const tagArtistsNum = (tag: string) => numHref('tags.artists', { tag });
+/** TAGS (TX3): the live tracks carrying a tag (`plays`: their counted plays). */
+export const tagTracksNum = (tag: string, plays = false) => numHref(plays ? 'tags.plays' : 'tags.tracks', { tag });
+/** TAGS (TX3): the tags behind one of the ladder summary's numbers. */
+export const tagListNum = (show: string) => numHref('tags.tags', { show: show === 'tags' ? undefined : show });
+/** TAGS (TX3): the albums behind one of the inbox's numbers. */
+export const proposalsNum = (group = 'all', value?: string) =>
+  numHref('tags.proposals', { group: group === 'all' ? undefined : group, value });
+
+/** SETUP (TX3): a number over the copies behind an identity rows query (has_file=true, issue=…): `setup.copies`, or
+ *  the distinct files, songs or match keys among them. */
+export const copiesNumOf = (metric: string, query = '') => libraryNum(metric, query);
+/** SETUP (TX3): the matches behind a pair's rows query (server=…&tier=…). */
+export const matchesNum = (query: string) => libraryNum('setup.matches', query);
+/** SETUP (TX3): the runs in the log (one job's, only the failed ones). */
+export const runsNum = (job?: string, failed?: boolean) => numHref('setup.runs', { job, failed: failed ? 'true' : undefined });
+/** SETUP (TX3): one of jimbo-dj's tables, counted (its rows aren't served). */
+export const tableNum = (table: string) => numHref('setup.table_rows', { table });
+/** SETUP (TX3): a compare gate's stored rows (matches: only those that match, or only those that don't). */
+export const comparedNum = (gate: 'history' | 'library', matches?: boolean) =>
+  numHref('setup.compared', { gate, matches: matches === undefined ? undefined : String(matches) });
+
+/** TAGS' and SETUP's rows pages back to their number (TX3). */
+const TS_ROWS: Record<string, string> = {
+  '/tags/albums': 'tags.albums', '/tags/artists': 'tags.artists', '/tags/tracks': 'tags.tracks', '/tags/list': 'tags.tags',
+  '/tags/proposals/albums': 'tags.proposals', '/setup/servers/copies': 'setup.copies',
+  '/setup/servers/matches': 'setup.matches', '/setup/log': 'setup.runs',
+};
+
+function tsRowsToNumber(path: string, q: URLSearchParams): string | null {
+  const metric = TS_ROWS[path];
+  if (!metric) return null;
+  const params: NumParams = {};
+  q.forEach((v, k) => { if (!NOT_LIB_FILTERS.has(k)) params[k] = v; });
+  if (metric === 'tags.albums' && params.set === 'carries') delete params.set;
+  if (metric === 'tags.tags' && params.show === 'tags') delete params.show;
+  if (metric === 'tags.proposals' && params.group === 'all') delete params.group;
+  return numHref(metric, params);
 }

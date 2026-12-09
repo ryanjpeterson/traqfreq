@@ -429,14 +429,17 @@ def create_app(settings: Settings | None = None, server_transport=None, ask_tran
         """The P1 gate: every HISTORY number jimbo-dj stored (stats history.overview and every history.wrapped)
         next to traqfreq's for the same period, with matches; a stale stored row is said to be stale."""
         def run(conn):
-            tz, key, nm = period_ctx(conn)
-            today = jd_today()
-            value, info = store.cached(
-                settings.data_dir, "history.compare", f"{key}|{today}|{datetime.now(tz).date()}|{periods.gate_key(conn)}",
-                lambda: periods.compare(conn, tz, nm, today, overview_of=lambda: daily_build(conn)[0],
-                                        wrapped_of=lambda p: wrapped_build(conn, p)[0]))
+            value, info = history_compare_value(conn)
             return {**value, "cache": info}
         return read_history(run)
+
+    def history_compare_value(conn) -> tuple[dict, dict]:
+        tz, key, nm = period_ctx(conn)
+        today = jd_today()
+        return store.cached(
+            settings.data_dir, "history.compare", f"{key}|{today}|{datetime.now(tz).date()}|{periods.gate_key(conn)}",
+            lambda: periods.compare(conn, tz, nm, today, overview_of=lambda: daily_build(conn)[0],
+                                    wrapped_of=lambda p: wrapped_build(conn, p)[0]))
 
     # --- PX (TX1): every number opens its own page --------------------------------------------------------
 
@@ -460,12 +463,49 @@ def create_app(settings: Settings | None = None, server_transport=None, ask_tran
                                                   lambda: library.stats(c, settings.tz))[0]
         answer = lambda c: numbers.answer(c, metric_id, raw, settings.tz,  # noqa: E731
                                           lambda: history_summary(c)[0], stats_of(c), settings.data_dir,
-                                          settings.plex_roots)
+                                          settings.plex_roots, settings, lambda name: cached_answer(c, name))
+        module = numbers.metric(metric_id).module
         if metric_id.startswith("library.playlist_"):
             return read_playlists(answer)
-        if numbers.metric(metric_id).module == "L":
+        if module == "L":
             return read_entity(answer)
+        if module == "T":
+            return read_tags(answer)
+        if module == "S":
+            return read_setup(answer)
         return read_history(answer)
+
+    def cached_answer(conn, name: str) -> dict:
+        """PX (TX3): a TAGS or SETUP page's own answer, from the cache its endpoint uses (the value as it shows it)."""
+        if name == "tags.ladder":
+            return ladder_value(conn)
+        if name == "tags.proposals":
+            return proposals_value(conn)
+        if name == "servers.identity":
+            return store.cached(settings.data_dir, "servers.identity", identity.cache_key(conn, settings.plex_roots),
+                                lambda: identity.summary(conn, settings.plex_roots))[0]
+        if name == "servers.matches":
+            return matching.report(conn, settings.data_dir, settings.plex_roots)
+        if name == "runs":
+            return scheduler.runs_log(settings, limit=1)
+        if name == "legacy.summary":
+            return legacy.summary(conn)
+        if name == "history.compare":
+            return history_compare_value(conn)[0]
+        if name == "library.compare":
+            return library_compare_value(conn)[0]
+        raise LookupError(f"no cached answer {name!r}")
+
+    def read_setup(fn):
+        """SETUP's numbers (TX3): SERVERS' identity and matches, the log, jimbo-dj's tables and the gates."""
+        def run(conn):
+            try:
+                return fn(conn)
+            except (identity.NoLibrary, library.NoLibrary, history.NoHistory, LookupError) as e:
+                raise HTTPException(404, str(e))
+            except ValueError as e:
+                raise HTTPException(400, str(e))
+        return read_legacy(run)
 
     # --- T9: LIBRARY numbers and their rows -------------------------------------------------------------
 
@@ -514,13 +554,16 @@ def create_app(settings: Settings | None = None, server_transport=None, ask_tran
         traqfreq's, with matches and whether the stored row is fresh. Folders, genres and styles aren't
         compared (shown as stored). Read from the stats cache."""
         def run(conn):
-            tz = library_gate.zone(conn, settings.tz)
-            stats_of = lambda: store.cached(settings.data_dir, "library.stats", library.cache_key(conn),  # noqa: E731
-                                            lambda: library.stats(conn))[0]
-            value, info = store.cached(settings.data_dir, "library.compare", library_gate.cache_key(conn, tz),
-                                       lambda: library_gate.compare(conn, tz, stats_of=stats_of))
+            value, info = library_compare_value(conn)
             return {**value, "cache": info}
         return read_library(run)
+
+    def library_compare_value(conn) -> tuple[dict, dict]:
+        tz = library_gate.zone(conn, settings.tz)
+        stats_of = lambda: store.cached(settings.data_dir, "library.stats", library.cache_key(conn),  # noqa: E731
+                                        lambda: library.stats(conn))[0]
+        return store.cached(settings.data_dir, "library.compare", library_gate.cache_key(conn, tz),
+                            lambda: library_gate.compare(conn, tz, stats_of=stats_of))
 
     # --- T11: albums, artists, a track ---------------------------------------------------------------------
 
@@ -626,14 +669,17 @@ def create_app(settings: Settings | None = None, server_transport=None, ask_tran
 
     @app.get("/api/servers/matches")
     def servers_matches(server: str | None = None, tier: str | None = None, reason: str | None = None,
-                        rating_key: int | None = None, limit: int = 50, offset: int = 0) -> dict:
+                        rating_key: int | None = None, side: str | None = None, limit: int = 50,
+                        offset: int = 0) -> dict:
         """Every Plex copy matched to the Jellyfin and Navidrome items in their stored snapshots (file, then
         MusicBrainz IDs, then tags; one to one), and Jellyfin to Navidrome; every unmatched copy and item with
         its reason. Each count with its rule and its rows: ``server`` (jellyfin, navidrome,
-        jellyfin-navidrome), ``tier`` or ``reason``; ``rating_key`` = one Plex copy's rows (the track page's
+        jellyfin-navidrome), ``tier`` or ``reason``; PX (TX3): ``side`` (both: matched; left or right: unmatched on
+        that side); ``rating_key`` = one Plex copy's rows (the track page's
         "On servers", T15). Nothing is sent to any server."""
         return read_identity(lambda c: matching.report(c, settings.data_dir, settings.plex_roots, server or None,
-                                                       tier or None, reason or None, limit, offset, rating_key))
+                                                       tier or None, reason or None, limit, offset, rating_key,
+                                                       side or None))
 
     # --- T19: the P3 gate --------------------------------------------------------------------------------
 
@@ -705,10 +751,11 @@ def create_app(settings: Settings | None = None, server_transport=None, ask_tran
         return read_tags(run)
 
     @app.get("/api/tags/albums")
-    def tags_albums(tag: str, set: str = "carries", limit: int = 50, offset: int = 0) -> dict:  # noqa: A002
+    def tags_albums(tag: str, set: str = "carries", limit: int = 50, offset: int = 0,  # noqa: A002
+                    artist_key: int | None = None, decade: int | None = None) -> dict:
         """The albums behind a tag's number: carrying it, under it (it or a tag below it), or missing it (a
-        broad tag)."""
-        return read_tags(lambda c: tags.albums(c, tag, set, limit, offset))
+        broad tag); PX (TX3): one artist's (``artist_key``) or one decade's (the album's year)."""
+        return read_tags(lambda c: tags.albums(c, tag, set, limit, offset, artist_key, decade))
 
     @app.get("/api/tags/artists")
     def tags_artists(tag: str, limit: int = 50, offset: int = 0) -> dict:
@@ -868,9 +915,11 @@ def create_app(settings: Settings | None = None, server_transport=None, ask_tran
         return read_tags(run)
 
     @app.get("/api/tags/tracks")
-    def tags_tracks(tag: str, sort: str = "plays", limit: int = 50, offset: int = 0) -> dict:
-        """The live tracks carrying a tag (jimbo-dj's per-track rule), each with its counted plays."""
-        return read_tags(lambda c: tagpages.tag_tracks(c, tag, sort, limit, offset, settings.tz))
+    def tags_tracks(tag: str, sort: str = "plays", limit: int = 50, offset: int = 0, artist_key: int | None = None,
+                    album_key: int | None = None) -> dict:
+        """The live tracks carrying a tag (jimbo-dj's per-track rule), each with its counted plays; PX (TX3): one
+        artist's or one album's."""
+        return read_tags(lambda c: tagpages.tag_tracks(c, tag, sort, limit, offset, settings.tz, artist_key, album_key))
 
     @app.get("/api/tags/compare")
     def tags_compare() -> dict:

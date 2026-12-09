@@ -16,3 +16,19 @@ export function tf(key: StringKey, vars: Record<string, string | number>): strin
 export function tMaybe(key: string): string | undefined {
   return (strings as Record<string, string>)[key];
 }
+
+/** PX (TX3): a string with {name} slots filled by nodes (a number as a link inside a sentence), as `tf` fills them
+ *  with text. Returns the pieces in order; a slot with no value stays as written. */
+export function tfParts<N>(key: StringKey, vars: Record<string, N | string>): (N | string)[] {
+  const out: (N | string)[] = [];
+  const re = /\{(\w+)\}/g;
+  const s = t(key);
+  let last = 0;
+  for (let m = re.exec(s); m; m = re.exec(s)) {
+    if (m.index > last) out.push(s.slice(last, m.index));
+    out.push(m[1] in vars ? vars[m[1]] : m[0]);
+    last = m.index + m[0].length;
+  }
+  if (last < s.length) out.push(s.slice(last));
+  return out;
+}

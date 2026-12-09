@@ -3,6 +3,7 @@ import { List, Page, Section } from '@/components/ui/kit';
 import { TrackRow } from '@/components/ui/kit';
 import { ModuleHead } from '@/components/ModuleHead';
 import { NumLink } from '@/components/NumLink';
+import { proposalsNum } from '@/app/numbers';
 import { StatusBadge } from '@/components/StatusBadge';
 import { t, tf, tMaybe, type StringKey } from '@/copy/t';
 import { useGet } from '@/app/api';
@@ -12,7 +13,7 @@ import {
   tagAlbumHref, type AuditCheck, type Change, type Fix, type Inbox, type ProposalAlbum, type ProposalAlbums,
   type ProposalGroup, type Rec, type RuleQuestion,
 } from '@/app/tags';
-import { Line, MoreToggle, Note, Pad, Rows, Waiting } from './blocks';
+import { Line, MoreToggle, Note, Onward, Pad, Rows, Waiting } from './blocks';
 import { Failed, OffsetPager, tagsMark } from './Tags';
 import { FixInPlex } from './TagsFix';
 import { TagFilesCard, TagsFixGateCard } from './TagFiles';
@@ -89,7 +90,7 @@ function Fixes({ d }: { d: Inbox }) {
     <Group title={t('tags.prop.fixes')} note={`${t('rows.rule')}: ${d.rule.fix}.`} by="jimbodj">
       {d.fixes.length === 0 ? <None text={t('tags.prop.noFixes')} /> : (
         <Rows label={t('tags.prop.fixes')}>
-          {shown.map((f) => <Item key={f.id} label={fixWords(f)} hint={f.label} n={f.albums} to={proposalsHref('fix', f.id)} of={fixWords(f)} />)}
+          {shown.map((f) => <Item key={f.id} label={fixWords(f)} hint={f.label} n={f.albums} to={proposalsNum('fix', f.id)} of={fixWords(f)} />)}
         </Rows>
       )}
       <Toggle n={d.fixes.length} open={open} setOpen={setOpen} />
@@ -104,7 +105,7 @@ function Suggestions({ d }: { d: Inbox }) {
     <Group title={t('tags.prop.suggestions')} note={`${t('rows.rule')}: ${d.rule.suggest}.`} by="jimbodj">
       {d.suggestions.length === 0 ? <None text={t('tags.prop.noSuggestions')} /> : (
         <Rows label={t('tags.prop.suggestions')}>
-          {shown.map((s) => <Item key={s.key} label={s.tag} hint={t(s.in_use ? 'tags.prop.inUse' : 'tags.prop.notInUse')} n={s.albums} to={proposalsHref('suggest', s.key)} of={s.tag} />)}
+          {shown.map((s) => <Item key={s.key} label={s.tag} hint={t(s.in_use ? 'tags.prop.inUse' : 'tags.prop.notInUse')} n={s.albums} to={proposalsNum('suggest', s.key)} of={s.tag} />)}
         </Rows>
       )}
       <Toggle n={d.suggestions.length} open={open} setOpen={setOpen} />
@@ -190,14 +191,14 @@ function InboxBody({ d }: { d: Inbox }) {
       <TagsFixGateCard />
       <Section title={t('tags.prop.sum.label')} flush>
         <Rows label={t('tags.prop.sum.label')}>
-          <Line label={<NumLink to={proposalsHref('all')} text={tf('tags.prop.sum.proposed', { n: count(s.proposed, 'album') })} />} />
+          <Line label={<NumLink to={proposalsNum('all')} text={tf('tags.prop.sum.proposed', { n: count(s.proposed, 'album') })} />} />
         </Rows>
         <Pad><Note>{tf('tags.prop.sum.note', { albums: count(s.albums, 'album'), clean: fmt(s.clean), fixable: count(s.fixable, 'album') })}</Note></Pad>
       </Section>
       <AuditCheckCard c={d.check} />
       <Group title={t('tags.prop.kinds')} note={`${t('rows.rule')}: ${d.rule.kind}.`} by="jimbodj">
         <Rows label={t('tags.prop.kinds')}>
-          {d.kinds.map((k) => <Item key={k.kind} label={k.label} hint={t(k.fixable ? 'tags.prop.fixable' : 'tags.prop.person')} n={k.albums} to={proposalsHref('kind', k.kind)} of={k.label} />)}
+          {d.kinds.map((k) => <Item key={k.kind} label={k.label} hint={t(k.fixable ? 'tags.prop.fixable' : 'tags.prop.person')} n={k.albums} to={proposalsNum('kind', k.kind)} of={k.label} />)}
         </Rows>
       </Group>
       <Fixes d={d} />
@@ -205,14 +206,14 @@ function InboxBody({ d }: { d: Inbox }) {
       <Group title={t('tags.prop.ladder')} note={`${t('rows.rule')}: ${d.rule.ladder}.`} by="traqfreq">
         {d.ladder.length === 0 ? <None text={t('tags.prop.noLadder')} /> : (
           <Rows label={t('tags.prop.ladder')}>
-            {d.ladder.map((g) => <Item key={g.key} label={tf('tags.prop.op.add', { tag: g.tag })} hint={tf('tags.prop.for', { s: g.because.join(', ') })} n={g.albums} to={proposalsHref('ladder', g.key)} of={g.tag} />)}
+            {d.ladder.map((g) => <Item key={g.key} label={tf('tags.prop.op.add', { tag: g.tag })} hint={tf('tags.prop.for', { s: g.because.join(', ') })} n={g.albums} to={proposalsNum('ladder', g.key)} of={g.tag} />)}
           </Rows>
         )}
       </Group>
       <Group title={t('tags.prop.rules')} note={`${t('rows.rule')}: ${d.rule.rule}.`} by="traqfreq">
         {d.rules.length === 0 ? <None text={t('tags.prop.noRules')} /> : (
           <Rows label={t('tags.prop.rules')}>
-            {d.rules.map((q) => <Item key={q.key} label={q.tag} hint={questionWords(q)} n={q.albums} to={proposalsHref('rule', q.key)} of={q.tag} />)}
+            {d.rules.map((q) => <Item key={q.key} label={q.tag} hint={questionWords(q)} n={q.albums} to={proposalsNum('rule', q.key)} of={q.tag} />)}
           </Rows>
         )}
       </Group>
@@ -247,7 +248,8 @@ export function ProposalAlbums({ query }: { query: string }) {
         <>
           <div className="space-y-1">
             {d.question && <p className="text-15">{questionWords(d.question)}</p>}
-            <p className="text-15">{tf('tags.rows.total', { n: count(d.total, 'album') })}</p>
+            <p className="text-15"><NumLink to={proposalsNum(group, d.value ?? undefined)} text={tf('tags.rows.total', { n: count(d.total, 'album') })} /></p>
+            <div className="controls"><Onward to={proposalsNum(group, d.value ?? undefined)} label={t('px.about')} /></div>
             <Note>{`${t('rows.rule')}: ${d.rule}.`}</Note>
             <Note>{d.kinds.length ? tf('tags.prop.albums.kinds', { s: d.kinds.map((k) => tMaybe(`tags.prop.kind.${k}`) ?? k).join(', ') }) : t('tags.prop.albums.noKinds')}</Note>
           </div>
