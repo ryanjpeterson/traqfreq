@@ -70,6 +70,8 @@ export type RowsFilter = {
   artist_tag?: string;
   /** PX: one import's listens (traqfreq's record, after cut-over 1's copy). */
   import?: number;
+  /** TX4: the listens of the tracks carrying a tag (its key), jimbo-dj's Top genres rule. */
+  tag?: string;
   /** The artist's, song's or album's one name (Names), for the rows page heading only; the API filters by its key. */
   name?: string;
 };

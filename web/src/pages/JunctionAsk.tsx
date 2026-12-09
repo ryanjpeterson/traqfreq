@@ -1,11 +1,12 @@
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Page, Section } from '@/components/ui/kit';
 import { TextField } from '@/components/ui/forms';
 import { ModuleHead } from '@/components/ModuleHead';
 import { NumLink } from '@/components/NumLink';
+import { TagLink } from '@/components/TagLink';
 import { StatusBadge } from '@/components/StatusBadge';
-import { t, tf, type StringKey } from '@/copy/t';
+import { t, tf, tfParts, type StringKey } from '@/copy/t';
 import { useGet } from '@/app/api';
 import { fmt } from '@/app/history';
 import {
@@ -97,7 +98,7 @@ function SoundNote({ a }: { a: AskAnswer }) {
             <NumLink to={askRowsHref(a.words)} text={tf('ask.sound.near', { n: fmt(s.near ?? 0) })} />
           </Line>
           {(s.styles ?? []).map((x) => (
-            <Line key={x.style} label={tf('ask.sound.style', { style: x.style })}>
+            <Line key={x.style} label={tfParts('ask.sound.style', { style: <TagLink kind="style" k={x.style.split('---').pop() || x.style} name={x.style} /> }).map((y, i) => <Fragment key={i}>{y}</Fragment>)}>
               <NumLink to={askRowsHref(a.words, x.style)} text={tf('ask.sound.onNear', { m: fmt(x.near), n: fmt(s.near ?? 0) })} of={x.style} />
             </Line>
           ))}

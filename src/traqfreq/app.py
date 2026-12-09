@@ -282,15 +282,16 @@ def create_app(settings: Settings | None = None, server_transport=None, ask_tran
                         of: str | None = None, gap: str | None = None, start: int | None = None,
                         end: int | None = None, song: str | None = None, album: str | None = None,
                         hour: int | None = None, weekday: int | None = None, artist_tag: str | None = None,
-                        import_id: int | None = Query(None, alias="import"), limit: int = 50, offset: int = 0) -> dict:
+                        import_id: int | None = Query(None, alias="import"), tag: str | None = None,
+                        limit: int = 50, offset: int = 0) -> dict:
         """The rows behind each HISTORY number (status play, too_short, repeat or duplicate; optional source,
         year, period YYYY / YYYY-MM / YYYY-MM-DD, artist key, matched, of = dup_of, gap a-b / none, start and
         end in UTC epoch seconds; T8: song = match_key, album = Top's album key, hour 0-23, weekday 0-6; PX: status any,
-        import = one import's listens)."""
+        import = one import's listens; TX4: tag = the listens of the tracks carrying a tag)."""
         return read_history(lambda c: history.listens(c, status, source or None, year, limit, offset, settings.tz,
                                                       period or None, artist or None, matched, of or None,
                                                       gap or None, start, end, song or None, album or None,
-                                                      hour, weekday, artist_tag or None, import_id))
+                                                      hour, weekday, artist_tag or None, import_id, tag or None))
 
     # --- T8: Years, On this day, Wrapped, Top, and the P1 gate ---------------------------------------------
 
@@ -591,17 +592,20 @@ def create_app(settings: Settings | None = None, server_transport=None, ask_tran
     @app.get("/api/library/album/{key}")
     def library_album(key: int) -> dict:
         """An album: its tracks in disc and track order with plays and other copies, and their listens."""
-        return read_entity(lambda c: entities.album(c, key, settings.tz))
+        return read_entity(lambda c: {**entities.album(c, key, settings.tz),
+                                       "tags": tagpages.entity_tags(c, "album", key)})  # TX4
 
     @app.get("/api/library/artist/{key}")
     def library_artist(key: int) -> dict:
         """An artist: its albums, top songs, plays and listens."""
-        return read_entity(lambda c: entities.artist(c, key, settings.tz))
+        return read_entity(lambda c: {**entities.artist(c, key, settings.tz),
+                                       "tags": tagpages.entity_tags(c, "artist", key)})  # TX4
 
     @app.get("/api/library/track/{key}")
     def library_track(key: int) -> dict:
         """A track: file facts, jimbo-dj's analysis, plays (plays_of), listens by source, and its song's copies."""
-        return read_entity(lambda c: entities.track(c, key, settings.tz))
+        return read_entity(lambda c: {**entities.track(c, key, settings.tz),
+                                       "tags": tagpages.entity_tags(c, "track", key)})  # TX4
 
     @app.get("/api/library/plays")
     def library_plays(track: int | None = None, album: int | None = None, artist: int | None = None,
@@ -752,10 +756,11 @@ def create_app(settings: Settings | None = None, server_transport=None, ask_tran
 
     @app.get("/api/tags/albums")
     def tags_albums(tag: str, set: str = "carries", limit: int = 50, offset: int = 0,  # noqa: A002
-                    artist_key: int | None = None, decade: int | None = None) -> dict:
+                    artist_key: int | None = None, decade: int | None = None, also: str | None = None) -> dict:
         """The albums behind a tag's number: carrying it, under it (it or a tag below it), or missing it (a
-        broad tag); PX (TX3): one artist's (``artist_key``) or one decade's (the album's year)."""
-        return read_tags(lambda c: tags.albums(c, tag, set, limit, offset, artist_key, decade))
+        broad tag); PX (TX3): one artist's (``artist_key``) or one decade's (the album's year); TX4: those carrying
+        a second tag too (``also``)."""
+        return read_tags(lambda c: tags.albums(c, tag, set, limit, offset, artist_key, decade, also or None))
 
     @app.get("/api/tags/artists")
     def tags_artists(tag: str, limit: int = 50, offset: int = 0) -> dict:
@@ -910,8 +915,49 @@ def create_app(settings: Settings | None = None, server_transport=None, ask_tran
         """One tag: its ladders up to the broad tag, its children, its spellings and the rules that made it, its
         numbers (albums, artists, tracks, plays, sound) and the movements naming it."""
         def run(conn):
-            lib, lad = tags._ready(conn)
-            return tagpages.tag(conn, key, settings.tz, tagpages.movements(lib, lad))
+            def build():
+                lib, lad = tags._ready(conn)
+                return tagpages.tag(conn, key, settings.tz, tagpages.movements(lib, lad))
+            # TX4: cached per data stamp (the map's and HISTORY's), one row per tag.
+            value, info = store.cached(settings.data_dir, f"tags.tag:{jd_norm(key)}",
+                                       tagpages.page_key(conn, settings.tz), build)
+            return {**value, "cache": info}
+        return read_tags(run)
+
+    def jd_norm(key: str) -> str:
+        from .vendor import jimbodj_tags
+        return jimbodj_tags.norm(key)
+
+    @app.get("/api/tags/style/{name:path}")
+    def tags_style(name: str, limit: int = 50, offset: int = 0, also: str | None = None,
+                  artist_key: int | None = None, album_key: int | None = None) -> dict:
+        """TX4: an analyzer style's page: the live tracks keeping it, its plays, the genre it names (a tag in use
+        opens that tag's page), the styles kept together, its artists and albums."""
+        return read_tags(lambda c: tagpages.sound_tag(c, "style", name, settings.tz, limit, offset, also or None,
+                                                      artist_key, album_key))
+
+    @app.get("/api/tags/mood/{name:path}")
+    def tags_mood(name: str, limit: int = 50, offset: int = 0, also: str | None = None,
+                  artist_key: int | None = None, album_key: int | None = None) -> dict:
+        """TX4: an analyzer mood's page: the live tracks whose analysis keeps it, its plays, the moods kept
+        together, its artists and albums."""
+        return read_tags(lambda c: tagpages.sound_tag(c, "mood", name, settings.tz, limit, offset, also or None,
+                                                      artist_key, album_key))
+
+    @app.get("/api/tags/spelling/{raw:path}")
+    def tags_spelling(raw: str) -> dict:
+        """TX4: a Plex spelling: the tag it makes (``opens``: its page at the spelling), or, for a junk spelling,
+        its albums, artists and tracks and the rule that drops it."""
+        return read_tags(lambda c: tagpages.spelling(c, raw))
+
+    @app.get("/api/tags/spelled")
+    def tags_spelled(raw: str, of: str = "albums", limit: int = 50, offset: int = 0) -> dict:
+        """TX4: the albums, artists or live tracks a Plex spelling is on (the spelling's numbers' rows)."""
+        def run(conn):
+            q = tagpages.spelling_rows(conn, raw, of)
+            page, lim, off = tags._page(q["rows"], limit, offset)
+            return {"raw": raw, "of": of, "rule": tagpages.RULES["spelling"], "total": len(q["rows"]),
+                    "limit": lim, "offset": off, "items": page}
         return read_tags(run)
 
     @app.get("/api/tags/tracks")

@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { Fragment, useState, type ReactNode } from 'react';
 import { Columns, List, Page, Section, ViewSwitch } from '@/components/ui/kit';
 import { TrackRow } from '@/components/ui/kit';
 import { ModuleHead } from '@/components/ModuleHead';
-import { NumLink } from '@/components/NumLink';
+import { NumLink, Px } from '@/components/NumLink';
+import { TagLink } from '@/components/TagLink';
 import { StatusBadge } from '@/components/StatusBadge';
-import { t, tf, type StringKey } from '@/copy/t';
+import { t, tf, tfParts, type StringKey } from '@/copy/t';
 import { useGet } from '@/app/api';
 import { albumHref, trackHref } from '@/app/entities';
 import { count as hcount, fmt } from '@/app/history';
@@ -27,10 +28,36 @@ const rungOf = (x: { rung: number | null; broad: string | null; on_ladder: boole
 const pct = (v: number) => tf('unit.pct', { n: fmt(Math.round(v * 100)) });
 const fromNames = (s: TrackSource[]) => s.map((x) => t(`tags.from.${x}` as StringKey)).join(', ');
 
-/** A tag's name, opening the albums that carry it when it is on the ladder. */
+/** A tag's name, opening its page (TX4) when it is on the ladder. */
 function TagName({ x }: { x: { key: string; name: string; on_ladder: boolean } }) {
   if (!x.on_ladder) return <>{x.name}</>;
-  return <NumLink to={albumsHref(x.key)} text={x.name} of={t('tags.track.carries')} />;
+  return <TagLink k={x.key} name={x.name} />;
+}
+
+/** An analyzer style's name ("Rock---Black Metal" → "Black Metal"), as its style page keys it. */
+export const styleName = (raw: string) => raw.split('---').pop() || raw;
+
+/** Nodes joined with ", ". */
+function joined(xs: ReactNode[]): ReactNode {
+  return xs.map((x, i) => <Fragment key={i}>{i > 0 && ', '}{x}</Fragment>);
+}
+
+/** `trackRowWhy` with each tag and style a link to its page (TX4). */
+function trackRowDetail(tr: TagTrackRow): ReactNode {
+  const parts: ReactNode[] = [];
+  parts.push(tr.differs.length
+    ? tfParts('tags.album.differs', { s: joined(tr.differs.map((d) => <TagLink key={d.key} k={d.key} name={d.name} />)) })
+    : t('tags.album.same'));
+  parts.push(tr.styles.length
+    ? tfParts('tags.album.styles', { s: joined(tr.styles.map((x) => (
+      <Fragment key={x.raw}><TagLink kind="style" k={styleName(x.raw)} name={x.name} /> <Px kind="fact">{fmt(x.score ?? 0)}</Px></Fragment>))) })
+    : t('tags.album.noStyles'));
+  parts.push(tr.check.tags ? t('tags.track.checkOk') : tf('tags.track.checkDiffers', { s: tr.check.jimbodj_tags.join(', ') || t('tags.tracks.empty') }));
+  return joinedBy(parts, ' · ');
+}
+
+function joinedBy(xs: ReactNode[], sep: string): ReactNode {
+  return xs.map((x, i) => <Fragment key={i}>{i > 0 && sep}{Array.isArray(x) ? x.map((y, j) => <Fragment key={j}>{y}</Fragment>) : x}</Fragment>);
 }
 
 const why = { showLabel: t('kit.why.show'), hideLabel: t('kit.why.hide') };
@@ -68,7 +95,7 @@ function AlbumBody({ a, differsOnly }: { a: TagAlbumPage; differsOnly: boolean }
       <Columns>
         <Section title={t('tags.album.tags')}>
           <div className="space-y-2">
-            <p className="text-15 break-words">{a.tags.length === 0 ? t('tags.album.tagsNone') : a.tags.map((x) => x.name).join(', ')}</p>
+            <p className="text-15 break-words">{a.tags.length === 0 ? t('tags.album.tagsNone') : joined(a.tags.map((x) => <TagLink key={x.name} k={x.name} name={x.name} />))}</p>
             <Note>{t('tags.album.tagsNote')}</Note>
           </div>
         </Section>
@@ -99,8 +126,8 @@ function AlbumBody({ a, differsOnly }: { a: TagAlbumPage; differsOnly: boolean }
             <List>
               {rows.map((tr, i) => (
                 <TrackRow key={tr.rating_key} position={tr.track_no ?? i + 1} mark={tagsMark()} title={tr.title || t('rows.untitled')}
-                  to={tagTrackHref(tr.rating_key)} subtitle={tr.tags.map((x) => x.name).join(', ') || t('tags.album.noTags')}
-                  detail={trackRowWhy(tr)} defaultOpen={tr.differs.length > 0} {...why} />
+                  to={tagTrackHref(tr.rating_key)} subtitle={tr.tags.length ? joined(tr.tags.map((x) => <TagLink key={x.key} k={x.key} name={x.name} />)) : t('tags.album.noTags')}
+                  detail={trackRowDetail(tr)} defaultOpen={tr.differs.length > 0} {...why} />
               ))}
             </List>
           )}
@@ -149,7 +176,9 @@ function Source({ src, b, rule }: { src: TrackSource; b: SourceBlock; rule?: str
       {b.tags.length === 0 ? <Pad><p>{emptyLine(src, b)}</p></Pad> : (
         <Rows label={label}>
           {b.tags.map((x, i) => (
-            <Line key={`${x.raw}-${x.key}-${i}`} label={x.junk ? x.raw : <TagName x={x} />} hint={sourceLine(x, src)} />
+            <Line key={`${x.raw}-${x.key}-${i}`}
+              label={x.junk ? <TagLink kind="spelling" k={x.raw} /> : src === 'sound' ? <TagLink kind="style" k={styleName(x.raw)} name={x.name} /> : <TagName x={x} />}
+              hint={sourceLine(x, src)} />
           ))}
         </Rows>
       )}

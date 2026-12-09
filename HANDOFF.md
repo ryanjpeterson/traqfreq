@@ -649,6 +649,21 @@ First session of **cut-over 2 (history imports)**. Spec notes: [docs/specs/t29-c
 - C1c live (main 6b15286): 851 Last.fm listens covered, 167,194 → 166,343 plays, as on the snapshot. The run still said `"ok": false` with nothing failed: MusicBrainz's count of lookups found (`ok`: 0) overwrote the step's result; fixed on `claude/c1-mb-ok` (now `found`).
 - **Done (C1c):** rebuilt and synced: `traqfreq-cutover sync --reason "C1c: Last.fm fills gaps"`; check the `dedupe_order` run on SETUP → Log. The `TRAQFREQ_LASTFM_*` lines in `.env` can go (they only serve the manual import now). Gate week ends 2026-12-15: `uv run python scripts/c1_gate.py --url http://macmini:4492`.
 
+## TX4 done (2026-12-09, `claude/tx4-tag-pages`, from `claude/tx3-tags-setup-numbers` 652bfe3; laptop clone, a worktree)
+**PX's fourth session: every tag a page.** Spec: [docs/specs/px-every-number.md](docs/specs/px-every-number.md) ("Built in TX4"); decision in `docs/explain/decisions.md`. Read-only: nothing writes. Its PR depends on #73 (TX3).
+- **jimbo-ui:** nothing new. Related tags are `LinkChips` (neighbours, movements), `Line` rows (together, artists, albums, playlists), a vertical `BarChart` (plays by year, marked `axis`). `TagLink` is an app component (`components.local`, kind `domain`). `LinkChips` can't carry `data-tag`: noted, no jimbo-ui PR yet.
+- **`tagpages.py`:** `related` (neighbours, movement, together by the cosine of album sets over every tag at once, artists, albums, playlists, periods), `sound_rows`/`sound_tag` (styles and moods), `spelling_rows`/`spelling`, `entity_tags`; the genre page cached per tag (`tags.tag:<key>`, key `page_key`: the map's and HISTORY's stamps). `tags.node_of`: a junk tag in use lists its albums and artists.
+- **API:** `/api/tags/style/{name}`, `/api/tags/mood/{name}`, `/api/tags/spelling/{raw}`, `/api/tags/spelled`; `tag` on `/api/history/listens` (and every HISTORY metric), `also` on `/api/tags/albums`; `tags` on `/api/library/album|artist|track/{key}`.
+- **`numbers.py`:** `tags.sound_tracks`, `tags.sound_plays` (one of `style`, `mood`; `also`, `artist_key`, `album_key`), `tags.spelling` (`raw`, `of`); `also` on `tags.albums`.
+- **Web:** `components/TagLink.tsx`; routes `/tags/style|mood|spelling/:tag`; `pages/TagsKinds.tsx` (style, mood and spelling pages); the genre page's Related part and numbers opening number pages; `TagLink` on TAGS (ladder, list, gate card, an album's and a track's tags, styles, junk spellings, the inbox), LIBRARY (track moods, "Its tags" on album, artist and track pages), the Ask box, playlist conditions and reach. HISTORY's rows page takes `tag`.
+- **The crawl** now covers every TAGS route; TAGS' gaps 31 → 68 (the map, an album's and a track's tags crawled for the first time, and the tag page's two ladder labels); 546 in all. The new pages have none.
+- **Check 3 on the fixture** (`tests/test_tagpages.py`): every genre, style, mood and spelling answers; each related item resolves and its count equals its number. Timing on the dev data: a tag page 3–8 ms warm, 25–50 ms built.
+- Tests: pytest 1534, Vitest 464 (the crawl 231), `check.mjs`, `check.test.mjs` 8, build.
+- **Left for later:** "Tags" on Wrapped; the facets track→tag and artist→tag; styles' and moods' periods; the crawl's own tag-name check; "Playlists" on artist and album pages; a style naming a tag keeps its own page (linking to the tag's Sound part); the 68 TAGS gaps (TX5).
+
+### For TX5 (the gate)
+Branch `claude/tx5-…` from `main` once #73 and TX4's PR are merged. Read CLAUDE.md, this section and the spec ("TX5", "The crawl"). Empty `px-gaps.json` (546: HISTORY 156, LIBRARY 199, SETUP 123, TAGS 68), add the crawl's tag-name check (every fixture tag name in a `data-tag` link), write `scripts/px_gate.py` (check 3 can call the same endpoints `test_tagpages.py` does), run it on the dev data, then Ryan's live run. If the gaps take the window, the gate is TX6.
+
 ## TX3 done (2026-12-09, `claude/tx3-tags-setup-numbers`, from `main` 24a18b9; laptop clone, a worktree)
 **PX's third session: TAGS', SERVERS' and SETUP's numbers.** Spec: [docs/specs/px-every-number.md](docs/specs/px-every-number.md) ("Built in TX3"); decision in `docs/explain/decisions.md`. Read-only: nothing writes.
 - **jimbo-ui:** nothing new. TAGS' and SETUP's rows on a number page are `KeyValue` lines (`LineRows`), a tag's list page's rows too (was `TrackRow`, whose position and rung weren't marked). `tfParts` (`copy/t.ts`) fills a string's slots with links, so a count inside a sentence opens its number. No jimbo-ui PR, `jimbo-ui.json` unchanged.
@@ -660,7 +675,7 @@ First session of **cut-over 2 (history imports)**. Spec notes: [docs/specs/t29-c
 - Tests: pytest 1464, Vitest 445 (the crawl 212), `check.mjs`, `check.test.mjs` 8, build. Python from the main clone's `.venv` with `PYTHONPATH=src`. `servers.test.tsx`'s identity test failed once in a full Vitest run and passed on the next (and alone): watch it.
 - **Left for later:** the 154 TAGS and SETUP gaps (TX5); runs over time; facets for the inbox's albums; the analyzer's rate and a backup's table rows as rowless numbers on their cards; the tag page's numbers (TX4).
 
-### For TX4 (every tag a page)
+### For TX4 (every tag a page) — done, above
 Branch `claude/tx4-tag-pages` from `main`. Read CLAUDE.md, this section and the spec ("A tag's page", "TX4"). The tag page's numbers can open `tags.albums` (with `set=sound` too), `tags.artists`, `tags.tracks` and `tags.plays` now (`tagAlbumsNum`, `tagArtistsNum`, `tagTracksNum`); "N albums together" needs `also` on `/api/tags/albums` and in `tags.album_rows` (add it to `tags.albums`' params), and the `tag` filter on listens goes into `history.where`. Facets track→tag and artist→tag are TX4's. Crawl `/tags/map`, `/tags/album/:key`, `/tags/track/:key`, `/tags/tag/:tag` (set their `crawl` in `px-routes.json`, add their answers to `numbers_answers.py` `PAGES`), then `PX_WRITE=1` the crawl.
 
 ## TX2 done (2026-12-09, `claude/tx2-library-numbers`, from `main` d4eb894; laptop clone, a worktree)

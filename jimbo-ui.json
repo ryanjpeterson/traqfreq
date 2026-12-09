@@ -107,6 +107,13 @@
         "note": "a number that opens its own page (F1, W3; PX from TX1: /<module>/n/<metric>): a link-action Link with what it opens for screen readers; Px and `px` mark digits that aren't metrics with a data-px kind (date, rank, fact, label, rule …) for the crawl"
       },
       {
+        "name": "TagLink",
+        "path": "src/components/TagLink.tsx",
+        "kind": "domain",
+        "matches": null,
+        "note": "a tag that opens its own page (PX, TX4): a link-action Link with data-tag (genre, style, mood, spelling) for the crawl; no styles of its own"
+      },
+      {
         "name": "Check",
         "path": "src/pages/blocks.tsx",
         "kind": "domain",

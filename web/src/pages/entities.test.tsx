@@ -173,7 +173,9 @@ describe('track page', () => {
     const an = section("Analysis (jimbo-dj's analyzer)");
     expect(within(an).getByText('A minor')).toBeTruthy();
     expect(within(an).getByText('-7.1 LUFS')).toBeTruthy();
-    expect(within(an).getByText('party, aggressive, happy')).toBeTruthy();
+    // TX4: each mood opens its tag page.
+    expect(within(an).getByRole('link', { name: 'party' }).getAttribute('href')).toBe('/tags/mood/party');
+    expect(within(an).getByRole('link', { name: 'happy' }).getAttribute('data-tag')).toBe('mood');
     expect(screen.queryByText('Other copies of this song')).toBeNull();
     expect(screen.getByRole('link', { name: 'Ringbahn' }).getAttribute('href')).toBe('/library/album/201');
   });

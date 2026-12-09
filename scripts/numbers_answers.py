@@ -58,11 +58,22 @@ PAGES += [
     "/api/servers/copies?sort=artist&limit=5&offset=0",
 ]
 
+# TX4: every kind of tag a page: the genre map, an album's and a track's tags, genre pages (with their related
+# parts), a style's, a mood's and a junk spelling's pages.
+PAGES += [
+    "/api/tags/map", "/api/tags/album/201", "/api/tags/track/101", "/api/tags/tag/black%20metal", "/api/tags/tag/metal",
+    "/api/tags/tag/2010s", "/api/tags/style/Dark%20Ambient", "/api/tags/style/Black%20Metal", "/api/tags/mood/happy",
+    "/api/tags/spelling/2010s", "/api/tags/spelled?raw=2010s&of=albums",
+]
+
 # TX3: each TAGS and SETUP number with the params its pages use first; facets and elsewhere one link deep.
 TAGS_NUMBERS = [
     ("tags.albums", {"tag": "metal"}), ("tags.albums", {"tag": "metal", "set": "under"}),
     ("tags.artists", {"tag": "black metal"}), ("tags.tracks", {"tag": "metal"}), ("tags.plays", {"tag": "metal"}),
     ("tags.tags", {}), ("tags.tags", {"show": "roots"}), ("tags.proposals", {}),
+    # TX4
+    ("tags.sound_tracks", {"style": "Dark Ambient"}), ("tags.sound_plays", {"mood": "happy"}),
+    ("tags.spelling", {"raw": "2010s"}),
 ]
 SETUP_NUMBERS = [
     ("setup.copies", {}), ("setup.files", {"has_file": "true"}), ("setup.songs", {}), ("setup.match_keys", {}),

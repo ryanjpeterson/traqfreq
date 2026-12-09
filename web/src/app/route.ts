@@ -64,7 +64,7 @@ const SETUP_SUBS: Record<string, SetupSub> = {
 
 /** T20: TAGS' rows pages: the albums and artists behind a tag's numbers, the tags behind a summary number. */
 export type TagsSub = 'albums' | 'artists' | 'list' | 'album' | 'track' | 'proposals' | 'proposalAlbums'
-  | 'tag' | 'map' | 'tracks' | 'number';
+  | 'tag' | 'map' | 'tracks' | 'number' | 'style' | 'mood' | 'spelling';
 /** T22: the proposals inbox and the albums behind its numbers. T23: the genre map and the tracks behind a tag. */
 const TAGS_SUBS: Record<string, TagsSub> = { '/tags/albums': 'albums', '/tags/artists': 'artists', '/tags/list': 'list',
   '/tags/proposals': 'proposals', '/tags/proposals/albums': 'proposalAlbums', '/tags/map': 'map', '/tags/tracks': 'tracks' };
@@ -75,7 +75,7 @@ export const ROUTES: string[] = [
   '/', '/search', ...Object.values(MODULE_PATH),
   ...Object.keys(HISTORY_SUBS), ...Object.keys(LIBRARY_SUBS), ...Object.keys(SETUP_SUBS), ...Object.keys(TAGS_SUBS),
   '/library/album/:key', '/library/artist/:key', '/library/track/:key', '/library/playlists/:ref',
-  '/tags/album/:key', '/tags/track/:key', '/tags/tag/:tag',
+  '/tags/album/:key', '/tags/track/:key', '/tags/tag/:tag', '/tags/style/:tag', '/tags/mood/:tag', '/tags/spelling/:tag',
   '/history/n/:metric', '/library/n/:metric', '/tags/n/:metric', '/setup/n/:metric',
 ];
 
@@ -107,10 +107,11 @@ export function parseRoute(pathname: string): Route {
   const tagged = /^\/tags\/(album|track)\/(\d+)$/.exec(path);
   if (tagged) return { page: 'module', module: 'T', sub: tagged[1] as TagsSub, key: Number(tagged[2]) };
   /** T23: a page per tag, /tags/tag/<key> (the key URL-encoded). */
-  const tagPage = /^\/tags\/tag\/(.+)$/.exec(path);
+  /** TX4: every kind of tag a page: /tags/style/<name>, /tags/mood/<name>, /tags/spelling/<raw>. */
+  const tagPage = /^\/tags\/(tag|style|mood|spelling)\/(.+)$/.exec(path);
   if (tagPage) {
     try {
-      return { page: 'module', module: 'T', sub: 'tag', tag: decodeURIComponent(tagPage[1]) };
+      return { page: 'module', module: 'T', sub: tagPage[1] as TagsSub, tag: decodeURIComponent(tagPage[2]) };
     } catch {
       return { page: 'notFound' };
     }

@@ -32,6 +32,9 @@ export type PageTrack = {
   scale: string | null; moods: string[]; plays: number; versions?: number; albums?: number;
 };
 
+/** TX4: an album's, artist's or track's tags, each opening its tag page (null without jimbo-dj's tag tables). */
+export type EntityTags = { items: { key: string; name: string; albums?: number }[]; rule: string } | null;
+
 export type Album = {
   album: {
     album_key: number; slug: string; title: string | null; artist: string | null; artist_key: number | null; year: number | null;
@@ -39,7 +42,7 @@ export type Album = {
     musicbrainz?: { first_release: string | null; date: string | null; country: string | null; labels: string[]; type: string | null; secondary: string[] };
   };
   tracks: PageTrack[]; plays: number; minutes: number; history: Summary;
-  rows: { tracks: string; plays: string }; rules: Record<string, string>;
+  rows: { tracks: string; plays: string }; rules: Record<string, string>; tags?: EntityTags;
 };
 
 export type ArtistAlbum = {
@@ -49,7 +52,7 @@ export type ArtistAlbum = {
 export type Artist = {
   artist: { artist_key: number; name: string | null; slug: string; mbid: string | null };
   tracks: number; albums: ArtistAlbum[]; top_tracks: PageTrack[]; plays: number; history: Summary;
-  rows: { tracks: string; plays: string }; rules: Record<string, string>;
+  rows: { tracks: string; plays: string }; rules: Record<string, string>; tags?: EntityTags;
 };
 
 export type Track = {
@@ -57,7 +60,7 @@ export type Track = {
     rating_key: number; title: string | null; artist: string | null; track_artist: string | null; album: string | null;
     album_key: number | null; artist_key: number | null; removed_at: string | null;
   };
-  kind: string | null; live: boolean;
+  kind: string | null; live: boolean; tags?: EntityTags;
   plays: { plays: number; plex: number; history: number; last_played: string | null };
   analysis: null | { status: string; version: number; error: string | null; analyzed_at: string | null; seconds: number | null; current: boolean };
   features: null | Record<string, number | string | null> & { moods: string[] };

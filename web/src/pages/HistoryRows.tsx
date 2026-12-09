@@ -40,6 +40,7 @@ export function parseFilter(query: string): RowsFilter {
     hour: num('hour'),
     weekday: num('weekday'),
     import: num('import'),
+    tag: q.get('tag') || undefined,
     name: ((q.get('artist') || q.get('artist_tag') || q.get('song') || q.get('album')) && q.get('name')) || undefined,
   };
 }
@@ -97,6 +98,7 @@ export function HistoryRows({ query }: Props) {
     f.hour != null && tf('rows.title.hour', { h: String(f.hour).padStart(2, '0') }),
     f.weekday != null && t(`wrapped.weekday.${f.weekday}` as StringKey),
     f.import != null && tf('px.param.import', { n: String(f.import) }),
+    f.tag && tf('px.param.tag', { t: f.tag }),
     f.matched === true && t('rows.matchedYes'),
     f.matched === false && t('rows.matchedNo'),
     f.of && f.of !== f.source && tf('history.sources.dupOf', { source: sourceName(f.of) }),

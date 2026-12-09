@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { KeyValue, List, Page, Pager, Section, SectionMark, ViewSwitch } from '@/components/ui/kit';
 import { TrackRow } from '@/components/ui/kit';
 import { ModuleHead } from '@/components/ModuleHead';
+import { TagLink } from '@/components/TagLink';
 import { NumLink } from '@/components/NumLink';
 import { StatusBadge } from '@/components/StatusBadge';
 import { t, tf, type StringKey } from '@/copy/t';
@@ -65,7 +66,7 @@ function Rung({ l, k, from }: { l: Ladder; k: string; from?: string }) {
   return (
     <div role="listitem" className="min-w-0 space-y-1.5 py-3 pl-4" data-tag={n.key}>
       <div className="min-w-0 space-y-1 pr-4">
-        <p className="text-15 font-semibold break-words"><NumLink to={tagHref(n.key)} text={n.name} /></p>
+        <p className="text-15 font-semibold break-words"><TagLink k={n.key} name={n.name} /></p>
         {/* The tag's rung and spellings are its own facts (PX). */}
         <div data-px="fact"><Note>{`${tagWhy(l, n)}${also.length > 0 ? ` · ${tf('tags.why.also', { p: names(l, also) })}` : ''}`}</Note></div>
         <Numbers n={n} />
@@ -226,7 +227,7 @@ export function TagList({ query }: { query: string }) {
           <List bare>
             {shown(load.data, show).map((n, i) => (
               <KeyValue key={n.key}
-                label={<><span data-px="rank">{`${i + 1}. `}</span><NumLink to={tagHref(n.key)} text={n.name} /></>}
+                label={<><span data-px="rank">{`${i + 1}. `}</span><TagLink k={n.key} name={n.name} /></>}
                 hint={<><span className="block">{n.broad ?? t('tags.noBroad')}</span><span className="block" data-px="fact">{tagWhy(load.data, n)}</span></>}>
                 <NumLink to={tagAlbumsNum(n.key, 'under')} text={count(n.under, 'album')} of={n.name} />
               </KeyValue>

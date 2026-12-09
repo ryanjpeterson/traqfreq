@@ -3,6 +3,7 @@ import { List, Page, Section } from '@/components/ui/kit';
 import { TrackRow } from '@/components/ui/kit';
 import { ModuleHead } from '@/components/ModuleHead';
 import { NumLink } from '@/components/NumLink';
+import { TagLink } from '@/components/TagLink';
 import { proposalsNum } from '@/app/numbers';
 import { StatusBadge } from '@/components/StatusBadge';
 import { t, tf, tMaybe, type StringKey } from '@/copy/t';
@@ -77,7 +78,7 @@ function Group({ title, note, by, children }: { title: string; note: string; by:
 }
 
 /** A row of the inbox: what, a line under it, and its albums (F1). */
-function Item({ label, hint, n, to, of }: { label: string; hint: string; n: number; to: string; of: string }) {
+function Item({ label, hint, n, to, of }: { label: ReactNode; hint: string; n: number; to: string; of: string }) {
   return <Line label={label} hint={hint}><NumLink to={to} text={count(n, 'album')} of={of} /></Line>;
 }
 
@@ -105,7 +106,7 @@ function Suggestions({ d }: { d: Inbox }) {
     <Group title={t('tags.prop.suggestions')} note={`${t('rows.rule')}: ${d.rule.suggest}.`} by="jimbodj">
       {d.suggestions.length === 0 ? <None text={t('tags.prop.noSuggestions')} /> : (
         <Rows label={t('tags.prop.suggestions')}>
-          {shown.map((s) => <Item key={s.key} label={s.tag} hint={t(s.in_use ? 'tags.prop.inUse' : 'tags.prop.notInUse')} n={s.albums} to={proposalsNum('suggest', s.key)} of={s.tag} />)}
+          {shown.map((s) => <Item key={s.key} label={s.in_use ? <TagLink k={s.key} name={s.tag} /> : s.tag} hint={t(s.in_use ? 'tags.prop.inUse' : 'tags.prop.notInUse')} n={s.albums} to={proposalsNum('suggest', s.key)} of={s.tag} />)}
         </Rows>
       )}
       <Toggle n={d.suggestions.length} open={open} setOpen={setOpen} />
@@ -213,7 +214,7 @@ function InboxBody({ d }: { d: Inbox }) {
       <Group title={t('tags.prop.rules')} note={`${t('rows.rule')}: ${d.rule.rule}.`} by="traqfreq">
         {d.rules.length === 0 ? <None text={t('tags.prop.noRules')} /> : (
           <Rows label={t('tags.prop.rules')}>
-            {d.rules.map((q) => <Item key={q.key} label={q.tag} hint={questionWords(q)} n={q.albums} to={proposalsNum('rule', q.key)} of={q.tag} />)}
+            {d.rules.map((q) => <Item key={q.key} label={<TagLink k={q.key} name={q.tag} />} hint={questionWords(q)} n={q.albums} to={proposalsNum('rule', q.key)} of={q.tag} />)}
           </Rows>
         )}
       </Group>

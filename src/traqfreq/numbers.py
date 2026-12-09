@@ -34,7 +34,7 @@ from collections import Counter
 from datetime import datetime
 from dataclasses import dataclass, field
 from typing import Callable
-from urllib.parse import urlencode
+from urllib.parse import quote, urlencode
 
 from . import entities, history, legacy, library
 from .sources import SOURCES
@@ -56,6 +56,8 @@ PARAM_TYPES: dict[str, type] = {
     "ref": str, "line": str, "path": str, "which": str, "server": str, "missing": bool,
     # TAGS (TX3): a tag's albums, artists and tracks, the ladder summary's lists, the inbox's albums
     "tag": str, "set": str, "show": str, "broad": str, "group": str,
+    # TX4: a second tag (albums together), a style, a mood, a Plex spelling, and which rows of a spelling
+    "also": str, "style": str, "mood": str, "raw": str,
     # SETUP (TX3): the copies, the matches, the runs, jimbo-dj's tables, the compare gates
     "issue": str, "file": str, "has_file": bool, "versions": bool, "rating_key": int, "tier": str, "reason": str,
     "side": str, "job": str, "failed": bool, "table": str, "gate": str, "matches": bool,
@@ -102,7 +104,7 @@ class Metric:
 
 
 _PLAY_PARAMS = ("source", "year", "period", "artist", "artist_tag", "album", "song", "matched", "hour", "weekday",
-                "import", "start", "end")  # start/end: a span in UTC epoch seconds (Years' recap, Counted once's checks)
+                "import", "start", "end", "tag")  # start/end: a span in UTC epoch seconds (Years' recap, Counted once's checks)
 _LISTEN_PARAMS = _PLAY_PARAMS  # every listen metric takes the rows endpoint's filters
 _NOT_PLAY_PARAMS = (*_PLAY_PARAMS, "of", "gap")  # a repeat or duplicate also: the source it's of, its gap
 
@@ -117,6 +119,7 @@ PAGES = "jimbo-dj's rule (its album, artist and song pages, vendored)"
 
 TAGS_RULE = "jimbo-dj's tag rules (vendored), the ladder traqfreq's (T20)"
 TAG_PAGE = "jimbo-dj's per-track rule (history._genre_tags, vendored), the tag page traqfreq's (T23)"
+SOUND_RULE = "jimbo-dj's analyzer styles (genres.Styles, vendored) and moods (features.moods), the page traqfreq's (TX4)"
 INBOX = "jimbo-dj's audit (library.tags, vendored), with traqfreq's ladder proposals and rule questions (T22)"
 IDENTITY = "traqfreq's identity of every live Plex copy (T13)"
 MATCHING = "traqfreq's matching on the stored snapshots (T14)"
@@ -165,7 +168,7 @@ REGISTRY: dict[str, Metric] = {m.id: m for m in (
            ("ref", "server", "missing"), "copies", "traqfreq's count (T25): P3's copies of the stored tracks",
            ("/library/playlists",), required=("ref", "server")),
     # --- TAGS (TX3) ---
-    Metric("tags.albums", "T", "px.metric.tags.albums", "album", "album", "", ("tag", "set", "artist_key", "decade"),
+    Metric("tags.albums", "T", "px.metric.tags.albums", "album", "album", "", ("tag", "set", "artist_key", "decade", "also"),
            "carries", TAGS_RULE, ("/tags",), required=("tag",)),
     Metric("tags.artists", "T", "px.metric.tags.artists", "artist", "artist", "", ("tag",), "artists", TAGS_RULE,
            ("/tags",), required=("tag",)),
@@ -173,6 +176,13 @@ REGISTRY: dict[str, Metric] = {m.id: m for m in (
            "tracks", TAG_PAGE, ("/tags/tracks",), required=("tag",)),
     Metric("tags.plays", "T", "px.metric.tags.plays", "track", "play", "", ("tag", "artist_key", "album_key"),
            "plays", TAG_PAGE, ("/tags/tracks",), required=("tag",), sum="plays"),
+    # --- TAGS (TX4): a style's or mood's tracks and plays, a Plex spelling's rows ---
+    Metric("tags.sound_tracks", "T", "px.metric.tags.sound_tracks", "track", "track", "",
+           ("style", "mood", "also", "artist_key", "album_key"), "tracks", SOUND_RULE, ("/tags",)),
+    Metric("tags.sound_plays", "T", "px.metric.tags.sound_plays", "track", "play", "",
+           ("style", "mood", "also", "artist_key", "album_key"), "plays", SOUND_RULE, ("/tags",), sum="plays"),
+    Metric("tags.spelling", "T", "px.metric.tags.spelling", "album", "row", "", ("raw", "of"), "spelling",
+           TAGS_RULE, ("/tags",), required=("raw",)),
     Metric("tags.tags", "T", "px.metric.tags.tags", "tag", "tag", "", ("show", "broad"), "node", TAGS_RULE,
            ("/tags",)),
     Metric("tags.proposals", "T", "px.metric.tags.proposals", "album", "album", "", ("group", "value"), "all",
@@ -997,7 +1007,7 @@ def _album_lines(rows: list[dict]) -> list[dict]:
 def _tag_albums(ctx: Ctx, m: Metric, p: dict, values_only: bool) -> dict:
     from . import tags
     which = p.get("set", "carries")
-    q = tags.album_rows(ctx.conn, p["tag"], which, p.get("artist_key"), p.get("decade"))
+    q = tags.album_rows(ctx.conn, p["tag"], which, p.get("artist_key"), p.get("decade"), p.get("also"))
     rows, node = q["rows"], q["node"]
     page = None
     if set(p) <= {"tag", "set"}:
@@ -1019,7 +1029,8 @@ def _tag_albums(ctx: Ctx, m: Metric, p: dict, values_only: bool) -> dict:
     qs = _qs({k: v for k, v in p.items()})
     return {**out, "first": rows[:FIRST], "lines": _album_lines(rows[:FIRST]), "rule": tags.RULES[which],
             "rules": {"node": tags.RULES["node"], **({"decade": DECADE_RULE} if "decade" in p else {})},
-            "query": f"tags.album_rows(tag={q['key']!r}, set={which!r})", "api": f"/api/tags/albums?{qs}",
+            "query": f"tags.album_rows(tag={q['key']!r}, set={which!r}"
+                     + (f", also={q['also']['key']!r})" if "also" in q else ")"), "api": f"/api/tags/albums?{qs}",
             "href": f"/tags/albums?{qs}", "facets": facets, "name": node["name"]}
 
 
@@ -1064,6 +1075,65 @@ def _tag_tracks(ctx: Ctx, m: Metric, p: dict, values_only: bool) -> dict:
             "rules": {"tracks": rules["tracks"]} if m.sum == "plays" else {},
             "query": f"tagpages.track_rows(tag={q['key']!r})", "api": f"/api/tags/tracks?{qs}",
             "href": f"/tags/tracks?{qs}", "facets": facets, "name": q["name"], "kind": "track"}
+
+
+def _sound_tracks(ctx: Ctx, m: Metric, p: dict, values_only: bool) -> dict:
+    """TX4: a style's or mood's live tracks (or their plays), through tagpages.sound_rows."""
+    from . import tagpages
+    if ("style" in p) == ("mood" in p):
+        raise ValueError("give one of style or mood")
+    kind = "style" if "style" in p else "mood"
+    q = tagpages.sound_rows(ctx.conn, kind, p[kind], ctx.tz, p.get("also"), p.get("artist_key"), p.get("album_key"))
+    rows = q["rows"]
+    total = sum(r["plays"] for r in rows) if m.sum == "plays" else len(rows)
+    out = {"total": total, "page": None, "count": len(rows)}
+    if values_only:
+        return out
+    facets = {}
+    for f, key, label in (("artist", "artist_key", "artist"), ("album", "album_key", "album")):
+        if key in p:
+            continue
+        c, nm = Counter(), {}
+        for r in rows:
+            if r[key] is not None:
+                c[r[key]] += r["plays"] if m.sum == "plays" else 1
+                nm.setdefault(r[key], r[label] if f == "artist" else f"{r['album'] or '?'} · {r['artist'] or '?'}")
+        facets[f] = _facet(m, p, f, c, nm, key, named=True)
+    qs = _qs({k: v for k, v in p.items() if k != kind})
+    path = quote(q["name"], safe="")
+    rules = tagpages.RULES
+    return {**out, "first": rows[:FIRST],
+            "lines": [_line(r["title"] or "?", " · ".join(x for x in (r["artist"], r["album"]) if x), "track",
+                            r["rating_key"]) for r in rows[:FIRST]],
+            "rule": rules["sound_plays"] if m.sum == "plays" else rules[kind],
+            "rules": {"tracks": rules[kind]} if m.sum == "plays" else {},
+            "query": f"tagpages.sound_rows({kind}={q['name']!r}" + (f", also={q['also']['name']!r})" if q["also"] else ")"),
+            "api": f"/api/tags/{kind}/{path}" + (f"?{qs}" if qs else ""),
+            "href": f"/tags/{kind}/{path}" + (f"?{qs}" if qs else ""), "facets": facets, "name": q["name"],
+            "kind": "track"}
+
+
+def _spelling(ctx: Ctx, m: Metric, p: dict, values_only: bool) -> dict:
+    """TX4: the albums, artists or live tracks a Plex spelling is on, through tagpages.spelling_rows."""
+    from . import tagpages
+    of = p.get("of", "albums")
+    q = tagpages.spelling_rows(ctx.conn, p["raw"], of)
+    rows = q["rows"]
+    out = {"total": len(rows), "page": None}
+    if values_only:
+        return out
+    if of == "albums":
+        lines = _album_lines(rows[:FIRST])
+    elif of == "artists":
+        lines = [_line(a["name"] or "?", None, "artist", a["artist_key"]) for a in rows[:FIRST]]
+    else:
+        lines = [_line(r["title"] or "?", " · ".join(x for x in (r["artist"], r["album"]) if x), "track",
+                       r["rating_key"]) for r in rows[:FIRST]]
+    qs = _qs(p)
+    return {**out, "first": rows[:FIRST], "lines": lines, "rule": tagpages.RULES["spelling"], "rules": {},
+            "query": f"tagpages.spelling_rows(raw={p['raw']!r}, of={of!r})", "api": f"/api/tags/spelled?{qs}",
+            "href": f"/tags/spelling/{quote(p['raw'], safe='')}#{of}", "facets": {}, "name": p["raw"],
+            "kind": {"albums": "album", "artists": "artist", "tracks": "track"}[of]}
 
 
 def _tag_list(ctx: Ctx, m: Metric, p: dict, values_only: bool) -> dict:
@@ -1284,6 +1354,7 @@ def _compared(ctx: Ctx, m: Metric, p: dict, values_only: bool) -> dict:
 _TS = {
     "tags.albums": _tag_albums, "tags.artists": _tag_artists, "tags.tracks": _tag_tracks, "tags.plays": _tag_tracks,
     "tags.tags": _tag_list, "tags.proposals": _proposals,
+    "tags.sound_tracks": _sound_tracks, "tags.sound_plays": _sound_tracks, "tags.spelling": _spelling,
     "setup.copies": _copies, "setup.files": _copies, "setup.songs": _copies, "setup.match_keys": _copies,
     "setup.matches": _matches, "setup.runs": _runs, "setup.table_rows": _table_rows, "setup.compared": _compared,
 }

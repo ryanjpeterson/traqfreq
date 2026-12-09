@@ -1,11 +1,12 @@
-import type { ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { BarChart, Columns, List, Page, Pager, PillTabs, Section, StatTile } from '@/components/ui/kit';
 import { KeyValue } from '@/components/ui/kit';
 import { ModuleHead } from '@/components/ModuleHead';
 import { NumLink, Px } from '@/components/NumLink';
-import { libraryNum, listensNum, numHref } from '@/app/numbers';
+import { TagLink } from '@/components/TagLink';
+import { libraryNum, listensNum, numHref, tagAlbumsNum } from '@/app/numbers';
 import { wrappedHref } from '@/app/periods';
 import { StatusBadge } from '@/components/StatusBadge';
 import { t, tf, type StringKey } from '@/copy/t';
@@ -16,7 +17,7 @@ import { dayLabel, duration, fmt, localTime, sourceName } from '@/app/history';
 import { count, fmt1 } from '@/app/library';
 import {
   LIST_SORTS, albumHref, artistHref, kindLabel, listHref, parseListQuery, playsHref, trackHref,
-  type Album, type Artist, type EntityList, type ListKind, type ListSort, type PageTrack, type Plays, type Summary, type Track,
+  type Album, type Artist, type EntityList, type EntityTags, type ListKind, type ListSort, type PageTrack, type Plays, type Summary, type Track,
 } from '@/app/entities';
 import { TracksLink } from './Library';
 import { LibraryTrackRow } from './LibraryRows';
@@ -196,6 +197,7 @@ function AlbumBody({ a }: { a: Album }) {
         actions={info.artist_key != null
           ? <Button asChild variant="secondary" size="sm"><Link to={artistHref(info.artist_key)}>{info.artist || t('rows.unknown')}</Link></Button>
           : undefined} />
+      <TagsLine tags={a.tags} />
       <Columns>
         <Section title={t('entity.album.facts')} flush>
           <List bare>
@@ -244,6 +246,30 @@ function AlbumBody({ a }: { a: Album }) {
   );
 }
 
+/** TX4: the "Tags" line: an album's tags, an artist's top tags by albums (each count opening its albums), a track's
+ *  tags by jimbo-dj's per-track rule, each a link to its tag page; only while TAGS is on (L2). */
+function TagsLine({ tags, artistKey, artistName }: { tags?: EntityTags; artistKey?: number; artistName?: string }) {
+  const [modules] = useModules();
+  if (!tags || !modules.find((m) => m.id === 'T')?.on) return null;
+  return (
+    <Section title={t('entity.tags')}>
+      <div className="space-y-2">
+        {tags.items.length === 0 ? <p>{t('entity.tagsNone')}</p> : (
+          <p className="flex flex-wrap gap-x-4 gap-y-1 text-15">
+            {tags.items.map((x) => (
+              <span key={x.key} className="whitespace-nowrap">
+                <TagLink k={x.key} name={x.name} />
+                {x.albums != null && artistKey != null && <>{' '}<NumLink to={tagAlbumsNum(x.key, 'carries', { artist_key: artistKey, name: artistName })} text={`(${count(x.albums, 'album')})`} of={x.name} /></>}
+              </span>
+            ))}
+          </p>
+        )}
+        <Note><Px kind="rule">{`${tags.rule}.`}</Px></Note>
+      </div>
+    </Section>
+  );
+}
+
 /** T21: a link to TAGS' view of this album or track, only while TAGS is on (an off module leaves no trace, L2). */
 function TagsLink({ href, label }: { href: string; label: string }) {
   const [modules] = useModules();
@@ -268,6 +294,7 @@ function ArtistBody({ a }: { a: Artist }) {
   return (
     <>
       <ModuleHead module="L" screen={a.artist.name || t('rows.unknown')} back lede={t('entity.artist.sub')} />
+      <TagsLine tags={a.tags} artistKey={a.artist.artist_key} artistName={a.artist.name ?? undefined} />
       <Section title={t('entity.artist.facts')} flush>
         <List bare>
           <KeyValue label={t('entity.tracks')} hint={rule(a.rules.tracks)}>
@@ -350,6 +377,7 @@ function TrackBody({ d }: { d: Track }) {
           {d.live && <TagsLink href={tagTrackHref(tr.rating_key)} label={t('entity.tagsTrack')} />}
         </>} />
       {!d.live && <div><StatusBadge state="off" label={tf('entity.track.removed', { d: day(tr.removed_at) })} /></div>}
+      {d.live && <TagsLine tags={d.tags} />}
       <Columns>
         <Section title={t('entity.plays')} flush>
           <Pad><StatTile label={t('entity.plays')} value={count(p.plays, 'play')} accent="accent" sub={rule(d.rules.plays)}
@@ -414,7 +442,7 @@ function TrackBody({ d }: { d: Track }) {
               {num(f?.bpm) != null && <KeyValue label={t('entity.feat.bpm')}>{fmt1(num(f?.bpm)!)}</KeyValue>}
               {num(f?.loudness_lufs) != null && <KeyValue label={t('entity.feat.loudness')}>{tf('unit.lufs', { n: fmt1(num(f?.loudness_lufs)!) })}</KeyValue>}
               {num(f?.danceability) != null && <KeyValue label={t('entity.feat.dance')}>{fmt1(num(f?.danceability)!)}</KeyValue>}
-              {f && f.moods.length > 0 && <KeyValue label={t('entity.feat.moods')}>{f.moods.join(', ')}</KeyValue>}
+              {f && f.moods.length > 0 && <KeyValue label={t('entity.feat.moods')}>{f.moods.map((m, i) => <Fragment key={m}>{i > 0 && ', '}<TagLink kind="mood" k={m} /></Fragment>)}</KeyValue>}
             </List></div>
           )}
           <Pad>

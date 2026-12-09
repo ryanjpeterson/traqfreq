@@ -39,6 +39,10 @@ function open(path: string, answers: Record<string, unknown> = A) {
 beforeEach(() => { window.scrollTo = vi.fn() as unknown as typeof window.scrollTo; });
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
+
+/** TX4: a paragraph by its whole text, its tags being links inside it. */
+const whole = (text: string) => (_: string, el: Element | null) => el?.tagName === 'P' && el.textContent === text;
+
 describe('T24 routes', () => {
   it('parses the list, a playlist by its slug and the rows behind a count', () => {
     expect(parseRoute('/library/playlists')).toEqual({ page: 'module', module: 'L', sub: 'playlists' });
@@ -225,16 +229,18 @@ describe('T26 rooted to roaming', () => {
   it('shows a line following Doom Metal: four stops, rooted now, every number opening its rows', async () => {
     const f = open(`/library/junction?${DOOM}`);
     expect(await screen.findByRole('heading', { name: 'Rooted to roaming' })).toBeTruthy();
-    expect(await screen.findByText('Follows Doom Metal')).toBeTruthy();
+    expect(await screen.findByText(whole('Follows Doom Metal'))).toBeTruthy();
+    expect(screen.getAllByRole('link', { name: 'Doom Metal' }).some((a) => a.getAttribute('href') === '/tags/tag/doom%20metal')).toBe(true);
     expect(screen.getByText('Named by Doom and drone')).toBeTruthy();
     // The drawing's summary for screen readers (L6).
     expect(screen.getByText(/Line a is rooted now, at 2 tracks\. Rooted: 2 tracks, 0 tracks more; Ladder: 2 tracks, 0 tracks more; Movement: 3 tracks, 1 track more; Roaming: 3 tracks, 1 track more/)).toBeTruthy();
     const move = within(screen.getByRole('list', { name: 'Movement, Line a' }));
     expect(move.getByRole('link', { name: '3 tracks, Matches, Movement, Line a' }).getAttribute('href')).toBe(`/library/junction/reach?${DOOM}&line=a&stop=movement`);
     expect(move.getByRole('link', { name: '1 track, More than rooted, Movement, Line a' }).getAttribute('href')).toBe(`/library/junction/reach?${DOOM}&line=a&stop=movement&which=added`);
-    expect(screen.getByText(/Takes in Death-Doom Metal \(under it on the ladder\)/)).toBeTruthy();
+    expect(screen.getByText((_, el) => el?.tagName === 'P' && /^Takes in Death-Doom Metal \(under it on the ladder\)/.test(el.textContent ?? ''))).toBeTruthy();
     expect(screen.getByText(/Dark Ambient \(in Doom and drone, not on any album yet\)/)).toBeTruthy();
-    expect(screen.getByText(/Death Metal \(next to Death-Doom Metal on the map\)/)).toBeTruthy();
+    expect(screen.getAllByText((_, el) => el?.tagName === 'P' && /Death Metal \(next to Death-Doom Metal on the map\)/.test(el.textContent ?? '')).length).toBeGreaterThan(0);
+    expect(screen.getAllByRole('link', { name: 'Death Metal' }).some((a) => a.getAttribute('data-tag') === 'genre')).toBe(true);
     expect(screen.queryAllByRole('slider')).toHaveLength(0); // read-only
     expect(screen.getByText(/none of this is part of the P5 gate/)).toBeTruthy();
     expect(f.mock.calls.every(([, init]) => !init?.method || init.method === 'GET')).toBe(true);
@@ -245,8 +251,8 @@ describe('T26 rooted to roaming', () => {
     expect(await screen.findByText(/No line here follows a tag/)).toBeTruthy();
     cleanup();
     open('/library/playlists/blend-black-metal-doom-metal');
-    expect(await screen.findByText('Follows Black Metal')).toBeTruthy();
-    expect(screen.getByText('Follows Doom Metal')).toBeTruthy();
+    expect(await screen.findByText(whole('Follows Black Metal'))).toBeTruthy();
+    expect(screen.getByText(whole('Follows Doom Metal'))).toBeTruthy();
     expect(screen.getByText(/Takes in Blackgaze \(in Blackgaze, not on any album yet\)/)).toBeTruthy();
     const b = within(screen.getByRole('list', { name: 'Roaming, Line b' }));
     expect(b.getByRole('link', { name: '3 tracks, Matches, Roaming, Line b' }).getAttribute('href'))
