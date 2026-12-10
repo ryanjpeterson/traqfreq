@@ -1,4 +1,5 @@
-import { Px } from '@/components/NumLink';
+import { NumLink, Px } from '@/components/NumLink';
+import { proposalsNum } from '@/app/numbers';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -102,14 +103,14 @@ export function FixInPlex({ f, fixable, defaults }: {
     <Section title={t('tags.fix.title')} flush
       action={<StatusBadge state={owned ? 'ready' : 'off'} label={t(owned ? 'tags.fix.status.owned' : 'tags.fix.status.jimbodj')} />}>
       <Pad>
-        <Note>{t(owned ? 'tags.fix.lede' : 'tags.fix.ledeBefore')}</Note>
+        <Note><Px kind="label">{t(owned ? 'tags.fix.lede' : 'tags.fix.ledeBefore')}</Px></Note>
         {!owned && (
           <div><Button asChild variant="secondary" size="sm"><Link to={fixInPlexHref(f)} reloadDocument>{t('tags.prop.where.open')}</Link></Button></div>
         )}
       </Pad>
       <Rows label={t('tags.fix.kinds')}>
         {fixable.map((k) => (
-          <SwitchRow key={k.kind} label={k.label} hint={tf('tags.fix.kindHint', { n: count(k.albums, 'album') })}
+          <SwitchRow key={k.kind} label={k.label} hint={<NumLink to={proposalsNum('kind', k.kind)} text={tf('tags.fix.kindHint', { n: count(k.albums, 'album') })} />}
             checked={picked.includes(k.kind as FixKind)} onChange={(on) => pick(k.kind as FixKind, on)} disabled={busy !== null} />
         ))}
         <SwitchRow label={t('tags.fix.files')} hint={t('tags.fix.filesHint')} checked={files} onChange={setFiles} disabled={busy !== null} />

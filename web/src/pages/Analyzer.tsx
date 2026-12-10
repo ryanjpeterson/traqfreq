@@ -75,7 +75,9 @@ function ProgressTile({ c, s }: { c: Control; s: Status }) {
   const note = hb ? tf('analyzer.run.now', { done: n(hb.done), total: n(hb.total), host: hb.host ?? '–' })
     : `${countText}. ${c.last_run ? tf('analyzer.run.last', { at: utc(c.last_run.ended_at), meaning: c.last_run.meaning }) : t('analyzer.run.noneYet')}`;
   return (
-    <div className="border-b border-border">
+    // PX (TX5): the analyzer's progress is the job's own live state (its version, counts, rate): that job's facts. Its
+    // results' numbers are LIBRARY's (Analysis, with their rows).
+    <div className="border-b border-border" data-px="fact">
       <JobTile title={tf('analyzer.progress', { v: p.version })} state={state} stateLabel={t(label)} value={done} max={Math.max(p.tracks, 1)}
         count={countText} note={note} facts={facts} />
     </div>
@@ -89,20 +91,20 @@ function AgentPart({ c }: { c: Control }) {
     <Group label={t('analyzer.agent.group')}>
       <List bare>
         <KeyValue label={t('analyzer.agent')}
-          hint={c.agent.seen_at ? tf('analyzer.agent.seen', { host: c.agent.host ?? '–', at: utc(c.agent.seen_at) }) : t('analyzer.agent.never')}>
+          hint={<Px kind="date">{c.agent.seen_at ? tf('analyzer.agent.seen', { host: c.agent.host ?? '–', at: utc(c.agent.seen_at) }) : t('analyzer.agent.never')}</Px>}>
           <StatusBadge state={c.agent.online ? 'ready' : 'needs'} label={t(c.agent.online ? 'analyzer.agent.online' : 'analyzer.agent.offline')} />
         </KeyValue>
         <KeyValue label={t('analyzer.nightly')}
-          hint={s.nightly ? [tf('analyzer.nightly.window', { start: s.start, stop: s.stop || t('analyzer.nightly.noStop') }),
-            c.next_nightly && tf('analyzer.nightly.next', { at: utc(c.next_nightly) })].filter(Boolean).join(' · ') : t('analyzer.nightly.offWhy')}>
+          hint={<Px kind="setting">{s.nightly ? [tf('analyzer.nightly.window', { start: s.start, stop: s.stop || t('analyzer.nightly.noStop') }),
+            c.next_nightly && tf('analyzer.nightly.next', { at: utc(c.next_nightly) })].filter(Boolean).join(' · ') : t('analyzer.nightly.offWhy')}</Px>}>
           <StatusBadge state={s.nightly ? 'ready' : 'off'} label={t(s.nightly ? 'status.on' : 'status.off')} />
         </KeyValue>
         <KeyValue label={t('analyzer.pause')}
-          hint={c.pause.paused ? (c.pause.until ? tf('analyzer.pause.until', { at: utc(c.pause.until) }) : t('analyzer.pause.untilResumed')) : undefined}>
+          hint={c.pause.paused ? <Px kind="date">{c.pause.until ? tf('analyzer.pause.until', { at: utc(c.pause.until) }) : t('analyzer.pause.untilResumed')}</Px> : undefined}>
           <StatusBadge state={c.pause.paused ? 'needs' : 'off'} label={t(c.pause.paused ? 'analyzer.pause.on' : 'analyzer.pause.off')} />
         </KeyValue>
         <KeyValue label={t('analyzer.lastRun')}
-          hint={lr ? [tf('analyzer.lastRun.when', { at: utc(lr.ended_at), reason: lr.reason ?? '–' }), lr.headline].filter(Boolean).join(' · ') : undefined}>
+          hint={lr ? <Px kind="fact">{[tf('analyzer.lastRun.when', { at: utc(lr.ended_at), reason: lr.reason ?? '–' }), lr.headline].filter(Boolean).join(' · ')}</Px> : undefined}>
           {lr ? <StatusBadge state={lr.ok ? 'ready' : 'needs'} label={lr.meaning} /> : t('analyzer.run.none')}
         </KeyValue>
       </List>
@@ -189,7 +191,7 @@ function SettingsForm({ s, auto, owned, ready, busy, save }: {
     <div role="group" aria-label={t('analyzer.settings')} className="space-y-3 border-t border-border pt-4">
       <p className="eyebrow">{t('analyzer.settings')}</p>
       <TextField label={t('analyzer.workers')} value={workers} onChange={setWorkers} inputMode="numeric" optional disabled={!owned}
-        hint={tf('analyzer.workers.hint', { n: auto })} error={workersBad ? t('analyzer.workers.bad') : undefined} />
+        hint={<Px kind="setting">{tf('analyzer.workers.hint', { n: auto })}</Px>} error={workersBad ? t('analyzer.workers.bad') : undefined} />
       <div className="space-y-1.5">
         <p className="text-15 font-semibold">{t('analyzer.priority')}</p>
         <SelectField label={t('analyzer.priority')} value={priority} onChange={setPriority}
@@ -217,12 +219,13 @@ function PointAgentPart({ c }: { c: Control }) {
   return (
     <div className="space-y-3 border-t border-border px-4 py-4">
       <p className="eyebrow">{t('analyzer.point')}</p>
-      <p className="text-15">{tf('analyzer.point.line', { env: p.env })}</p>
-      <CodeBlock code={p.line} label={t('analyzer.point.copyLine')} />
+      <p className="text-15" data-px="setting">{tf('analyzer.point.line', { env: p.env })}</p>
+      <div data-px="setting"><CodeBlock code={p.line} label={t('analyzer.point.copyLine')} /></div>
       <p className="text-15">{t('analyzer.point.install')}</p>
       <CodeBlock code={c.install.command} label={t('analyzer.point.copyInstall')} />
-      <Note>{tf('analyzer.point.check', { log: p.log, url: p.url })}</Note>
-      <Note>{tf('analyzer.point.back', { url: p.back })}</Note>
+      {/* PX (TX5): an address and its port. */}
+      <Note><Px kind="id">{tf('analyzer.point.check', { log: p.log, url: p.url })}</Px></Note>
+      <Note><Px kind="id">{tf('analyzer.point.back', { url: p.back })}</Px></Note>
     </div>
   );
 }
@@ -234,9 +237,9 @@ function LogPart({ log }: { log: AnalyzerLog }) {
       {log.batches.length > 0 && (
         <Rows label={t('analyzer.log')}>
           {log.batches.map((b) => (
-            <Line key={b.id} label={tf('analyzer.log.batch', { id: b.id, at: utc(b.at) })}
-              hint={[tf('analyzer.log.counts', { saved: n(b.saved), errors: n(b.errors) }), b.host,
-                tf('analyzer.log.tracks', { keys: b.tracks.map((x) => x[0]).join(', ') })].filter(Boolean).join(' · ')} />
+            <Line key={b.id} label={<Px kind="date">{tf('analyzer.log.batch', { id: b.id, at: utc(b.at) })}</Px>}
+              hint={<Px kind="fact">{[tf('analyzer.log.counts', { saved: n(b.saved), errors: n(b.errors) }), b.host,
+                tf('analyzer.log.tracks', { keys: b.tracks.map((x) => x[0]).join(', ') })].filter(Boolean).join(' · ')}</Px>} />
           ))}
         </Rows>
       )}
@@ -255,7 +258,7 @@ export function AnalyzerGateCard() {
   return (
     <Section title={<Px kind="label">{t('analyzer.gate')}</Px>} flush action={load.state === 'ok' ? <StatusBadge state={state} label={t(label)} /> : undefined}>
       {load.state === 'loading' && <Pad><Waiting text={t('analyzer.gate.loading')} /></Pad>}
-      {load.state === 'failed' && <Pad><p>{t(load.status === 409 ? 'analyzer.gate.waits' : 'analyzer.gate.failed')}</p></Pad>}
+      {load.state === 'failed' && <Pad><p data-px="label">{t(load.status === 409 ? 'analyzer.gate.waits' : 'analyzer.gate.failed')}</p></Pad>}
       {load.state === 'ok' && (
         <Rows label={t('analyzer.gate')}>
           {load.data.checks.map((c) => <GateLine key={c.id} c={c} />)}

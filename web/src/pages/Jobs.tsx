@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { Page, Pager, Section, SelectField, SwitchRow } from '@/components/ui/kit';
 import { Switch } from '@/components/ui/switch';
@@ -19,6 +19,7 @@ import {
 } from '@/app/jobs';
 import { jobName, RunRow } from './Cutovers';
 import { Check, Label, Line, Note, Onward, Pad, Rows, Waiting } from './blocks';
+import { Parts } from './History';
 
 const utc = (at: number | null | undefined) => unixUtc(at, t('time.utc'));
 const n = (v: unknown) => (typeof v === 'number' ? v.toLocaleString('en') : String(v ?? '–'));
@@ -65,7 +66,7 @@ export function JobsCard() {
                 onRun={() => act(`run-${j.id}`, () => tf('c6.jobs.started', { job: j.label }), () => runJob(j.id, why))} />
             ))}
           </Rows>
-          <Pad><Label>{t('c6.p7')}</Label><Note><Px kind="label">{t('c6.p7.body')}</Px></Note></Pad>
+          <Pad><Label><Px kind="label">{t('c6.p7')}</Px></Label><Note><Px kind="label">{t('c6.p7.body')}</Px></Note></Pad>
           <Rows label={t('c6.p7')}>
             {s.p7.map((p) => <Line key={p.id} label={p.label} hint={<Px kind="setting">{`${p.when} · ${p.why}`}</Px>}><Px kind="label"><StatusBadge state="off" label={t('c6.p7.badge')} /></Px></Line>)}
           </Rows>
@@ -146,7 +147,7 @@ export function JobsGateCard() {
 
 function GateLine({ c }: { c: C6Check }) {
   const [state, label] = gateState(c.passed);
-  const lines: string[] = [];
+  const lines: ReactNode[] = [];
   if (typeof c.error === 'string' && c.error) lines.push(c.error);
   if (c.id === 'jimbodj') {
     const newest = c.newest as { label: string; at: string } | null;
@@ -168,7 +169,8 @@ function GateLine({ c }: { c: C6Check }) {
       }
     }
   } else if (c.id === 'log') {
-    lines.push(tf('c6.gate.logBody', { runs: n(c.runs), jobs: n(c.jobs) }));
+    // PX (TX5): the week's runs open the log's number (its facets are the jobs).
+    lines.push(<Parts k="c6.gate.logBody" vars={{ runs: <NumLink text={n(c.runs)} to={runsNum()} />, jobs: <NumLink text={n(c.jobs)} to={runsNum()} /> }} />);
     for (const b of (c.bare as { run: number; job: string; missing: string[] }[] | undefined) ?? []) {
       lines.push(tf('c6.gate.logBare', { run: n(b.run), job: jobName(b.job), missing: b.missing.join(', ') }));
     }

@@ -48,10 +48,10 @@ export function BackupsCard() {
       {b && (
         <>
           <Pad>
-            <p>{tf('c7.body', { when: b.job.when, daily: n(b.keep.daily), weekly: n(b.keep.weekly) })}</p>
+            <p data-px="setting">{tf('c7.body', { when: b.job.when, daily: n(b.keep.daily), weekly: n(b.keep.weekly) })}</p>
             {!b.ready && <p>{t('c7.notReady')}</p>}
-            {b.latest && <Note>{tf('c7.latest', { at: utc(b.latest.at), note: b.latest.note })}</Note>}
-            {b.job.on && b.job.next && <Note>{tf('c6.jobs.next', { at: utc(b.job.next) })}</Note>}
+            {b.latest && <Note><Px kind="date">{tf('c7.latest', { at: utc(b.latest.at), note: b.latest.note })}</Px></Note>}
+            {b.job.on && b.job.next && <Note><Px kind="date">{tf('c6.jobs.next', { at: utc(b.job.next) })}</Px></Note>}
             {!b.job.env_on && <Note>{tf('c6.jobs.envOff', { env: b.job.env })}</Note>}
             <TextField label={t('c6.jobs.reason')} value={reason} onChange={setReason} hint={t('c7.reasonHint')} />
             <div>

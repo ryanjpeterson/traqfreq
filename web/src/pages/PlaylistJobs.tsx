@@ -27,7 +27,7 @@ export function PlaylistJobsCard() {
       {load.state === 'failed' && <Pad><p>{t('c4.jobs.failed')}</p></Pad>}
       {s && (
         <>
-          <Pad><p>{t(s.owned ? 'c4.jobs.body' : 'c4.jobs.notOwned')}</p></Pad>
+          <Pad><p data-px="label">{t(s.owned ? 'c4.jobs.body' : 'c4.jobs.notOwned')}</p></Pad>
           <Rows label={t('c4.jobs')}>
             {s.jobs.map((j) => <JobLine key={j.id} j={j} owned={s.owned} />)}
           </Rows>
@@ -62,7 +62,7 @@ export function PlaylistJobsGateCard() {
   return (
     <Section title={<Px kind="label">{t('c4.gate')}</Px>} flush action={load.state === 'ok' ? <StatusBadge state={state} label={t(label)} /> : undefined}>
       {load.state === 'loading' && <Pad><Waiting text={t('c4.gate.loading')} /></Pad>}
-      {load.state === 'failed' && <Pad><p>{t(load.status === 409 ? 'c4.gate.waits' : 'c4.gate.failed')}</p></Pad>}
+      {load.state === 'failed' && <Pad><p data-px="label">{t(load.status === 409 ? 'c4.gate.waits' : 'c4.gate.failed')}</p></Pad>}
       {load.state === 'ok' && (
         <Rows label={t('c4.gate')}>
           {load.data.checks.map((c) => <GateLine key={c.id} c={c} />)}

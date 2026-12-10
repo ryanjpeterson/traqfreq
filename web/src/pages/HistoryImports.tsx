@@ -323,7 +323,7 @@ export function ImportsCard() {
               <NumLink text={Object.values(load.data.waiting).reduce((a, w) => a + w.length, 0).toLocaleString('en')} to={HISTORY_IMPORTS} />
             </KeyValue>
             <KeyValue label={t('imports.tz')}>{load.data.time_zone.effective}</KeyValue>
-            <KeyValue label={t('imports.gate')}>
+            <KeyValue label={<Px kind="label">{t('imports.gate')}</Px>}>
               {gate.state === 'ok'
                 ? <StatusBadge state={gateState(gate.data.passed)[0]} label={t(gateState(gate.data.passed)[1])} />
                 : <Px kind="label">{t(gate.state === 'failed' && gate.status === 409 ? 'imports.gate.waitsShort' : 'imports.gate.notChecked')}</Px>}

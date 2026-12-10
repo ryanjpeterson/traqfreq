@@ -28,7 +28,7 @@ export function TagFilesCard() {
       {load.state === 'failed' && <Pad><p>{t('c5.files.failed')}</p></Pad>}
       {s && (
         <>
-          <Pad><p>{t(s.owned ? 'c5.files.body' : 'c5.files.notOwned')}</p></Pad>
+          <Pad><p data-px="label">{t(s.owned ? 'c5.files.body' : 'c5.files.notOwned')}</p></Pad>
           <Rows label={t('c5.files')}>
             <Line label={s.label} hint={<Px kind="setting">{[tf('c5.files.when', { when: s.when, env: s.when_env }),
               s.owned && s.next ? tf('c5.files.next', { at: utc(s.next) }) : null].filter(Boolean).join(' · ')}</Px>} />
@@ -71,7 +71,7 @@ export function TagsFixGateCard() {
   return (
     <Section title={<Px kind="label">{t('c5.gate')}</Px>} flush action={load.state === 'ok' ? <StatusBadge state={state} label={t(label)} /> : undefined}>
       {load.state === 'loading' && <Pad><Waiting text={t('c5.gate.loading')} /></Pad>}
-      {load.state === 'failed' && <Pad><p>{t(load.status === 409 ? 'c5.gate.waits' : 'c5.gate.failed')}</p></Pad>}
+      {load.state === 'failed' && <Pad><p data-px="label">{t(load.status === 409 ? 'c5.gate.waits' : 'c5.gate.failed')}</p></Pad>}
       {load.state === 'ok' && (
         <Rows label={t('c5.gate')}>
           {load.data.checks.map((c) => <GateLine key={c.id} c={c} />)}

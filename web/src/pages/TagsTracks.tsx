@@ -17,6 +17,7 @@ import {
 } from '@/app/tags';
 import { Line, Links, MoreToggle, Note, Pad, Rows, Waiting } from './blocks';
 import { Failed, tagsMark } from './Tags';
+import { Tally } from './gates';
 
 /** T21 on jimbo-ui (T31f): an album tagged track by track, a track's tags by source, and gate check 2 (every track
  *  against jimbo-dj). */
@@ -90,7 +91,7 @@ function AlbumBody({ a, differsOnly }: { a: TagAlbumPage; differsOnly: boolean }
   return (
     <Page>
       <ModuleHead module="T" screen={a.title || t('rows.untitled')} back
-        lede={[a.artist || t('rows.unknown'), a.year].filter(Boolean).join(' · ')} />
+        lede={<Px kind="date">{[a.artist || t('rows.unknown'), a.year].filter(Boolean).join(' · ')}</Px>} />
       <Links><NumLink to={albumHref(a.album_key)} text={t('tags.album.toLibrary')} /></Links>
       <Columns>
         <Section title={t('tags.album.tags')}>
@@ -105,13 +106,13 @@ function AlbumBody({ a, differsOnly }: { a: TagAlbumPage; differsOnly: boolean }
               {a.from_tracks.map((x) => (
                 <Line key={x.key} label={<TagName x={x} />}
                   hint={<>
-                    <span className="block">{[tf('tags.album.fromLine', { tracks: pct(x.tracks), files: pct(x.files) }), rungOf(x)].join(' · ')}</span>
+                    <span className="block" data-px="fact">{[tf('tags.album.fromLine', { tracks: pct(x.tracks), files: pct(x.files) }), rungOf(x)].join(' · ')}</span>
                     <span className="block">{[t(x.speaks ? 'tags.album.speaks' : 'tags.album.weak'), t(x.album ? 'tags.album.onAlbum' : 'tags.album.notOnAlbum')].join(' · ')}</span>
                   </>} />
               ))}
             </Rows>
           )}
-          <Pad><Note>{`${t('rows.rule')}: ${a.rules.speaks}.`}</Note></Pad>
+          <Pad><Note><Px kind="rule">{`${t('rows.rule')}: ${a.rules.speaks}.`}</Px></Note></Pad>
         </Section>
       </Columns>
       <Section title={t('tags.album.tracks')} plain>
@@ -123,16 +124,17 @@ function AlbumBody({ a, differsOnly }: { a: TagAlbumPage; differsOnly: boolean }
             ]} />
           </nav>
           {rows.length === 0 ? <p>{t(a.tracks.length ? 'tags.album.noDiffer' : 'tags.album.noTracks')}</p> : (
-            <List>
+            <div data-px="rank"><List>
               {rows.map((tr, i) => (
                 <TrackRow key={tr.rating_key} position={tr.track_no ?? i + 1} mark={tagsMark()} title={tr.title || t('rows.untitled')}
                   to={tagTrackHref(tr.rating_key)} subtitle={tr.tags.length ? joined(tr.tags.map((x) => <TagLink key={x.key} k={x.key} name={x.name} />)) : t('tags.album.noTags')}
                   detail={trackRowDetail(tr)} defaultOpen={tr.differs.length > 0} {...why} />
               ))}
-            </List>
+            </List></div>
           )}
-          <Note>{`${t('rows.rule')}: ${a.rules.tags}. ${a.rules.differs}.`}</Note>
-          <Note>{tf('tags.album.check', { m: fmt(a.check.tags), n: count(a.check.tracks, 'track'), s: fmt(a.check.styles) })}</Note>
+          <Note><Px kind="rule">{`${t('rows.rule')}: ${a.rules.tags}. ${a.rules.differs}.`}</Px></Note>
+          {/* PX: the check's counts are the tracks listed above. */}
+          <Note><Tally k="tags.album.check" vars={{ m: fmt(a.check.tags), n: count(a.check.tracks, 'track'), s: fmt(a.check.styles) }} to={tagAlbumHref(a.album_key)} /></Note>
         </div>
       </Section>
     </Page>
@@ -178,11 +180,11 @@ function Source({ src, b, rule }: { src: TrackSource; b: SourceBlock; rule?: str
           {b.tags.map((x, i) => (
             <Line key={`${x.raw}-${x.key}-${i}`}
               label={x.junk ? <TagLink kind="spelling" k={x.raw} /> : src === 'sound' ? <TagLink kind="style" k={styleName(x.raw)} name={x.name} /> : <TagName x={x} />}
-              hint={sourceLine(x, src)} />
+              hint={<Px kind="fact">{sourceLine(x, src)}</Px>} />
           ))}
         </Rows>
       )}
-      {rule && <Pad><Note>{`${t('rows.rule')}: ${rule}.`}</Note></Pad>}
+      {rule && <Pad><Note><Px kind="rule">{`${t('rows.rule')}: ${rule}.`}</Px></Note></Pad>}
     </Section>
   );
 }
@@ -190,7 +192,7 @@ function Source({ src, b, rule }: { src: TrackSource; b: SourceBlock; rule?: str
 function TagLine({ x }: { x: TrackTag }) {
   return (
     <Line label={<TagName x={x} />}
-      hint={[rungOf(x), x.sources.length ? tf('tags.track.from', { s: fromNames(x.sources) }) : ''].filter(Boolean).join(' · ')}>
+      hint={<Px kind="fact">{[rungOf(x), x.sources.length ? tf('tags.track.from', { s: fromNames(x.sources) }) : ''].filter(Boolean).join(' · ')}</Px>}>
       {!x.album && <StatusBadge state="needs" label={t('tags.track.notOnAlbum')} />}
     </Line>
   );
@@ -216,7 +218,7 @@ function TrackBody({ d }: { d: TagTrack }) {
             <StatusBadge state={d.check.styles ? 'ready' : 'needs'}
               label={d.check.styles ? t('tags.track.stylesOk') : tf('tags.track.stylesDiffer', { s: d.check.jimbodj_styles.join(', ') || t('tags.tracks.empty') })} />
           </div>
-          <Note>{`${t('rows.rule')}: ${d.rules.tags}.`}</Note>
+          <Note><Px kind="rule">{`${t('rows.rule')}: ${d.rules.tags}.`}</Px></Note>
         </Pad>
       </Section>
       <h2 className="h-section">{t('tags.track.bySource')}</h2>
@@ -245,17 +247,17 @@ export function TracksCheckCard() {
     <Section title={t('tags.tracks.label')} flush
       action={<StatusBadge state={c.passed ? 'ready' : 'needs'} label={t(c.passed ? 'compare.passed' : 'compare.notPassed')} />}>
       <Rows label={t('tags.tracks.label')}>
-        <Line label={<NumLink to={all} text={tf('tags.tracks.tags', { m: fmt(c.tags.ok), n: count(c.tags.tracks, 'track') })} />} hint={c.tags.source}>
+        <Line label={<NumLink to={all} text={tf('tags.tracks.tags', { m: fmt(c.tags.ok), n: count(c.tags.tracks, 'track') })} />} hint={<Px kind="rule">{c.tags.source}</Px>}>
           {matchBadge(c.tags.matches)}
         </Line>
         <Line label={<NumLink to={all} text={tf('tags.tracks.styles', { m: fmt(c.styles.ok), n: count(c.styles.tracks, 'track') })} />}
-          hint={`${c.styles.source} · ${tf('tags.tracks.analysed', { n: fmt(c.styles.analysed), k: fmt(c.styles.kept) })}`}>
+          hint={<Px kind="fact">{`${c.styles.source} · ${tf('tags.tracks.analysed', { n: fmt(c.styles.analysed), k: fmt(c.styles.kept) })}`}</Px>}>
           {matchBadge(c.styles.matches)}
         </Line>
       </Rows>
       <Pad>
-        <Note>{`${t('rows.rule')}: ${c.rule}.`}</Note>
-        {differ > 0 && <div><MoreToggle open={open} onToggle={() => setOpen(!open)} label={tf(open ? 'tags.tracks.hide' : 'tags.tracks.show', { n: items.length })} /></div>}
+        <Note><Px kind="rule">{`${t('rows.rule')}: ${c.rule}.`}</Px></Note>
+        {differ > 0 && <div data-px="pager"><MoreToggle open={open} onToggle={() => setOpen(!open)} label={tf(open ? 'tags.tracks.hide' : 'tags.tracks.show', { n: items.length })} /></div>}
       </Pad>
       {differ > 0 && open && (
         <div role="list" aria-label={t('tags.tracks.differList')} className="divide-etched">

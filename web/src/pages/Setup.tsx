@@ -9,7 +9,7 @@ import { useGet, type Activity, type Measure, type ModuleSwitch, type Summary } 
 import { MODULE_SECTION, badge } from '@/app/modules';
 import { formatUtc } from '@/app/time';
 import { numHref, tableNum } from '@/app/numbers';
-import { NumLink } from '@/components/NumLink';
+import { NumLink, Px } from '@/components/NumLink';
 import { LIBRARY_COMPARE } from '@/app/route';
 import type { Compare } from '@/app/periods';
 import type { LibraryGate } from '@/app/library';
@@ -117,7 +117,7 @@ export function Setup({ modules }: { modules: ModuleSwitch[] }) {
           {activity.state === 'ok' && (
             <div className="space-y-2">
               {activity.data.last_scan
-                ? <p className="h-section">{formatUtc(activity.data.last_scan.at)}</p>
+                ? <p className="h-section" data-px="date">{formatUtc(activity.data.last_scan.at)}</p>
                 : <p>{t('setup.scan.none')}</p>}
               <Note>{t('setup.scan.source')}</Note>
             </div>
@@ -133,9 +133,10 @@ export function Setup({ modules }: { modules: ModuleSwitch[] }) {
                 <Group label={t('setup.jobs')}><List bare>
                   {activity.data.jobs.map((j) => (
                     <KeyValue key={j.id} label={`${tMaybe(`source.${j.source}`) ?? j.source} ${t('setup.jobs.import')}`}
-                      hint={[j.at && formatUtc(j.at), j.rows != null && `${j.rows.toLocaleString('en')} ${t('setup.jobs.rows')}`,
+                      // PX (TX5): one of jimbo-dj's import runs: its stamp and counts are that run's own facts.
+                      hint={<Px kind="fact">{[j.at && formatUtc(j.at), j.rows != null && `${j.rows.toLocaleString('en')} ${t('setup.jobs.rows')}`,
                         j.added != null && `${j.added.toLocaleString('en')} ${t('setup.jobs.added')}`, j.note]
-                        .filter(Boolean).join(' · ')}>
+                        .filter(Boolean).join(' · ')}</Px>}>
                       {null}
                     </KeyValue>
                   ))}
@@ -157,11 +158,13 @@ const MEASURE_METRIC: Record<string, string> = {
 
 /** One of jimbo-dj's numbers with the rule it uses (W3) and how it compares with jimbo-dj's stored copy. */
 function MeasureRow({ m }: { m: Measure }) {
+  // PX (TX5): the rule's words, then jimbo-dj's stored value opening traqfreq's number (the compare pages' rule).
+  const to = MEASURE_METRIC[m.id] ? numHref(MEASURE_METRIC[m.id]) : null;
   const compare = m.jimbodj == null ? t('setup.measure.unstored')
     : m.matches ? t('setup.measure.same')
-      : `${t('setup.measure.differs')}: ${m.jimbodj.value.toLocaleString('en')}`;
+      : <>{`${t('setup.measure.differs')}: `}<NumLink to={to} text={m.jimbodj.value.toLocaleString('en')} /></>;
   return (
-    <KeyValue label={t(`setup.measure.${m.id}` as StringKey)} hint={`${t(`setup.measure.${m.id}.rule` as StringKey)} ${compare}`}>
+    <KeyValue label={t(`setup.measure.${m.id}` as StringKey)} hint={<><Px kind="rule">{t(`setup.measure.${m.id}.rule` as StringKey)}</Px> {compare}</>}>
       <NumLink to={MEASURE_METRIC[m.id] ? numHref(MEASURE_METRIC[m.id]) : null} text={m.value.toLocaleString('en')} />
     </KeyValue>
   );

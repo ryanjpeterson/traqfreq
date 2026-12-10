@@ -1,5 +1,5 @@
 import { Fragment, useState, type ReactNode } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { BarChart, Columns, LinkChips, Page, Section, ViewSwitch } from '@/components/ui/kit';
 import { LineMap } from '@/components/LineMap';
 import { ModuleHead } from '@/components/ModuleHead';
@@ -58,6 +58,11 @@ function broadLine(d: TagPageData): string {
   return tf('tags.page.broad', { b: d.broad });
 }
 
+/** PX (TX5): a heading whose count's rows are listed on this page: the count opens them (an in-page anchor). */
+function TfLink({ k, n, to }: { k: StringKey; n: string; to: string }) {
+  return <>{tfParts<ReactNode>(k, { n: <NumLink text={n} to={to} /> }).map((x, i) => <Fragment key={i}>{x}</Fragment>)}</>;
+}
+
 function TagBody({ d }: { d: TagPageData }) {
   const n = d.numbers;
   const name = d.name;
@@ -73,8 +78,9 @@ function TagBody({ d }: { d: TagPageData }) {
         <Pad><p>{broadLine(d)}</p></Pad>
         {d.ladders.length > 0 && (
           <Pad>
-            <Label>{tf('tags.page.ladders', { n: count(d.ladders.length, 'ladder') })}</Label>
-            <ul className="space-y-2" aria-label={t('tags.page.laddersList')}>
+            {/* PX: the count opens its rows, the ladders listed right below it. */}
+            <Label><TfLink k="tags.page.ladders" n={count(d.ladders.length, 'ladder')} to={`${tagHref(d.key)}#ladders`} /></Label>
+            <ul id="ladders" className="scroll-mt-24 space-y-2" aria-label={t('tags.page.laddersList')}>
               {d.ladders.map((path) => (
                 <li key={path.map((x) => x.key).join('|')}>
                   <ol className="flex flex-wrap items-center gap-x-2 gap-y-1" aria-label={tf('tags.page.ladder', { s: path.map((x) => x.name).join(', ') })}>
@@ -93,7 +99,8 @@ function TagBody({ d }: { d: TagPageData }) {
         )}
         {d.children.length > 0 && (
           <>
-            <Pad><Label>{tf('tags.page.children', { n: count(d.children.length, 'tag') })}</Label></Pad>
+            <Pad><Label><TfLink k="tags.page.children" n={count(d.children.length, 'tag')} to={`${tagHref(d.key)}#below`} /></Label></Pad>
+            <div id="below" className="scroll-mt-24" />
             <Rows label={t('tags.page.childrenList')}>
               {d.children.map((c) => (
                 <Line key={c.key} label={<TagLink k={c.key} name={c.name} />} hint={c.parents > 1 ? t('tags.page.shared') : undefined}>
@@ -306,13 +313,17 @@ function NumLine({ text, rule, to, n, of }: { text: string; rule: string; to: st
 
 /** A movement across the lines: what it is, the broad tags it crosses, and its tags. */
 function MovementBlock({ m, here, title = true }: { m: Movement; here?: string; title?: boolean }) {
+  // PX (TX5): the movement's counts are its tags, listed right below (an in-page anchor).
+  const at = `${useLocation().pathname}#mov-${m.id}`;
   return (
     <div className="divide-etched">
       <Pad>
         {title && <h3 className="text-17 font-semibold break-words">{m.name}</h3>}
-        {m.about && <p>{m.about}</p>}
-        <Note>{tf('tags.mov.across', { b: m.broads.join(', '), n: fmt(m.in_use), all: count(m.tags.length, 'tag') })}</Note>
+        {m.about && <p data-px="label">{m.about}</p>}
+        <Note>{tfParts<ReactNode>('tags.mov.across', { b: m.broads.join(', '), n: <NumLink text={fmt(m.in_use)} to={at} />, all: <NumLink text={count(m.tags.length, 'tag')} to={at} /> })
+          .map((x, i) => <Fragment key={i}>{x}</Fragment>)}</Note>
       </Pad>
+      <div id={`mov-${m.id}`} className="scroll-mt-24" />
       <Rows label={tf('tags.mov.tags', { m: m.name })}>
         {m.tags.map((x) => (
           <Line key={x.key}
@@ -356,7 +367,7 @@ export function TagTrackRows({ query }: { query: string }) {
               }).map((x, i) => <Fragment key={i}>{x}</Fragment>)}</p>
               {d.items.length > 0 && layoutSwitch}
             </div>
-            <Note>{`${t('rows.rule')}: ${d.rule}. ${d.plays_rule}.`}</Note>
+            <Note><Px kind="rule">{`${t('rows.rule')}: ${d.rule}. ${d.plays_rule}.`}</Px></Note>
             <div className="controls"><Onward to={tagTracksNum(d.tag.key)} label={t('px.about')} /></div>
           </div>
           {d.items.length === 0 ? <p>{t('tags.rows.none')}</p> : (
@@ -420,10 +431,11 @@ function MapBody({ m }: { m: GenreMapData }) {
 
       <Section title={t('tags.map.drawing')}>
         <div className="space-y-2">
-          <LineMap drawing="genres" summary={summary} lines={m.lines.map((l) => ({
+          {/* The drawing and its spoken summary: the counts are on the cards below and in the summary above (PX: axis). */}
+          <div data-px="axis"><LineMap drawing="genres" summary={summary} lines={m.lines.map((l) => ({
             id: l.key, name: l.name, on: l.under > 0, section: MODULE_SECTION.T, code: badge('T'),
             stops: l.stations.slice(0, DRAWN_STOPS).map((st) => st.movements.length > 0),
-          }))} />
+          }))} /></div>
           <Note><Px kind="rule">{`${m.rules.line}.`}</Px></Note>
         </div>
       </Section>

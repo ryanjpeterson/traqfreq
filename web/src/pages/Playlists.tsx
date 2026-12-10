@@ -127,7 +127,7 @@ export function Playlists() {
   const load = useGet<PlaylistList>('/api/playlists');
   return (
     <Page>
-      <ModuleHead module="L" screen={t('playlists.title')} back lede={t('playlists.intro')}
+      <ModuleHead module="L" screen={t('playlists.title')} back lede={<Px kind="label">{t('playlists.intro')}</Px>}
         actions={<Onward to={JUNCTION_PATH} label={t('ask.openAsk')} />} />
       {load.state === 'loading' && <Waiting text={t('playlists.loading')} />}
       {load.state === 'failed' && <Failed why={load.status === 404 ? t('playlists.none') : undefined} />}
