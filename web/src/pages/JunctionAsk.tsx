@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Page, Section } from '@/components/ui/kit';
 import { TextField } from '@/components/ui/forms';
 import { ModuleHead } from '@/components/ModuleHead';
-import { NumLink } from '@/components/NumLink';
+import { NumLink, Px } from '@/components/NumLink';
 import { TagLink } from '@/components/TagLink';
 import { StatusBadge } from '@/components/StatusBadge';
 import { t, tf, tfParts, type StringKey } from '@/copy/t';
@@ -43,7 +43,7 @@ export function AskBox() {
     <Section>
       <div className="space-y-3">
         <form role="search" className="flex flex-wrap items-end gap-3" onSubmit={(e) => { e.preventDefault(); ask(); }}>
-          <TextField className="min-w-0 flex-1 basis-60" type="search" label={t('ask.title')} hint={t('ask.detail')}
+          <TextField className="min-w-0 flex-1 basis-60" type="search" label={t('ask.title')} hint={<Px kind="rule">{t('ask.detail')}</Px>}
             value={words} onChange={setWords} placeholder={t('ask.placeholder')}
             suffix={first ? <span className="pr-3 text-sm tabular-nums">{count(first.count, 'track')}</span> : undefined} />
           <Button type="submit" variant="secondary" disabled={!words.trim()}>{t('ask.button')}</Button>

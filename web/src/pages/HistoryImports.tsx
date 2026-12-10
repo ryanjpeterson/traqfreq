@@ -72,7 +72,7 @@ function Body({ d, reason, setReason, busy, act, said }: BodyProps) {
   return (
     <>
       {!d.owned && (
-        <Section title={t('imports.notOwned')}>
+        <Section title={<Px kind="label">{t('imports.notOwned')}</Px>}>
           <p>{t('imports.notOwnedBody')}</p>
         </Section>
       )}

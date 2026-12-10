@@ -12,7 +12,7 @@ import { unixUtc } from '@/app/cutovers';
 import { failure } from '@/app/imports';
 import { count } from '@/app/history';
 import { runsNum } from '@/app/numbers';
-import { NumLink } from '@/components/NumLink';
+import { NumLink, Px } from '@/components/NumLink';
 import {
   JOBS_API, JOBS_GATE_API, SETUP_LOG, runJob, runsUrl, switchJob,
   type C6Check, type C6Gate, type C6JobRow, type C6OwnedRow, type JobsState, type RunsLog, type SchedJob,
@@ -65,14 +65,14 @@ export function JobsCard() {
                 onRun={() => act(`run-${j.id}`, () => tf('c6.jobs.started', { job: j.label }), () => runJob(j.id, why))} />
             ))}
           </Rows>
-          <Pad><Label>{t('c6.p7')}</Label><Note>{t('c6.p7.body')}</Note></Pad>
+          <Pad><Label>{t('c6.p7')}</Label><Note><Px kind="label">{t('c6.p7.body')}</Px></Note></Pad>
           <Rows label={t('c6.p7')}>
-            {s.p7.map((p) => <Line key={p.id} label={p.label} hint={`${p.when} · ${p.why}`}><StatusBadge state="off" label={t('c6.p7.badge')} /></Line>)}
+            {s.p7.map((p) => <Line key={p.id} label={p.label} hint={<Px kind="setting">{`${p.when} · ${p.why}`}</Px>}><Px kind="label"><StatusBadge state="off" label={t('c6.p7.badge')} /></Px></Line>)}
           </Rows>
           <JimbodjLine s={s} />
           <Pad>
             <div><Onward to={SETUP_LOG} label={t('c6.log.open')} /></div>
-            <Note>{tf('c6.jobs.source', { tz: s.scheduler.tz, env: s.scheduler.env })}</Note>
+            <Note><Px kind="rule">{tf('c6.jobs.source', { tz: s.scheduler.tz, env: s.scheduler.env })}</Px></Note>
           </Pad>
         </>
       )}
@@ -92,7 +92,7 @@ function JobLine({ j, ticking, canAct, onSwitch, onRun }: {
     j.last ? tf('c6.jobs.last', { at: utc(j.last.started_at), note: j.last.note }) : t('c6.jobs.never'),
   ].filter(Boolean).join(' · ');
   return (
-    <Line label={j.label} hint={hint}>
+    <Line label={j.label} hint={<Px kind="setting">{hint}</Px>}>
       {j.running ? <StatusBadge state="ready" label={t('c6.jobs.runningBadge')} />
         : j.last && <StatusBadge state={j.last.ok ? 'ready' : 'needs'} label={t(j.last.ok ? 'c6.jobs.ok' : 'c6.jobs.notOk')} />}
       <Switch checked={j.enabled} onCheckedChange={onSwitch} disabled={!canAct || !j.env_on}
@@ -131,7 +131,7 @@ export function JobsGateCard() {
   const load = useGet<C6Gate>(JOBS_GATE_API);
   const [state, label] = load.state === 'ok' ? gateState(load.data.passed) : ['off', 'c6.gate.notChecked'] as const;
   return (
-    <Section title={t('c6.gate')} flush action={load.state === 'ok' ? <StatusBadge state={state} label={t(label)} /> : undefined}>
+    <Section title={<Px kind="label">{t('c6.gate')}</Px>} flush action={load.state === 'ok' ? <StatusBadge state={state} label={t(label)} /> : undefined}>
       {load.state === 'loading' && <Pad><Waiting text={t('c6.gate.loading')} /></Pad>}
       {load.state === 'failed' && <Pad><p>{t('c6.gate.failed')}</p></Pad>}
       {load.state === 'ok' && (
@@ -139,7 +139,7 @@ export function JobsGateCard() {
           {load.data.checks.map((c) => <GateLine key={c.id} c={c} />)}
         </Rows>
       )}
-      <Pad><Note>{t('c6.gate.source')}</Note></Pad>
+      <Pad><Note><Px kind="id">{t('c6.gate.source')}</Px></Note></Pad>
     </Section>
   );
 }

@@ -1,3 +1,4 @@
+import { Px } from '@/components/NumLink';
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { CodeBlock, KeyValue, List, Section, SelectField, SwitchRow } from '@/components/ui/kit';
@@ -37,7 +38,7 @@ export function AnalyzerCard() {
       {control === null && <Pad><p>{t('analyzer.failed')}</p></Pad>}
       {control && (
         <>
-          {!owned && <Pad><p>{t('analyzer.notOwned')}</p></Pad>}
+          {!owned && <Pad><p data-px="label">{t('analyzer.notOwned')}</p></Pad>}
           {status && <ProgressTile c={control} s={status} />}
           <AgentPart c={control} />
           <Controls c={control} owned={owned} done={() => setReload((n) => n + 1)} />
@@ -45,7 +46,7 @@ export function AnalyzerCard() {
           {log && <LogPart log={log} />}
         </>
       )}
-      <Pad><Note>{t('analyzer.source')}</Note></Pad>
+      <Pad><Note><Px kind="rule">{t('analyzer.source')}</Px></Note></Pad>
     </Section>
   );
 }
@@ -252,7 +253,7 @@ export function AnalyzerGateCard() {
   const load = useGet<AnalyzerGate>(ANALYSIS_GATE_API);
   const [state, label] = load.state === 'ok' ? gateState(load.data.passed) : ['off', 'analyzer.gate.notChecked'] as const;
   return (
-    <Section title={t('analyzer.gate')} flush action={load.state === 'ok' ? <StatusBadge state={state} label={t(label)} /> : undefined}>
+    <Section title={<Px kind="label">{t('analyzer.gate')}</Px>} flush action={load.state === 'ok' ? <StatusBadge state={state} label={t(label)} /> : undefined}>
       {load.state === 'loading' && <Pad><Waiting text={t('analyzer.gate.loading')} /></Pad>}
       {load.state === 'failed' && <Pad><p>{t(load.status === 409 ? 'analyzer.gate.waits' : 'analyzer.gate.failed')}</p></Pad>}
       {load.state === 'ok' && (
@@ -260,7 +261,7 @@ export function AnalyzerGateCard() {
           {load.data.checks.map((c) => <GateLine key={c.id} c={c} />)}
         </Rows>
       )}
-      <Pad><Note>{t('analyzer.gate.source')}</Note></Pad>
+      <Pad><Note><Px kind="id">{t('analyzer.gate.source')}</Px></Note></Pad>
     </Section>
   );
 }

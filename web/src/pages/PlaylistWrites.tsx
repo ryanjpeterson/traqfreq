@@ -1,3 +1,4 @@
+import { Px } from '@/components/NumLink';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Section, SwitchRow } from '@/components/ui/kit';
@@ -221,10 +222,10 @@ export function SaveCard({ tree, name }: { tree: string; name: string }) {
   return (
     <Section title={t('playlists.save.title')}>
       <div className="space-y-4">
-      {owned.state === 'ok' && !isOwned && <Note>{t('playlists.save.notOwned')}</Note>}
+      {owned.state === 'ok' && !isOwned && <Note><Px kind="label">{t('playlists.save.notOwned')}</Px></Note>}
       <TextField label={t('playlists.save.name')} value={title} onChange={setTitle} hint={t('playlists.save.nameHint')} />
       <TextField label={t('playlists.save.length')} value={length} onChange={setLength} inputMode="numeric" optional
-        hint={t('playlists.save.lengthHint')} />
+        hint={<Px kind="setting">{t('playlists.save.lengthHint')}</Px>} />
       <TextField label={t('playlists.write.reason')} value={reason} onChange={setReason} hint={t('playlists.save.reasonHint')} />
       <Button size="sm" disabled={reason.trim() === '' || bad || busy !== null} loading={busy === 'save'}
         onClick={() => act<Saved>('save', (r) => {

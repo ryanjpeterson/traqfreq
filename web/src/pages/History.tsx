@@ -239,7 +239,7 @@ function SourceCard({ s }: { s: SourceRow }) {
             <RowsLink n={s.duplicate} unit="listen" filter={{ status: 'duplicate', source: s.source }} />
           </KeyValue>
           {s.covered > 0 && (
-            <KeyValue label={t('history.once.covered')} hint={t('history.once.covered.rule')}>
+            <KeyValue label={t('history.once.covered')} hint={<Px kind="rule">{t('history.once.covered.rule')}</Px>}>
               <RowsLink n={s.covered} unit="listen" filter={{ status: 'covered', source: s.source }} />
             </KeyValue>
           )}

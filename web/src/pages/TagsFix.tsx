@@ -1,3 +1,4 @@
+import { Px } from '@/components/NumLink';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -182,7 +183,7 @@ function Preview({ kinds, files, reload, reason, busy, apply }: {
           <div><MoreToggle open={open} onToggle={() => setOpen(!open)} label={open ? t('tags.fix.fewer') : tf('tags.fix.all', { n: p.items.length })} /></div>
         )}
         <FilesNotes p={p} />
-        {!p.owned && <Note>{t('tags.fix.notOwned')}</Note>}
+        {!p.owned && <Note><Px kind="label">{t('tags.fix.notOwned')}</Px></Note>}
         {p.set_up.length > 0 && <Note>{tf('tags.fix.notSetUp', { s: p.set_up.join(', ') })}</Note>}
         {p.too_many && <Note>{tf('tags.fix.tooMany', { n: p.max_albums })}</Note>}
         {p.albums > 0 && (

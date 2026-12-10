@@ -1,3 +1,4 @@
+import { Px } from '@/components/NumLink';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Section } from '@/components/ui/kit';
@@ -68,7 +69,7 @@ export function BackupsCard() {
           <Pad>
             <Label>{t('c7.restore')}</Label>
             <p>{b.restore ? tf('c7.restoreLast', { at: utc(b.restore.started_at), note: b.restore.note }) : t('c7.restoreNone')}</p>
-            <Note>{t('c7.restoreHow')}</Note>
+            <Note><Px kind="id">{t('c7.restoreHow')}</Px></Note>
             <Note>{t('c7.hook')}</Note>
             <Note>{t('c7.source')}</Note>
           </Pad>
@@ -84,7 +85,9 @@ function BackupLine({ k }: { k: Backup }) {
   const hint = [t(k.kept === 'weekly' ? 'c7.weekly' : 'c7.daily'), tf('unit.mb', { n: megabytes(k.bytes) }), utc(k.at), ...files]
     .join(' · ');
   return (
-    <Line label={k.id} hint={hint}>
+    // PX (TX5): a backup's size, stamp and its files' rows and tables are that backup's own facts (its rows are in the
+    // backup file, not served).
+    <Line label={<Px kind="id">{k.id}</Px>} hint={<Px kind="fact">{hint}</Px>}>
       <StatusBadge state={k.ok ? 'ready' : 'needs'} label={t(k.ok ? 'c7.checked' : 'c7.notChecked')} />
     </Line>
   );
@@ -98,7 +101,7 @@ export function BackupsGateCard() {
   const load = useGet<C7Gate>(BACKUPS_GATE_API);
   const [state, label] = load.state === 'ok' ? gateState(load.data.passed) : ['off', 'c6.gate.notChecked'] as const;
   return (
-    <Section title={t('c7.gate')} flush action={load.state === 'ok' ? <StatusBadge state={state} label={t(label)} /> : undefined}>
+    <Section title={<Px kind="label">{t('c7.gate')}</Px>} flush action={load.state === 'ok' ? <StatusBadge state={state} label={t(label)} /> : undefined}>
       {load.state === 'loading' && <Pad><Waiting text={t('c7.gate.loading')} /></Pad>}
       {load.state === 'failed' && <Pad><p>{t('c6.gate.failed')}</p></Pad>}
       {load.state === 'ok' && (
@@ -106,7 +109,7 @@ export function BackupsGateCard() {
           {load.data.checks.map((c) => <GateLine key={c.id} c={c} />)}
         </Rows>
       )}
-      <Pad><Note>{t('c7.gate.source')}</Note></Pad>
+      <Pad><Note><Px kind="id">{t('c7.gate.source')}</Px></Note></Pad>
     </Section>
   );
 }

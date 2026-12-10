@@ -1,3 +1,4 @@
+import { Px } from '@/components/NumLink';
 import { Section } from '@/components/ui/kit';
 import { StatusBadge, type StatusState } from '@/components/StatusBadge';
 import { t, tf, type StringKey } from '@/copy/t';
@@ -29,11 +30,11 @@ export function TagFilesCard() {
         <>
           <Pad><p>{t(s.owned ? 'c5.files.body' : 'c5.files.notOwned')}</p></Pad>
           <Rows label={t('c5.files')}>
-            <Line label={s.label} hint={[tf('c5.files.when', { when: s.when, env: s.when_env }),
-              s.owned && s.next ? tf('c5.files.next', { at: utc(s.next) }) : null].filter(Boolean).join(' · ')} />
+            <Line label={s.label} hint={<Px kind="setting">{[tf('c5.files.when', { when: s.when, env: s.when_env }),
+              s.owned && s.next ? tf('c5.files.next', { at: utc(s.next) }) : null].filter(Boolean).join(' · ')}</Px>} />
             {s.status && (
-              <Line label={tf('c5.files.held', { read: count(s.status.read, 'file'), failed: n(s.status.failed),
-                at: s.status.last ? utc(s.status.last) : '–' })} />
+              <Line label={<Px kind="fact">{tf('c5.files.held', { read: count(s.status.read, 'file'), failed: n(s.status.failed),
+                at: s.status.last ? utc(s.status.last) : '–' })}</Px>} />
             )}
             <Line label={tf('c5.files.mount', { mode: s.files.mode })}
               hint={t(s.files.mode === 'rw' ? 'c5.files.mountRw' : 'c5.files.mountRo')} />
@@ -42,7 +43,7 @@ export function TagFilesCard() {
             {s.runs.length === 0 && <Pad><Note>{t('c5.files.never')}</Note></Pad>}
             {s.runs.slice(0, 4).map((r) => <RunLine key={r.id} r={r} />)}
           </Rows>
-          <Pad><Note>{tf('c5.files.source', { tz: s.tz })}</Note></Pad>
+          <Pad><Note><Px kind="rule">{tf('c5.files.source', { tz: s.tz })}</Px></Note></Pad>
         </>
       )}
     </Section>
@@ -51,7 +52,8 @@ export function TagFilesCard() {
 
 function RunLine({ r }: { r: FileTagsRun }) {
   return (
-    <Line label={utc(r.started_at)} hint={[r.note, r.reason].filter(Boolean).join(' · ')}>
+    // PX (TX5): a run's stamp, and its counts: that run's own facts (each run is a row of the log, setup.runs).
+    <Line label={<Px kind="date">{utc(r.started_at)}</Px>} hint={<Px kind="fact">{[r.note, r.reason].filter(Boolean).join(' · ')}</Px>}>
       <StatusBadge state={r.ok ? 'ready' : 'needs'} label={t(r.ok ? 'c5.files.ok' : 'c5.files.notOk')} />
     </Line>
   );
@@ -67,7 +69,7 @@ export function TagsFixGateCard() {
   const load = useGet<C5Gate>(TAGS_GATE_C5_API);
   const [state, label] = load.state === 'ok' ? gateState(load.data.passed) : ['off', 'c5.gate.notChecked'] as const;
   return (
-    <Section title={t('c5.gate')} flush action={load.state === 'ok' ? <StatusBadge state={state} label={t(label)} /> : undefined}>
+    <Section title={<Px kind="label">{t('c5.gate')}</Px>} flush action={load.state === 'ok' ? <StatusBadge state={state} label={t(label)} /> : undefined}>
       {load.state === 'loading' && <Pad><Waiting text={t('c5.gate.loading')} /></Pad>}
       {load.state === 'failed' && <Pad><p>{t(load.status === 409 ? 'c5.gate.waits' : 'c5.gate.failed')}</p></Pad>}
       {load.state === 'ok' && (
@@ -75,7 +77,7 @@ export function TagsFixGateCard() {
           {load.data.checks.map((c) => <GateLine key={c.id} c={c} />)}
         </Rows>
       )}
-      <Pad><Note>{t('c5.gate.source')}</Note></Pad>
+      <Pad><Note><Px kind="id">{t('c5.gate.source')}</Px></Note></Pad>
     </Section>
   );
 }

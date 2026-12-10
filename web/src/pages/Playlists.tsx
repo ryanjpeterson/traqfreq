@@ -1,4 +1,5 @@
 import { Fragment, useState, type ReactNode } from 'react';
+import { useLocation } from 'react-router-dom';
 import { Columns, List, Page, Section, SectionMark } from '@/components/ui/kit';
 import { ProgressBar, Stepper } from '@/components/ui/feedback';
 import { ConditionGroup, type ConditionChip, type ConditionRow } from '@/components/ui/forms';
@@ -537,7 +538,7 @@ function ReachView({ tree, slug }: { tree: string; slug?: string }) {
       {load.state === 'ok' && load.data.lines.filter((x) => x.stops.length).map((x) => (
         <ReachLineView key={x.id} x={x} r={load.data} tree={tree} slug={slug} />
       ))}
-      {load.state === 'ok' && load.data.following > 0 && <Note>{t('reach.note')}</Note>}
+      {load.state === 'ok' && load.data.following > 0 && <Note><Px kind="rule">{t('reach.note')}</Px></Note>}
     </div>
   );
 }
@@ -587,11 +588,14 @@ function backTo(ref: string | null, query: string) {
 }
 
 /** What the rows are and the rule that selected them (W3). */
-function RowsHead({ text, note }: { text: string; note: string }) {
+/** A rows page's heading: what the rows are (a line's words: a rule), their count, opening their number page (a saved
+ *  playlist's, a switch's copies) or, for a tree in the URL, which has no number page yet, these rows themselves. */
+function RowsHead({ text, n, to, note }: { text: string; n: number; to?: string; note: string }) {
+  const here = useLocation();
   return (
     <div className="space-y-1">
-      <p className="text-15">{text}</p>
-      <Note>{note}</Note>
+      <p className="text-15"><Px kind="rule">{text}</Px>{text && ' · '}<NumLink text={count(n, 'track')} to={to ?? `${here.pathname}${here.search}`} /></p>
+      <Note><Px kind="rule">{note}</Px></Note>
     </div>
   );
 }
@@ -608,7 +612,7 @@ export function ReachRows({ query }: { query: string }) {
       {load.state === 'failed' && <Failed why={load.status === 404 ? t('playlists.notFound') : undefined} />}
       {load.state === 'ok' && (
         <>
-          <RowsHead text={[tf('playlists.line', { id: load.data.line }), load.data.words, stopName(load.data.stop), count(load.data.count, 'track')].join(' · ')}
+          <RowsHead text={[tf('playlists.line', { id: load.data.line }), load.data.words, stopName(load.data.stop)].join(' · ')} n={load.data.count}
             note={`${t('playlists.rule')}: ${load.data.rule}.`} />
           <TrackList rows={load.data.rows} />
         </>
@@ -636,7 +640,8 @@ export function PlaylistRows({ query }: { query: string }) {
       {load.state === 'failed' && <Failed why={load.status === 404 ? t('playlists.notFound') : undefined} />}
       {load.state === 'ok' && (
         <>
-          <RowsHead text={[load.data.line && tf('playlists.line', { id: load.data.line }), load.data.words, count(load.data.count, 'track')].filter(Boolean).join(' · ')}
+          <RowsHead text={[load.data.line && tf('playlists.line', { id: load.data.line }), load.data.words].filter(Boolean).join(' · ')} n={load.data.count}
+            to={q.get('ref') ? playlistNum(q.get('ref')!, q.get('line') ?? '', which, q.get('path') ?? '') : undefined}
             note={which === 'count' ? t('playlists.rows.note') : `${t('playlists.rule')}: ${load.data.rule}.`} />
           <TrackList rows={load.data.rows}
             facts={(i) => (load.data.rows[i].line ? tf('playlists.line', { id: load.data.rows[i].line! }) : '')} />
@@ -660,7 +665,8 @@ export function PlaylistCopies({ query }: { query: string }) {
       {load.state === 'failed' && <Failed why={load.status === 404 ? t('playlists.notFound') : undefined} />}
       {load.state === 'ok' && (
         <>
-          <RowsHead text={`${serverName(load.data.server)} · ${count(load.data.count, 'track')}`} note={`${t('playlists.rule')}: ${load.data.rule}.`} />
+          <RowsHead text={serverName(load.data.server)} n={load.data.count}
+            to={copiesNum(ref, q.get('server') ?? '', q.has('missing') ? q.get('missing') === 'true' : undefined)} note={`${t('playlists.rule')}: ${load.data.rule}.`} />
           <TrackList rows={load.data.rows}
             why={(i) => {
               const r = load.data.rows[i];
