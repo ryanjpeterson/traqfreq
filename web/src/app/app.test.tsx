@@ -6,7 +6,7 @@ import { navModules, phoneModules } from './nav';
 import { parseRoute } from './route';
 import { formatUtc } from './time';
 import { CORE_ONLY, type ModuleSwitch } from './api';
-import { listRows, rowLabel } from '../test/find';
+import { listRows, rowLabel, whole } from '../test/find';
 
 function switches(...on: string[]): ModuleSwitch[] {
   return CORE_ONLY.map((m) => ({ ...m, on: m.core || on.includes(m.id) }));
@@ -80,7 +80,7 @@ describe('nav order (L1, L2, L3)', () => {
     expect(names(topNav())).toEqual(['LIBRARY', 'HISTORY', 'TAGS', 'SETUP']); // T31c: the mark is the dock's icon, not link text
     const banner = within(screen.getByRole('banner'));
     expect(banner.getByRole('link', { name: 'Search' }).getAttribute('href')).toBe('/search');
-    expect(banner.queryByText('MIXES')).toBeNull();
+    expect(banner.queryByText(whole('MIXES'))).toBeNull();
   });
   it('bottom bar holds five at most', async () => {
     api({ '/api/modules': { modules: switches('H', 'T', 'D', 'M', 'F') } });
@@ -126,7 +126,7 @@ describe('navigation', () => {
     // No listens table: the empty state points to SETUP (D1).
     await user.click(await screen.findByRole('link', { name: 'Open SETUP' }));
     expect(window.location.pathname).toBe('/setup');
-    expect(await screen.findByText('Readable')).toBeTruthy();
+    expect(await screen.findByText(whole('Readable'))).toBeTruthy();
   });
   it('back goes back', async () => {
     api({ '/api/modules': { modules: switches() } });
@@ -166,11 +166,11 @@ describe('map home (L6)', () => {
     expect(drawing.getAttribute('aria-hidden')).toBe('true');
     expect(drawing.querySelectorAll('[data-line]')).toHaveLength(7);
     expect(drawing.querySelectorAll('[data-line][data-state="off"]')).toHaveLength(4); // off lines dashed
-    expect(screen.getByText('The map shows 7 lines. On: LIBRARY, HISTORY, SETUP. Off: TAGS, DISCOVER, MIXES, FETCH.')).toBeTruthy();
+    expect(screen.getByText(whole('The map shows 7 lines. On: LIBRARY, HISTORY, SETUP. Off: TAGS, DISCOVER, MIXES, FETCH.'))).toBeTruthy();
     const list = within(screen.getByRole('region', { name: 'Lines' }));
     expect(list.getAllByRole('listitem')).toHaveLength(7);
-    expect(list.getAllByText('On')).toHaveLength(3);
-    expect(list.getAllByText('Off')).toHaveLength(4);
+    expect(list.getAllByText(whole('On'))).toHaveLength(3);
+    expect(list.getAllByText(whole('Off'))).toHaveLength(4);
     expect(list.getByRole('link', { name: 'Open HISTORY' }).getAttribute('href')).toBe('/history');
     expect(list.queryByRole('link', { name: 'Open TAGS' })).toBeNull();
   });
@@ -180,22 +180,22 @@ describe('SETUP, read-only', () => {
   it('shows the legacy summary, last scan, jobs and module switches', async () => {
     api({ '/api/modules': { modules: switches('T') }, '/api/legacy/summary': SUMMARY, '/api/legacy/activity': ACTIVITY });
     open('/setup');
-    expect(await screen.findByText('Readable')).toBeTruthy();
+    expect(await screen.findByText(whole('Readable'))).toBeTruthy();
     const db = within(screen.getByRole('group', { name: 'Legacy database' }));
-    expect(db.getByText('1,234 rows')).toBeTruthy();
-    expect(screen.getByText('Tables not found: features')).toBeTruthy();
+    expect(db.getByText(whole('1,234 rows'))).toBeTruthy();
+    expect(screen.getByText(whole('Tables not found: features'))).toBeTruthy();
     const countedEl = screen.getByRole('group', { name: 'Counted the way jimbo-dj counts' });
     const counted = within(countedEl);
     expect(listRows(countedEl).map(rowLabel)).toEqual(['Tracks', 'Albums', 'Plays']);
-    expect(counted.getByText('Tracks the last Plex sync still saw (removed_at is empty). Same as jimbo-dj\'s stored count.')).toBeTruthy();
-    expect(counted.getByText('Distinct album keys of those tracks. jimbo-dj\'s stored count: 4')).toBeTruthy();
-    expect(counted.getByText('1,200')).toBeTruthy();
-    expect(counted.getByText(/jimbo-dj has no stored count to compare/)).toBeTruthy();
-    expect(screen.getByText('Rows per table')).toBeTruthy();
-    expect(await screen.findByText('2026-11-05 02:00 UTC')).toBeTruthy();
+    expect(counted.getByText(whole('Tracks the last Plex sync still saw (removed_at is empty). Same as jimbo-dj\'s stored count.'))).toBeTruthy();
+    expect(counted.getByText(whole('Distinct album keys of those tracks. jimbo-dj\'s stored count: 4'))).toBeTruthy();
+    expect(counted.getByText(whole('1,200'))).toBeTruthy();
+    expect(counted.getByText(whole(/jimbo-dj has no stored count to compare/))).toBeTruthy();
+    expect(screen.getByText(whole('Rows per table'))).toBeTruthy();
+    expect(await screen.findByText(whole('2026-11-05 02:00 UTC'))).toBeTruthy();
     const jobs = within(screen.getByRole('group', { name: 'Jobs' }));
-    expect(jobs.getByText('Spotify import')).toBeTruthy();
-    expect(jobs.getByText('2026-11-05 01:00 UTC · 120 rows read · 4 added')).toBeTruthy();
+    expect(jobs.getByText(whole('Spotify import'))).toBeTruthy();
+    expect(jobs.getByText(whole('2026-11-05 01:00 UTC · 120 rows read · 4 added'))).toBeTruthy();
     const rows = listRows(screen.getByRole('group', { name: 'Modules' }));
     expect(rows.map((r) => r.textContent)).toEqual(
       ['L1LIBRARYOn', 'H2HISTORYOff', 'T3TAGSOn', 'D4DISCOVEROff', 'M5MIXESOff', 'F6FETCHOff', 'S0SETUPOn'],
@@ -206,21 +206,21 @@ describe('SETUP, read-only', () => {
   it('says what to do when jimbo-dj\'s database cannot be read', async () => {
     api({ '/api/modules': { modules: switches() }, '/api/legacy/summary': 503, '/api/legacy/activity': 503 });
     open('/setup');
-    expect(await screen.findByText(/Set TRAQFREQ_LEGACY_DB/)).toBeTruthy();
-    expect(screen.getAllByText('Can\'t read').length).toBeGreaterThan(0);
+    expect(await screen.findByText(whole(/Set TRAQFREQ_LEGACY_DB/))).toBeTruthy();
+    expect(screen.getAllByText(whole('Can\'t read')).length).toBeGreaterThan(0);
   });
   it('an older summary without measures still shows the rows', async () => {
     api({ '/api/modules': { modules: switches() }, '/api/legacy/summary': { counts: { tracks: 6 }, missing_tables: [], times: {} },
       '/api/legacy/activity': ACTIVITY });
     open('/setup');
-    expect(await screen.findByText('6 rows')).toBeTruthy();
+    expect(await screen.findByText(whole('6 rows'))).toBeTruthy();
     expect(screen.queryByRole('group', { name: 'Counted the way jimbo-dj counts' })).toBeNull();
   });
   it('empty activity says so', async () => {
     api({ '/api/modules': { modules: switches() }, '/api/legacy/summary': SUMMARY,
       '/api/legacy/activity': { last_scan: null, jobs: [], jobs_source: null } });
     open('/setup');
-    expect(await screen.findByText('No scan recorded in jimbo-dj\'s database.')).toBeTruthy();
-    expect(screen.getByText('No jobs recorded in jimbo-dj\'s database.')).toBeTruthy();
+    expect(await screen.findByText(whole('No scan recorded in jimbo-dj\'s database.'))).toBeTruthy();
+    expect(screen.getByText(whole('No jobs recorded in jimbo-dj\'s database.'))).toBeTruthy();
   });
 });

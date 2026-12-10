@@ -6,7 +6,7 @@ import { CORE_ONLY } from '../app/api';
 import { parseRoute } from '../app/route';
 import { listHref, parseListQuery, playsHref } from '../app/entities';
 import ANSWERS from './entities.answers.json';
-import { barLabels, chart, findSection, listRows, rowTitle, section, trackRows } from '../test/find';
+import { barLabels, chart, findSection, listRows, rowTitle, section, trackRows, whole } from '../test/find';
 
 // The API's answers on the fixture (invented rows), generated from traqfreq itself.
 const A = ANSWERS as Record<string, any>;  // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -121,14 +121,14 @@ describe('album page', () => {
     api(answers);
     open('/library/album/202');
     const card = await findSection('Listens');
-    expect(within(card).getByRole('link', { name: '2 plays, about this number' }).getAttribute('href')).toBe('/library/n/listens?album=202');
-    expect(within(card).getByText('2 sources; most from Plex, 1 play.')).toBeTruthy();
+    expect(within(card).getAllByRole('link', { name: '2 plays, about this number' }).map((a) => a.getAttribute('href'))).toContain('/library/n/listens?album=202');
+    expect(within(card).getByText(whole('2 sources; most from Plex, 1 play.'))).toBeTruthy();
     const sources = chart(card, 'By source');
     expect(barLabels(sources)).toHaveLength(2);
     expect(within(sources).getAllByRole('link')[1].getAttribute('href')).toBe('/library/n/listens?album=202&source=spotify');
     expect(within(chart(card, 'By year')).getAllByRole('link')[0].getAttribute('href')).toBe('/library/n/listens?album=202&year=2026');
-    expect(within(card).getByText('1 year; most in 2026, 2 plays.')).toBeTruthy();
-    expect(within(card).getByText('first 1 Nov 2026, last 2 Nov 2026')).toBeTruthy();  // in America/Denver
+    expect(within(card).getByText(whole('1 year; most in 2026, 2 plays.'))).toBeTruthy();
+    expect(within(card).getByText(whole('first 1 Nov 2026, last 2 Nov 2026'))).toBeTruthy();  // in America/Denver
   });
   it('says when there is no such album', async () => {
     api({ '/api/modules': MODULES, '/api/library/album/204': 404 });
@@ -148,10 +148,10 @@ describe('artist page', () => {
       .toBe('/library/n/plays?artist=302&name=The+Paper+Lanterns');
     const albums = section('Albums');
     expect(within(albums).getByRole('link', { name: 'Low Tide Radio' }).getAttribute('href')).toBe('/library/album/202');
-    expect(screen.getByText('1 album of its own, and on 0 of other people\'s.')).toBeTruthy();
+    expect(screen.getByText(whole('1 album of its own, and on 0 of other people\'s.'))).toBeTruthy();
     expect(trackRows(section('Top songs')).map(rowTitle)).toEqual(['Static Gulls', 'Harbour Lights']);
     expect(screen.getByText(/every copy's plays_of added up/)).toBeTruthy();
-    expect(screen.getByRole('link', { name: '2 plays, about this number' }).getAttribute('href')).toBe('/library/n/listens?artist=302');
+    expect(screen.getAllByRole('link', { name: '2 plays, about this number' }).map((a) => a.getAttribute('href'))).toContain('/library/n/listens?artist=302');
   });
 });
 

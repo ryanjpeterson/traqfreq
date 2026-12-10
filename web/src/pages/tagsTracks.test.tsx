@@ -7,6 +7,7 @@ import { TRACKS_CHECK_API, type TagAlbumPage } from '../app/tags';
 import { trackRowWhy } from './TagsTracks';
 import ANSWERS from './tagsTracks.answers.json';
 import LADDER from './tags.answers.json';
+import { whole } from '@/test/find';
 
 // T21: traqfreq's own answers on the fixture (scripts/make_fixture.py TAGS, STYLES, FILE_TAGS), generated from its API.
 const A = { ...LADDER, ...ANSWERS } as Record<string, any>;  // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -52,7 +53,7 @@ describe('an album, track by track', () => {
     const which = within(screen.getByRole('navigation', { name: 'Which tracks' }));
     expect(which.getByRole('link', { name: 'All: 2 tracks' }).getAttribute('aria-current')).toBe('page');
     expect(which.getByRole('link', { name: 'Differ from the album: 1 track' }).getAttribute('href')).toBe('/tags/album/201?show=differs');
-    expect(screen.getByText("jimbo-dj's per-track rule: 2 of 2 tracks the same. Styles: 2 of 2 tracks the same as its strict test.")).toBeTruthy();
+    expect(screen.getByText(whole("jimbo-dj's per-track rule: 2 of 2 tracks the same. Styles: 2 of 2 tracks the same as its strict test."))).toBeTruthy();
   });
 
   it('lists only the tracks that differ when asked', async () => {

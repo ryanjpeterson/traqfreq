@@ -5,7 +5,7 @@ import { CORE_ONLY } from '../app/api';
 import { parseRoute } from '../app/route';
 import { neighbours, periodFilter, topHref } from '../app/periods';
 import { parseFilter } from './HistoryRows';
-import { section } from '../test/find';
+import { section, whole } from '../test/find';
 
 // Invented answers, shaped like the fixture's (never real data).
 const MODULES = { modules: CORE_ONLY.map((m) => ({ ...m, on: m.core || m.id === 'H' })) };
@@ -114,9 +114,9 @@ describe('HISTORY by period (T8)', () => {
   it('Years: a Wrapped-style recap of the period against the one before, cards opening their rows', async () => {
     api({ '/api/modules': MODULES, '/api/history/years': DAILY, '/api/history/period?kind=year&at=2026-05-05': RECAP });
     open('/history/years?kind=year&at=2026-05-05');
-    expect(await screen.findByRole('heading', { name: '5 plays' })).toBeTruthy();
-    expect(screen.getByText('Your 2026')).toBeTruthy();
-    expect(screen.getByText('0.4 h · Up 400 % on 2025')).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: /^5 plays/ })).toBeTruthy();
+    expect(screen.getByText(whole('Your 2026'))).toBeTruthy();
+    expect(screen.getByText(whole('0.4 h · Up 400 % on 2025'))).toBeTruthy();
     const kinds = screen.getByRole('navigation', { name: 'Period' });
     expect(within(kinds).getByRole('button', { name: 'Year' }).getAttribute('aria-pressed')).toBe('true');
     expect(screen.getByRole('link', { name: 'Earlier' }).getAttribute('href')).toBe('/history/years?kind=year&at=2025-01-01');
@@ -124,7 +124,7 @@ describe('HISTORY by period (T8)', () => {
     expect(screen.getByRole('link', { name: 'Show the rows' }).getAttribute('href'))
       .toBe('/history/listens?status=play&start=1767250800&end=1798786799');
     const ones = section('Your number ones');
-    expect(within(ones).getByText('Top album')).toBeTruthy();
+    expect(within(ones).getByText(whole('Top album'))).toBeTruthy();
     expect(within(ones).getByRole('img', { name: 'Low Tide Radio' }).getAttribute('src')).toBe('/api/history/art/202');
     // An artist's photo, its top album's cover when Plex has none.
     expect(within(ones).getByRole('img', { name: 'The Paper Lanterns' }).getAttribute('src')).toBe('/api/history/art/301?or=202');
@@ -132,11 +132,11 @@ describe('HISTORY by period (T8)', () => {
     const cards = within(artists).getAllByRole('link');
     expect(cards[0].getAttribute('href'))
       .toBe('/history/n/plays?start=1767250800&end=1798786799&artist_tag=paperlanterns&name=The+Paper+Lanterns');
-    expect(within(artists).getByText('1 play · 1 play in 2025, number 1')).toBeTruthy();
-    expect(within(artists).getByText('2 plays · Not played in 2025')).toBeTruthy();
-    expect(screen.getAllByText('Up 300 % on 2025')).toHaveLength(3); // hours, artists and days with plays
-    expect(screen.getByText('Busiest: Nov, 5 plays.')).toBeTruthy();
-    expect(screen.getByText('Ada Vey, Nobody Known, The Paper Lanterns')).toBeTruthy();
+    expect(within(artists).getByText(whole('1 play · 1 play in 2025, number 1'))).toBeTruthy();
+    expect(within(artists).getByText(whole('2 plays · Not played in 2025'))).toBeTruthy();
+    expect(screen.getAllByText(whole('Up 300 % on 2025'))).toHaveLength(3); // hours, artists and days with plays
+    expect(screen.getByText(whole('Busiest: Nov, 5 plays.'))).toBeTruthy();
+    expect(screen.getByText(whole('Ada Vey, Nobody Known, The Paper Lanterns'))).toBeTruthy();
   });
 
   it('Years: every year opens its recap and its Wrapped; on this day; highlights', async () => {
@@ -149,11 +149,11 @@ describe('HISTORY by period (T8)', () => {
     expect(within(items[0]).getByRole('link', { name: '5 plays, about this number' }).getAttribute('href'))
       .toBe('/history/n/plays?year=2026');
     expect(within(items[0]).getByRole('link', { name: 'Wrapped, 2026' }).getAttribute('href')).toBe('/history/wrapped?period=2026');
-    expect(screen.getByText(/2 years, 6 plays and 0 h in all\. The most: 2026, 5 plays\./)).toBeTruthy();
+    expect(screen.getByText(whole(/2 years, 6 plays and 0 h in all\. The most: 2026, 5 plays\./))).toBeTruthy();
     const otd = screen.getByRole('list', { name: 'On this day in earlier years' });
     expect(within(otd).getByRole('link', { name: '2 plays, about this number' }).getAttribute('href'))
       .toBe('/history/n/plays?period=2026-11-01');
-    expect(screen.getByText('Longest: 4 days, ended 4 Nov 2026')).toBeTruthy();
+    expect(screen.getByText(whole('Longest: 4 days, ended 4 Nov 2026'))).toBeTruthy();
   });
 
   it('Years: an empty period says so and still offers the way back', async () => {
@@ -162,30 +162,30 @@ describe('HISTORY by period (T8)', () => {
       numbers: { ...RECAP.numbers, plays: n(0, 0), hours: n(0, 0) }, peak: null };
     api({ '/api/modules': MODULES, '/api/history/years': DAILY, '/api/history/period?kind=week&at=2026-10-01': empty });
     open('/history/years?kind=week&at=2026-10-01');
-    expect(await screen.findByText('Your 28 Sept to 4 Oct 2026 so far')).toBeTruthy();
-    expect(screen.getByText(/No plays in 28 Sept to 4 Oct 2026\./)).toBeTruthy();
-    expect(screen.getByText('0 h · The same as 21 Sept to 27 Sept 2026 so far')).toBeTruthy();
+    expect(await screen.findByText(whole('Your 28 Sept to 4 Oct 2026 so far'))).toBeTruthy();
+    expect(screen.getByText(whole(/No plays in 28 Sept to 4 Oct 2026\./))).toBeTruthy();
+    expect(screen.getByText(whole('0 h · The same as 21 Sept to 27 Sept 2026 so far'))).toBeTruthy();
     expect(screen.queryByRole('link', { name: 'Later' })).toBeNull();
-    expect(screen.queryByText('Your number ones')).toBeNull();
+    expect(screen.queryByText(whole('Your number ones'))).toBeNull();
   });
 
   it('Wrapped: totals, tops and parts open their rows; drawings are lists with a summary (L6)', async () => {
     api({ '/api/modules': MODULES, '/api/history/wrapped?period=2026': WRAPPED });
     open('/history/wrapped?period=2026');
     expect(await screen.findByRole('heading', { name: 'Wrapped 2026' })).toBeTruthy();
-    expect(await screen.findByText('0.4 h')).toBeTruthy();
+    expect(await screen.findByText(whole('0.4 h'))).toBeTruthy();
     const albums = screen.getByRole('group', { name: 'Top albums' });
     expect(within(albums).getByRole('link').getAttribute('href'))
       .toBe('/history/n/plays?period=2026&album=paperlanterns%7Clowtideradio&name=Low+Tide+Radio');
     const byMonth = section('By month');
     expect(within(byMonth).getByRole('link', { name: 'Nov' }).getAttribute('href')).toBe('/history/wrapped?period=2026-11');
-    expect(screen.getAllByText('Busiest: Nov, 5 plays.')).toHaveLength(1);
+    expect(screen.getAllByText(whole('Busiest: Nov, 5 plays.'))).toHaveLength(1);
     const hours = section('Hour of the day');
-    expect(within(hours).getByRole('link').getAttribute('href')).toBe('/history/n/plays?period=2026&hour=13');
+    expect(within(hours).getAllByRole('link').map((a) => a.getAttribute('href'))).toContain('/history/n/plays?period=2026&hour=13');
     const week = section('Day of the week');
-    expect(within(week).getByRole('link').getAttribute('href')).toBe('/history/n/plays?period=2026&weekday=6');
+    expect(within(week).getAllByRole('link').map((a) => a.getAttribute('href'))).toContain('/history/n/plays?period=2026&weekday=6');
     expect(screen.getByRole('link', { name: 'Earlier' }).getAttribute('href')).toBe('/history/wrapped?period=2025');
-    expect(screen.getByText(/Not here yet: styles/)).toBeTruthy();
+    expect(screen.getByText(whole(/Not here yet: styles/))).toBeTruthy();
   });
 
   it('Top: choices are pressed tabs; a rolling period opens rows by its span', async () => {
@@ -197,27 +197,27 @@ describe('HISTORY by period (T8)', () => {
     const list = await screen.findByRole('group', { name: 'albums' });
     expect(within(list).getAllByRole('link')[0].getAttribute('href'))
       .toBe('/history/n/plays?start=1791230400&end=1793825999&album=kollektivnord%7Cringbahn&name=Ringbahn');
-    expect(screen.getByText('Nobody Known · 4 min · not in the library')).toBeTruthy();
+    expect(screen.getByText(whole('Nobody Known · 4 min · not in the library'))).toBeTruthy();
   });
 
   it('Compare: each stored row, a stale difference explained', async () => {
     api({ '/api/modules': MODULES, '/api/history/compare': COMPARE });
     open('/history/compare');
-    expect(await screen.findByText('All match')).toBeTruthy();
-    expect(screen.getByText(/2 stored rows, 1 match; 7 of 8 fields match\. 1 differ, 1 of them stored before/)).toBeTruthy();
-    expect(screen.getByText('Differs, stale')).toBeTruthy();
-    expect(screen.getByText('plays: jimbo-dj 3, traqfreq 0')).toBeTruthy();
+    expect(await screen.findByText(whole('All match'))).toBeTruthy();
+    expect(screen.getByText(whole(/2 stored rows, 1 match; 7 of 8 fields match\. 1 differ, 1 of them stored before/))).toBeTruthy();
+    expect(screen.getByText(whole('Differs, stale'))).toBeTruthy();
+    expect(screen.getByText(whole('plays: jimbo-dj 3, traqfreq 0'))).toBeTruthy();
   });
 
   it('SETUP shows the gate only when HISTORY is on', async () => {
     api({ '/api/modules': MODULES, '/api/history/compare': COMPARE });
     open('/setup');
-    expect(await screen.findByText('All match')).toBeTruthy();
+    expect(await screen.findByText(whole('All match'))).toBeTruthy();
     cleanup();
     api({ '/api/modules': { modules: CORE_ONLY } });
     open('/setup');
-    await screen.findAllByText(/./);
-    expect(screen.queryByText('Same as jimbo-dj')).toBeNull();
+    await screen.findAllByText(whole(/./));
+    expect(screen.queryByText(whole('Same as jimbo-dj'))).toBeNull();
   });
 
   it('periods: neighbours, spans and row filters', () => {

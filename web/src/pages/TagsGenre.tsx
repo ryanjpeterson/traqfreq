@@ -60,7 +60,7 @@ function broadLine(d: TagPageData): string {
 
 /** PX (TX5): a heading whose count's rows are listed on this page: the count opens them (an in-page anchor). */
 function TfLink({ k, n, to }: { k: StringKey; n: string; to: string }) {
-  return <>{tfParts<ReactNode>(k, { n: <NumLink text={n} to={to} /> }).map((x, i) => <Fragment key={i}>{x}</Fragment>)}</>;
+  return <>{tfParts(k, { n: <NumLink text={n} to={to} /> }).map((x, i) => <Fragment key={i}>{x}</Fragment>)}</>;
 }
 
 function TagBody({ d }: { d: TagPageData }) {
@@ -320,7 +320,7 @@ function MovementBlock({ m, here, title = true }: { m: Movement; here?: string; 
       <Pad>
         {title && <h3 className="text-17 font-semibold break-words">{m.name}</h3>}
         {m.about && <p data-px="label">{m.about}</p>}
-        <Note>{tfParts<ReactNode>('tags.mov.across', { b: m.broads.join(', '), n: <NumLink text={fmt(m.in_use)} to={at} />, all: <NumLink text={count(m.tags.length, 'tag')} to={at} /> })
+        <Note>{tfParts('tags.mov.across', { b: m.broads.join(', '), n: <NumLink text={fmt(m.in_use)} to={at} />, all: <NumLink text={count(m.tags.length, 'tag')} to={at} /> })
           .map((x, i) => <Fragment key={i}>{x}</Fragment>)}</Note>
       </Pad>
       <div id={`mov-${m.id}`} className="scroll-mt-24" />

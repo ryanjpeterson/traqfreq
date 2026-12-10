@@ -7,7 +7,8 @@ export function Search() {
   return (
     <Page>
       <PageHeader title={t('search.title')} />
-      <SetupEmpty body={t('search.empty')} />
+      {/* PX (TX5): P2 is a phase's name (label). */}
+      <div data-px="label"><SetupEmpty body={t('search.empty')} /></div>
     </Page>
   );
 }

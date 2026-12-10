@@ -22,7 +22,8 @@ export function MapHome({ modules }: { modules: ModuleSwitch[] }) {
       <p className="max-w-prose text-muted-foreground">{t('map.lede')}</p>
 
       <Section title={t('map.drawing')}>
-        <LineMap lines={modules.map((m) => ({ id: m.id, name: name(m.id), on: m.on }))} summary={summary} />
+        {/* PX (TX5): the drawing and its spoken summary count the lines listed below (axis); the codes are names. */}
+        <div data-px="axis"><LineMap lines={modules.map((m) => ({ id: m.id, name: name(m.id), on: m.on }))} summary={summary} /></div>
       </Section>
 
       <section aria-labelledby="map-list" className="space-y-3">
@@ -33,7 +34,7 @@ export function MapHome({ modules }: { modules: ModuleSwitch[] }) {
               <Card className="w-full">
                 <div className="flex flex-col gap-3 px-5">
                   <div className="flex min-w-0 items-center gap-3">
-                    <SectionMark section={MODULE_SECTION[m.id]} code={badge(m.id)} size="md" />
+                    <span data-px="label"><SectionMark section={MODULE_SECTION[m.id]} code={badge(m.id)} size="md" /></span>
                     <h3 className="h-section min-w-0 flex-1 truncate">{name(m.id)}</h3>
                     <Badge tone={m.on ? 'accent' : 'muted'}>{t(m.on ? 'status.on' : 'status.off')}</Badge>
                   </div>

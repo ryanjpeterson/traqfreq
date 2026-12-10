@@ -7,7 +7,7 @@ import { parseRoute } from '../app/route';
 import { parseTrackFilter, trackQuery, tracksHref } from '../app/library';
 import { filterTitle } from './LibraryRows';
 import ANSWERS from './gate.answers.json';
-import { findSection, listRows } from '../test/find';
+import { findSection, listRows, whole } from '../test/find';
 
 // T12: the API's answers on the fixture (invented rows), generated from traqfreq itself: the P2 gate passes with
 // one explained difference (jimbo-dj's stored charts are stale and count FLAC as 3; traqfreq counts 2).
@@ -55,7 +55,7 @@ describe('the compare page', () => {
     api({ '/api/modules': MODULES, [GATE]: A[GATE] });
     open('/library/compare');
     expect(await screen.findByText('All match')).toBeTruthy();
-    expect(screen.getByText('2 stored rows, 1 match; 59 of 60 fields match. 1 differ, 1 of them stored before jimbo-dj\'s latest data.')).toBeTruthy();
+    expect(screen.getByText(whole('2 stored rows, 1 match; 59 of 60 fields match. 1 differ, 1 of them stored before jimbo-dj\'s latest data.'))).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Counts · library.stats' })).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Charts · library.charts' })).toBeTruthy();
     expect(screen.getByText('Differs, stale')).toBeTruthy();

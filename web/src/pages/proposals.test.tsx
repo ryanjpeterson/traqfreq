@@ -7,6 +7,7 @@ import { fixInPlexHref, type Inbox, type ProposalAlbums } from '../app/tags';
 import { changeWords, fixWords, proposalWhy, questionWords } from './TagsProposals';
 import ANSWERS from './proposals.answers.json';
 import LADDER from './tags.answers.json';
+import { whole } from '@/test/find';
 
 // T22: traqfreq's own answers on the fixture (scripts/make_fixture.py TAGS, TAGS_STORED), generated from its API.
 const A = { ...LADDER, ...ANSWERS } as Record<string, any>;  // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -43,8 +44,8 @@ describe('T22 routes', () => {
 describe('the proposals inbox', () => {
   it('before cut-over 5: Fix in Plex is still jimbo-dj\'s, with a link there, and nothing but GET is sent', async () => {
     const f = open('/tags/proposals');
-    expect(await screen.findByText('Still in jimbo-dj')).toBeTruthy();
-    expect(screen.getByText(/Fix in Plex is still jimbo-dj's until cut-over 5 is copied/)).toBeTruthy();
+    expect(await screen.findByText(whole('Still in jimbo-dj'))).toBeTruthy();
+    expect(screen.getByText(whole(/Fix in Plex is still jimbo-dj's until cut-over 5 is copied/))).toBeTruthy();
     const link = screen.getByRole('link', { name: 'In jimbo-dj: Fix in Plex' });
     expect(link.getAttribute('href')).toBe(`${window.location.protocol}//${window.location.hostname}:4490/library/tags`);
     expect(f.mock.calls.every(([, init]) => !init || !(init as RequestInit).method || (init as RequestInit).method === 'GET')).toBe(true);
@@ -59,25 +60,25 @@ describe('the proposals inbox', () => {
     const fixes = within(screen.getByRole('list', { name: 'By fix' }));
     const metal = INBOX.fixes.find((x) => x.tag === 'Metal')!;
     expect(fixes.getByRole('link', { name: '1 album, Add Metal' }).getAttribute('href')).toBe(`/tags/n/proposals?group=fix&value=${metal.id}`);
-    expect(fixes.getByText('Rename doom metal to Doom Metal')).toBeTruthy();
+    expect(fixes.getByText(whole('Rename doom metal to Doom Metal'))).toBeTruthy();
     const recs = within(screen.getByRole('list', { name: 'Suggested genres' }));
     expect(recs.getByRole('link', { name: '1 album, Drone' }).getAttribute('href')).toBe('/tags/n/proposals?group=suggest&value=drone');
-    expect(recs.getByText('not in use yet')).toBeTruthy();
+    expect(recs.getByText(whole('not in use yet'))).toBeTruthy();
     const ladder = within(screen.getByRole('list', { name: 'Ladder proposals' }));
-    expect(ladder.getByText('Add Death Metal')).toBeTruthy();
+    expect(ladder.getByText(whole('Add Death Metal'))).toBeTruthy();
     expect(ladder.getByRole('link', { name: '1 album, Death Metal' }).getAttribute('href')).toBe('/tags/n/proposals?group=ladder&value=death+metal');
-    expect(screen.getAllByText(/^traqfreq's own, not jimbo-dj's\./).length).toBe(2);
-    expect(screen.getByText(/^None: every broad tag rests on a tag's last word/)).toBeTruthy();
+    expect(screen.getAllByText(whole(/^traqfreq's own, not jimbo-dj's\./)).length).toBe(2);
+    expect(screen.getByText(whole(/^None: every broad tag rests on a tag's last word/))).toBeTruthy();
   });
 
   it('shows gate check 3 against the stored run', async () => {
     open('/tags/proposals');
     const card = within(await screen.findByRole('list', { name: "The audit, same as jimbo-dj's stored run" }));
-    expect(card.getByText('13 of 13 tags have the same numbers')).toBeTruthy();
-    expect(card.getByText('7 of 7 kinds of issue have the same album counts')).toBeTruthy();
-    expect(card.getByText('4 of 4 top fixes the same')).toBeTruthy();
-    expect(card.getByText('4 of 4 top suggestions the same')).toBeTruthy();
-    expect(screen.getAllByText('All match').length).toBeGreaterThan(0);
+    expect(card.getByText(whole('13 of 13 tags have the same numbers'))).toBeTruthy();
+    expect(card.getByText(whole('7 of 7 kinds of issue have the same album counts'))).toBeTruthy();
+    expect(card.getByText(whole('4 of 4 top fixes the same'))).toBeTruthy();
+    expect(card.getByText(whole('4 of 4 top suggestions the same'))).toBeTruthy();
+    expect(screen.getAllByText(whole('All match')).length).toBeGreaterThan(0);
   });
 
   it('lists the tags that differ, and passes a stale row', async () => {
@@ -88,11 +89,11 @@ describe('the proposals inbox', () => {
       traqfreq: { key: 'black metal', name: 'Black Metal', albums: 1, artists: 1, tracks: 2, musicbrainz: 0, sound: 1, issues: [] },
       jimbodj: { key: 'black metal', name: 'Black Metal', albums: 1, artists: 1, tracks: 3, musicbrainz: 0, sound: 1, issues: [] } }];
     open('/tags/proposals', { ...A, '/api/tags/proposals': { ...INBOX, check: c } });
-    expect(await screen.findByText('12 of 13 tags have the same numbers')).toBeTruthy();
-    expect(screen.getByText(/stored before jimbo-dj's latest data/)).toBeTruthy();
+    expect(await screen.findByText(whole('12 of 13 tags have the same numbers'))).toBeTruthy();
+    expect(screen.getByText(whole(/stored before jimbo-dj's latest data/))).toBeTruthy();
     await userEvent.click(screen.getByRole('button', { name: 'Show the 1 tags that differ' }));
     const rows = within(screen.getByRole('list', { name: 'Each tag that differs' }));
-    expect(rows.getByText('jimbo-dj: 1 albums, 1 artists, 3 tracks, 0 MusicBrainz, 1 sound, 0 issues')).toBeTruthy();
+    expect(rows.getByText(whole('jimbo-dj: 1 albums, 1 artists, 3 tracks, 0 MusicBrainz, 1 sound, 0 issues'))).toBeTruthy();
   });
 
   it('is linked from the ladder', async () => {
@@ -106,24 +107,24 @@ describe('the albums behind a number', () => {
     open('/tags/proposals/albums?group=all');
     expect(await screen.findByRole('heading', { name: 'Every album with a proposed change' })).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Low Tide Radio' }).getAttribute('href')).toBe('/tags/album/202');
-    expect(screen.getByText(/^Before: Death-Doom Metal, doom metal · after: Death-Doom Metal, Doom Metal, Metal · changes: Rename doom metal to Doom Metal; Add Metal \(for Death-Doom Metal, Doom Metal\)/)).toBeTruthy();
-    expect(screen.getByText(/suggested: Death Metal \(the artist's Plex genres, MusicBrainz artist 4 votes\)/)).toBeTruthy();
-    expect(screen.getByText(/traqfreq's ladder: Death Metal \(for Death-Doom Metal\)/)).toBeTruthy();
-    expect(screen.getByText(/^After: Fix in Plex's preview with these kinds of fix: missing its broad tag, non-standard spelling, odd casing/)).toBeTruthy();
+    expect(screen.getByText(whole(/^Before: Death-Doom Metal, doom metal · after: Death-Doom Metal, Doom Metal, Metal · changes: Rename doom metal to Doom Metal; Add Metal \(for Death-Doom Metal, Doom Metal\)/))).toBeTruthy();
+    expect(screen.getByText(whole(/suggested: Death Metal \(the artist's Plex genres, MusicBrainz artist 4 votes\)/))).toBeTruthy();
+    expect(screen.getByText(whole(/traqfreq's ladder: Death Metal \(for Death-Doom Metal\)/))).toBeTruthy();
+    expect(screen.getByText(whole(/^After: Fix in Plex's preview with these kinds of fix: missing its broad tag, non-standard spelling, odd casing/))).toBeTruthy();
   });
 
   it('keeps before and after the same for a kind Fix in Plex has no fix for', async () => {
     open('/tags/proposals/albums?group=kind&value=niche');
     expect(await screen.findByRole('heading', { name: 'Albums with an issue: Too niche' })).toBeTruthy();
-    expect(screen.getByText(/^After: Fix in Plex has no fix for this kind/)).toBeTruthy();
-    expect(screen.getAllByText(/unchanged: Fix in Plex has no fix for it/).length).toBe(2);
+    expect(screen.getByText(whole(/^After: Fix in Plex has no fix for this kind/))).toBeTruthy();
+    expect(screen.getAllByText(whole(/unchanged: Fix in Plex has no fix for it/)).length).toBe(2);
   });
 
   it('opens one fix', async () => {
     const metal = INBOX.fixes.find((x) => x.tag === 'Metal')!;
     open(`/tags/proposals/albums?group=fix&value=${metal.id}`);
     expect(await screen.findByRole('heading', { name: 'Albums this fix changes: Add Metal' })).toBeTruthy();
-    expect(screen.getByText('1 album.')).toBeTruthy();
+    expect(screen.getByText(whole('1 album.'))).toBeTruthy();
   });
 });
 

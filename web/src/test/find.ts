@@ -39,3 +39,14 @@ export function chart(el: HTMLElement, title: string): HTMLElement {
 export function rowLabel(row: HTMLElement): string | undefined {
   return row.querySelector('.font-semibold')?.textContent ?? undefined;
 }
+
+/** PX (TX5): text that links split into pieces (a sentence whose counts are links): the innermost element whose shown
+ *  text (screen-reader-only words left out) is `text` (or matches it). Use as `getByText(whole('…'))`. */
+export function whole(text: string | RegExp) {
+  // What shows: the text without the links' screen-reader names (", about this number").
+  const shown = (e: Node): string => (e instanceof Element && e.classList.contains('sr-only') ? ''
+    : e.nodeType === Node.TEXT_NODE ? e.textContent ?? '' : [...e.childNodes].map(shown).join(''));
+  const norm = (e: Element) => [...e.childNodes].map(shown).join('').replace(/\s+/g, ' ').trim();  // the element itself may be sr-only
+  const ok = (e: Element) => (typeof text === 'string' ? norm(e) === text : text.test(norm(e)));
+  return (_: string, el: Element | null) => !!el && ok(el) && ![...el.children].some(ok);
+}

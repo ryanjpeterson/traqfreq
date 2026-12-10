@@ -6,7 +6,8 @@
  *  - every link inside the app resolves (parseRoute is never Not found), and every number page it opens is a metric
  *    in GET /api/numbers.
  * A digit that isn't yet linked is a known gap in px-gaps.json; the test fails on a gap that isn't listed and on one
- * that is listed but fixed. Run with PX_WRITE=1 to write the gaps found and px-params.json (each number and params
+ * that is listed but fixed. TX5: the gate needs the list empty, and every route the crawl doesn't open says why.
+ * Run with PX_WRITE=1 to write the gaps found and px-params.json (each number and params
  * pair the pages link to, for tests/test_numbers.py).
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -120,6 +121,12 @@ describe('PX crawl', () => {
       const listed = new Set(knownGaps[key] ?? []);
       expect(gaps.filter((g) => !listed.has(g)), `${url}: digits outside a link or a data-px kind (not in px-gaps.json)`).toEqual([]);
     }
+  });
+
+  it('the gate (TX5): px-gaps.json is empty, and every route not crawled says why, none waiting on a PX session', () => {
+    expect(knownGaps, 'px-gaps.json must be empty for the PX gate').toEqual({});
+    const waiting = Object.entries(table).filter(([, e]) => !e.crawl && (!e.why || /^TX\d/.test(e.until ?? '')));
+    expect(waiting.map(([r]) => r), 'routes not crawled without a reason, or waiting on a TX session').toEqual([]);
   });
 
   it('lists no gap that is fixed, and writes what it found with PX_WRITE=1', async () => {
