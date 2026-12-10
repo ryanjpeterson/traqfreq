@@ -3,6 +3,10 @@
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions are CalVer (`YYYY.MM.N`).
 
 ## [Unreleased]
+### Added
+- TX5 (PX): every number on every page opens its own page or its rows, zero counts and every bar of a chart too; the rest (dates, ranks, versions, rules, phase names) are marked, and the crawl now fails if a page shows a number that goes nowhere or a tag name that isn't a link. `scripts/px_gate.py --url …` checks it on live data: every number page adds up, every tag has a page (GET only).
+- TX5: the Tracks list takes `bitrate=none` (the tracks with no bitrate); HISTORY's heatmap gives its span, so a day opens its plays.
+
 ### Fixed
 - A sync was reported as not ok whenever MusicBrainz had nothing new to look up: jimbo-dj's count of lookups found ("ok": 0) overwrote the step's own result. The count is now "found".
 
