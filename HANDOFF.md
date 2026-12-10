@@ -659,8 +659,12 @@ First session of **cut-over 2 (history imports)**. Spec notes: [docs/specs/t29-c
 - Tests: pytest 1585, Vitest 467 (the crawl 234), `check.mjs`, `check.test.mjs` 8, build. Python from the main clone's `.venv` with `PYTHONPATH=src`.
 - **Not as written / left for later:** see the spec's "Not as written" (compare values, backups', runs' and the analyzer's counts as `fact`; HISTORY's hours, artists, songs, new artists and days opening the plays number page; check 2's live params from the crawl and the number pages, not every page's answer). Number pages for the Junction's URL trees, reach and Ask; links on `TrendChart`.
 
-### Needed from Ryan: the PX gate on live data
-After this PR is merged and deployed: `uv run python scripts/px_gate.py --url http://macmini:4492`, then record the result here as P1–P5 were ("PX gate: passed …").
+## PX gate: passed 2026-12-10
+Run by Ryan on the Mac mini with `uv run python scripts/px_gate.py --url http://macmini:4492` against the deployed app, `main` 3216517 (TX5, PR #75). Result: **PASSED** (exit 0).
+1. **Crawl: passed**: `px-gaps.json` empty, 17 pages served; not crawled, each with its reason: `/discover`, `/fetch`, `/mixes` (P7 placeholders), `/library/junction/ask`, `/library/junction/reach`.
+2. **Numbers: passed**: 34 metrics, 4,565 number pages asked, each with a rule, each adding up or saying why it has no rows (106 of the crawl's fixture params not in the live library).
+3. **Tags: passed**: 1,219 tag pages asked, every one answered.
+PX is done. Left for later (spec, "Not as written"): metrics of their own for compare values, runs' and backups' counts and HISTORY's hours, artists, songs and days; number pages for the Junction's URL trees, reach and Ask; links on jimbo-ui's `TrendChart`.
 
 ## TX4 done (2026-12-09, `claude/tx4-tag-pages`, from `claude/tx3-tags-setup-numbers` 652bfe3; laptop clone, a worktree)
 **PX's fourth session: every tag a page.** Spec: [docs/specs/px-every-number.md](docs/specs/px-every-number.md) ("Built in TX4"); decision in `docs/explain/decisions.md`. Read-only: nothing writes. Its PR depends on #73 (TX3).

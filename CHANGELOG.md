@@ -5,6 +5,7 @@ All notable changes to this project are documented here. The format follows [Kee
 ## [Unreleased]
 ### Added
 - TX5 (PX): every number on every page opens its own page or its rows, zero counts and every bar of a chart too; the rest (dates, ranks, versions, rules, phase names) are marked, and the crawl now fails if a page shows a number that goes nowhere or a tag name that isn't a link. `scripts/px_gate.py --url …` checks it on live data: every number page adds up, every tag has a page (GET only).
+- The PX gate passed on live data (2026-12-10): every number page adds up (4,565 asked) and every tag has a page (1,219).
 - TX5: the Tracks list takes `bitrate=none` (the tracks with no bitrate); HISTORY's heatmap gives its span, so a day opens its plays.
 
 ### Fixed
