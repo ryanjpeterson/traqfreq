@@ -16,7 +16,10 @@ import {
   LADDER_API, TAGS_MAP, TAGS_PROPOSALS, TAG_SETS, tagHref, TAG_SHOWS, albumsApi, albumsHref, artistsApi, artistsHref, listHref, params, shown,
   type CheckRow, type Ladder, type TagAlbums, type TagArtists, type TagNode, type TagSet, type TagShow,
 } from '@/app/tags';
-import { TagsGateCard } from './gates';
+import { Tally, TagsGateCard } from './gates';
+import { Parts } from './History';
+import { Px } from '@/components/NumLink';
+import { libraryNum } from '@/app/numbers';
 import { TracksCheckCard } from './TagsTracks';
 import { Line, Links, MoreToggle, Note, Onward, Pad, Problem, Rows, Waiting } from './blocks';
 
@@ -28,7 +31,11 @@ export function Failed({ why }: { why?: string }) {
 }
 
 /** TAGS' mark, for its numbered rows. */
-export const tagsMark = () => <SectionMark section={MODULE_SECTION.T} code={badge('T')} size="sm" />;
+/** The TAGS mark: its code (T3) is the module's name, not a number (PX: a label). */
+export const tagsMark = () => <span data-px="label"><SectionMark section={MODULE_SECTION.T} code={badge('T')} size="sm" /></span>;
+
+/** A broad tag's ladder key from its name (TX5: the list names it as a link). */
+const broadKey = (l: Ladder, name: string) => Object.values(l.nodes).find((x) => x.name === name)?.key ?? name.toLowerCase();
 
 const names = (l: Ladder, keys: string[]) => keys.map((k) => l.nodes[k]?.name ?? k).join(', ');
 
@@ -71,8 +78,9 @@ function Rung({ l, k, from }: { l: Ladder; k: string; from?: string }) {
         <div data-px="fact"><Note>{`${tagWhy(l, n)}${also.length > 0 ? ` · ${tf('tags.why.also', { p: names(l, also) })}` : ''}`}</Note></div>
         <Numbers n={n} />
         {n.children.length > 0 && (
-          <MoreToggle open={open} onToggle={() => setOpen(!open)} of={n.name}
-            label={tf(open ? 'tags.hideBelow' : 'tags.showBelow', { n: n.children.length })} />
+          // The toggle shows the rungs below, the rows of its count (PX: a pager).
+          <span data-px="pager"><MoreToggle open={open} onToggle={() => setOpen(!open)} of={n.name}
+            label={tf(open ? 'tags.hideBelow' : 'tags.showBelow', { n: n.children.length })} /></span>
         )}
       </div>
       {open && (
@@ -113,22 +121,22 @@ export function LadderCheckCard({ l }: { l: Ladder }) {
     <Section title={t('tags.check.label')} flush
       action={<StatusBadge state={c.passed ? 'ready' : 'needs'} label={t(c.passed ? 'compare.passed' : 'compare.notPassed')} />}>
       <Rows label={t('tags.check.label')}>
-        <Line label={tf('tags.check.rules', { m: fmt(ok(c.rules.rows)), n: count(c.rules.rows.length, 'broadTag') })} hint={c.rules.source}>
+        <Line label={<Tally k="tags.check.rules" vars={{ m: fmt(ok(c.rules.rows)), n: count(c.rules.rows.length, 'broadTag') }} to={tagListNum('roots')} />} hint={<Px kind="rule">{c.rules.source}</Px>}>
           {matchBadge(c.rules.matches)}
         </Line>
-        <Line label={tf('tags.check.ends', { m: fmt(c.ends.ok), n: count(c.ends.tags, 'ladder') })} hint={c.ends.rule}>
+        <Line label={<Tally k="tags.check.ends" vars={{ m: fmt(c.ends.ok), n: count(c.ends.tags, 'ladder') }} to={tagListNum('tags')} />} hint={<Px kind="rule">{c.ends.rule}</Px>}>
           {matchBadge(c.ends.matches)}
         </Line>
         {c.stored ? (
-          <Line label={tf('tags.check.stored', { m: fmt(ok(c.stored.rows)), n: count(c.stored.rows.length, 'broadTag') })}
-            hint={`${c.stored.source} · ${t(c.stored.fresh ? 'compare.fresh' : 'compare.stale')}`}>
+          <Line label={<Tally k="tags.check.stored" vars={{ m: fmt(ok(c.stored.rows)), n: count(c.stored.rows.length, 'broadTag') }} to={tagListNum('roots')} />}
+            hint={<Px kind="rule">{`${c.stored.source} · ${t(c.stored.fresh ? 'compare.fresh' : 'compare.stale')}`}</Px>}>
             <StatusBadge state={c.stored.matches ? 'ready' : c.stored.fresh ? 'needs' : 'off'}
               label={t(c.stored.matches ? 'compare.match' : c.stored.fresh ? 'compare.differs' : 'compare.differsStale')} />
           </Line>
         ) : <Line label={t('tags.check.noStored')} />}
       </Rows>
       <Pad>
-        <div><MoreToggle open={open} onToggle={() => setOpen(!open)} label={tf(open ? 'tags.check.hide' : 'tags.check.show', { n: c.rules.rows.length })} /></div>
+        <div data-px="pager"><MoreToggle open={open} onToggle={() => setOpen(!open)} label={tf(open ? 'tags.check.hide' : 'tags.check.show', { n: c.rules.rows.length })} /></div>
       </Pad>
       {open && <CheckRows rows={c.rules.rows} label={t('tags.check.rulesList')} />}
       {open && c.stored && <CheckRows rows={c.stored.rows} label={t('tags.check.storedList')} />}
@@ -166,7 +174,9 @@ function LadderBody({ l }: { l: Ladder }) {
           {/* Each count opens its number page; the deepest rung is a rung, not a count, so it opens its tags. */}
           {TAG_SHOWS.map((k) => <Line key={k} label={<NumLink to={k === 'deepest' ? listHref(k) : tagListNum(k)} text={SUMMARY[k](s)} />} />)}
         </Rows>
-        <Pad><Note>{tf('tags.sum.note', { albums: count(s.albums, 'album'), artists: count(s.artists, 'artist'), junk: count(s.junk, 'tag') })}</Note></Pad>
+        <Pad><Note><Parts k="tags.sum.note" vars={{ albums: <NumLink to={libraryNum('library.albums')} text={count(s.albums, 'album')} />,
+          artists: <NumLink to={libraryNum('library.artists')} text={count(s.artists, 'artist')} />,
+          junk: <Px kind="rule">{count(s.junk, 'tag')}</Px> }} /></Note></Pad>
       </Section>
       <TagsGateCard />
       <Section title={t('tags.map.card.label')}>
@@ -184,14 +194,14 @@ function LadderBody({ l }: { l: Ladder }) {
         </div>
       </Section>
       <Section title={t('tags.ladder')} flush>
-        <Pad><Note>{`${t('tags.rule.parent')}: ${l.rules.parent}.`}</Note></Pad>
+        <Pad><Note><Px kind="rule">{`${t('tags.rule.parent')}: ${l.rules.parent}.`}</Px></Note></Pad>
         {l.roots.length === 0 ? <Pad><p>{t('tags.none')}</p></Pad> : (
           <Rows label={t('tags.ladder')}>{l.roots.map((k) => <Rung key={k} l={l} k={k} />)}</Rows>
         )}
       </Section>
       {l.alone.length > 0 && (
         <Section title={t('tags.alone')} flush>
-          <Pad><Note>{`${l.rules.alone}.`}</Note></Pad>
+          <Pad><Note><Px kind="rule">{`${l.rules.alone}.`}</Px></Note></Pad>
           <Rows label={t('tags.alone')}>{l.alone.map((k) => <Rung key={k} l={l} k={k} />)}</Rows>
         </Section>
       )}
@@ -228,7 +238,7 @@ export function TagList({ query }: { query: string }) {
             {shown(load.data, show).map((n, i) => (
               <KeyValue key={n.key}
                 label={<><span data-px="rank">{`${i + 1}. `}</span><TagLink k={n.key} name={n.name} /></>}
-                hint={<><span className="block">{n.broad ?? t('tags.noBroad')}</span><span className="block" data-px="fact">{tagWhy(load.data, n)}</span></>}>
+                hint={<><span className="block">{n.broad ? <TagLink k={broadKey(load.data, n.broad)} name={n.broad} /> : t('tags.noBroad')}</span><span className="block" data-px="fact">{tagWhy(load.data, n)}</span></>}>
                 <NumLink to={tagAlbumsNum(n.key, 'under')} text={count(n.under, 'album')} of={n.name} />
               </KeyValue>
             ))}

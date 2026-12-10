@@ -6,7 +6,7 @@ import { Fragment, type ReactNode } from 'react';
 import { TagLink } from '@/components/TagLink';
 import { NumLink } from '@/components/NumLink';
 import { comparedNum } from '@/app/numbers';
-import { t, tf, tfParts, tMaybe } from '@/copy/t';
+import { t, tf, tfParts, tMaybe, type StringKey } from '@/copy/t';
 import { useGet, type Load } from '@/app/api';
 import { HISTORY_COMPARE } from '@/app/route';
 import { count, fmt } from '@/app/history';
@@ -24,7 +24,7 @@ import { Check, Note, Pad, Waiting } from './blocks';
  */
 
 /** A compare gate in one card: passed or not, in words (F4), the summary, and the compare page. */
-export function GateCard({ load, label = t('compare.card'), href = HISTORY_COMPARE, gate }: {
+export function GateCard({ load, label = t('compare.card'), href = HISTORY_COMPARE, gate = 'history' }: {
   load: Load<GateSummary>; label?: string; href?: string; gate?: 'history' | 'library';
 }) {
   const state = load.state === 'ok' ? <StatusBadge state={load.data.passed ? 'ready' : 'needs'} label={t(load.data.passed ? 'compare.passed' : 'compare.notPassed')} />
@@ -33,22 +33,26 @@ export function GateCard({ load, label = t('compare.card'), href = HISTORY_COMPA
     <Section title={label} action={state}>
       <div className="space-y-3">
         {load.state === 'loading' && <Waiting text={t('compare.loading')} />}
-        {load.state === 'ok' && <p className="text-15">{gate ? <SummaryLinks c={load.data} gate={gate} /> : summary(load.data)}</p>}
+        {load.state === 'ok' && <p className="text-15"><SummaryLinks c={load.data} gate={gate} href={href} /></p>}
         <Button asChild variant="secondary" size="sm"><Link to={href}>{t('compare.open')}<span className="sr-only">{`, ${label}`}</span></Link></Button>
       </div>
     </Section>
   );
 }
 
-/** PX (TX3): the summary with its stored rows and the matching ones opening their number pages. */
-function SummaryLinks({ c, gate }: { c: GateSummary; gate: 'history' | 'library' }) {
+/** PX (TX3): the summary with its stored rows and the matching ones opening their number pages. TX5: the fields
+ *  (each stored row's compared fields) open the compare page, which lists them; the differing rows their number. */
+export function SummaryLinks({ c, gate, href = HISTORY_COMPARE }: { c: GateSummary; gate: 'history' | 'library'; href?: string }) {
   return (
     <>
       {tfParts('compare.summary', {
         rows: <NumLink text={count(c.stored, 'row')} to={comparedNum(gate)} />,
         matching: <NumLink text={fmt(c.matching)} to={comparedNum(gate, true)} />,
-        fields: count(c.fields, 'field'), mf: fmt(c.matching_fields),
-        stale: c.differ ? tf('compare.staleNote', { differ: fmt(c.differ), explained: fmt(c.explained) }) : '',
+        fields: <NumLink text={count(c.fields, 'field')} to={href} />, mf: <NumLink text={fmt(c.matching_fields)} to={href} />,
+        stale: c.differ ? <>{tfParts('compare.staleNote', {
+          differ: <NumLink text={fmt(c.differ)} to={comparedNum(gate, false)} />,
+          explained: <NumLink text={fmt(c.explained)} to={href} />,
+        }).map((x, i) => <Fragment key={i}>{x}</Fragment>)}</> : '',
       }).map((x, i) => <Fragment key={i}>{x}</Fragment>)}
     </>
   );
@@ -87,13 +91,22 @@ function TagsGateBody({ g }: { g: TagsGate }) {
   );
 }
 
+
+/** PX (TX5): a gate check's tally ("3 of 3 broad tags match"): each count opens the page the check looks at (`to`),
+ *  where its rows are listed, as the check's "Show the rows" link does. */
+export function Tally({ k, vars, to }: { k: StringKey; vars: Record<string, string>; to: string }) {
+  const out: Record<string, ReactNode> = {};
+  for (const [name, v] of Object.entries(vars)) out[name] = /^\d/.test(v) ? <NumLink text={v} to={to} /> : v;
+  return <>{tfParts<ReactNode>(k, out).map((x, i) => <Fragment key={i}>{x}</Fragment>)}</>;
+}
+
 function LadderLines({ c }: { c: GateLadder }) {
   return (
     <>
-      <Note>{tf('p4gate.ladder.rules', { m: fmt(c.rules.ok), n: count(c.rules.broad, 'broadTag') })}</Note>
-      <Note>{tf('p4gate.ladder.ends', { m: fmt(c.ends.ok), n: count(c.ends.tags, 'ladder') })}</Note>
+      <Note>{<Tally k="p4gate.ladder.rules" vars={{ m: fmt(c.rules.ok), n: count(c.rules.broad, 'broadTag') }} to={TAGS_PATH} />}</Note>
+      <Note>{<Tally k="p4gate.ladder.ends" vars={{ m: fmt(c.ends.ok), n: count(c.ends.tags, 'ladder') }} to={TAGS_PATH} />}</Note>
       <Note>{c.stored
-        ? tf('p4gate.ladder.stored', { m: fmt(c.stored.ok), n: count(c.stored.broad, 'broadTag'), f: t(c.stored.fresh ? 'compare.fresh' : 'compare.stale') })
+        ? <Tally k="p4gate.ladder.stored" vars={{ m: fmt(c.stored.ok), n: count(c.stored.broad, 'broadTag'), f: t(c.stored.fresh ? 'compare.fresh' : 'compare.stale') }} to={TAGS_PATH} />
         : t('p4gate.noStored')}</Note>
     </>
   );
@@ -102,8 +115,8 @@ function LadderLines({ c }: { c: GateLadder }) {
 function TrackLines({ c }: { c: GateTracks }) {
   return (
     <>
-      <Note>{tf('p4gate.tracks.tags', { m: fmt(c.tags.ok), n: count(c.tags.tracks, 'track') })}</Note>
-      <Note>{tf('p4gate.tracks.styles', { m: fmt(c.styles.ok), n: count(c.styles.tracks, 'track'), a: fmt(c.styles.analysed) })}</Note>
+      <Note>{<Tally k="p4gate.tracks.tags" vars={{ m: fmt(c.tags.ok), n: count(c.tags.tracks, 'track') }} to={TAGS_PATH} />}</Note>
+      <Note>{<Tally k="p4gate.tracks.styles" vars={{ m: fmt(c.styles.ok), n: count(c.styles.tracks, 'track'), a: fmt(c.styles.analysed) }} to={TAGS_PATH} />}</Note>
     </>
   );
 }
@@ -112,11 +125,11 @@ function AuditLines({ c }: { c: GateAudit }) {
   if (!c.stored || !c.tags) return <Note>{t('p4gate.noStored')}</Note>;
   return (
     <>
-      <Note>{tf('p4gate.audit.tags', { m: fmt(c.tags.ok), n: count(c.tags.tags, 'tag'), f: t(c.fresh ? 'compare.fresh' : 'compare.stale') })}</Note>
-      <Note>{tf('p4gate.audit.rest', {
+      <Note>{<Tally k="p4gate.audit.tags" vars={{ m: fmt(c.tags.ok), n: count(c.tags.tags, 'tag'), f: t(c.fresh ? 'compare.fresh' : 'compare.stale') }} to={TAGS_PROPOSALS} />}</Note>
+      <Note>{<Tally k="p4gate.audit.rest" vars={{
         i: fmt(c.issues?.ok ?? 0), ni: fmt(c.issues?.kinds ?? 0), f: fmt(c.fixes?.ok ?? 0), nf: fmt(c.fixes?.items ?? 0),
         s: fmt(c.suggestions?.ok ?? 0), ns: fmt(c.suggestions?.items ?? 0),
-      })}</Note>
+      }} to={TAGS_PROPOSALS} />}</Note>
       {c.tags.differing.length > 0 && (
         <ul className="space-y-1" aria-label={t('p4gate.audit.differing')}>
           {c.tags.differing.map((d) => (

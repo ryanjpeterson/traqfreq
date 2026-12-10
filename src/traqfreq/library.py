@@ -243,9 +243,11 @@ def track_where(conn: sqlite3.Connection, codec: str | None = None, container: s
             else:
                 where.append(f"t.{col} = ?")
                 args.append(v)
-    if bitrate is not None:
+    if bitrate == "none":  # PX (TX5): the tracks with no bitrate, in no bucket
+        where.append("t.bitrate IS NULL")
+    elif bitrate is not None:
         if bitrate not in BUCKETS:
-            raise ValueError(f"bitrate is one of {', '.join(BUCKETS)}")
+            raise ValueError(f"bitrate is one of none, {', '.join(BUCKETS)}")
         where.append("t.bitrate >= ? AND t.bitrate < ?")
         args += BUCKETS[bitrate]
     if played is not None:

@@ -11,6 +11,10 @@ import {
   type GateOneToOne, type GateReasons, type ServersGate, type SpotAnswer, type SpotRow,
 } from '@/app/servers';
 import { Check, Note, Pad, Rows, Waiting } from './blocks';
+import { NumLink, Px } from '@/components/NumLink';
+import { copiesNumOf, matchesNum } from '@/app/numbers';
+import { Parts } from './History';
+import { Fragment } from 'react';
 
 const reasonsLine = (r: Record<string, number>) =>
   Object.entries(r).map(([k, n]) => `${reasonName(k)} ${fmt(n)}`).join(', ') || t('servers.none');
@@ -34,7 +38,7 @@ function GateBody({ g }: { g: ServersGate }) {
   const [one, why, spot] = g.checks;
   return (
     <>
-      <Pad><p>{tf('p3gate.summary', { n: fmt(g.copies) })}</p></Pad>
+      <Pad><p><Parts k="p3gate.summary" vars={{ n: <NumLink text={fmt(g.copies)} to={copiesNumOf('setup.copies')} /> }} /></p></Pad>
       <Rows label={t('p3gate.checks')}>
         <Check name={t('p3gate.one')} rule={one.rule} {...checkState(one.passed)}>
           {one.pairs.map((p) => <OneLine key={p.pair} p={p} />)}
@@ -43,26 +47,27 @@ function GateBody({ g }: { g: ServersGate }) {
           {why.pairs.map((p) => <ReasonLine key={p.pair} p={p} />)}
         </Check>
         <Check name={t('p3gate.spot')} rule={spot.rule} {...checkState(spot.passed)}>
+          {/* PX (TX5): the spot check's own run: its sample, seed and answers are facts of that run (its rows below). */}
           <Note>
-            {tf('p3gate.spot.summary', {
+            <Px kind="fact">{tf('p3gate.spot.summary', {
               n: fmt(spot.sample), cases: fmt(spot.cases), random: fmt(spot.random), seed: String(spot.seed),
               failed: fmt(spot.failed),
               asked: Object.entries(spot.asked).map(([s, n]) => `${serverName(s)} ${fmt(n)}`).join(', '),
-            })}
+            })}</Px>
           </Note>
           {Object.keys(spot.problems).length > 0 && (
             <Note>
-              {tf('p3gate.spot.problems', {
+              <Px kind="fact">{tf('p3gate.spot.problems', {
                 p: Object.entries(spot.problems).map(([k, n]) => `${problemName(k)} ${fmt(n)}`).join(', '),
-              })}
+              })}</Px>
             </Note>
           )}
           <SpotRows rows={spot.rows} />
         </Check>
       </Rows>
       <Pad>
-        {g.notes.map((n) => <p key={n}>{n}</p>)}
-        <Note>{`${g.rules.passed} ${g.read_only}`}</Note>
+        {g.notes.map((n) => <p key={n} data-px="rule">{n}</p>)}
+        <Note><Px kind="rule">{`${g.rules.passed} ${g.read_only}`}</Px></Note>
       </Pad>
     </>
   );
@@ -74,20 +79,26 @@ function RowsLink({ q, what }: { q: string; what: string }) {
   );
 }
 
+/** PX (TX5): a pair's matched copies open their number (side=both); the rest of a pair's counts open its rows. */
 function OneLine({ p }: { p: GateOneToOne }) {
   const name = pairName(p.pair);
-  let line: string;
+  const rows = matchesHref(`server=${p.pair}`);
+  const all = <NumLink text={fmt(p.matched ?? 0)} to={matchesNum(`server=${p.pair}&side=both`)} />;
+  let line: ReactNode;
   if (p.missing) line = tf('p3gate.one.missing', { p: name });
   else if (p.server) {
-    line = tf('p3gate.one.server', {
-      p: name, m: fmt(p.visible_matched ?? 0), n: fmt(p.visible ?? 0), all: fmt(p.matched ?? 0), hidden: fmt(p.hidden_paths ?? 0),
-    });
     const f = Object.entries(p.failures ?? {}).filter(([, n]) => n > 0);
-    if (f.length) line += ` ${tf('p3gate.one.failures', { f: f.map(([k, n]) => `${problemName(k)} ${fmt(n)}`).join(', ') })}`;
-  } else line = tf('p3gate.one.between', { p: name, all: fmt(p.matched ?? 0), twice: fmt(p.failures?.item_twice ?? 0) });
+    line = <>
+      <Parts k="p3gate.one.server" vars={{
+        p: name, m: <NumLink text={fmt(p.visible_matched ?? 0)} to={rows} />, n: <NumLink text={fmt(p.visible ?? 0)} to={rows} />,
+        all, hidden: <NumLink text={fmt(p.hidden_paths ?? 0)} to={rows} />,
+      }} />
+      {f.length > 0 && <>{' '}<Parts k="p3gate.one.failures" vars={{ f: <>{f.map(([k, n], i) => <Fragment key={k}>{i > 0 && ', '}{`${problemName(k)} `}<NumLink text={fmt(n)} to={rows} /></Fragment>)}</> }} /></>}
+    </>;
+  } else line = <Parts k="p3gate.one.between" vars={{ p: name, all, twice: <NumLink text={fmt(p.failures?.item_twice ?? 0)} to={rows} /> }} />;
   return (
     <>
-      <Note>{`${p.passed ? '' : `${t('p3gate.check.notPassed')}: `}${line}`}</Note>
+      <Note>{p.passed ? '' : `${t('p3gate.check.notPassed')}: `}{line}</Note>
       {!p.missing && <RowsLink q={`server=${p.pair}`} what={name} />}
     </>
   );
@@ -96,15 +107,21 @@ function OneLine({ p }: { p: GateOneToOne }) {
 function ReasonLine({ p }: { p: GateReasons }) {
   const name = pairName(p.pair);
   if (p.missing || !p.sides) return <Note>{tf('p3gate.one.missing', { p: name })}</Note>;
+  // PX (TX5): each side's unmatched copies, by reason, open their number (side=left|right, reason=…); its matched
+  // and total open the pair's rows.
   const side = (s: 'left' | 'right') => {
     const x = p.sides![s];
-    return tf('p3gate.reasons.side', {
-      s: serverName(p[s]!), u: fmt(x.unmatched), r: reasonsLine(x.reasons), m: fmt(x.matched), n: fmt(x.total),
-    });
+    const q = `server=${p.pair}&side=${s}`;
+    const reasons = Object.entries(x.reasons);
+    return <Parts k="p3gate.reasons.side" vars={{
+      s: serverName(p[s]!), u: <NumLink text={fmt(x.unmatched)} to={matchesNum(q)} />,
+      r: reasons.length ? <>{reasons.map(([k, n], i) => <Fragment key={k}>{i > 0 && ', '}{`${reasonName(k)} `}<NumLink text={fmt(n)} to={matchesNum(`${q}&reason=${k}`)} /></Fragment>)}</> : t('servers.none'),
+      m: <NumLink text={fmt(x.matched)} to={matchesNum(`server=${p.pair}&side=both`)} />, n: <NumLink text={fmt(x.total)} to={matchesHref(`server=${p.pair}`)} />,
+    }} />;
   };
   return (
     <>
-      <Note>{`${name}: ${side('left')}; ${side('right')}.${p.passed ? '' : ` ${t('p3gate.reasons.off')}`}`}</Note>
+      <Note>{`${name}: `}{side('left')}{'; '}{side('right')}{`.${p.passed ? '' : ` ${t('p3gate.reasons.off')}`}`}</Note>
       <RowsLink q={`server=${p.pair}`} what={name} />
     </>
   );
@@ -135,7 +152,7 @@ function SpotRows({ rows }: { rows: SpotRow[] }): ReactNode {
   return (
     <>
       <Button variant="ghost" size="sm" aria-expanded={open} onClick={() => setOpen(!open)}>
-        {tf(open ? 'p3gate.spot.hide' : 'p3gate.spot.show', { n: fmt(rows.length) })}
+        <Px kind="pager">{tf(open ? 'p3gate.spot.hide' : 'p3gate.spot.show', { n: fmt(rows.length) })}</Px>
       </Button>
       {open && (
         <Rows label={t('p3gate.spot.rows')}>
@@ -143,7 +160,7 @@ function SpotRows({ rows }: { rows: SpotRow[] }): ReactNode {
             <Check key={`${r.kind}-${r.rating_key ?? r.id}-${i}`} name={rowTitle(r)}
               state={r.passed ? 'ready' : 'needs'} label={t(r.passed ? 'p3gate.row.ok' : 'p3gate.row.off')}
               rule={r.why.map((w) => (w === 'random' ? t('p3gate.why.random') : w)).join(' · ')}>
-              {Object.entries(r.servers).map(([s, a]) => <Note key={s}>{answerLine(s, a!)}</Note>)}
+              {Object.entries(r.servers).map(([s, a]) => <Note key={s}><Px kind="fact">{answerLine(s, a!)}</Px></Note>)}
             </Check>
           ))}
         </Rows>

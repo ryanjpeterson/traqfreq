@@ -1,3 +1,4 @@
+import { Px } from '@/components/NumLink';
 import { Section } from '@/components/ui/kit';
 import { StatusBadge, type StatusState } from '@/components/StatusBadge';
 import { t, tf, type StringKey } from '@/copy/t';
@@ -26,11 +27,11 @@ export function PlaylistJobsCard() {
       {load.state === 'failed' && <Pad><p>{t('c4.jobs.failed')}</p></Pad>}
       {s && (
         <>
-          <Pad><p>{t(s.owned ? 'c4.jobs.body' : 'c4.jobs.notOwned')}</p></Pad>
+          <Pad><p data-px="label">{t(s.owned ? 'c4.jobs.body' : 'c4.jobs.notOwned')}</p></Pad>
           <Rows label={t('c4.jobs')}>
             {s.jobs.map((j) => <JobLine key={j.id} j={j} owned={s.owned} />)}
           </Rows>
-          <Pad><Note>{tf('c4.jobs.source', { tz: s.tz })}</Note></Pad>
+          <Pad><Note><Px kind="rule">{tf('c4.jobs.source', { tz: s.tz })}</Px></Note></Pad>
         </>
       )}
     </Section>
@@ -42,7 +43,8 @@ function JobLine({ j, owned }: { j: Job; owned: boolean }) {
     owned && j.next ? tf('c4.jobs.next', { at: utc(j.next) }) : null,
     j.last ? tf('c4.jobs.last', { at: utc(j.last.started_at), note: j.last.note }) : t('c4.jobs.never')].filter(Boolean).join(' · ');
   return (
-    <Line label={t(`c4.job.${j.id}` as StringKey)} hint={hint}>
+    // PX (TX5): a job's schedule is a setting (.env), its stamps dates.
+    <Line label={t(`c4.job.${j.id}` as StringKey)} hint={<Px kind="setting">{hint}</Px>}>
       {j.last && <StatusBadge state={j.last.ok ? 'ready' : 'needs'} label={t(j.last.ok ? 'c4.jobs.ok' : 'c4.jobs.notOk')} />}
     </Line>
   );
@@ -58,15 +60,15 @@ export function PlaylistJobsGateCard() {
   const load = useGet<C4Gate>(PLAYLISTS_GATE_API);
   const [state, label] = load.state === 'ok' ? gateState(load.data.passed) : ['off', 'c4.gate.notChecked'] as const;
   return (
-    <Section title={t('c4.gate')} flush action={load.state === 'ok' ? <StatusBadge state={state} label={t(label)} /> : undefined}>
+    <Section title={<Px kind="label">{t('c4.gate')}</Px>} flush action={load.state === 'ok' ? <StatusBadge state={state} label={t(label)} /> : undefined}>
       {load.state === 'loading' && <Pad><Waiting text={t('c4.gate.loading')} /></Pad>}
-      {load.state === 'failed' && <Pad><p>{t(load.status === 409 ? 'c4.gate.waits' : 'c4.gate.failed')}</p></Pad>}
+      {load.state === 'failed' && <Pad><p data-px="label">{t(load.status === 409 ? 'c4.gate.waits' : 'c4.gate.failed')}</p></Pad>}
       {load.state === 'ok' && (
         <Rows label={t('c4.gate')}>
           {load.data.checks.map((c) => <GateLine key={c.id} c={c} />)}
         </Rows>
       )}
-      <Pad><Note>{t('c4.gate.source')}</Note></Pad>
+      <Pad><Note><Px kind="id">{t('c4.gate.source')}</Px></Note></Pad>
     </Section>
   );
 }

@@ -5,7 +5,7 @@ import { BarChart, Columns, LinkChips, List, Page, Section, StatGrid, StatTile }
 import { KeyValue } from '@/components/ui/kit';
 import { RankedList } from '@/components/ui/kit';
 import { ModuleHead } from '@/components/ModuleHead';
-import { NumLink } from '@/components/NumLink';
+import { NumLink, Px } from '@/components/NumLink';
 import { t, tf } from '@/copy/t';
 import { useGet } from '@/app/api';
 import { count, dayLabel, fmt, rowsHref, type RowsFilter } from '@/app/history';
@@ -14,7 +14,7 @@ import {
   neighbours, partLabel, partPeriod, periodName, topHref, weekdayName, wrappedHref,
   type Part, type Wrapped,
 } from '@/app/periods';
-import { CacheNote, RowsLink } from './History';
+import { CacheNote, DayLink, Parts, RowsLink } from './History';
 import { Group, Note, Pad, Problem, Waiting } from './blocks';
 
 export const hours = (h: number) => tf('unit.hour', { n: fmt(h) });
@@ -27,9 +27,10 @@ export function Failed() {
 type Bar = { id: string; label: string; value: number; to?: string };
 
 /** The busiest part of a chart, for its one-line summary: "Busiest: Nov, 5 plays." */
-function busiest(parts: Bar[]): string {
+function busiest(parts: Bar[]): ReactNode {
   const top = parts.reduce<Bar | null>((a, p) => (p.value > (a?.value ?? 0) ? p : a), null);
-  return top ? tf('wrapped.busiest', { name: top.label, n: count(top.value, 'play') }) : t('wrapped.nothing');
+  // PX (TX5): the busiest part's name is the chart's label (an hour, a month, a weekday), its plays its bar's number.
+  return top ? <Parts k="wrapped.busiest" vars={{ name: <Px kind="axis">{top.label}</Px>, n: <NumLink text={count(top.value, 'play')} to={top.to} /> }} /> : t('wrapped.nothing');
 }
 
 /** A short run (months, days, hours, weekdays) as columns (F5): each opens its rows; the one-line summary above,
@@ -39,11 +40,18 @@ function Run({ title, items, children }: { title: string; items: Bar[]; children
     <Section title={title}>
       <div className="space-y-3">
         <p className="text-15">{busiest(items)}</p>
-        <BarChart title={title} direction="vertical" items={items} format={(n) => fmt(n)} />
+        {/* PX (TX5): every column opens its number (a zero too); its labels and screen-reader table are its axis. */}
+        <div data-px="axis"><BarChart title={title} direction="vertical" items={items} format={(n) => fmt(n)} /></div>
         {children}
       </div>
     </Section>
   );
+}
+
+/** PX (TX5): "The top 4 of 12 artists": the top N is a list's name (a label), the whole opens the plays' number
+ *  page, whose facets list them. */
+function TopOf({ n, of, unit, to }: { n: number; of: number; unit: 'artist' | 'song'; to: string }) {
+  return <Parts k="wrapped.top.summary" vars={{ n: <Px kind="label">{count(n, unit)}</Px>, of: <NumLink text={count(of, unit)} to={to} /> }} />;
 }
 
 const thisYear = () => String(new Date().getFullYear());
@@ -81,7 +89,7 @@ function WrappedBody({ w }: { w: Wrapped }) {
       <Section>
         <div className="space-y-1">
           <p>{tf('wrapped.none', { period: periodName(p) })}</p>
-          <Note>{tf('wrapped.rule', { tz: w.timezone })}</Note>
+          <Note><Px kind="rule">{tf('wrapped.rule', { tz: w.timezone })}</Px></Note>
         </div>
       </Section>
     );
@@ -90,13 +98,13 @@ function WrappedBody({ w }: { w: Wrapped }) {
   const parts: (Bar & { sub?: string })[] = (w.by_part ?? []).map((x: Part) => {
     const sub = partPeriod(p, x.part ?? 0);
     const filter = isDay ? { ...base, hour: x.part } : { ...base, period: sub ?? p };
-    return { id: `p${x.part}`, label: partLabel(p, x), value: x.value, to: x.value ? historyNum(filter) : undefined, sub: !isDay && sub && x.value ? sub : undefined };
+    return { id: `p${x.part}`, label: partLabel(p, x), value: x.value, to: historyNum(filter), sub: !isDay && sub && x.value ? sub : undefined };
   });
   const hoursOfDay: Bar[] = (w.hours_of_day ?? []).map((x, i) => ({
-    id: `h${i}`, label: tf('rows.title.hour', { h: x.label }), value: x.value, to: x.value ? historyNum({ ...base, hour: i }) : undefined,
+    id: `h${i}`, label: tf('rows.title.hour', { h: x.label }), value: x.value, to: historyNum({ ...base, hour: i }),
   }));
   const weekdays: Bar[] = (w.weekdays ?? []).map((x, i) => ({
-    id: `w${i}`, label: weekdayName(i), value: x.value, to: x.value ? historyNum({ ...base, weekday: i }) : undefined,
+    id: `w${i}`, label: weekdayName(i), value: x.value, to: historyNum({ ...base, weekday: i }),
   }));
   const top = p.length <= 7 ? topHref({ period: p }) : null;
   const partsTitle = t(isDay ? 'wrapped.byHour' : w.month ? 'wrapped.byDay' : 'wrapped.byMonth');
@@ -107,13 +115,15 @@ function WrappedBody({ w }: { w: Wrapped }) {
         <div className="space-y-3">
           <StatGrid>
             <StatTile label={t('history.plays')} value={w.plays} accent="accent" to={historyNum(base)} />
-            <StatTile label={t('wrapped.hours')} value={hours(w.hours ?? 0)} accent="support" />
-            <StatTile label={t('wrapped.artists')} value={w.artists ?? 0} />
-            <StatTile label={t('wrapped.songs')} value={w.songs ?? 0} />
+            {/* PX (TX5): the hours are the plays' lengths, the artists and songs the plays' artists and songs: each opens
+                the plays' number page, whose facets list them. */}
+            <StatTile label={t('wrapped.hours')} value={hours(w.hours ?? 0)} accent="support" to={historyNum(base)} />
+            <StatTile label={t('wrapped.artists')} value={w.artists ?? 0} to={historyNum(base)} />
+            <StatTile label={t('wrapped.songs')} value={w.songs ?? 0} to={historyNum(base)} />
           </StatGrid>
           <div className="space-y-1">
-            <Note>{tf('wrapped.rule', { tz: w.timezone })}</Note>
-            <Note>{`${t('wrapped.hours')} · ${t('wrapped.hours.rule')}`}</Note>
+            <Note><Px kind="rule">{tf('wrapped.rule', { tz: w.timezone })}</Px></Note>
+            <Note><Px kind="rule">{`${t('wrapped.hours')} · ${t('wrapped.hours.rule')}`}</Px></Note>
           </div>
         </div>
       </Section>
@@ -123,12 +133,12 @@ function WrappedBody({ w }: { w: Wrapped }) {
           <Group label={t('wrapped.more')}>
             <List bare>
               <KeyValue label={t('history.plays')}><RowsLink n={w.plays} unit="play" filter={base} /></KeyValue>
-              <KeyValue label={t('wrapped.new')} hint={(w.new_artist_names ?? []).join(', ') || undefined}>{count(w.new_artists ?? 0, 'artist')}</KeyValue>
-              <KeyValue label={t('history.matched')} hint={t('history.matched.rule')}>
+              <KeyValue label={t('wrapped.new')} hint={(w.new_artist_names ?? []).join(', ') || undefined}><NumLink text={count(w.new_artists ?? 0, 'artist')} to={historyNum(base)} /></KeyValue>
+              <KeyValue label={t('history.matched')} hint={<Px kind="rule">{t('history.matched.rule')}</Px>}>
                 <NumLink text={tf('history.matched.value', { pct: (w.in_library_pct ?? 0).toFixed(1) })} to={historyNum({ ...base, matched: true })} of={t('history.rows')} />
               </KeyValue>
               {w.busiest_day && !isDay && (
-                <KeyValue label={t('years.busiest')} hint={<Link className="link-action" to={wrappedHref(w.busiest_day.date)}>{dayLabel(w.busiest_day.date)}</Link>}>
+                <KeyValue label={t('years.busiest')} hint={<DayLink day={w.busiest_day.date} />}>
                   <RowsLink n={w.busiest_day.plays} unit="play" filter={{ status: 'play', period: w.busiest_day.date }} />
                 </KeyValue>
               )}
@@ -148,7 +158,7 @@ function WrappedBody({ w }: { w: Wrapped }) {
       </Columns>
 
       <Section title={t('history.top')} flush>
-        <Pad><p className="text-15">{tf('wrapped.top.summary', { n: count(w.top_artists?.length ?? 0, 'artist'), of: count(w.artists ?? 0, 'artist') })}</p></Pad>
+        <Pad><p className="text-15"><TopOf n={w.top_artists?.length ?? 0} of={w.artists ?? 0} unit="artist" to={historyNum(base)} /></p></Pad>
         <Group label={t('history.top')}>
           <RankedList unit={t('unit.play.one')} items={(w.top_artists ?? []).map((a) => ({
             id: a.key, name: a.name, count: a.plays, href: historyNum({ ...base, artist: a.key, name: a.name }) }))} />
@@ -156,14 +166,14 @@ function WrappedBody({ w }: { w: Wrapped }) {
       </Section>
       <Columns>
         <Section title={t('wrapped.topSongs')} flush>
-          <Pad><p className="text-15">{tf('wrapped.top.summary', { n: count(w.top_songs?.length ?? 0, 'song'), of: count(w.songs ?? 0, 'song') })}</p></Pad>
+          <Pad><p className="text-15"><TopOf n={w.top_songs?.length ?? 0} of={w.songs ?? 0} unit="song" to={historyNum(base)} /></p></Pad>
           <Group label={t('wrapped.topSongs')}>
             <RankedList unit={t('unit.play.one')} items={(w.top_songs ?? []).map((s) => ({
               id: s.key, name: s.title, sub: s.artist, count: s.plays, href: historyNum({ ...base, song: s.key, name: s.title }) }))} />
           </Group>
         </Section>
         <Section title={t('wrapped.topAlbums')} flush>
-          <Pad><p className="text-15">{tf('wrapped.albums.summary', { n: count(w.top_albums?.length ?? 0, 'album') })}</p></Pad>
+          <Pad><p className="text-15"><Px kind="label">{tf('wrapped.albums.summary', { n: count(w.top_albums?.length ?? 0, 'album') })}</Px></p></Pad>
           <Group label={t('wrapped.topAlbums')}>
             <RankedList unit={t('unit.play.one')} items={(w.top_albums ?? []).map((a) => ({
               id: a.key, name: a.album, sub: a.artist, count: a.plays, href: historyNum({ ...base, album: a.key, name: a.album }) }))} />
@@ -195,9 +205,10 @@ function WrappedBody({ w }: { w: Wrapped }) {
           <Group label={t('wrapped.every')}>
             <List bare>
               {w.every_play.map((e, i) => (
-                <KeyValue key={i} label={`${e.time} ${[e.artist, e.title].filter(Boolean).join(' · ')}`}
+                <KeyValue key={i} label={<><Px kind="date">{e.time}</Px>{` ${[e.artist, e.title].filter(Boolean).join(' · ')}`}</>}
                   hint={[e.album, e.source].filter(Boolean).join(' · ') || undefined}>
-                  {tf('unit.min', { n: fmt(e.minutes) })}
+                  {/* PX (TX5): one play's own length. */}
+                  <Px kind="fact">{tf('unit.min', { n: fmt(e.minutes) })}</Px>
                 </KeyValue>
               ))}
             </List>
@@ -205,7 +216,7 @@ function WrappedBody({ w }: { w: Wrapped }) {
         </Section>
       )}
 
-      <Note>{tf('wrapped.notInP1', { what: Object.values(w.not_in_p1).join('; ') })}</Note>
+      <Note><Px kind="label">{tf('wrapped.notInP1', { what: Object.values(w.not_in_p1).join('; ') })}</Px></Note>
       <CacheNote cache={w.cache} />
     </>
   );

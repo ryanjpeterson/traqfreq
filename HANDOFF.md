@@ -649,6 +649,19 @@ First session of **cut-over 2 (history imports)**. Spec notes: [docs/specs/t29-c
 - C1c live (main 6b15286): 851 Last.fm listens covered, 167,194 → 166,343 plays, as on the snapshot. The run still said `"ok": false` with nothing failed: MusicBrainz's count of lookups found (`ok`: 0) overwrote the step's result; fixed on `claude/c1-mb-ok` (now `found`).
 - **Done (C1c):** rebuilt and synced: `traqfreq-cutover sync --reason "C1c: Last.fm fills gaps"`; check the `dedupe_order` run on SETUP → Log. The `TRAQFREQ_LASTFM_*` lines in `.env` can go (they only serve the manual import now). Gate week ends 2026-12-15: `uv run python scripts/c1_gate.py --url http://macmini:4492`.
 
+## TX5 done (2026-12-10, `claude/tx5-px-gate-f092fb`, from `main` 0aad366; laptop clone, a worktree)
+**PX's last session: the gaps and the gate.** Spec: [docs/specs/px-every-number.md](docs/specs/px-every-number.md) ("Built in TX5"); decision in `docs/explain/decisions.md`. Read-only: nothing writes; no play-counting rule and no cut-over code touched.
+- **jimbo-ui:** nothing new, `jimbo-ui.json` unchanged. `BarChart`s and `TrendChart`s sit in `data-px="axis"` wrappers (as TX2–TX4); `StatTile to`, `KeyValue` and `Section` take the links. jimbo-ui's `TrendChart` takes no links (a jimbo-ui PR for later). jimbo-ui 0.19.0 is out (breaking); traqfreq stays on 0.18.3.
+- **`px-gaps.json` is empty** (546 → 0): every number on HISTORY, LIBRARY, PLAYLISTS, TAGS, SERVERS and SETUP links to its number page, to the page a gate check looks at, or to its rows listed on the same page (an anchor); the rest carry their `data-px` kind. Zero counts link, every bar has `to`. New read-only bits: `library.track_where` `bitrate=none`; HISTORY's heatmap answers `start`/`end`.
+- **The crawl is check 1:** it fails on a non-empty gap list and on an uncrawled route without a reason; it opens `/` and `/search` now; every fixture tag name standing alone in a page must be a link (the broad tag on the list and the tags number page, a tag's spellings now are). Junction reach rows and Ask rows stay uncrawled, with their reasons (no followed tag in the fixture's tree; Ask needs jimbodj-text).
+- **`scripts/px_gate.py --url http://macmini:4492`** (GET only; `--json`; exit 0 passed, 1 not, 2 couldn't run): the three checks, the first 20 failures each. **Dev data (`data/dev`, served from this worktree on :4593): PASSED** — crawl 17 pages served, numbers 4,341 number pages (106 fixture params not in that library), tags 633 tag pages.
+- Page tests: `whole()` in `web/src/test/find.ts` finds text split by links; tests that counted links now look for theirs among more.
+- Tests: pytest 1585, Vitest 467 (the crawl 234), `check.mjs`, `check.test.mjs` 8, build. Python from the main clone's `.venv` with `PYTHONPATH=src`.
+- **Not as written / left for later:** see the spec's "Not as written" (compare values, backups', runs' and the analyzer's counts as `fact`; HISTORY's hours, artists, songs, new artists and days opening the plays number page; check 2's live params from the crawl and the number pages, not every page's answer). Number pages for the Junction's URL trees, reach and Ask; links on `TrendChart`.
+
+### Needed from Ryan: the PX gate on live data
+After this PR is merged and deployed: `uv run python scripts/px_gate.py --url http://macmini:4492`, then record the result here as P1–P5 were ("PX gate: passed …").
+
 ## TX4 done (2026-12-09, `claude/tx4-tag-pages`, from `claude/tx3-tags-setup-numbers` 652bfe3; laptop clone, a worktree)
 **PX's fourth session: every tag a page.** Spec: [docs/specs/px-every-number.md](docs/specs/px-every-number.md) ("Built in TX4"); decision in `docs/explain/decisions.md`. Read-only: nothing writes. Its PR depends on #73 (TX3).
 - **jimbo-ui:** nothing new. Related tags are `LinkChips` (neighbours, movements), `Line` rows (together, artists, albums, playlists), a vertical `BarChart` (plays by year, marked `axis`). `TagLink` is an app component (`components.local`, kind `domain`). `LinkChips` can't carry `data-tag`: noted, no jimbo-ui PR yet.
@@ -661,7 +674,7 @@ First session of **cut-over 2 (history imports)**. Spec notes: [docs/specs/t29-c
 - Tests: pytest 1534, Vitest 464 (the crawl 231), `check.mjs`, `check.test.mjs` 8, build.
 - **Left for later:** "Tags" on Wrapped; the facets track→tag and artist→tag; styles' and moods' periods; the crawl's own tag-name check; "Playlists" on artist and album pages; a style naming a tag keeps its own page (linking to the tag's Sound part); the 68 TAGS gaps (TX5).
 
-### For TX5 (the gate)
+### For TX5 (the gate) — done, above
 Branch `claude/tx5-…` from `main` once #73 and TX4's PR are merged. Read CLAUDE.md, this section and the spec ("TX5", "The crawl"). Empty `px-gaps.json` (546: HISTORY 156, LIBRARY 199, SETUP 123, TAGS 68), add the crawl's tag-name check (every fixture tag name in a `data-tag` link), write `scripts/px_gate.py` (check 3 can call the same endpoints `test_tagpages.py` does), run it on the dev data, then Ryan's live run. If the gaps take the window, the gate is TX6.
 
 ## TX3 done (2026-12-09, `claude/tx3-tags-setup-numbers`, from `main` 24a18b9; laptop clone, a worktree)

@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { BarChart, CodeBlock, KeyValue, List, Page, RankedList, Section, StatGrid, StatTile } from '@/components/ui/kit';
 import { NumLink } from '@/components/NumLink';
+import { TagLink } from '@/components/TagLink';
 import { Accordion } from '@/components/ui/data';
 import { ModuleHead } from '@/components/ModuleHead';
 import { t, tf, tMaybe, type StringKey } from '@/copy/t';
@@ -235,7 +236,9 @@ function LineRows({ lines }: { lines: NumberLine[] }) {
         const to = lineHref(l);
         return (
           <KeyValue key={`${l.key ?? l.title}-${n}`}
-            hint={l.sub ? <span data-px={to ? 'fact' : 'label'}>{l.sub}</span> : undefined}
+            // A tag's line names its broad tag: a tag too, so it opens its page (TX5; ladder keys are lower-case names).
+            hint={l.sub ? (l.link === 'tag' ? <TagLink k={l.sub.toLowerCase()} name={l.sub} />
+              : <span data-px={to ? 'fact' : 'label'}>{l.sub}</span>) : undefined}
             label={<><span data-px="rank">{`${n + 1}. `}</span>{to
               ? <Link className="link-action" to={to}>{l.title}</Link>
               : <span data-px="label">{l.title}</span>}</>}>

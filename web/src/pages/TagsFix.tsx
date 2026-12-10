@@ -1,3 +1,5 @@
+import { NumLink, Px } from '@/components/NumLink';
+import { proposalsNum } from '@/app/numbers';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -101,14 +103,14 @@ export function FixInPlex({ f, fixable, defaults }: {
     <Section title={t('tags.fix.title')} flush
       action={<StatusBadge state={owned ? 'ready' : 'off'} label={t(owned ? 'tags.fix.status.owned' : 'tags.fix.status.jimbodj')} />}>
       <Pad>
-        <Note>{t(owned ? 'tags.fix.lede' : 'tags.fix.ledeBefore')}</Note>
+        <Note><Px kind="label">{t(owned ? 'tags.fix.lede' : 'tags.fix.ledeBefore')}</Px></Note>
         {!owned && (
           <div><Button asChild variant="secondary" size="sm"><Link to={fixInPlexHref(f)} reloadDocument>{t('tags.prop.where.open')}</Link></Button></div>
         )}
       </Pad>
       <Rows label={t('tags.fix.kinds')}>
         {fixable.map((k) => (
-          <SwitchRow key={k.kind} label={k.label} hint={tf('tags.fix.kindHint', { n: count(k.albums, 'album') })}
+          <SwitchRow key={k.kind} label={k.label} hint={<NumLink to={proposalsNum('kind', k.kind)} text={tf('tags.fix.kindHint', { n: count(k.albums, 'album') })} />}
             checked={picked.includes(k.kind as FixKind)} onChange={(on) => pick(k.kind as FixKind, on)} disabled={busy !== null} />
         ))}
         <SwitchRow label={t('tags.fix.files')} hint={t('tags.fix.filesHint')} checked={files} onChange={setFiles} disabled={busy !== null} />
@@ -182,7 +184,7 @@ function Preview({ kinds, files, reload, reason, busy, apply }: {
           <div><MoreToggle open={open} onToggle={() => setOpen(!open)} label={open ? t('tags.fix.fewer') : tf('tags.fix.all', { n: p.items.length })} /></div>
         )}
         <FilesNotes p={p} />
-        {!p.owned && <Note>{t('tags.fix.notOwned')}</Note>}
+        {!p.owned && <Note><Px kind="label">{t('tags.fix.notOwned')}</Px></Note>}
         {p.set_up.length > 0 && <Note>{tf('tags.fix.notSetUp', { s: p.set_up.join(', ') })}</Note>}
         {p.too_many && <Note>{tf('tags.fix.tooMany', { n: p.max_albums })}</Note>}
         {p.albums > 0 && (

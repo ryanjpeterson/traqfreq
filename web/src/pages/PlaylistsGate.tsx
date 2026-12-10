@@ -2,7 +2,8 @@ import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Section } from '@/components/ui/kit';
 import { StatusBadge } from '@/components/StatusBadge';
-import { NumLink } from '@/components/NumLink';
+import { NumLink, Px } from '@/components/NumLink';
+import { Parts } from './History';
 import { t, tf, type StringKey } from '@/copy/t';
 import { useGet } from '@/app/api';
 import {
@@ -34,12 +35,12 @@ function GateBody({ g }: { g: PlaylistsGate }) {
   const trees = count(cov.trees, 'tree');
   return (
     <>
-      <Pad><Note>{`${t('p5gate.statusWhy')} ${g.script}`}</Note></Pad>
+      <Pad><Note><Px kind="id">{`${t('p5gate.statusWhy')} ${g.script}`}</Px></Note></Pad>
       <Rows label={t('p5gate.checks')}>
         {g.checks.map((c) => (
           <div role="listitem" key={c.check} className="min-w-0 space-y-1 px-4 py-3">
-            <p className="text-15 font-semibold">{t(CHECK_NAMES[c.check])}</p>
-            <Note>{c.rule}</Note>
+            <p className="text-15 font-semibold" data-px="label">{t(CHECK_NAMES[c.check])}</p>
+            <Note><Px kind="rule">{c.rule}</Px></Note>
           </div>
         ))}
         <Check name={cov.ok ? tf('p5gate.coverage', { n: trees }) : tf('p5gate.coverageMissing', { n: trees, list: cov.missing.map(featureName).join(', ') })}
@@ -50,9 +51,9 @@ function GateBody({ g }: { g: PlaylistsGate }) {
         {g.trees.map((x) => <TreeRow key={x.i} x={x} />)}
       </Rows>
       <Pad>
-        <p>{tf('p5gate.saved', { n: count(g.saved.count, 'playlist') })}{' '}
+        <p data-px="label"><Parts k="p5gate.saved" vars={{ n: <NumLink text={count(g.saved.count, 'playlist')} to={PLAYLISTS_PATH} /> }} />{' '}
           <Link className="link-action" to={PLAYLISTS_PATH}>{t('playlists.open')}</Link></p>
-        <Note>{g.read_only}</Note>
+        <Note><Px kind="rule">{g.read_only}</Px></Note>
       </Pad>
     </>
   );
@@ -65,8 +66,8 @@ function TreeRow({ x }: { x: GateTree }) {
   return (
     <div role="listitem" className="min-w-0 space-y-1 px-4 py-3">
       <p className="min-w-0 truncate"><Link className="link-action" to={href}>{s.name}</Link></p>
-      <Note>{[t(s.kind === 'saved' ? 'p5gate.tree.saved' : 'p5gate.tree.fixed'),
-        x.lines ? count(x.lines.length, 'line') : null].filter(Boolean).join(' · ')}</Note>
+      {/* PX (TX5): a tree's lines are listed on its page. */}
+      <Note>{t(s.kind === 'saved' ? 'p5gate.tree.saved' : 'p5gate.tree.fixed')}{x.lines && <>{' · '}<NumLink text={count(x.lines.length, 'line')} to={href} /></>}</Note>
       <Note>{tf('p5gate.tree.uses', { list: x.features.map(featureName).join(', ') })}</Note>
       {x.error && <Note>{tf('p5gate.tree.error', { why: x.error })}</Note>}
       {x.total !== undefined && x.picked !== undefined && (
@@ -86,7 +87,7 @@ export function PlaylistsCard() {
   return (
     <Section title={t('playlists.card')}>
       <div className="space-y-3">
-        <p className="text-15">{tf('playlists.cardBody', { n: count(load.data.count, 'playlist'), m: load.data.with_lines })}</p>
+        <p className="text-15"><Parts k="playlists.cardBody" vars={{ n: <NumLink text={count(load.data.count, 'playlist')} to={PLAYLISTS_PATH} />, m: <NumLink text={String(load.data.with_lines)} to={PLAYLISTS_PATH} /> }} /></p>
         <Button asChild variant="secondary" size="sm"><Link to={PLAYLISTS_PATH}>{t('playlists.open')}</Link></Button>
       </div>
     </Section>

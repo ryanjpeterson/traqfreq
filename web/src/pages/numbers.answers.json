@@ -282,7 +282,7 @@
         "title": "Fix in Plex"
       }
     ],
-    "file": "/var/folders/6r/2w0n2y551ws85t74tc3d24jh0000gn/T/tmpng1xrj8k/data/library.sqlite",
+    "file": "/var/folders/6r/2w0n2y551ws85t74tc3d24jh0000gn/T/tmpu3d58vor/data/library.sqlite",
     "lastfm": {
       "env": [
         "TRAQFREQ_LASTFM_USER",
@@ -341,7 +341,7 @@
     "cache": {
       "built_at": 1794200400.0,
       "hit": false,
-      "key": "v2|1793847900.5|3|1793844000|America/Denver|p1|2026-12-09|2026-12-09|5|1793844120.0",
+      "key": "v2|1793847900.5|3|1793844000|America/Denver|p1|2026-12-10|2026-12-10|5|1793844120.0",
       "name": "history.compare",
       "seconds": 0.0
     },
@@ -687,7 +687,7 @@
     "stamp": "[\"1793847900.5\", \"1793844000\", null]",
     "stored": 5,
     "timezone": "America/Denver",
-    "today": "2026-12-09"
+    "today": "2026-12-10"
   },
   "/api/history/counted": {
     "cache": {
@@ -2676,6 +2676,11 @@
         "date": "2026-12-09",
         "level": 0,
         "plays": 0
+      },
+      {
+        "date": "2026-12-10",
+        "level": 0,
+        "plays": 0
       }
     ],
     "cuts": [
@@ -2683,10 +2688,11 @@
       1,
       1
     ],
-    "days": 367,
+    "days": 368,
     "days_played": 5,
+    "end": 1796972400,
     "first": "2025-12-08",
-    "last": "2026-12-09",
+    "last": "2026-12-10",
     "levels": [
       {
         "level": 0,
@@ -2807,7 +2813,7 @@
       },
       {
         "busiest": null,
-        "days": 9,
+        "days": 10,
         "days_played": 0,
         "month": "2026-12",
         "plays": 0
@@ -2818,6 +2824,7 @@
       "levels": "level 0: no plays; levels 1-4: the quarters of this view's days with plays, by plays that day",
       "plays": "plays (listens WHERE counted = 1) grouped by day in the listening time zone"
     },
+    "start": 1765177200,
     "timezone": "America/Denver",
     "year": null,
     "years": [
@@ -4671,6 +4678,7 @@
     ],
     "days": 365,
     "days_played": 1,
+    "end": 1767250800,
     "first": "2025-01-01",
     "last": "2025-12-31",
     "levels": [
@@ -4794,6 +4802,7 @@
       "levels": "level 0: no plays; levels 1-4: the quarters of this view's days with plays, by plays that day",
       "plays": "plays (listens WHERE counted = 1) grouped by day in the listening time zone"
     },
+    "start": 1735714800,
     "timezone": "America/Denver",
     "year": 2025,
     "years": [
@@ -5185,7 +5194,7 @@
   },
   "/api/history/period?kind=year": {
     "before": {
-      "end": 1765289495,
+      "end": 1765386912,
       "first": "2025-01-01",
       "last": "2025-12-31",
       "period": "2025",
@@ -5195,11 +5204,11 @@
     "cache": {
       "built_at": 1794200400.0,
       "hit": false,
-      "key": "v2|1793847900.5|3|1793844000|America/Denver|p1|r4|2026-12-09|7",
+      "key": "v2|1793847900.5|3|1793844000|America/Denver|p1|r4|2026-12-10|10",
       "name": "history.recap:year:2026-01-01",
       "seconds": 0.0
     },
-    "end": 1796825496,
+    "end": 1796922913,
     "first": "2026-01-01",
     "kind": "year",
     "last": "2026-12-31",
@@ -7394,7 +7403,7 @@
     "cache": {
       "built_at": 1794200400.0,
       "hit": true,
-      "key": "v2|1793847900.5|3|1793844000|America/Denver|p1|2026-12-09",
+      "key": "v2|1793847900.5|3|1793844000|America/Denver|p1|2026-12-10",
       "name": "history.daily",
       "seconds": 0.0
     },
@@ -7412,10 +7421,6 @@
         "title": "Ostkreuz"
       },
       "last_30": [
-        {
-          "date": "2026-11-10",
-          "plays": 0
-        },
         {
           "date": "2026-11-11",
           "plays": 0
@@ -7530,6 +7535,10 @@
         },
         {
           "date": "2026-12-09",
+          "plays": 0
+        },
+        {
+          "date": "2026-12-10",
           "plays": 0
         }
       ],
@@ -9001,6 +9010,10 @@
         {
           "date": "2026-12-09",
           "plays": 0
+        },
+        {
+          "date": "2026-12-10",
+          "plays": 0
         }
       ],
       "peak_year": {
@@ -9099,7 +9112,7 @@
       }
     ],
     "timezone": "America/Denver",
-    "today": "2026-12-09",
+    "today": "2026-12-10",
     "top_artists": [
       {
         "artist_key": 301,
@@ -39137,7 +39150,7 @@
       ]
     },
     "script": "python scripts/p5_gate.py --url http://macmini:4492 --jimbodj http://macmini:4490",
-    "stamp": "[[[\"/private/var/folders/6r/2w0n2y551ws85t74tc3d24jh0000gn/T/tmpng1xrj8k/jimbodj.sqlite\", 4, 1793844000, \"1793844000\"], 0], [6, 1793819100], [10, 1793844280]]",
+    "stamp": "[[[\"/private/var/folders/6r/2w0n2y551ws85t74tc3d24jh0000gn/T/tmpu3d58vor/jimbodj.sqlite\", 4, 1793844000, \"1793844000\"], 0], [6, 1793819100], [10, 1793844280]]",
     "trees": [
       {
         "features": [

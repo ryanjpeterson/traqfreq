@@ -2,7 +2,10 @@ import { useState, type ReactNode } from 'react';
 import { List, Page, Section } from '@/components/ui/kit';
 import { TrackRow } from '@/components/ui/kit';
 import { ModuleHead } from '@/components/ModuleHead';
-import { NumLink } from '@/components/NumLink';
+import { NumLink, Px } from '@/components/NumLink';
+import { libraryNum } from '@/app/numbers';
+import { Parts } from './History';
+import { Tally } from './gates';
 import { TagLink } from '@/components/TagLink';
 import { proposalsNum } from '@/app/numbers';
 import { StatusBadge } from '@/components/StatusBadge';
@@ -91,7 +94,7 @@ function Fixes({ d }: { d: Inbox }) {
     <Group title={t('tags.prop.fixes')} note={`${t('rows.rule')}: ${d.rule.fix}.`} by="jimbodj">
       {d.fixes.length === 0 ? <None text={t('tags.prop.noFixes')} /> : (
         <Rows label={t('tags.prop.fixes')}>
-          {shown.map((f) => <Item key={f.id} label={fixWords(f)} hint={f.label} n={f.albums} to={proposalsNum('fix', f.id)} of={fixWords(f)} />)}
+          {shown.map((f) => <Item key={f.id} label={<Px kind="label">{fixWords(f)}</Px>} hint={f.label} n={f.albums} to={proposalsNum('fix', f.id)} of={fixWords(f)} />)}
         </Rows>
       )}
       <Toggle n={d.fixes.length} open={open} setOpen={setOpen} />
@@ -116,7 +119,7 @@ function Suggestions({ d }: { d: Inbox }) {
 
 function PartLine({ m, n, k, ok, stored }: { m: number; n: number; k: StringKey; ok: boolean; stored: boolean }) {
   return (
-    <Line label={tf(k, { m: fmt(m), n: fmt(n) })} hint={stored ? undefined : t('tags.prop.check.notStored')}>
+    <Line label={<Tally k={k} vars={{ m: fmt(m), n: fmt(n) }} to={TAGS_PROPOSALS} />} hint={stored ? undefined : t('tags.prop.check.notStored')}>
       <StatusBadge state={ok ? 'ready' : 'needs'} label={t(ok ? 'compare.match' : 'compare.differs')} />
     </Line>
   );
@@ -175,7 +178,7 @@ export function Proposals() {
   const load = useGet<Inbox>(PROPOSALS_API);
   return (
     <Page>
-      <ModuleHead module="T" screen={t('tags.prop.title')} back lede={t('tags.prop.intro')} />
+      <ModuleHead module="T" screen={t('tags.prop.title')} back lede={<Px kind="label">{t('tags.prop.intro')}</Px>} />
       {load.state === 'loading' && <Waiting text={t('tags.prop.loading')} />}
       {load.state === 'failed' && <Failed />}
       {load.state === 'ok' && <InboxBody d={load.data} />}
@@ -194,7 +197,9 @@ function InboxBody({ d }: { d: Inbox }) {
         <Rows label={t('tags.prop.sum.label')}>
           <Line label={<NumLink to={proposalsNum('all')} text={tf('tags.prop.sum.proposed', { n: count(s.proposed, 'album') })} />} />
         </Rows>
-        <Pad><Note>{tf('tags.prop.sum.note', { albums: count(s.albums, 'album'), clean: fmt(s.clean), fixable: count(s.fixable, 'album') })}</Note></Pad>
+        {/* PX: the albums open the library's; the clean and fixable counts are the preview's own facts (no group of their own). */}
+        <Pad><Note><Parts k="tags.prop.sum.note" vars={{ albums: <NumLink to={libraryNum('library.albums')} text={count(s.albums, 'album')} />,
+          clean: <Px kind="fact">{fmt(s.clean)}</Px>, fixable: <Px kind="fact">{count(s.fixable, 'album')}</Px> }} /></Note></Pad>
       </Section>
       <AuditCheckCard c={d.check} />
       <Group title={t('tags.prop.kinds')} note={`${t('rows.rule')}: ${d.rule.kind}.`} by="jimbodj">

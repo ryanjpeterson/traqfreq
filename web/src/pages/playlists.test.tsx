@@ -5,7 +5,7 @@ import { Shell } from '../App';
 import { parseRoute } from '../app/route';
 import { copiesApi, copiesHref, junctionApi, reachApi, reachRowsApi, reachRowsHref, rowsApi, rowsHref, sourceRowsHref, treeQuery } from '../app/playlists';
 import ANSWERS from './playlists.answers.json';
-import { trackRows } from '../test/find';
+import { trackRows, whole } from '../test/find';
 
 // T24: traqfreq's own answers on the fixture (scripts/make_fixture.py SAVED, MIXES, CLUSTERS), generated from its API.
 // T25: with the invented Jellyfin and Navidrome snapshots loaded (P3's matches), and the Junction's answers.
@@ -41,7 +41,6 @@ afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
 
 /** TX4: a paragraph by its whole text, its tags being links inside it. */
-const whole = (text: string) => (_: string, el: Element | null) => el?.tagName === 'P' && el.textContent === text;
 
 describe('T24 routes', () => {
   it('parses the list, a playlist by its slug and the rows behind a count', () => {
@@ -82,7 +81,7 @@ describe('a playlist\'s lines', () => {
   it('shows each line with its AND, OR and NOT conditions, every count opening its rows', async () => {
     open('/library/playlists/night-lines');
     expect(await screen.findByRole('heading', { level: 1, name: 'Night lines' })).toBeTruthy();
-    expect(screen.getByText(/3 lines meeting in one playlist of 20 tracks\. Between them they match 4 tracks of the library's 5 tracks\./)).toBeTruthy();
+    expect(screen.getByText(whole(/3 lines meeting in one playlist of 20 tracks\. Between them they match 4 tracks of the library's 5 tracks\./))).toBeTruthy();
     const a = within(card('Line a · Ringbahn, not sad'));
     expect(a.getByRole('link', { name: '1 track, 2010s · not sad' }).getAttribute('href')).toBe('/library/n/playlist_tracks?ref=night-lines&line=a');
     expect(chipsIn(card('Line a · Ringbahn, not sad'), 'NOT: none of these')).toHaveLength(1);
@@ -113,20 +112,20 @@ describe('a playlist\'s lines', () => {
   it('opens the tracks without a copy, each with its reason', async () => {
     open('/library/playlists/copies?ref=night-lines&server=navidrome&missing=true');
     expect(await screen.findByRole('heading', { level: 1, name: 'Tracks without a copy' })).toBeTruthy();
-    expect(screen.getByText('Navidrome · 1 track')).toBeTruthy();
+    expect(screen.getByText(whole('Navidrome · 1 track'))).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Coil' })).toBeTruthy();
     expect(screen.getByText(/Navidrome has no copy: The server gives no real path/)).toBeTruthy();
   });
 
   it('lists the stored tracks in play order, marking one no longer in the library', async () => {
     open('/library/playlists/gone-grey');
-    expect(await screen.findByText(/0 tracks still in the library/)).toBeTruthy();
+    expect(await screen.findByText(whole(/0 tracks still in the library/))).toBeTruthy();
     expect(screen.queryByRole('link', { name: 'Old Signal' })).toBeNull();
   });
 
   it('opens the rows behind a condition', async () => {
     open('/library/playlists/rows?ref=night-lines&line=b&path=all.0');
-    expect(await screen.findByText('Line b · Ada Vey or played in 2025 · 2 tracks')).toBeTruthy();
+    expect(await screen.findByText(whole('Line b · Ada Vey or played in 2025 · 2 tracks'))).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Coil' }).getAttribute('href')).toBe('/library/track/105');
   });
 });
@@ -163,8 +162,9 @@ describe('T25 the Junction', () => {
 
   it('shows each picked track with the line that brought it in (B3)', async () => {
     open('/library/playlists/night-lines');
-    const picked = (await screen.findByText('Picked tracks · 4 tracks')).closest('section') as HTMLElement;
-    const rows = within(picked).getAllByRole('link').map((x) => x.textContent);
+    const picked = (await screen.findByText(whole('Picked tracks · 4 tracks'))).closest('section') as HTMLElement;
+    // PX (TX5): the heading's count is a link too; the rows are the rest.
+    const rows = within(picked).getAllByRole('link').map((x) => x.textContent).filter((x) => !/^\d/.test(x ?? ''));
     expect(rows).toEqual(['Ostkreuz', 'Coil', 'Westkreuz', 'Harbour Lights']);
     expect(within(picked).getAllByText(/Brought in by Line c/, { selector: '*' }).length).toBeGreaterThan(0);
   });
@@ -172,7 +172,7 @@ describe('T25 the Junction', () => {
   it('says why each picked track is here: its line\'s conditions true or false, and its transition (T27, B3)', async () => {
     const user = userEvent.setup();
     open('/library/playlists/night-lines');
-    const picked = (await screen.findByText('Picked tracks · 4 tracks')).closest('section') as HTMLElement;
+    const picked = (await screen.findByText(whole('Picked tracks · 4 tracks'))).closest('section') as HTMLElement;
     expect(within(picked).getByText(/Ordered for flow, as jimbo-dj orders them/)).toBeTruthy();
     const rows = trackRows(picked);
     expect(rows).toHaveLength(4);

@@ -5,7 +5,7 @@ import { BarChart, Columns, List, Page, Pager, PillTabs, Section, SectionMark } 
 import { KeyValue } from '@/components/ui/kit';
 import { TrackRow } from '@/components/ui/kit';
 import { ModuleHead } from '@/components/ModuleHead';
-import { NumLink } from '@/components/NumLink';
+import { NumLink, Px } from '@/components/NumLink';
 import { StatusBadge } from '@/components/StatusBadge';
 import { t, tf, tfParts, tMaybe, type StringKey } from '@/copy/t';
 import { copiesNumOf, matchesNum, rowsToNumber } from '@/app/numbers';
@@ -92,9 +92,9 @@ function ServerCard({ s, snap, reload, onRefreshed }: { s: ServerStatus; snap?: 
     <Section title={serverName(s.server)} flush action={<StatusBadge state={st.state} label={st.label} />}>
       <Group label={tf('servers.facts', { s: serverName(s.server) })}><List bare>
         {plex && s.server_name && <KeyValue label={t('servers.plex.name')}>{s.server_name}</KeyValue>}
-        {plex && s.version && <KeyValue label={t('servers.plex.version')}>{s.version}</KeyValue>}
-        {plex && s.last_sync != null && <KeyValue label={t('servers.plex.sync')}>{unixUtc(s.last_sync)}</KeyValue>}
-        {plex && s.tracks != null && <KeyValue label={t('servers.plex.tracks')}>{n(s.tracks, 'copy')}</KeyValue>}
+        {plex && s.version && <KeyValue label={t('servers.plex.version')}><Px kind="version">{s.version}</Px></KeyValue>}
+        {plex && s.last_sync != null && <KeyValue label={t('servers.plex.sync')}><Px kind="date">{unixUtc(s.last_sync)}</Px></KeyValue>}
+        {plex && s.tracks != null && <KeyValue label={t('servers.plex.tracks')}><NumLink text={n(s.tracks, 'copy')} to={copiesNumOf('setup.copies')} /></KeyValue>}
         {!plex && s.url && <KeyValue label={t('servers.url')}><code>{s.url}</code></KeyValue>}
         {!plex && <SnapshotFacts snap={snap} />}
         {s.settings.map((x) => (
@@ -185,7 +185,7 @@ function SnapshotFacts({ snap }: { snap?: Snapshot }) {
   return (
     <>
       {name && <KeyValue label={t('servers.snapshot.name')}>{name}</KeyValue>}
-      {version && <KeyValue label={t('servers.snapshot.version')}>{version}</KeyValue>}
+      {version && <KeyValue label={t('servers.snapshot.version')}><Px kind="version">{version}</Px></KeyValue>}
       {'user' in st && (
         <KeyValue label={t('servers.snapshot.plays')} hint={str('user') ? t('servers.snapshot.playsWhy') : t('servers.snapshot.noUserWhy')}>
           {str('user') ?? t('servers.snapshot.noUser')}
@@ -207,12 +207,13 @@ function SnapshotLine({ snap, s }: { snap?: Snapshot; s: ServerId }) {
   }
   return (
     <>
-      <p>{tf('servers.snapshot.age', { age: ageLabel(snap.age_s), n: n(snap.items, 'item') })}</p>
-      <Note>
+      {/* The snapshot's own facts: its age, size, read time and folders (PX: fact; its items are counted per pair below). */}
+      <p data-px="fact">{tf('servers.snapshot.age', { age: ageLabel(snap.age_s), n: n(snap.items, 'item') })}</p>
+      <Note><Px kind="fact">
         {[tf('servers.snapshot.read', { at: unixUtc(snap.read_at) }),
           tf('servers.snapshot.folders', { f: snap.folders.join(', ') || t('servers.none'), why: snap.folder_rule }),
           snap.hidden_paths > 0 ? tf('servers.snapshot.hidden', { n: n(snap.hidden_paths, 'item') }) : ''].filter(Boolean).join(' · ')}
-      </Note>
+      </Px></Note>
     </>
   );
 }
@@ -250,26 +251,26 @@ function IdentityCard({ load }: { load: Load<Identity> }) {
             }))}</p></Pad>
             <Group label={t('servers.identity')}><List bare>
               {COUNTS.map(({ key, unit }) => (
-                <KeyValue key={key} label={t(`servers.count.${key}` as StringKey)} hint={d.rules[key]}>
+                <KeyValue key={key} label={t(`servers.count.${key}` as StringKey)} hint={<Px kind="rule">{d.rules[key]}</Px>}>
                   <NumLink text={n(d.counts[key], unit)} to={copiesNumOf(COUNT_METRIC[key], d.rows[key] ?? '')} of={rowsOf(t(`servers.count.${key}` as StringKey))} />
                 </KeyValue>
               ))}
             </List></Group>
             <Pad>
               <p className="eyebrow">{t('servers.issues')}</p>
-              <BarChart title={t('servers.issues')} format={(v) => v.toLocaleString('en')}
-                items={issues.map(([k, v]) => ({ id: k, label: t(`servers.issue.${k}` as StringKey), value: v, to: copiesNumOf('setup.copies', d.rows[k]) }))} />
+              <div data-px="axis"><BarChart title={t('servers.issues')} format={(v) => v.toLocaleString('en')}
+                items={issues.map(([k, v]) => ({ id: k, label: t(`servers.issue.${k}` as StringKey), value: v, to: copiesNumOf('setup.copies', d.rows[k]) }))} /></div>
             </Pad>
             <Group label={t('servers.issues')}><List bare>
               {issues.map(([k, v]) => (
-                <KeyValue key={k} label={t(`servers.issue.${k}` as StringKey)} hint={d.rules[k]}>
+                <KeyValue key={k} label={t(`servers.issue.${k}` as StringKey)} hint={<Px kind="rule">{d.rules[k]}</Px>}>
                   <NumLink text={n(v, 'copy')} to={copiesNumOf('setup.copies', d.rows[k])} of={rowsOf(t(`servers.issue.${k}` as StringKey))} />
                 </KeyValue>
               ))}
             </List></Group>
-            <Pad><Note>{tf('servers.identity.folders', {
+            <Pad><Note><Px kind="fact">{tf('servers.identity.folders', {
               f: d.roots.map((r) => `${r.folder} (${n(r.tracks, 'copy')})`).join(', ') || t('servers.none'), why: d.root_rule,
-            })}</Note></Pad>
+            })}</Px></Note></Pad>
           </>
         );
       })()}
@@ -296,25 +297,26 @@ function PairCard({ p }: { p: Pair }) {
         {/* PX (TX3): the matched and unmatched counts open their number pages; Plex's copies too. */}
         <p>{withKeys(tfParts('servers.pair.summary', {
           matched: <NumLink text={fmt(c.matched)} to={matchesNum(`server=${p.pair}&side=both`)} />,
-          left: p.left === 'plex' ? <NumLink text={sideName(c[lname], p.left)} to={copiesNumOf('setup.copies')} /> : sideName(c[lname], p.left),
-          im: fmt(c.items_matched), items: sideName(c.items, p.right),
+          left: p.left === 'plex' ? <NumLink text={sideName(c[lname], p.left)} to={copiesNumOf('setup.copies')} /> : <Px kind="fact">{sideName(c[lname], p.left)}</Px>,
+          im: <NumLink text={fmt(c.items_matched)} to={matchesNum(`server=${p.pair}&side=both`)} />,
+          items: <Px kind="fact">{sideName(c.items, p.right)}</Px>,
           lu: <NumLink text={sideName(c[`${lname}_unmatched`], p.left)} to={matchesNum(`server=${p.pair}&side=left`)} />,
           iu: <NumLink text={sideName(c.items_unmatched, p.right)} to={matchesNum(`server=${p.pair}&side=right`)} />,
         }))}</p>
         <p className="eyebrow">{t('servers.byTier')}</p>
-        <BarChart title={tf('servers.byTierOf', { p: pairName(p.pair) })} format={(v) => v.toLocaleString('en')}
-          items={tiers.map(([k, v]) => ({ id: k, label: tierName(k), value: v, to: matchesNum(p.rows[k]) }))} />
+        <div data-px="axis"><BarChart title={tf('servers.byTierOf', { p: pairName(p.pair) })} format={(v) => v.toLocaleString('en')}
+          items={tiers.map(([k, v]) => ({ id: k, label: tierName(k), value: v, to: matchesNum(p.rows[k]) }))} /></div>
       </Pad>
       <Group label={tf('servers.byTierOf', { p: pairName(p.pair) })}><List bare>
         {tiers.map(([k, v]) => (
-          <KeyValue key={k} label={tierName(k)} hint={p.rules[k]}>
+          <KeyValue key={k} label={tierName(k)} hint={<Px kind="rule">{p.rules[k]}</Px>}>
             <NumLink text={fmt(v)} to={matchesNum(p.rows[k])} of={rowsOf(`${pairName(p.pair)}, ${tierName(k)}`)} />
           </KeyValue>
         ))}
       </List></Group>
       <Pad>
         {notes.length > 0 && (
-          <Note>{notes.map(([k, v]) => `${t(`servers.note.${k}` as StringKey)}: ${fmt(v)} (${p.rules[k]})`).join(' · ')}</Note>
+          <Note><Px kind="fact">{notes.map(([k, v]) => `${t(`servers.note.${k}` as StringKey)}: ${fmt(v)} (${p.rules[k]})`).join(' · ')}</Px></Note>
         )}
         <p className="eyebrow">{t('servers.notMatched')}</p>
         {reasons.length === 0 && <p>{t('servers.notMatched.none')}</p>}
@@ -326,7 +328,7 @@ function PairCard({ p }: { p: Pair }) {
             const i = p.unmatched_items[r] ?? 0;
             const split = [l ? sideName(l, p.left) : '', i ? sideName(i, p.right) : ''].filter(Boolean).join(', ');
             return (
-              <KeyValue key={r} label={reasonName(r)} hint={split}>
+              <KeyValue key={r} label={reasonName(r)} hint={<Px kind="fact">{split}</Px>}>
                 <NumLink text={fmt(l + i)} to={matchesNum(p.rows[r])} of={rowsOf(`${pairName(p.pair)}, ${reasonName(r)}`)} />
               </KeyValue>
             );
@@ -394,7 +396,7 @@ function PickedIds({ rk }: { rk: number }) {
   const one = useGet<Copies>(copiesApi('rating_key=' + rk));
   const c = one.state === 'ok' ? one.data.copies[0] : undefined;
   return (
-    <Section title={c ? copyLabel(c) : tf('servers.rows.copy', { k: rk })} flush
+    <Section title={c ? copyLabel(c) : <Px kind="id">{tf('servers.rows.copy', { k: rk })}</Px>} flush
       action={c ? <Button asChild variant="secondary" size="sm"><Link to={trackHref(rk)}>{t('servers.ids.track')}</Link></Button> : undefined}>
       <OnServersBody load={load} copy={c} rk={rk} />
     </Section>

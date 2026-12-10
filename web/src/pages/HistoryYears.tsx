@@ -14,7 +14,9 @@ import {
   type Change, type Daily, type OnThisDay, type Recap, type RecapEntry, type RecapKind,
 } from '@/app/periods';
 import { Failed, hours } from './HistoryWrapped';
-import { CacheNote, RowsLink } from './History';
+import { BySource, CacheNote, DayLink, Parts, RowsLink } from './History';
+import { NumLink, Px } from '@/components/NumLink';
+import type { ReactNode } from 'react';
 import { Group, Line, Note, Pad, Rows, Waiting } from './blocks';
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
@@ -56,6 +58,11 @@ export function changeText(c: Change, before: string): string {
   return tf(pct > 0 ? 'recap.up' : 'recap.down', { pct: fmt(Math.abs(pct)), before });
 }
 
+/** PX (TX5): a change between two periods ("Up 40 % on 2025") opening the earlier period's number. */
+function ChangeLink({ c, before, to }: { c: Change; before: string; to: string }) {
+  return <NumLink text={changeText(c, before)} to={to} />;
+}
+
 const recapUrl = (kind: RecapKind, at: string | null) => `/api/history/period?${new URLSearchParams(at ? { kind, at } : { kind })}`;
 /** The card's picture: an artist's photo (its top album's cover when Plex has none), else the album's cover. */
 const art = (k: TopKey, e: RecapEntry) => {
@@ -67,6 +74,8 @@ function RecapBody({ r }: { r: Recap }) {
   const label = recapLabel(r.kind, r.first, r.last);
   const before = recapLabel(r.kind, r.before.first, r.before.last) + (r.before.so_far ? t('recap.soFar') : '');
   const span: RowsFilter = { status: 'play', start: r.start, end: r.end - 1 };
+  const spanNum = historyNum(span);
+  const beforeNum = historyNum({ status: 'play', start: r.before.start, end: r.before.end - 1 });
   const n = r.numbers;
   const entryHref = (k: TopKey, e: RecapEntry) => historyNum({ ...span, [FILTER[k]]: e.key, name: e.name ?? undefined });
   const was = (e: RecapEntry) => (e.before
@@ -76,18 +85,18 @@ function RecapBody({ r }: { r: Recap }) {
   return (
     <>
       <HeroSection pullUp={false} align="center" tone="highlight"
-        eyebrow={tf(r.running ? 'recap.eyebrowRunning' : 'recap.eyebrow', { period: label })}
-        title={count(n.plays.now, 'play')}
+        eyebrow={<Px kind="label">{tf(r.running ? 'recap.eyebrowRunning' : 'recap.eyebrow', { period: label })}</Px>}
+        title={<NumLink text={count(n.plays.now, 'play')} to={spanNum} of={t('px.of')} />}
         actions={<>
           <Button asChild variant="secondary" size="sm"><Link to={yearsHref(r.kind, r.prev_at)}>{t('recap.earlier')}</Link></Button>
           {n.plays.now > 0 && <Button asChild size="sm"><Link to={rowsHref(span)}>{t('recap.rows')}</Link></Button>}
           {r.next_at && <Button asChild variant="secondary" size="sm"><Link to={yearsHref(r.kind, r.next_at)}>{t('recap.later')}</Link></Button>}
         </>}>
-        {`${hours(n.hours.now)} · ${changeText(n.plays, before)}`}
+        <NumLink text={hours(n.hours.now)} to={spanNum} />{' · '}<ChangeLink c={n.plays} before={before} to={beforeNum} />
       </HeroSection>
 
       {n.plays.now === 0 ? (
-        <Section title={label}><Pad><p>{tf('recap.empty', { period: label })}</p></Pad></Section>
+        <Section title={<Px kind="label">{label}</Px>}><Pad><p data-px="label">{tf('recap.empty', { period: label })}</p></Pad></Section>
       ) : (
         <>
           <Section title={t('recap.numberOnes')}>
@@ -103,15 +112,17 @@ function RecapBody({ r }: { r: Recap }) {
             </MediaGrid>
           </Section>
 
-          <Section title={tf('recap.numbers', { before })}>
+          {/* PX (TX5): the hours, artists, albums, songs, new artists and days are over the period's plays: each opens the
+              plays' number page (its facets and periods list them); a change is inside its tile's link. */}
+          <Section title={<Px kind="label">{tf('recap.numbers', { before })}</Px>}>
             <StatGrid>
-              <StatTile label={t('recap.stat.hours')} value={hours(n.hours.now)} accent="accent" sub={changeText(n.hours, before)} />
-              <StatTile label={t('recap.stat.artists')} value={fmt(n.artists.now)} sub={changeText(n.artists, before)} />
-              <StatTile label={t('recap.stat.albums')} value={fmt(n.albums.now)} sub={changeText(n.albums, before)} />
-              <StatTile label={t('recap.stat.songs')} value={fmt(n.songs.now)} sub={changeText(n.songs, before)} />
-              <StatTile label={t('recap.stat.new')} value={fmt(n.new_artists.now)} accent="highlight" sub={changeText(n.new_artists, before)} />
+              <StatTile label={t('recap.stat.hours')} value={hours(n.hours.now)} accent="accent" sub={changeText(n.hours, before)} to={spanNum} />
+              <StatTile label={t('recap.stat.artists')} value={fmt(n.artists.now)} sub={changeText(n.artists, before)} to={spanNum} />
+              <StatTile label={t('recap.stat.albums')} value={fmt(n.albums.now)} sub={changeText(n.albums, before)} to={spanNum} />
+              <StatTile label={t('recap.stat.songs')} value={fmt(n.songs.now)} sub={changeText(n.songs, before)} to={spanNum} />
+              <StatTile label={t('recap.stat.new')} value={fmt(n.new_artists.now)} accent="highlight" sub={changeText(n.new_artists, before)} to={spanNum} />
               {r.kind !== 'day' && (
-                <StatTile label={t('recap.stat.days')} value={fmt(n.days_played.now)} accent="support" sub={changeText(n.days_played, before)} />
+                <StatTile label={t('recap.stat.days')} value={fmt(n.days_played.now)} accent="support" sub={changeText(n.days_played, before)} to={spanNum} />
               )}
             </StatGrid>
           </Section>
@@ -130,28 +141,30 @@ function RecapBody({ r }: { r: Recap }) {
             </Section>
           ))}
 
-          <Section title={tf(`recap.parts.${r.kind}` as StringKey, { before })}>
+          <Section title={<Px kind="label">{tf(`recap.parts.${r.kind}` as StringKey, { before })}</Px>}>
             <Pad>
-              <TrendChart title={tf(`recap.parts.${r.kind}` as StringKey, { before })} format={(v) => fmt(v)}
+              {/* PX (TX5): jimbo-ui's TrendChart takes no links (noted for jimbo-ui): its points are its axis; the period's
+                  plays above and the parts' own pages carry the numbers. */}
+              <div data-px="axis"><TrendChart title={tf(`recap.parts.${r.kind}` as StringKey, { before })} format={(v) => fmt(v)}
                 labels={r.parts.map((p) => p.label)}
-                series={[{ label, values: r.parts.map((p) => p.plays) }, { label: before, values: r.parts.map((p) => p.before) }]} />
-              {r.peak && <Note>{tf('recap.peak', { part: r.peak.label, plays: count(r.peak.plays, 'play') })}</Note>}
+                series={[{ label, values: r.parts.map((p) => p.plays) }, { label: before, values: r.parts.map((p) => p.before) }]} /></div>
+              {r.peak && <Note><Parts k="recap.peak" vars={{ part: <Px kind="axis">{r.peak.label}</Px>, plays: <NumLink text={count(r.peak.plays, 'play')} to={spanNum} /> }} /></Note>}
             </Pad>
           </Section>
 
           <Section title={t('recap.more')} flush>
             <List bare>
-              <KeyValue label={t('recap.newNames')} hint={n.new_artists.now > r.new_artist_names.length ? tf('recap.andMore', { n: fmt(n.new_artists.now - r.new_artist_names.length) }) : undefined}>
+              <KeyValue label={t('recap.newNames')} hint={n.new_artists.now > r.new_artist_names.length ? <NumLink text={tf('recap.andMore', { n: fmt(n.new_artists.now - r.new_artist_names.length) })} to={spanNum} /> : undefined}>
                 {r.new_artist_names.length ? r.new_artist_names.join(', ') : t('recap.noneNew')}
               </KeyValue>
               <KeyValue label={t('recap.sources')}>
-                {r.sources.map((s) => `${sourceName(s.source)} ${fmt(s.plays)}`).join(' · ')}
+                <BySource by={Object.fromEntries(r.sources.map((s) => [s.source, s.plays]))} filter={span} />
               </KeyValue>
             </List>
           </Section>
         </>
       )}
-      <Pad><Note>{tf('recap.rule', { tz: r.timezone })}</Note></Pad>
+      <Pad><Note><Px kind="rule">{tf('recap.rule', { tz: r.timezone })}</Px></Note></Pad>
     </>
   );
 }
@@ -164,28 +177,34 @@ function YearsBody({ d }: { d: Daily }) {
     <>
       <Section title={t('years.list')} flush>
         <Pad>
+          {/* PX (TX5): the years, plays and hours are all plays' number page (its periods are the years). */}
           <p className="text-15">
-            {tf('years.summary', {
-              n: fmt(d.years.length), plays: count(d.plays, 'play'), hours: hours(d.hours),
-              peak: peak ? tf('years.peak', { year: peak.year, plays: count(peak.plays, 'play') }) : '',
-            })}
+            <Parts k="years.summary" vars={{
+              n: <NumLink text={fmt(d.years.length)} to={historyNum({ status: 'play' })} />,
+              plays: <NumLink text={count(d.plays, 'play')} to={historyNum({ status: 'play' })} of={t('px.of')} />,
+              hours: <NumLink text={hours(d.hours)} to={historyNum({ status: 'play' })} />,
+              peak: peak ? <Parts k="years.peak" vars={{
+                year: <Link className="link-action" to={wrappedHref(String(peak.year))}>{peak.year}</Link>,
+                plays: <RowsLink n={peak.plays} unit="play" filter={{ status: 'play', year: peak.year }} />,
+              }} /> : '',
+            }} />
           </p>
-          <BarChart title={t('years.list')} format={(n) => fmt(n)} direction="vertical"
-            items={d.years.map((y) => ({ id: String(y.year), label: String(y.year), value: y.plays, to: y.plays ? yearsHref('year', `${y.year}-01-01`) : undefined }))} />
+          <div data-px="axis"><BarChart title={t('years.list')} format={(n) => fmt(n)} direction="vertical"
+            items={d.years.map((y) => ({ id: String(y.year), label: String(y.year), value: y.plays, to: yearsHref('year', `${y.year}-01-01`) }))} /></div>
         </Pad>
         <Rows label={t('years.list')}>
           {latest.map((y) => (
             <Line key={y.year}
               label={<span className="flex gap-3"><Link className="link-action" to={yearsHref('year', `${y.year}-01-01`)}>{String(y.year)}</Link><Link className="link-action" to={wrappedHref(String(y.year))}>{t('years.wrapped')}<span className="sr-only">{`, ${y.year}`}</span></Link></span>}
-              hint={[hours(y.hours), Object.entries(y.by_source).map(([s, n]) => `${sourceName(s)} ${fmt(n)}`).join(' · ')].join(' · ')}>
+              hint={<><NumLink text={hours(y.hours)} to={historyNum({ status: 'play', year: y.year })} />{' · '}<BySource by={y.by_source} filter={{ status: 'play', year: y.year }} /></>}>
               <RowsLink n={y.plays} unit="play" filter={{ status: 'play', year: y.year }} />
             </Line>
           ))}
         </Rows>
-        <Pad><Note>{tf('years.rule', { tz: d.timezone })}</Note></Pad>
+        <Pad><Note><Px kind="rule">{tf('years.rule', { tz: d.timezone })}</Px></Note></Pad>
       </Section>
 
-      <Section title={tf('years.otd', { date: dayLabel(d.today).replace(/ \d{4}$/, '') })} flush>
+      <Section title={<Px kind="date">{tf('years.otd', { date: dayLabel(d.today).replace(/ \d{4}$/, '') })}</Px>} flush>
         <OnThisDayList days={d.on_this_day} today={d.today} />
         <Pad><Note>{t('years.otd.rule')}</Note></Pad>
       </Section>
@@ -195,16 +214,18 @@ function YearsBody({ d }: { d: Daily }) {
           <Group label={t('years.highlights')}>
             <List bare>
               <KeyValue label={t('years.streak')}
-                hint={h.streak.best_ended ? tf('years.streak.best', { n: count(h.streak.best, 'day'), date: dayLabel(h.streak.best_ended) }) : undefined}>
-                {count(h.streak.current, 'day')}
+                hint={h.streak.best_ended ? <Parts k="years.streak.best" vars={{ n: <Px kind="time">{count(h.streak.best, 'day')}</Px>, date: <DayLink day={h.streak.best_ended} /> }} /> : undefined}>
+                {/* PX (TX5): a streak is a run's length. */}
+                <Px kind="time">{count(h.streak.current, 'day')}</Px>
               </KeyValue>
               <KeyValue label={t('years.busiest')} hint={<Link className="link-action" to={wrappedHref(h.busiest_day.date)}>{dayLabel(h.busiest_day.date)}</Link>}>
                 <RowsLink n={h.busiest_day.plays} unit="play" filter={{ status: 'play', period: h.busiest_day.date }} />
               </KeyValue>
-              <KeyValue label={t('years.average')} hint={tf('years.daysPlayed', { pct: fmt(h.days_played_pct) })}>
-                {`${fmt(h.average_day)} ${t('unit.perDay')}`}
+              {/* PX (TX5): the average day and the share of days played are over every play: its number page, by period. */}
+              <KeyValue label={t('years.average')} hint={<NumLink text={tf('years.daysPlayed', { pct: fmt(h.days_played_pct) })} to={historyNum({ status: 'play' })} />}>
+                <NumLink text={`${fmt(h.average_day)} ${t('unit.perDay')}`} to={historyNum({ status: 'play' })} />
               </KeyValue>
-              <KeyValue label={t('years.artistsHeard')}>{count(h.artists_heard, 'artist')}</KeyValue>
+              <KeyValue label={t('years.artistsHeard')}><NumLink text={count(h.artists_heard, 'artist')} to={topHref({})} /></KeyValue>
               {h.first_play && (
                 <KeyValue label={t('years.first')} hint={[h.first_play.artist, h.first_play.title].filter(Boolean).join(' · ') || undefined}>
                   <Link className="link-action" to={wrappedHref(h.first_play.date)}>{dayLabel(h.first_play.date)}</Link>
@@ -212,7 +233,7 @@ function YearsBody({ d }: { d: Daily }) {
               )}
             </List>
           </Group>
-          <Pad><Note>{t('years.highlights.rule')}</Note></Pad>
+          <Pad><Note><Px kind="rule">{t('years.highlights.rule')}</Px></Note></Pad>
         </Section>
       )}
 
@@ -231,7 +252,7 @@ export function OnThisDayList({ days, today }: { days: OnThisDay[]; today: strin
         const day = `${y.year}${md}`;
         return (
           <Line key={y.year} label={<Link className="link-action" to={wrappedHref(day)}>{dayLabel(day)}</Link>}
-            hint={y.top.map((s) => `${[s.artist, s.title].filter(Boolean).join(' · ')} (${count(s.plays, 'play')})`).join('; ')}>
+            hint={y.top.map((s, i): ReactNode => <span key={i}>{i > 0 && '; '}{`${[s.artist, s.title].filter(Boolean).join(' · ')} (`}<RowsLink n={s.plays} unit="play" filter={{ status: 'play', period: day }} />)</span>)}>
             <RowsLink n={y.plays} unit="play" filter={{ status: 'play', period: day }} />
           </Line>
         );
