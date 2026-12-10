@@ -151,7 +151,7 @@ function TagBody({ d }: { d: TagPageData }) {
         {d.spellings.length === 0 ? <Pad><p>{t('tags.page.noSpellings')}</p></Pad> : (
           <Rows label={t('tags.page.name')}>
             {d.spellings.map((s, i) => (
-              <Line key={s.raw} label={<span id={`spelling-${i}`} data-px="label" className="scroll-mt-24">{s.raw}</span>}
+              <Line key={s.raw} label={<span id={`spelling-${i}`} className="scroll-mt-24"><TagLink kind="spelling" k={s.raw} /></span>}
                 hint={[s.same ? t('tags.page.asIs') : '', s.split ? t('tags.page.split') : '',
                   s.rules.length ? tf('tags.page.rules', { s: s.rules.map((r) => r.label).join(', ') }) : ''].filter(Boolean).join(' · ') || undefined} />
             ))}

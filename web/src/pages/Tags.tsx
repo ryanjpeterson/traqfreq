@@ -34,6 +34,9 @@ export function Failed({ why }: { why?: string }) {
 /** The TAGS mark: its code (T3) is the module's name, not a number (PX: a label). */
 export const tagsMark = () => <span data-px="label"><SectionMark section={MODULE_SECTION.T} code={badge('T')} size="sm" /></span>;
 
+/** A broad tag's ladder key from its name (TX5: the list names it as a link). */
+const broadKey = (l: Ladder, name: string) => Object.values(l.nodes).find((x) => x.name === name)?.key ?? name.toLowerCase();
+
 const names = (l: Ladder, keys: string[]) => keys.map((k) => l.nodes[k]?.name ?? k).join(', ');
 
 /** Why a tag sits where it does, in one line (B3): its parents and the rule, its spellings, its notes. */
@@ -235,7 +238,7 @@ export function TagList({ query }: { query: string }) {
             {shown(load.data, show).map((n, i) => (
               <KeyValue key={n.key}
                 label={<><span data-px="rank">{`${i + 1}. `}</span><TagLink k={n.key} name={n.name} /></>}
-                hint={<><span className="block">{n.broad ?? t('tags.noBroad')}</span><span className="block" data-px="fact">{tagWhy(load.data, n)}</span></>}>
+                hint={<><span className="block">{n.broad ? <TagLink k={broadKey(load.data, n.broad)} name={n.broad} /> : t('tags.noBroad')}</span><span className="block" data-px="fact">{tagWhy(load.data, n)}</span></>}>
                 <NumLink to={tagAlbumsNum(n.key, 'under')} text={count(n.under, 'album')} of={n.name} />
               </KeyValue>
             ))}

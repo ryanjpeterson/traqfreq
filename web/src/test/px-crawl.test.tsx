@@ -6,7 +6,7 @@
  *  - every link inside the app resolves (parseRoute is never Not found), and every number page it opens is a metric
  *    in GET /api/numbers.
  * A digit that isn't yet linked is a known gap in px-gaps.json; the test fails on a gap that isn't listed and on one
- * that is listed but fixed. TX5: the gate needs the list empty, and every route the crawl doesn't open says why.
+ * that is listed but fixed. Every fixture tag name standing alone in a page is a link (TX5). TX5: the gate needs the list empty, and every route the crawl doesn't open says why.
  * Run with PX_WRITE=1 to write the gaps found and px-params.json (each number and params
  * pair the pages link to, for tests/test_numbers.py).
  */
@@ -77,6 +77,24 @@ function gapsIn(root: HTMLElement): string[] {
   return [...new Set(out)].sort();
 }
 
+/** Check 1's tags (TX5): every fixture tag name (the ladder's) that is a text of its own is a link: a `data-tag` link
+ *  to its page, or a link that opens what the tag narrows (a facet, a line). The page's own tag (its heading, the
+ *  current rung in bold) and what screen readers alone hear are left out. */
+const LADDER = answers['/api/tags/ladder'] as { nodes: Record<string, { name: string }> };
+const TAG_NAMES = new Set(Object.values(LADDER.nodes).map((n) => n.name.toLowerCase()));
+function tagGapsIn(root: HTMLElement): string[] {
+  const out: string[] = [];
+  const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+    const text = (n.textContent ?? '').trim();
+    const el = n.parentElement;
+    if (!text || !el || !TAG_NAMES.has(text.toLowerCase())) continue;
+    if (el.closest('a, h1, h2, h3, strong, script, style, svg, [aria-hidden="true"], .sr-only')) continue;
+    out.push(text);
+  }
+  return [...new Set(out)].sort();
+}
+
 const seenParams: Record<string, string[]> = {};
 const found: Record<string, string[]> = {};
 
@@ -114,6 +132,7 @@ describe('PX crawl', () => {
 
     const route = Object.keys(table).find((r) => parseRoute(url).page === parseRoute(r.replace(/:metric/, 'x').replace(/:key/, '1').replace(/:ref|:tag/, 'x')).page
       && (r === url.split('?')[0] || (r.endsWith(':metric') && url.startsWith(r.split(':')[0])))) ?? url;
+    expect(tagGapsIn(container), `${url}: tag names outside a link`).toEqual([]);
     const gaps = gapsIn(container);
     const key = route.endsWith(':metric') ? route : url;
     found[key] = [...new Set([...(found[key] ?? []), ...gaps])].sort();
