@@ -6,11 +6,12 @@ import { t, tf } from '@/copy/t';
 import { useGet } from '@/app/api';
 import { MODULE_PATH } from '@/app/route';
 import { count, fmt } from '@/app/history';
-import { summary } from '@/app/gates';
+import { Px } from '@/components/NumLink';
 import { periodName, wrappedHref, type Compare, type CompareField, type CompareRow } from '@/app/periods';
 import { Failed } from './HistoryWrapped';
 import { CacheNote } from './History';
 import { Check, Note, Pad, Rows, Waiting } from './blocks';
+import { SummaryLinks } from './gates';
 
 const short = (v: unknown) => {
   const s = JSON.stringify(v);
@@ -30,7 +31,7 @@ export function HistoryCompare() {
       {load.state === 'ok' && (
         <>
           <div className="space-y-1">
-            <p className="text-15">{summary(load.data)}</p>
+            <p className="text-15"><SummaryLinks c={load.data} gate="history" /></p>
             <Note>{`${load.data.rules.fresh}. ${load.data.rules.passed}.`}</Note>
             {load.data.stored === 0 && <p>{t('compare.none')}</p>}
           </div>
@@ -38,7 +39,7 @@ export function HistoryCompare() {
             <Rows label={t('compare.title')}>
               {load.data.rows.map((r) => <CompareLine key={`${r.name}-${r.params}`} r={r} />)}
             </Rows>
-            <Pad><Note>{tf('wrapped.notInP1', { what: Object.values(load.data.not_in_p1).join('; ') })}</Note></Pad>
+            <Pad><Note><Px kind="label">{tf('wrapped.notInP1', { what: Object.values(load.data.not_in_p1).join('; ') })}</Px></Note></Pad>
           </Section>
           <CacheNote cache={load.data.cache} />
         </>
@@ -55,7 +56,8 @@ function CompareLine({ r }: { r: CompareRow }) {
   return (
     <Check name={name} state={r.matches ? 'ready' : r.fresh ? 'needs' : 'off'} label={state}
       rule={[tf('compare.fields', { m: fmt(r.matching), n: count(r.compared, 'field') }), r.fresh ? t('compare.fresh') : t('compare.stale')].join(' · ')}>
-      {bad.map((f) => <p key={f.field} className="meta break-all"><code>{diff(f)}</code></p>)}
+      {/* PX (TX5): a differing field's two values are that stored row's own values. */}
+      {bad.map((f) => <p key={f.field} className="meta break-all" data-px="fact"><code>{diff(f)}</code></p>)}
       <p><Link className="link-action" to={href}>{t('compare.openPage')}<span className="sr-only">{`, ${name}`}</span></Link></p>
     </Check>
   );

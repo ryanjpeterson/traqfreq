@@ -8,7 +8,7 @@ import { ModuleHead } from '@/components/ModuleHead';
 import { StatusBadge, type StatusState } from '@/components/StatusBadge';
 import { t, tf, type StringKey } from '@/copy/t';
 import { useGet, type Posted } from '@/app/api';
-import { NumLink } from '@/components/NumLink';
+import { NumLink, Px } from '@/components/NumLink';
 import { historyNum } from '@/app/numbers';
 import { unixUtc } from '@/app/cutovers';
 import { HISTORY_IMPORTS } from '@/app/route';
@@ -93,29 +93,30 @@ function Body({ d, reason, setReason, busy, act, said }: BodyProps) {
           <div className="divide-etched">
             {UPLOAD_SOURCES.map((s) => <UploadPart key={s} source={s} d={d} why={why} ready={ready} busy={busy} act={act} />)}
           </div>
-          <Pad><Note>{t('imports.upload.source')}</Note></Pad>
+          <Pad><Note><Px kind="rule">{t('imports.upload.source')}</Px></Note></Pad>
         </Section>
         <div className="flex min-w-0 flex-col gap-6">
           <Section title={t('imports.api')} flush>
             <Rows label={t('imports.api')}>
               {API_SOURCES.map((s) => <ApiLine key={s} source={s} d={d} why={why} ready={ready} busy={busy} act={act} />)}
             </Rows>
-            <Pad><Note>{t('imports.api.source')}</Note></Pad>
+            <Pad><Note><Px kind="rule">{t('imports.api.source')}</Px></Note></Pad>
           </Section>
           <TimeZonePart tz={d.time_zone} owned={d.owned} why={why} ready={ready} busy={busy} act={act} />
         </div>
       </Columns>
-      <Section title={t('imports.list')} count={d.total} flush>
+      {/* PX (TX5): the imports' count opens their list, right here (each import's listens open its number). */}
+      <div id="imports-list"><Section title={<>{t('imports.list')} <NumLink text={d.total.toLocaleString("en")} to={`${HISTORY_IMPORTS}#imports-list`} /></>} flush>
         {d.imports.length === 0 ? <Pad><p>{t('imports.list.none')}</p></Pad> : (
           <Rows label={t('imports.list')}>
             {d.imports.map((i) => <ImportLine key={i.id} i={i} why={why} ready={ready} busy={busy} act={act} />)}
           </Rows>
         )}
         <Pad>
-          {d.total > d.imports.length && <Note>{tf('imports.list.newest', { n: d.imports.length, total: d.total.toLocaleString('en') })}</Note>}
-          <Note>{t('imports.list.source')}</Note>
+          {d.total > d.imports.length && <Note><Px kind="pager">{tf('imports.list.newest', { n: d.imports.length, total: d.total.toLocaleString('en') })}</Px></Note>}
+          <Note><Px kind="rule">{t('imports.list.source')}</Px></Note>
         </Pad>
-      </Section>
+      </Section></div>
       <ImportsGateCard />
     </>
   );
@@ -137,7 +138,7 @@ function UploadPart({ source, d, why, ready, busy, act }: PartProps & { source: 
     <div role="group" aria-label={label} className="min-w-0 space-y-3 px-4 py-4">
       <p className="text-15 font-semibold">{label}</p>
       <FileDrop label={tf('imports.upload.pick', { source: label })} files={files} onChange={setFiles} multiple
-        accept=".json,.csv" maxSize={MAX_BYTES} hint={t(`imports.upload.hint.${source}` as StringKey)} />
+        accept=".json,.csv" maxSize={MAX_BYTES} hint={<Px kind="setting">{t(`imports.upload.hint.${source}` as StringKey)}</Px>} />
       {waiting.length > 0 && (
         <Group label={tf('imports.upload.waiting', { source: label })}>
           <p className="eyebrow">{t('imports.upload.inbox')}</p>
@@ -171,7 +172,7 @@ function ApiLine({ source, d, why, ready, busy, act }: PartProps & { source: Api
   const a = d.api_sources[source];
   return (
     <Line label={t(`imports.api.${source}` as StringKey)}
-      hint={a.set_up ? t(`imports.api.${source}.on` as StringKey) : t(`imports.api.${source}.off` as StringKey)}>
+      hint={<Px kind="rule">{a.set_up ? t(`imports.api.${source}.on` as StringKey) : t(`imports.api.${source}.off` as StringKey)}</Px>}>
       <StatusBadge state={a.set_up ? 'ready' : 'off'} label={t(a.set_up ? 'imports.api.setUp' : 'imports.api.notSetUp')} />
       <Button size="sm" disabled={!ready || !a.set_up} loading={busy === `run-${source}`}
         onClick={() => act(`run-${source}`, () => runImport(source, why))}>
@@ -206,8 +207,9 @@ function TimeZonePart({ tz, owned, why, ready, busy, act }: { tz: TimeZone; owne
             </Button>
           )}
         </div>
-        {tz.last && <Note>{tf('imports.tz.last', { note: tz.last.note, at: unixUtc(tz.last.at, t('time.utc')), reason: tz.last.reason })}</Note>}
-        <Note>{owned ? t('imports.tz.rule') : t('imports.tz.notOwned')}</Note>
+        {tz.last && <Note><Px kind="date">{tf('imports.tz.last', { note: tz.last.note, at: unixUtc(tz.last.at, t('time.utc')), reason: tz.last.reason })}</Px></Note>}
+        {/* PX (TX5): "until cut-over 1": a phase's name. */}
+        <Note><Px kind="label">{owned ? t('imports.tz.rule') : t('imports.tz.notOwned')}</Px></Note>
       </div>
     </Section>
   );
@@ -258,15 +260,15 @@ export function ImportsGateCard() {
   const load = useGet<ImportsGate>(IMPORTS_GATE_API);
   const [state, label] = load.state === 'ok' ? gateState(load.data.passed) : ['off', 'imports.gate.notChecked'] as const;
   return (
-    <Section title={t('imports.gate')} flush action={load.state === 'ok' ? <StatusBadge state={state} label={t(label)} /> : undefined}>
+    <Section title={<Px kind="label">{t('imports.gate')}</Px>} flush action={load.state === 'ok' ? <StatusBadge state={state} label={t(label)} /> : undefined}>
       {load.state === 'loading' && <Pad><Waiting text={t('imports.gate.loading')} /></Pad>}
-      {load.state === 'failed' && <Pad><p>{t(load.status === 409 ? 'imports.gate.waits' : 'imports.gate.failed')}</p></Pad>}
+      {load.state === 'failed' && <Pad><p data-px="label">{t(load.status === 409 ? 'imports.gate.waits' : 'imports.gate.failed')}</p></Pad>}
       {load.state === 'ok' && (
         <Rows label={t('imports.gate')}>
           {load.data.checks.map((c) => <GateLine key={c.id} c={c} />)}
         </Rows>
       )}
-      <Pad><Note>{t('imports.gate.source')}</Note></Pad>
+      <Pad><Note><Px kind="id">{t('imports.gate.source')}</Px></Note></Pad>
     </Section>
   );
 }
@@ -316,20 +318,20 @@ export function ImportsCard() {
             <KeyValue label={t('imports.card.owned')}>
               <StatusBadge state={load.data.owned ? 'ready' : 'off'} label={t(load.data.owned ? 'imports.card.ownedYes' : 'imports.card.ownedNo')} />
             </KeyValue>
-            <KeyValue label={t('imports.list')}>{load.data.total.toLocaleString('en')}</KeyValue>
+            <KeyValue label={t('imports.list')}><NumLink text={load.data.total.toLocaleString('en')} to={`${HISTORY_IMPORTS}#imports-list`} /></KeyValue>
             <KeyValue label={t('imports.upload.inbox')}>
-              {Object.values(load.data.waiting).reduce((a, w) => a + w.length, 0).toLocaleString('en')}
+              <NumLink text={Object.values(load.data.waiting).reduce((a, w) => a + w.length, 0).toLocaleString('en')} to={HISTORY_IMPORTS} />
             </KeyValue>
             <KeyValue label={t('imports.tz')}>{load.data.time_zone.effective}</KeyValue>
             <KeyValue label={t('imports.gate')}>
               {gate.state === 'ok'
                 ? <StatusBadge state={gateState(gate.data.passed)[0]} label={t(gateState(gate.data.passed)[1])} />
-                : t(gate.state === 'failed' && gate.status === 409 ? 'imports.gate.waitsShort' : 'imports.gate.notChecked')}
+                : <Px kind="label">{t(gate.state === 'failed' && gate.status === 409 ? 'imports.gate.waitsShort' : 'imports.gate.notChecked')}</Px>}
             </KeyValue>
           </List>
         </Group>
       )}
-      <Pad><Note>{t('imports.card.source')}</Note></Pad>
+      <Pad><Note><Px kind="rule">{t('imports.card.source')}</Px></Note></Pad>
     </Section>
   );
 }

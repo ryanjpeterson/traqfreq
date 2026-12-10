@@ -24,7 +24,7 @@ import { Check, Note, Pad, Waiting } from './blocks';
  */
 
 /** A compare gate in one card: passed or not, in words (F4), the summary, and the compare page. */
-export function GateCard({ load, label = t('compare.card'), href = HISTORY_COMPARE, gate }: {
+export function GateCard({ load, label = t('compare.card'), href = HISTORY_COMPARE, gate = 'history' }: {
   load: Load<GateSummary>; label?: string; href?: string; gate?: 'history' | 'library';
 }) {
   const state = load.state === 'ok' ? <StatusBadge state={load.data.passed ? 'ready' : 'needs'} label={t(load.data.passed ? 'compare.passed' : 'compare.notPassed')} />
@@ -33,22 +33,26 @@ export function GateCard({ load, label = t('compare.card'), href = HISTORY_COMPA
     <Section title={label} action={state}>
       <div className="space-y-3">
         {load.state === 'loading' && <Waiting text={t('compare.loading')} />}
-        {load.state === 'ok' && <p className="text-15">{gate ? <SummaryLinks c={load.data} gate={gate} /> : summary(load.data)}</p>}
+        {load.state === 'ok' && <p className="text-15"><SummaryLinks c={load.data} gate={gate} href={href} /></p>}
         <Button asChild variant="secondary" size="sm"><Link to={href}>{t('compare.open')}<span className="sr-only">{`, ${label}`}</span></Link></Button>
       </div>
     </Section>
   );
 }
 
-/** PX (TX3): the summary with its stored rows and the matching ones opening their number pages. */
-function SummaryLinks({ c, gate }: { c: GateSummary; gate: 'history' | 'library' }) {
+/** PX (TX3): the summary with its stored rows and the matching ones opening their number pages. TX5: the fields
+ *  (each stored row's compared fields) open the compare page, which lists them; the differing rows their number. */
+export function SummaryLinks({ c, gate, href = HISTORY_COMPARE }: { c: GateSummary; gate: 'history' | 'library'; href?: string }) {
   return (
     <>
       {tfParts('compare.summary', {
         rows: <NumLink text={count(c.stored, 'row')} to={comparedNum(gate)} />,
         matching: <NumLink text={fmt(c.matching)} to={comparedNum(gate, true)} />,
-        fields: count(c.fields, 'field'), mf: fmt(c.matching_fields),
-        stale: c.differ ? tf('compare.staleNote', { differ: fmt(c.differ), explained: fmt(c.explained) }) : '',
+        fields: <NumLink text={count(c.fields, 'field')} to={href} />, mf: <NumLink text={fmt(c.matching_fields)} to={href} />,
+        stale: c.differ ? <>{tfParts('compare.staleNote', {
+          differ: <NumLink text={fmt(c.differ)} to={comparedNum(gate, false)} />,
+          explained: <NumLink text={fmt(c.explained)} to={href} />,
+        }).map((x, i) => <Fragment key={i}>{x}</Fragment>)}</> : '',
       }).map((x, i) => <Fragment key={i}>{x}</Fragment>)}
     </>
   );

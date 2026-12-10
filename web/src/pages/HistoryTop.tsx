@@ -13,7 +13,8 @@ import {
   type TopKind, type TopPage, type TopSort,
 } from '@/app/periods';
 import { Failed } from './HistoryWrapped';
-import { CacheNote } from './History';
+import { CacheNote, Parts } from './History';
+import { NumLink, Px } from '@/components/NumLink';
 import { Group, Note, Waiting } from './blocks';
 
 const PERIOD = /^(all|30d|12m|\d{4}(-\d{2})?)$/;
@@ -35,7 +36,8 @@ export function HistoryTop({ query }: { query: string }) {
   return (
     <Page>
       <ModuleHead module="H" screen={tf('top.title', { kind: t(`top.kind.${kind}` as StringKey), period: periodName(period) })} back />
-      <nav aria-label={t('top.periods')}>
+      {/* PX (TX5): the period picked is a setting, a value in a control. */}
+      <nav aria-label={t('top.periods')} data-px="setting">
         <PillTabs<string> value={period} onChange={(p) => navigate(topHref({ period: p, kind, sort }))}
           options={periods.map((p) => ({ value: p, label: periodName(p) }))} />
       </nav>
@@ -64,27 +66,36 @@ function TopBody({ p }: { p: TopPage }) {
     <>
       <div className="space-y-1">
         <p className="text-15">
-          {tf('top.summary', { n: count(p.total, unit), plays: count(p.plays, 'play'), a: fmt(p.items[0]?.rank ?? 0), b: fmt(p.items.at(-1)?.rank ?? 0) })}
+          <Parts k="top.summary" vars={{
+            n: <NumLink text={count(p.total, unit)} to={topHref({ period: p.period, kind: p.kind, sort: p.sort })} />,
+            plays: <NumLink text={count(p.plays, 'play')} to={historyNum(base)} of={t('px.of')} />,
+            a: <Px kind="pager">{fmt(p.items[0]?.rank ?? 0)}</Px>, b: <Px kind="pager">{fmt(p.items.at(-1)?.rank ?? 0)}</Px>,
+          }} />
         </p>
-        <Note>{p.sort === 'minutes' ? t('top.byMinutes') : t('top.byPlays')}</Note>
+        <Note><Px kind="rule">{p.sort === 'minutes' ? t('top.byMinutes') : t('top.byPlays')}</Px></Note>
       </div>
       {p.items.length === 0 ? <p>{t('top.none')}</p> : (
         <Group label={t(`top.kind.${p.kind}` as StringKey)}>
-          <List>
-            {p.items.map((it) => (
-              <TrackRow key={it.key} position={it.rank} title={it.name ?? t('rows.untitled')}
-                mark={<SectionMark section={MODULE_SECTION.H} code={badge('H')} size="sm" />}
-                to={historyNum({ ...base, [keyOf[p.kind]]: it.key, name: it.name ?? undefined })}
-                subtitle={[it.sub, tf('unit.min', { n: fmt(it.minutes) }), !it.in_library && t('top.notInLibrary')].filter(Boolean).join(' · ')}
-                facts={count(it.plays, 'play')} />
-            ))}
-          </List>
+          {/* PX (TX5): each row's position is its rank; its plays and minutes are links. */}
+          <div data-px="rank" className="contents"><List>
+            {p.items.map((it) => {
+              // PX (TX5): an item's plays and minutes open its number (the minutes are those plays' lengths).
+              const to = historyNum({ ...base, [keyOf[p.kind]]: it.key, name: it.name ?? undefined });
+              return (
+                <TrackRow key={it.key} position={it.rank} title={it.name ?? t('rows.untitled')}
+                  mark={<Px kind="label"><SectionMark section={MODULE_SECTION.H} code={badge('H')} size="sm" /></Px>}
+                  to={to}
+                  subtitle={<>{it.sub && `${it.sub} · `}<NumLink text={tf('unit.min', { n: fmt(it.minutes) })} to={to} />{!it.in_library && ` · ${t('top.notInLibrary')}`}</>}
+                  facts={<NumLink text={count(it.plays, 'play')} to={to} />} />
+              );
+            })}
+          </List></div>
         </Group>
       )}
       <Pager page={p.page} totalPages={p.pages} total={p.total} pageSize={p.per}
         onPage={(n) => navigate(topHref({ period: p.period, kind: p.kind, sort: p.sort, page: n }))} />
       {wrapped && <div><Button asChild variant="secondary" size="sm"><Link to={wrapped}>{tf('top.wrapped', { period: periodName(p.period) })}</Link></Button></div>}
-      <Note>{[tf('top.rule', { tz: p.timezone }), tf('wrapped.notInP1', { what: Object.values(p.not_in_p1).join('; ') })].join(' ')}</Note>
+      <Note><Px kind="rule">{[tf('top.rule', { tz: p.timezone }), tf('wrapped.notInP1', { what: Object.values(p.not_in_p1).join('; ') })].join(' ')}</Px></Note>
       <CacheNote cache={p.cache} />
     </>
   );

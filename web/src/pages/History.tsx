@@ -6,9 +6,10 @@ import { Heatmap } from '@/components/ui/kit';
 import { KeyValue } from '@/components/ui/kit';
 import { RankedList } from '@/components/ui/kit';
 import { ModuleHead } from '@/components/ModuleHead';
-import { NumLink } from '@/components/NumLink';
+import { NumLink, Px } from '@/components/NumLink';
 import { StatusBadge } from '@/components/StatusBadge';
-import { t, tf, type StringKey } from '@/copy/t';
+import { t, tf, tfParts, type StringKey } from '@/copy/t';
+import { Fragment, type ReactNode } from 'react';
 import { useGet } from '@/app/api';
 import { formatUtc } from '@/app/time';
 import { HISTORY_COUNTED, HISTORY_IMPORTS, HISTORY_YEARS } from '@/app/route';
@@ -31,9 +32,15 @@ export function RowsLink({ n, unit, filter }: { n: number; unit: Unit; filter: R
 }
 
 /** The cache line under a HISTORY page (W3: where the numbers come from). */
+/** PX (TX5): a string's slots filled with nodes (links), as one fragment. */
+export function Parts({ k, vars }: { k: StringKey; vars: Record<string, ReactNode> }) {
+  return <>{tfParts<ReactNode>(k, vars).map((x, i) => <Fragment key={i}>{x}</Fragment>)}</>;
+}
+
 export function CacheNote({ cache }: { cache?: { built_at: number; seconds: number } }) {
   if (!cache) return null;
-  return <Note>{tf('history.cache', { at: formatUtc(new Date(cache.built_at * 1000).toISOString()), s: cache.seconds })}</Note>;
+  // PX (TX5): the cache line is a stamp and a run's length.
+  return <Note><Px kind="date">{tf('history.cache', { at: formatUtc(new Date(cache.built_at * 1000).toISOString()), s: cache.seconds })}</Px></Note>;
 }
 
 /** HISTORY's overview, read-only: plays, every listen counted once, a year of days, top artists, sources, years.
@@ -60,7 +67,9 @@ function OverviewBody({ o }: { o: Overview }) {
   const [heatYear, setHeatYear] = useState<number | null>(null);
   const heatRef = useRef<HTMLDivElement>(null);
   const jd = o.jimbodj;
-  const compare = jd == null ? t('history.unstored') : jd.matches ? t('history.same') : tf('history.differs', { n: fmt(jd.plays) });
+  // PX (TX5): jimbo-dj's stored count opens traqfreq's number page (the compare pages' rule).
+  const compare = jd == null ? t('history.unstored') : jd.matches ? t('history.same')
+    : <Parts k="history.differs" vars={{ n: <NumLink text={fmt(jd.plays)} to={historyNum({ status: 'play' })} /> }} />;
   const plays = rowsHref({ status: 'play' });
   const playsNum = historyNum({ status: 'play' });
   return (
@@ -74,9 +83,9 @@ function OverviewBody({ o }: { o: Overview }) {
             <StatTile label={t('years.artistsHeard')} value={o.artists_heard} accent="support" to={o.artists_heard ? topHref({}) : undefined} />
           </StatGrid>
           <div className="space-y-1">
-            <Note>{`${t('history.plays')} · ${t('history.plays.rule')} ${compare}`}</Note>
+            <Note><Px kind="rule">{`${t('history.plays')} · ${t('history.plays.rule')}`}</Px> {compare}</Note>
             <Note>{`${t('history.once.listens')} · ${t('history.once.listens.rule')}`}</Note>
-            <Note>{`${t('years.artistsHeard')} · ${tf('history.top.rule', { n: fmt(o.artists_heard) })}`}</Note>
+            <Note>{`${t('years.artistsHeard')} · `}<Parts k="history.top.rule" vars={{ n: <NumLink text={fmt(o.artists_heard)} to={topHref({})} /> }} /></Note>
           </div>
         </div>
       </Section>
@@ -85,11 +94,11 @@ function OverviewBody({ o }: { o: Overview }) {
         <Section title={t('history.once')} flush>
           <Group label={t('history.once')}>
             <List bare>
-              <KeyValue label={t('history.once.listens')} hint={t('history.once.listens.rule')}>
+              <KeyValue label={t('history.once.listens')} hint={<Px kind="rule">{t('history.once.listens.rule')}</Px>}>
                 <RowsLink n={o.listens} unit="listen" filter={{ status: 'any' }} />
               </KeyValue>
               {(['play', ...NOT_PLAYS] as const).filter((k) => k !== 'covered' || (o.not_plays.covered ?? 0) > 0).map((k) => (
-                <KeyValue key={k} label={t(`history.once.${k}` as StringKey)} hint={t(`history.once.${k}.rule` as StringKey)}>
+                <KeyValue key={k} label={t(`history.once.${k}` as StringKey)} hint={<Px kind="rule">{t(`history.once.${k}.rule` as StringKey)}</Px>}>
                   <RowsLink n={k === 'play' ? o.plays : o.not_plays[k]} unit="listen" filter={{ status: k }} />
                 </KeyValue>
               ))}
@@ -108,7 +117,7 @@ function OverviewBody({ o }: { o: Overview }) {
 
         <Section title={t('history.matched')} flush>
           <Pad>
-            <p className="h-section">{tf('history.matched.value', { pct: o.matched.pct.toFixed(1) })}</p>
+            <p className="h-section"><NumLink text={tf('history.matched.value', { pct: o.matched.pct.toFixed(1) })} to={historyNum({ status: 'play', matched: true })} /></p>
             <Note>{t('history.matched.rule')}</Note>
           </Pad>
           <Group label={t('history.matched')}>
@@ -123,7 +132,8 @@ function OverviewBody({ o }: { o: Overview }) {
           </Group>
           {o.songs.heard != null && (
             <Pad>
-              <p>{tf('history.songs', { heard: fmt(o.songs.heard), matched: fmt(o.songs.matched ?? 0) })}</p>
+              {/* PX (TX5): the songs heard are Top's songs, one name each; they open that list. */}
+              <p><Parts k="history.songs" vars={{ heard: <NumLink text={fmt(o.songs.heard)} to={topHref({ kind: 'songs' })} />, matched: <NumLink text={fmt(o.songs.matched ?? 0)} to={topHref({ kind: 'songs' })} /> }} /></p>
               <Note>{t('history.songs.rule')}</Note>
             </Pad>
           )}
@@ -156,9 +166,8 @@ function OverviewBody({ o }: { o: Overview }) {
         </Group>
         <Pad>
           <Note>
-            {[tf('history.top.rule', { n: fmt(o.artists_heard) }),
-              jd?.top_artists_match === true ? t('history.top.matches') : jd?.top_artists_match === false ? t('history.top.differs') : '']
-              .filter(Boolean).join(' ')}
+            <Parts k="history.top.rule" vars={{ n: <NumLink text={fmt(o.artists_heard)} to={topHref({})} /> }} />
+            {jd?.top_artists_match === true ? ` ${t('history.top.matches')}` : jd?.top_artists_match === false ? ` ${t('history.top.differs')}` : ''}
           </Note>
         </Pad>
       </Section>
@@ -176,12 +185,12 @@ function OverviewBody({ o }: { o: Overview }) {
         <Rows label={t('history.years')}>
           {[...o.years].reverse().map((y) => (
             <Line key={y.year} label={<Link to={wrappedHref(String(y.year))} className="link-action underline underline-offset-4">{y.year}</Link>}
-              hint={Object.entries(y.by_source).map(([s, n]) => `${sourceName(s)} ${fmt(n)}`).join(' · ')}>
+              hint={<BySource by={y.by_source} filter={{ status: 'play', year: y.year }} />}>
               <Button asChild variant="ghost" size="sm">
                 <Link to={wrappedHref(String(y.year))}>{t('history.years.wrapped')}<span className="sr-only">{` ${y.year}`}</span></Link>
               </Button>
               <Button variant="ghost" size="sm" onClick={() => { setHeatYear(y.year); heatRef.current?.focus(); heatRef.current?.scrollIntoView?.(); }}>
-                {t('history.years.days')}<span className="sr-only">{` ${y.year}`}</span>
+                {t('history.years.days')}<span className="sr-only" data-px="label">{` ${y.year}`}</span>
               </Button>
               <RowsLink n={y.plays} unit="play" filter={{ status: 'play', year: y.year }} />
             </Line>
@@ -195,11 +204,26 @@ function OverviewBody({ o }: { o: Overview }) {
   );
 }
 
+/** PX (TX5): a day shown as a period opens its period page. */
+export function DayLink({ day }: { day: string }) {
+  return <Link to={wrappedHref(day)} className="link-action">{dayLabel(day)}</Link>;
+}
+
+/** PX (TX5): a bare count (no unit) opening its number page. */
+function RowsLinkN({ n, filter }: { n: number; filter: RowsFilter }) {
+  return <NumLink text={fmt(n)} to={historyNum(filter)} of={t('px.of')} />;
+}
+
+/** PX (TX5): plays by source ("Last.fm 2 · Plex 1"), each count opening its number page. */
+export function BySource({ by, filter }: { by: Record<string, number>; filter: RowsFilter }) {
+  return <>{Object.entries(by).map(([s, n], i) => <Fragment key={s}>{i > 0 && ' · '}{`${sourceName(s)} `}<RowsLinkN n={n} filter={{ ...filter, source: s }} /></Fragment>)}</>;
+}
+
 function SourceCard({ s }: { s: SourceRow }) {
   const dups = Object.entries(s.duplicate_of);
   return (
     <Section title={s.name} flush>
-      {s.first && s.last && <Pad><Note>{tf('history.sources.span', { first: dayLabel(s.first.slice(0, 10)), last: dayLabel(s.last.slice(0, 10)) })}</Note></Pad>}
+      {s.first && s.last && <Pad><Note><Parts k="history.sources.span" vars={{ first: <DayLink day={s.first.slice(0, 10)} />, last: <DayLink day={s.last.slice(0, 10)} /> }} /></Note></Pad>}
       <Group label={s.name}>
         <List bare>
           <KeyValue label={t('history.once.listens')}>
@@ -211,7 +235,7 @@ function SourceCard({ s }: { s: SourceRow }) {
             </KeyValue>
           ))}
           <KeyValue label={t('history.once.duplicate')}
-            hint={dups.length > 0 ? dups.map(([of, n]) => `${tf('history.sources.dupOf', { source: sourceName(of) })} ${fmt(n)}`).join(' · ') : undefined}>
+            hint={dups.length > 0 ? dups.map(([of, n], i) => <Fragment key={of}>{i > 0 && ' · '}{`${tf('history.sources.dupOf', { source: sourceName(of) })} `}<RowsLinkN n={n} filter={{ status: 'duplicate', source: s.source, of }} /></Fragment>) : undefined}>
             <RowsLink n={s.duplicate} unit="listen" filter={{ status: 'duplicate', source: s.source }} />
           </KeyValue>
           {s.covered > 0 && (
@@ -244,13 +268,13 @@ function HeatSection({ year, setYear, years }: { year: number | null; setYear: (
       <Section title={t('history.heat')}>
         <div className="space-y-3">
           <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
-            <h3 className="h-section">{year == null ? t('history.heat.recent') : String(year)}</h3>
+            <h3 className="h-section">{year == null ? <Px kind="label">{t('history.heat.recent')}</Px> : <Link className="link-action" to={wrappedHref(String(year))}>{String(year)}</Link>}</h3>
             <div className="controls">
               <Button variant="secondary" size="sm" disabled={(year ?? thisYear) - 1 < first} onClick={() => setYear(year == null ? thisYear - 1 : year - 1)}>
                 {t('history.heat.earlier')}
               </Button>
               <Button variant="secondary" size="sm" disabled={year == null} onClick={() => setYear(year != null && year + 1 < thisYear ? year + 1 : null)}>
-                {year != null && year + 1 < thisYear ? t('history.heat.later') : t('history.heat.toRecent')}
+                <Px kind="label">{year != null && year + 1 < thisYear ? t('history.heat.later') : t('history.heat.toRecent')}</Px>
               </Button>
             </div>
           </div>
@@ -274,17 +298,31 @@ function HeatBody({ h }: { h: HeatData }) {
   const labels = h.levels.map(levelLabel);
   return (
     <>
-      <p className="sr-only">{summary}</p>
-      <Heatmap title={t('history.heat')} unit={t('unit.play.other')} trim={false}
+      {/* PX (TX5): the screen readers' copy of the note below and the busiest day, whose links are those below. */}
+      <p className="sr-only" data-px="date">{summary}</p>
+      {/* PX (TX5): each day is a link; the legend's levels are the map's scale. */}
+      <div data-px="axis"><Heatmap title={t('history.heat')} unit={t('unit.play.other')} trim={false}
         days={h.cells.map((c) => ({ date: c.date, value: c.plays }))}
         to={(date) => historyNum({ status: 'play', period: date })}
         steps={[cut(0), cut(1), cut(2)]}
-        keyLabels={[labels[0] ?? '', labels[1] ?? '', labels[2] ?? '', labels[3] ?? '', labels[4] ?? '']} />
+        keyLabels={[labels[0] ?? '', labels[1] ?? '', labels[2] ?? '', labels[3] ?? '', labels[4] ?? '']} /></div>
       <Note>
-        {`${tf('history.heat.month', { plays: count(h.plays, 'play'), lit: fmt(h.days_played), days: fmt(h.days) })}. ${tf('history.heat.rule', { tz: h.timezone })}`}
+        <DaysPlayed plays={h.plays} lit={h.days_played} days={h.days}
+          to={historyNum(h.year != null ? { status: 'play', year: h.year } : { status: 'play', start: h.start ?? undefined, end: h.end ?? undefined })} />
+        {'. '}<Px kind="rule">{tf('history.heat.rule', { tz: h.timezone })}</Px>
       </Note>
     </>
   );
+}
+
+/** PX (TX5): "6 plays on 5 of 367 days": the plays and the days played open the plays' number page (its days are
+ *  its periods); the span's length is a time. */
+function DaysPlayed({ plays, lit, days, to }: { plays: number; lit: number; days: number; to: string }) {
+  return <Parts k="history.heat.month" vars={{
+    plays: <NumLink text={count(plays, 'play')} to={to} of={t('px.of')} />,
+    lit: <NumLink text={fmt(lit)} to={to} />,
+    days: <Px kind="time">{fmt(days)}</Px>,
+  }} />;
 }
 
 function MonthList({ h }: { h: HeatData }) {
@@ -294,9 +332,13 @@ function MonthList({ h }: { h: HeatData }) {
         <List bare>
           {[...h.months].reverse().map((m) => (
             <KeyValue key={m.month} label={<Link to={wrappedHref(m.month)} className="link-action underline underline-offset-4">{monthLabel(m.month)}</Link>}
-              hint={[tf('history.heat.month', { plays: count(m.plays, 'play'), lit: fmt(m.days_played), days: fmt(m.days) }),
-                m.busiest && tf('history.heat.monthBusiest', { date: dayLabel(m.busiest.date), n: count(m.busiest.plays, 'play') })]
-                .filter(Boolean).join(', ')}>
+              hint={<>
+                <DaysPlayed plays={m.plays} lit={m.days_played} days={m.days} to={historyNum({ status: 'play', period: m.month })} />
+                {m.busiest && <>{', '}<Parts k="history.heat.monthBusiest" vars={{
+                  date: <DayLink day={m.busiest.date} />,
+                  n: <RowsLink n={m.busiest.plays} unit="play" filter={{ status: 'play', period: m.busiest.date }} />,
+                }} /></>}
+              </>}>
               <RowsLink n={m.plays} unit="play" filter={{ status: 'play', period: m.month }} />
             </KeyValue>
           ))}

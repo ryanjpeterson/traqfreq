@@ -225,6 +225,9 @@ def heatmap(days: dict[str, int], tz, year: int | None = None, today: date | Non
     return {
         "year": year, "first": first.isoformat() if span else None, "last": last.isoformat() if span else None,
         "timezone": str(tz), "plays": sum(counts), "days": len(span), "days_played": len(lit),
+        # PX (TX5): the span in UTC epoch seconds, [start, end), so its plays open history.plays?start=…&end=…
+        "start": int(datetime(first.year, first.month, first.day, tzinfo=tz).timestamp()) if span else None,
+        "end": int((datetime(last.year, last.month, last.day, tzinfo=tz) + timedelta(days=1)).timestamp()) if span else None,
         "busiest": {"date": busiest[0].isoformat(), "plays": busiest[1]} if busiest else None,
         "levels": levels, "cuts": cuts,
         "cells": [{"date": d.isoformat(), "plays": n, "level": level_of(n, cuts)} for d, n in zip(span, counts)],

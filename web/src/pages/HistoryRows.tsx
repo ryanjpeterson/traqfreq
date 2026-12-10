@@ -10,6 +10,8 @@ import {
 } from '@/app/history';
 import { rowsToNumber } from '@/app/numbers';
 import { Note, Onward, Problem, Waiting } from './blocks';
+import { NumLink, Px } from '@/components/NumLink';
+import { Parts } from './History';
 import { TrackItems, thumbWhy, trackArt, useTrackLayout } from './TrackItems';
 
 type Props = { query: string };
@@ -126,10 +128,11 @@ function RowsBody({ l, f }: { l: Listens; f: RowsFilter }) {
       {about && <div className="controls"><Onward to={about} label={t('px.about')} /></div>}
       <div className="space-y-1">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="text-15">{tf('rows.total', { n: count(l.total, 'listen'), a: fmt(a), b: fmt(b) })}</p>
+          {/* PX (TX5): the total opens its number page; the rows shown are the pager's. */}
+          <p className="text-15"><Parts k="rows.total" vars={{ n: <NumLink text={count(l.total, 'listen')} to={about} />, a: <Px kind="pager">{fmt(a)}</Px>, b: <Px kind="pager">{fmt(b)}</Px> }} /></p>
           {l.rows.length > 0 && layoutSwitch}
         </div>
-        <Note>{`${t('rows.rule')}: ${l.rule}${l.params.length ? ` [${l.params.join(', ')}]` : ''}`}</Note>
+        <Note><Px kind="rule">{`${t('rows.rule')}: ${l.rule}${l.params.length ? ` [${l.params.join(', ')}]` : ''}`}</Px></Note>
       </div>
       {l.rows.length === 0 ? <p>{t('rows.none')}</p> : (
         <TrackItems layout={layout} items={l.rows.map((r: ListenRow, i) => ({

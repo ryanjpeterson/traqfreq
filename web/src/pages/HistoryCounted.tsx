@@ -8,7 +8,9 @@ import {
   type CheckReport, type Counted, type Finding, type GapBucket, type GapPair,
 } from '@/app/history';
 import { historyNum } from '@/app/numbers';
-import { CacheNote, RowsLink } from './History';
+import { BySource, CacheNote, Parts, RowsLink } from './History';
+import { NumLink, Px } from '@/components/NumLink';
+import { HISTORY_COUNTED } from '@/app/route';
 import { Label, Line, Note, Pad, Problem, Rows, Waiting } from './blocks';
 
 type CheckId = 'burst' | 'loop' | 'rhythm';
@@ -39,25 +41,26 @@ function CountedBody({ c }: { c: Counted }) {
   const tz = c.timezone ?? 'UTC';
   return (
     <>
-      <Section plain title={t('counted.gaps')}>
+      <div id="gaps"><Section plain title={t('counted.gaps')}>
         <div className="space-y-3">
           <p className="text-15">
-            {tf('counted.gaps.summary', {
-              repeats: count(g.repeats, 'listen'),
-              duplicates: count(g.duplicates, 'listen'),
-              found: g.not_found ? tf('counted.gaps.someMissing', { n: count(g.not_found, 'listen') }) : t('counted.gaps.allFound'),
-            })}
+            <Parts k="counted.gaps.summary" vars={{
+              repeats: <RowsLink n={g.repeats} unit="listen" filter={{ status: 'repeat' }} />,
+              duplicates: <RowsLink n={g.duplicates} unit="listen" filter={{ status: 'duplicate' }} />,
+              // PX (TX5): those without a listen in the window are each pair's "none" bar below.
+              found: g.not_found ? <Parts k="counted.gaps.someMissing" vars={{ n: <NumLink text={count(g.not_found, 'listen')} to={`${HISTORY_COUNTED}#gaps`} /> }} /> : t('counted.gaps.allFound'),
+            }} />
           </p>
-          <Note>{t('counted.gaps.rule')}</Note>
+          <Note><Px kind="rule">{t('counted.gaps.rule')}</Px></Note>
           <Columns>
             {g.pairs.map((p) => <PairCard key={`${p.source}-${p.of}`} p={p} />)}
           </Columns>
         </div>
-      </Section>
+      </Section></div>
 
       <Section plain title={t('counted.checks')}>
         <div className="space-y-3">
-          <Note>{tf('counted.checks.rule', { n: count(c.checks.plays_checked, 'play') })}</Note>
+          <Note><Parts k="counted.checks.rule" vars={{ n: <RowsLink n={c.checks.plays_checked} unit="play" filter={{ status: 'play' }} /> }} /></Note>
           <Columns count={3}>
             {CHECKS.map((k) => <CheckCard key={k} id={k} r={c.checks[k]} tz={tz} />)}
           </Columns>
@@ -85,16 +88,17 @@ function PairCard({ p }: { p: GapPair }) {
   const items = [
     ...shown.map((b, i) => ({
       id: String(b.min), label: bucketLabel(b, i, p.buckets), value: b.listens,
-      to: b.listens ? historyNum({ ...base, gap: `${b.min}-${b.max}` }) : undefined,
+      to: historyNum({ ...base, gap: `${b.min}-${b.max}` }),
     })),
-    { id: 'none', label: t('counted.bucket.none'), value: p.not_found, to: p.not_found ? historyNum({ ...base, gap: 'none' }) : undefined },
+    { id: 'none', label: t('counted.bucket.none'), value: p.not_found, to: historyNum({ ...base, gap: 'none' }) },
   ];
   return (
     <Section title={label}>
       <div className="space-y-3">
-        <p className="text-15">{`${count(p.listens, 'listen')}. ${window}`}</p>
-        <BarChart title={label} items={items} format={(n) => fmt(n)} />
-        {p.beyond > 0 && <Note>{`${t('counted.bucket.beyond')}: ${count(p.beyond, 'listen')}`}</Note>}
+        <p className="text-15"><RowsLink n={p.listens} unit="listen" filter={base} />{'. '}<Px kind="rule">{window}</Px></p>
+        {/* PX (TX5): every bar opens its number (a zero too); the chart's labels and its screen-reader table are its axis. */}
+        <div data-px="axis"><BarChart title={label} items={items} format={(n) => fmt(n)} /></div>
+        {p.beyond > 0 && <Note>{`${t('counted.bucket.beyond')}: `}<NumLink text={count(p.beyond, 'listen')} to={historyNum(base)} /></Note>}
       </div>
     </Section>
   );
@@ -102,25 +106,27 @@ function PairCard({ p }: { p: GapPair }) {
 
 function CheckCard({ id, r, tz }: { id: CheckId; r: CheckReport; tz: string }) {
   const name = t(`counted.${id}` as StringKey);
+  // PX (TX5): a check's findings are its rows, listed below (the newest); its count opens that list.
+  const list = `${HISTORY_COUNTED}#check-${id}`;
   const found = id === 'burst'
-    ? tf('counted.burst.found', { n: count(r.findings, 'finding'), held: count(r.plays, 'play') })
-    : tf('counted.found', { n: count(r.findings, 'finding'), plays: count(r.plays, 'play') });
+    ? <Parts k="counted.burst.found" vars={{ n: <NumLink text={count(r.findings, 'finding')} to={list} />, held: <NumLink text={count(r.plays, 'play')} to={list} /> }} />
+    : <Parts k="counted.found" vars={{ n: <NumLink text={count(r.findings, 'finding')} to={list} />, plays: <NumLink text={count(r.plays, 'play')} to={list} /> }} />;
   return (
     <Section title={name} flush action={<StatusBadge state="off" label={t('counted.report')} />}>
       <Pad>
-        <p>{t(`counted.${id}.body` as StringKey)}</p>
+        <p data-px="rule">{t(`counted.${id}.body` as StringKey)}</p>
         <p className="font-semibold">{found}</p>
         {r.findings === 0 && <p>{t('counted.none')}</p>}
       </Pad>
       {r.findings > 0 && (
         <>
-          <Pad><Label>{tf('counted.newest', { n: fmt(r.newest.length) })}</Label></Pad>
+          <Pad><Label id={`check-${id}`}><Px kind="label">{tf('counted.newest', { n: fmt(r.newest.length) })}</Px></Label></Pad>
           <Rows label={name}>
             {r.newest.map((f) => <FindingRow key={f.start} f={f} tz={tz} />)}
           </Rows>
         </>
       )}
-      <Pad><Note>{tf('counted.rule', { rule: r.rule })}</Note></Pad>
+      <Pad><Note><Px kind="rule">{tf('counted.rule', { rule: r.rule })}</Px></Note></Pad>
     </Section>
   );
 }
@@ -128,9 +134,13 @@ function CheckCard({ id, r, tz }: { id: CheckId; r: CheckReport; tz: string }) {
 function FindingRow({ f, tz }: { f: Finding; tz: string }) {
   const what = f.songs === 1 ? [f.artist, f.title].filter(Boolean).join(' · ') : '';
   return (
-    <Line label={tf('counted.finding', { when: localTime(f.first, tz), tz, plays: count(f.plays, 'play'), songs: count(f.songs, 'song') })}
-      hint={[what, f.gap_s != null && tf('counted.finding.gap', { gap: duration(f.gap_s) }),
-        Object.entries(f.sources).map(([s, n]) => `${sourceName(s)} ${fmt(n)}`).join(' · ')].filter(Boolean).join(' · ')}>
+    <Line label={<Parts k="counted.finding" vars={{
+        when: <Px kind="date">{localTime(f.first, tz)}</Px>, tz,
+        plays: <RowsLink n={f.plays} unit="play" filter={{ status: 'play', start: f.start, end: f.end }} />,
+        songs: <Px kind="fact">{count(f.songs, 'song')}</Px>,
+      }} />}
+      hint={<><Px kind="fact">{[what, f.gap_s != null && tf('counted.finding.gap', { gap: duration(f.gap_s) })].filter(Boolean).join(' · ')}</Px>
+        {Object.keys(f.sources).length > 0 && ' · '}<BySource by={f.sources} filter={{ status: 'play', start: f.start, end: f.end }} /></>}>
       <RowsLink n={f.plays} unit="play" filter={{ status: 'play', start: f.start, end: f.end }} />
     </Line>
   );
