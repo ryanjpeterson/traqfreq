@@ -2,6 +2,13 @@
 
 ## Log
 
+### 2026-12-10 — P7 planned from the deck and jimbo-dj's code; DISCOVER first
+- **Context:** the deck says P7's module specs are on the build prompt doc's Modules page, but no copy is in the repo or on the laptop.
+- **Decision (Ryan):** plan from the deck's summaries (DISCOVER 4 sessions, language loop 2, FETCH 10, MIXES 14) and jimbo-dj's code (`docs/specs/p7-new-modules.md`); DISCOVER first. The build prompt doc wins where it differs, and each module's first session reads it if supplied.
+- **Why:** DISCOVER takes over `releases`, `journey` and `stats`, which stop when cut-over 6 switches jimbo-dj's scheduler off; the language loop is small and builds on Ask; FETCH fills DISCOVER's wishlist; MIXES is the largest and needs a beat pass jimbo-dj's analyzer doesn't keep.
+- **Alternatives:** waiting for the build prompt doc (blocks P7); MIXES first (blocked on the beat pass).
+- **Consequences:** sessions T45–T74; DISCOVER and the language loop are detailed, FETCH and MIXES are outlines specified in T51 and T61. Open questions (setlists, where FETCH's downloads go, the beat pass, rendered mixes' home, order) are in the spec.
+
 ### 2026-12-10 — TX5: the gap list emptied by linking or marking each digit; the crawl and px_gate.py are the PX gate
 - **Context:** 546 digits were still outside a link at the end of TX4, many of them counts with no metric of their own (hours, days, a backup's rows, compare values, a check's tally), and the spec asks for an empty list, not an exemption.
 - **Decision:** each count links to the page that lists its rows: its number page where one exists, the page a gate check looks at for a check's tally, an in-page anchor where the rows are on the same page, and HISTORY's plays number (whose facets and periods list them) for hours, artists, songs and days. Digits that aren't counts carry the spec's `data-px` kinds (`fact` for a row's own values such as compare fields and run counts). The crawl fails on any gap, any uncrawled route without a reason and any tag name that isn't a link; `scripts/px_gate.py` runs the three checks on a live traqfreq (GET only), with check 2's params from the crawl and the number pages' own links.

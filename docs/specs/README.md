@@ -12,7 +12,7 @@ One session = one 5-hour window = one pushed branch. P0–P5 (T1–T28) give a f
 | P5 | PLAYLISTS: Junction preview | T24–T28 | Same tracks as jimbo-dj |
 | P6 | Cut-overs, one writer at a time | T29–T44 | Each switched off in jimbo-dj for a week, nothing missed |
 | PU | traqfreq on jimbo-ui (between cut-overs 1 and 2) | T31b–T31f | Same app, jimbo-ui look: nothing lost, no binding break |
-| P7 | DISCOVER, MIXES, FETCH, language loop | ~30 | Per module |
+| P7 | DISCOVER, language loop, FETCH, MIXES | T45–T74 (30) | Per module |
 | PX | Every number and tag opens its own page (Ryan, 2026-12-03; after P6, before P7) | TX1–TX5 | Every number and tag goes somewhere: the crawl, every number adds up, every tag has a page |
 | P8 | Retire jimbo-dj; other nine directions as skins | ~5 | jimbo-dj off for a week |
 
@@ -73,8 +73,12 @@ Spec: [t29-cutovers.md](t29-cutovers.md). Order confirmed by Ryan 2026-11-27. Ea
 - **5. Fix in Plex:** **T40** copy, plan, apply, undo; **T41** files too, file tags job, gate.
 - **6. Jobs and log:** **T42** the scheduler and its tables, the log page, the leftover jobs and the gate (T43 folded in; built 2026-12-04).
 - **7. Backups:** **T44** nightly online backups, restore check, jimbo-backup job, gate (built 2026-12-04; P6's code is done).
-## P7 New modules
-DISCOVER, MIXES, FETCH, language loop.
+## P7 New modules: T45–T74
+Spec: [p7-new-modules.md](p7-new-modules.md) (planned 2026-12-10 from the deck's summaries and jimbo-dj's code; the build prompt doc's Modules page wins where it differs). Order (Ryan, 2026-12-10): DISCOVER first, then the language loop, FETCH, MIXES. Each module has its own gate on live data.
+- **DISCOVER (D4):** **T45** cut-over 8 (DISCOVER's caches copied), `releases`, `journey` and `stats` taken over on the scheduler, the module switch. **T46** the DISCOVER page: new releases, the journey and stories. **T47** played not owned, missing tracks, the wishlist. **T48** neighbours, the album of the day, the gate (`scripts/d_gate.py`).
+- **Language loop:** **T49** Ollama drafts a Junction tree from a prompt, previewed, edited, redrafted. **T50** drafts from a journey era; the gate.
+- **FETCH (F6):** **T51–T60** slskd read, search and the quality order, the confirmed pick, stalled downloads cleaned up, landed files checked, into the library, automatic fetches, numbers, limits, the gate. Specified in T51.
+- **MIXES (M5):** **T61–T74** traqfreq's own beat pass, beat grid and phrases, keys, transition scoring and the planner, the page, rendering, Mixxx export, the servers, the gate. Specified in T61.
 ## PX Every number and tag opens its own page: TX1–TX5
 Spec: [px-every-number.md](px-every-number.md). Asked by Ryan on 2026-12-03, a phase of its own after P6 (planned 2026-12-04, before P7; read-only). Every metric and every tag anywhere in the app opens a page: a number's page (`/<module>/n/<metric>?…`, `GET /api/numbers/{id}`: its value, how it's counted, its rows, over time, what's in its rows, elsewhere) and a tag's page (genre, style, mood, spelling: its numbers and related tags, artists, albums, playlists and periods, all from data traqfreq already reads). Gate: the crawl (every number and tag on every page a link that resolves), every number adds up (value = its rows), every tag has a page; on the fixture in CI and live with `scripts/px_gate.py`.
 - **TX1** The number registry (`numbers.py`), its API and the number page; HISTORY's numbers all linked; period labels as links; the crawl test with its list of known gaps.
