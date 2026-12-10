@@ -7,7 +7,9 @@ import { StatusBadge } from '@/components/StatusBadge';
 import { t, tf, type StringKey } from '@/copy/t';
 import { useGet } from '@/app/api';
 import { count, dayLabel, fmt } from '@/app/history';
-import { summary } from '@/app/gates';
+import { Px } from '@/components/NumLink';
+import { SummaryLinks } from './gates';
+import { LIBRARY_COMPARE } from '@/app/route';
 import { tracksHref, valueLabel, type GateField, type GateRow, type LibraryGate } from '@/app/library';
 import { Check, Note, Pad, Rows, Waiting } from './blocks';
 
@@ -35,18 +37,18 @@ function GateBody({ g }: { g: LibraryGate }) {
   return (
     <>
       <div className="space-y-1">
-        <p className="text-15">{summary(g)}</p>
-        <Note>{`${g.rules.fresh}. ${g.rules.passed}.`}</Note>
+        <p className="text-15"><SummaryLinks c={g} gate="library" href={LIBRARY_COMPARE} /></p>
+        <Note><Px kind="rule">{`${g.rules.fresh}. ${g.rules.passed}.`}</Px></Note>
         {g.stored === 0 && <p>{t('libcompare.none')}</p>}
       </div>
       {g.rows.map((r) => <GateSection key={r.name} r={r} />)}
       <Section title={t('libcompare.rules')} flush>
         <List bare>
-          {Object.entries(g.chart_rules).map(([k, v]) => <Pad key={k}><p className="eyebrow"><code>{k}</code></p><Note>{v}</Note></Pad>)}
+          {Object.entries(g.chart_rules).map(([k, v]) => <Pad key={k}><p className="eyebrow"><code>{k}</code></p><Note><Px kind="rule">{v}</Px></Note></Pad>)}
         </List>
-        <Pad><Note>{tf('libcompare.zone', { tz: g.timezone })}</Note></Pad>
+        <Pad><Note><Px kind="rule">{tf('libcompare.zone', { tz: g.timezone })}</Px></Note></Pad>
       </Section>
-      <Note>{tf('libcompare.notInP2', { what: Object.entries(g.not_in_p2).map(([k, v]) => `${k} (${v})`).join('; ') })}</Note>
+      <Note><Px kind="label">{tf('libcompare.notInP2', { what: Object.entries(g.not_in_p2).map(([k, v]) => `${k} (${v})`).join('; ') })}</Px></Note>
     </>
   );
 }
@@ -56,10 +58,11 @@ function GateSection({ r }: { r: GateRow }) {
   const state = r.matches ? t('compare.match') : r.fresh ? t('compare.differs') : t('compare.differsStale');
   return (
     <Section title={`${title} · ${r.name}`} flush action={<StatusBadge state={r.matches ? 'ready' : r.fresh ? 'needs' : 'off'} label={state} />}>
+      {/* PX (TX5): a stored row's own tally and stamp; each field is a row of it, below. */}
       <Pad>
         <Note>
-          {[tf('compare.fields', { m: fmt(r.matching), n: count(r.compared, 'field') }),
-            tf('libcompare.stamp', { built: r.built_at ? dayLabel(r.built_at.slice(0, 10)) : '?', fresh: r.fresh ? t('compare.fresh') : t('compare.stale') })].join(' · ')}
+          <Px kind="fact">{[tf('compare.fields', { m: fmt(r.matching), n: count(r.compared, 'field') }),
+            tf('libcompare.stamp', { built: r.built_at ? dayLabel(r.built_at.slice(0, 10)) : '?', fresh: r.fresh ? t('compare.fresh') : t('compare.stale') })].join(' · ')}</Px>
         </Note>
       </Pad>
       <Rows label={title}>
@@ -105,7 +108,8 @@ function FieldLine({ f }: { f: GateField }) {
   const rowsHref = typeof f.rows === 'string' ? tracksHref(f.rows) : null;
   return (
     <Check name={f.field} {...status}>
-      <Note>{detail}</Note>
+      {/* PX (TX5): a stored field's two values (jimbo-dj's and traqfreq's) are that row's own; its rows open below. */}
+      <Note><Px kind="fact">{detail}</Px></Note>
       {(rowsHref || (list && list.length > 0)) && (
         <div className="controls">
           {rowsHref && (
@@ -128,7 +132,7 @@ function FieldLine({ f }: { f: GateField }) {
                 {b.rows != null
                   ? <Link className="link-action" to={tracksHref(b.rows)}>{valueLabel(b.label)}</Link>
                   : <strong>{valueLabel(b.label)}</strong>}
-                <span className="meta">{tf('libcompare.bar', { jd: short(b.jd), tq: short(b.tq) })}</span>
+                <span className="meta" data-px="fact">{tf('libcompare.bar', { jd: short(b.jd), tq: short(b.tq) })}</span>
               </span>
               {JSON.stringify(b.jd) !== JSON.stringify(b.tq) && <StatusBadge state="needs" label={t('compare.differs')} />}
             </li>

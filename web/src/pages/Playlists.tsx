@@ -5,9 +5,10 @@ import { ConditionGroup, type ConditionChip, type ConditionRow } from '@/compone
 import { TrackRow } from '@/components/jimbo-pending/TrackRow';
 import { JunctionDrawing } from '@/components/JunctionDrawing';
 import { ModuleHead } from '@/components/ModuleHead';
-import { NumLink } from '@/components/NumLink';
+import { NumLink, Px } from '@/components/NumLink';
+import { Parts } from './History';
 import { TagLink, type TagKind } from '@/components/TagLink';
-import { copiesNum, playlistNum } from '@/app/numbers';
+import { copiesNum, numHref, playlistNum } from '@/app/numbers';
 import { StatusBadge, type StatusState } from '@/components/StatusBadge';
 import { t, tf, tfParts, type StringKey } from '@/copy/t';
 import { useGet } from '@/app/api';
@@ -44,8 +45,9 @@ export function Failed({ why }: { why?: string }) {
 const numOrRows = (src: Source, line: string, which: Which = 'count', path = '') =>
   ('ref' in src ? playlistNum(src.ref, line, which, path) : sourceRowsHref(src, line, which, path));
 
+// PX (TX5): a zero opens its page too. `n` stays for the callers' sake.
 const Count = ({ n, to, text, of }: { n: number; to: string; text?: string; of?: string }) =>
-  <NumLink to={n > 0 ? to : null} text={text ?? count(n, 'track')} of={of} />;
+  <NumLink to={to} text={text ?? count(n, 'track')} of={of} />;
 
 // --- the switches -------------------------------------------------------------------------------------------
 
@@ -66,7 +68,7 @@ function SwitchLine({ switches, slug }: { switches: Switch[]; slug: string }) {
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
       {switches.map((s) => (
         <span key={s.server} className="inline-flex flex-wrap items-center gap-2">
-          <StatusBadge state={switchState(s).state} label={tf('playlists.switch.summary', { name: serverName(s.server), state: switchState(s).label })} />
+          <Px kind="label"><StatusBadge state={switchState(s).state} label={tf('playlists.switch.summary', { name: serverName(s.server), state: switchState(s).label })} /></Px>
           {s.copies && s.copies.snapshot && (
             <NumLink to={copiesNum(slug, s.server, false)} text={copiesText(s.copies)} of={tf('playlists.copies.on', { name: serverName(s.server) })} />
           )}
@@ -104,15 +106,15 @@ function SwitchCard({ switches, slug }: { switches: Switch[]; slug: string }) {
             : [t('playlists.switch.jimbodj'), s.pushed_at ? tf('playlists.switch.pushed', { at: formatUtc(new Date(s.pushed_at * 1000).toISOString()) })
               : t('playlists.switch.notPushed'), s.error].filter(Boolean).join(' · ');
           return (
-            <Line key={s.server} label={serverName(s.server)} hint={<><span className="block">{sub}</span><CopiesLine s={s} slug={slug} /></>}>
-              <StatusBadge state={st.state} label={st.label} />
+            <Line key={s.server} label={serverName(s.server)} hint={<><span className="block" data-px="date">{sub}</span><CopiesLine s={s} slug={slug} /></>}>
+              <Px kind="label"><StatusBadge state={st.state} label={st.label} /></Px>
             </Line>
           );
         })}
       </Rows>
       <Pad>
-        <Note>{t('playlists.switchesNote')}</Note>
-        {switches.some((s) => s.copies) && <Note>{t('playlists.copies.note')}</Note>}
+        <Note><Px kind="label">{t('playlists.switchesNote')}</Px></Note>
+        {switches.some((s) => s.copies) && <Note><Px kind="rule">{t('playlists.copies.note')}</Px></Note>}
       </Pad>
     </Section>
   );
@@ -142,20 +144,21 @@ function ListBody({ p }: { p: PlaylistList }) {
   ];
   return (
     <>
-      <Section flush>
+      <div id="saved" /><Section flush>
         <Rows label={t('playlists.saved')}>
           {head.map((h) => (
-            <Line key={h.k} label={h.label} hint={`${t('playlists.rule')}: ${p.rules[h.k] ?? ''}`}>
-              <span className="text-15 font-semibold tabular-nums">{h.text}</span>
+            <Line key={h.k} label={h.label} hint={<Px kind="rule">{`${t('playlists.rule')}: ${p.rules[h.k] ?? ''}`}</Px>}>
+              {/* PX (TX5): the saved playlists are the rows below, on this page. */}
+              <span className="text-15 font-semibold tabular-nums"><NumLink text={h.text} to={`${PLAYLISTS_PATH}#saved`} /></span>
             </Line>
           ))}
         </Rows>
       </Section>
       {p.kinds.map((k) => (
-        <Section key={k.kind} title={`${kindName(k.kind)} · ${count(k.count, 'playlist')}`} flush>
-          <Rows label={kindName(k.kind)}>
+        <Section key={k.kind} title={<>{`${kindName(k.kind)} · `}<NumLink text={count(k.count, 'playlist')} to={`${PLAYLISTS_PATH}#kind-${k.kind}`} /></>} flush>
+          <div id={`kind-${k.kind}`}><Rows label={kindName(k.kind)}>
             {k.rows.map((r) => <ListRow key={r.id} r={r} />)}
-          </Rows>
+          </Rows></div>
         </Section>
       ))}
       <PlaylistJobsCard />
@@ -165,8 +168,13 @@ function ListBody({ p }: { p: PlaylistList }) {
 }
 
 function ListRow({ r }: { r: PlaylistRow }) {
-  const sub = [tf('playlists.tracksIn', { n: count(r.tracks, 'track') }), r.lines ? count(r.lines, 'line') : t('playlists.noLines'),
-    r.stale && t('playlists.staleNote')].filter(Boolean).join(' · ');
+  // PX (TX5): its stored tracks and lines open its page, where they're listed.
+  const href = playlistHref(r.slug);
+  const sub = <>
+    <Parts k="playlists.tracksIn" vars={{ n: <NumLink text={count(r.tracks, 'track')} to={href} /> }} />
+    {' · '}{r.lines ? <NumLink text={count(r.lines, 'line')} to={href} /> : t('playlists.noLines')}
+    {r.stale && ` · ${t('playlists.staleNote')}`}
+  </>;
   return (
     <div role="listitem" className="min-w-0 space-y-1.5 px-4 py-3">
       <p className="text-15 font-semibold break-words"><NumLink to={playlistHref(r.slug)} text={r.name} /></p>
@@ -202,7 +210,8 @@ function PlaylistBody({ p, done }: { p: PlaylistPage; done: () => void }) {
       <ModuleHead module="L" screen={r.name} back={toPlaylists}
         lede={[kindName(r.kind), `${t('playlists.from')}: ${madeBy(r.made_by)}`, r.stale && t('playlists.staleNote')].filter(Boolean).join(' · ')}
         actions={p.lines ? <Onward to={junctionHref(p.lines.query)} label={t('junction.open')} /> : undefined} />
-      {r.summary && <p className="text-15">{r.summary}</p>}
+      {/* PX (TX5): jimbo-dj's own description of the playlist, a fact of it. */}
+      {r.summary && <p className="text-15" data-px="fact">{r.summary}</p>}
       {r.switches.some((s) => s.settable)
         ? <SwitchControls switches={r.switches} slug={r.slug} done={done} />
         : <SwitchCard switches={r.switches} slug={r.slug} />}
@@ -218,9 +227,14 @@ function PlaylistBody({ p, done }: { p: PlaylistPage; done: () => void }) {
 function LinesView({ l, src }: { l: Lines; src: Source }) {
   return (
     <div className="space-y-3">
-      <h2 className="h-section">{t('playlists.lines')}</h2>
-      <p className="text-15">{tf('playlists.linesSummary', { lines: count(l.lines.length, 'line'), n: l.n, total: count(l.total, 'track'), library: count(l.library, 'track') })}</p>
-      <Note>{`${t('playlists.rule')}: ${l.rules.count}. ${t('playlists.linesNote')}`}</Note>
+      <h2 className="h-section" id="lines">{t('playlists.lines')}</h2>
+      <p className="text-15"><Parts k="playlists.linesSummary" vars={{
+        lines: <NumLink text={count(l.lines.length, 'line')} to={`#lines`} />,
+        n: <Px kind="setting">{l.n}</Px>,
+        total: <NumLink text={count(l.total, 'track')} to={numOrRows(src, '', 'total')} />,
+        library: <NumLink text={count(l.library, 'track')} to={numHref('library.tracks')} />,
+      }} /></p>
+      <Note><Px kind="rule">{`${t('playlists.rule')}: ${l.rules.count}. ${t('playlists.linesNote')}`}</Px></Note>
       <Columns>
         {l.lines.map((x) => <LineCard key={x.id} x={x} n={l.n} src={src} />)}
       </Columns>
@@ -232,9 +246,10 @@ function LineCard({ x, n, src }: { x: LineData; n: number; src: Source }) {
   return (
     <div data-line-card={x.id} className="min-w-0">
       <Section title={lineName(x)} flush>
-        <Pad><p>{x.words}</p></Pad>
+        <Pad><p data-px="rule">{x.words}</p></Pad>
         <Rows label={`${t('playlists.lineMatches')}, ${lineName(x)}`}>
-          <Line label={t('playlists.lineMatches')} hint={tf('playlists.lineShare', { n: x.share, of: n })}>
+          {/* PX (TX5): a line's share is a lever, set in jimbo-dj. */}
+          <Line label={t('playlists.lineMatches')} hint={<Px kind="setting">{tf('playlists.lineShare', { n: x.share, of: n })}</Px>}>
             <Count n={x.count} to={numOrRows(src, x.id)} of={x.words} />
           </Line>
         </Rows>
@@ -261,6 +276,10 @@ function treeRows(node: Node, chip: (x: Node) => ConditionChip): ConditionRow[] 
 /** TX4: a style or mood condition's value opens its tag page (jimbo-dj's `genre` condition is an analyzer style). */
 const CONDITION_TAG: Record<string, TagKind> = { genre: 'style', style: 'style', mood: 'mood' };
 function conditionLabel(x: Condition): ReactNode {
+  // PX (TX5): a condition's words are a rule (decade:2010s, 100-110 BPM); a tag in it is a TagLink.
+  return <Px kind="rule">{conditionWords(x)}</Px>;
+}
+function conditionWords(x: Condition): ReactNode {
   const kind = CONDITION_TAG[x.f];
   if (!kind || !x.v) return x.text;
   const at = x.text.toLowerCase().lastIndexOf(x.v.toLowerCase());
@@ -269,7 +288,7 @@ function conditionLabel(x: Condition): ReactNode {
   return <>{x.text.slice(0, at)}{link}{x.text.slice(at + x.v.length)}</>;
 }
 
-const groupLabel = (g: Group) => `${t('playlists.group')}: ${g.words}`;
+const groupLabel = (g: Group) => <Px kind="rule">{`${t('playlists.group')}: ${g.words}`}</Px>;
 
 /** A line's conditions, each with its count opening its rows (F8, F1). */
 export function Tree({ node, src, line }: { node: Node; src: Source; line: string }) {
@@ -282,9 +301,10 @@ export function Tree({ node, src, line }: { node: Node; src: Source; line: strin
 function Stored({ p }: { p: PlaylistPage }) {
   const s = p.stored;
   return (
-    <Section title={`${t('playlists.stored')} · ${count(s.count, 'track')}`} plain>
-      <div className="space-y-3">
-        <Note>{`${tf('playlists.storedNote', { live: count(s.live, 'track') })}${s.count > s.rows.length ? ` ${tf('playlists.storedMore', { n: s.rows.length })}` : ''}`}</Note>
+    <Section title={<>{`${t('playlists.stored')} · `}<NumLink text={count(s.count, 'track')} to="#stored" /></>} plain>
+      {/* PX (TX5): the stored tracks are the rows right here. */}
+      <div className="space-y-3" id="stored">
+        <Note><Parts k="playlists.storedNote" vars={{ live: <NumLink text={count(s.live, 'track')} to="#stored" /> }} />{s.count > s.rows.length && <Px kind="pager">{` ${tf('playlists.storedMore', { n: s.rows.length })}`}</Px>}</Note>
         <TrackList rows={s.rows} />
       </div>
     </Section>
@@ -322,7 +342,7 @@ const pct = (v: number, max: number) => tf('unit.pct', { n: Math.round((100 * v)
 
 /** A number in a named list: its label and rule, and the number opening its rows (or plain when there are none). */
 function NumRow({ label, rule, children }: { label: string; rule: string; children: ReactNode }) {
-  return <Line label={label} hint={rule}><span className="text-15 tabular-nums">{children}</span></Line>;
+  return <Line label={label} hint={<Px kind="rule">{rule}</Px>}><span className="text-15 tabular-nums">{children}</span></Line>;
 }
 
 /** What the lines pick now: the summary, the drawing (lines meeting in one) with its list view and a summary for
@@ -340,7 +360,7 @@ function JunctionView({ l, src }: { l: Lines; src: Source }) {
   return (
     <>
       <Section title={t('junction.title')} flush>
-        {l.summary && <Pad><p>{l.summary}</p></Pad>}
+        {l.summary && <Pad><p data-px="rule">{l.summary}</p></Pad>}
         <Rows label={t('junction.numbers')}>
           {nums.map((h) => (
             <NumRow key={h.k} label={h.label} rule={`${t('playlists.rule')}: ${l.rules[h.k] ?? ''}`}>
@@ -349,29 +369,32 @@ function JunctionView({ l, src }: { l: Lines; src: Source }) {
             </NumRow>
           ))}
           <NumRow label={t('junction.bans')} rule={`${t('playlists.rule')}: ${l.rules.banned ?? ''}`}>
-            {tf('junction.bansCount', { songs: count(bans.songs, 'song'), artists: count(bans.artists, 'artist'), styles: count(bans.styles, 'style') })}
+            {/* PX (TX5): Never in mixes is a list set in jimbo-dj: its sizes are settings. */}
+            <Px kind="setting">{tf('junction.bansCount', { songs: count(bans.songs, 'song'), artists: count(bans.artists, 'artist'), styles: count(bans.styles, 'style') })}</Px>
           </NumRow>
         </Rows>
       </Section>
 
       <Section title={t('junction.drawing')}>
-        <div className="space-y-3">
+        {/* PX (TX5): the drawing and its screen-reader summary say in a picture what the list view below links. */}
+        <div className="space-y-3" data-px="axis">
           <JunctionDrawing n={l.n} section={MODULE_SECTION.L} code={badge('L')} meet={tf('junction.meet', { n: count(p.count, 'track') })}
             lines={l.lines.map((x) => ({ id: x.id, name: x.label ?? tf('playlists.line', { id: x.id }), got: x.got ?? 0 }))}
             summary={tf('junction.summary', {
               lines: count(l.lines.length, 'line'), n: count(p.count, 'track'), of: l.n,
               each: l.lines.map((x) => tf('junction.summaryLine', { line: lineName(x), got: count(x.got ?? 0, 'track'), share: x.share })).join('; '),
             })} />
-          <Note>{t('junction.drawingNote')}</Note>
+          <Note><Px kind="rule">{t('junction.drawingNote')}</Px></Note>
         </div>
       </Section>
 
       <Section title={t('junction.list')} flush>
         {l.lines.map((x) => (
           <div key={x.id} className="divide-etched">
+            {/* PX (TX5): a share's lever (set in jimbo-dj, read-only here). */}
             <Pad>
-              <ProgressBar label={lineName(x)} value={x.share} max={Math.max(l.n, 1)} format={(v, max) => `${pct(v, max)} · ${count(v, 'track')}`} />
-              <Note>{x.words}</Note>
+              <div data-px="setting"><ProgressBar label={lineName(x)} value={x.share} max={Math.max(l.n, 1)} format={(v, max) => `${pct(v, max)} · ${count(v, 'track')}`} /></div>
+              <Note><Px kind="rule">{x.words}</Px></Note>
             </Pad>
             <Rows label={tf('junction.lineNumbers', { line: lineName(x) })}>
               {([['count', 'junction.matches'], ['got', 'junction.got'], ['available', 'junction.available'], ['banned', 'junction.banned']] as const).map(([w, label]) => {
@@ -386,25 +409,28 @@ function JunctionView({ l, src }: { l: Lines; src: Source }) {
           </div>
         ))}
         <Pad>
+          <div data-px="setting" className="space-y-2">
           <ProgressBar label={t('junction.cap')} value={l.per_artist} max={MAX_PER_ARTIST}
             format={(v) => tf('junction.capOf', { n: v, max: MAX_PER_ARTIST })} />
           <Note>{tf('junction.capDetail', { n: l.per_artist, max: MAX_PER_ARTIST })}</Note>
           <Note>{l.shuffle ? tf('junction.shuffleOn', { n: l.shuffle }) : t('junction.shuffleOff')}</Note>
-          <Note>{t('junction.leversNote')}</Note>
+          </div>
+          <Note><Px kind="label">{t('junction.leversNote')}</Px></Note>
         </Pad>
       </Section>
 
-      <Section title={`${t('junction.pickedTracks')} · ${count(p.count, 'track')}`} plain>
+      <Section title={<>{`${t('junction.pickedTracks')} · `}<Count n={p.count} to={href('', 'picked')} /></>} plain>
         <div className="space-y-3">
-          <Note>{t('junction.flowOrder')}</Note>
-          <List>
+          <Note><Px kind="rule">{t('junction.flowOrder')}</Px></Note>
+          {/* PX (TX5): a picked track's position is its rank, its key and BPM its own facts. */}
+          <div data-px="rank" className="contents"><List>
             {p.tracks.map((tr, i) => (
               <TrackRow key={`${tr.rating_key}-${i}`} position={i + 1} imageUrl={trackArt(tr.rating_key)} title={tr.title} subtitle={tr.artist}
                 to={trackHref(tr.rating_key)} facts={facts(tr)}
                 detail={<PickedWhy tr={tr} first={i === 0} line={l.lines.find((x) => x.id === tr.line)} />} {...thumbWhy} />
             ))}
-          </List>
-          {l.read_only && <Note>{l.read_only}</Note>}
+          </List></div>
+          {l.read_only && <Note><Px kind="label">{l.read_only}</Px></Note>}
         </div>
       </Section>
     </>
@@ -415,11 +441,11 @@ function JunctionView({ l, src }: { l: Lines; src: Source }) {
 function facts(tr: Picked): ReactNode {
   if (!tr.camelot && tr.bpm == null) return undefined;
   return (
-    <>
+    <Px kind="fact">
       {tr.camelot && <><span className="sr-only">{`${t('kit.key')} `}</span>{tr.camelot}</>}
       {tr.camelot && tr.bpm != null && ' · '}
       {tr.bpm != null && `${Math.round(tr.bpm)} ${t('kit.bpm')}`}
-    </>
+    </Px>
   );
 }
 
@@ -430,13 +456,13 @@ function PickedWhy({ tr, first, line }: { tr: Picked; first: boolean; line?: Lin
   const met = tr.met;
   const word = (path: string) => t(met?.[path] ? 'junction.met' : 'junction.notMet');
   const chip = (x: Node): ConditionChip => x.type === 'condition'
-    ? { id: x.path, label: x.text, meta: word(x.path) }
+    ? { id: x.path, label: <Px kind="rule">{x.text}</Px>, meta: word(x.path) }
     : { id: x.path, label: groupLabel(x), meta: word(x.path), rows: treeRows(x, chip) };
   return (
     <div className="space-y-2">
-      <p>{tf('junction.why', { line: tr.line_name ? `${name} (${tr.line_name})` : name })}</p>
+      <p data-px="rule">{tf('junction.why', { line: tr.line_name ? `${name} (${tr.line_name})` : name })}</p>
       {line && met && <ConditionGroup rows={treeRows(line.match, chip)} />}
-      <p>{transitionText(tr.transition, first)}</p>
+      <p data-px="fact">{transitionText(tr.transition, first)}</p>
     </div>
   );
 }
@@ -471,7 +497,7 @@ function JunctionLoad({ tree }: { tree: string }) {
   if (load.state === 'failed') return <Failed why={load.status === 400 ? t('junction.unreadable') : undefined} />;
   return (
     <>
-      <Note>{`${t('junction.name')}: ${load.data.name}`}</Note>
+      <Note><Px kind="label">{`${t('junction.name')}: ${load.data.name}`}</Px></Note>
       <JunctionView l={load.data} src={{ tree }} />
       <SaveCard key={tree} tree={tree} name={load.data.name} />
       <ReachView tree={tree} />
