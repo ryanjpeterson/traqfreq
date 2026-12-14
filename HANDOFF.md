@@ -638,6 +638,24 @@ First session of **cut-over 2 (history imports)**. Spec notes: [docs/specs/t29-c
 - Tests: pytest 339 (`tests/test_imports.py` 8: refused before the copy with no file made; Spotify (podcast and video file skipped, the play already there kept out, no IP in library.sqlite, legacy file byte-identical, read again adds nothing, undo/redo back exactly); Last.fm export counted once with Spotify and undo giving the Spotify play its count back; Apple Music day summary then Play Activity (summary taken out, artist filled in, undo order enforced, both undone back to the start); redo after SQLite reused the ids; jimbo-dj's imports refused, T31's backfilled and undone; the vendored readers; the API and the command). `test_own` knows the new tables and leaves `/api/imports` out of "same before and after a copy". Vitest 185 (+1: the new job names; the T31 undo text assertion follows the new wording). `check.mjs`, 8 self-tests, build, `docker build .`. uv 0.13.10 from a throwaway venv again.
 - **For T33 (ListenBrainz):** a new source in `PRIORITY` and `DEDUPE_SECONDS` (a traqfreq extension beside the vendored constants, not an edit of them), its free API with an optional user token (a secret like the Last.fm key), counted once with Last.fm. Run it through `playlog._import` so it gets the undo record for free; add its job to `imports.IMPORT_JOBS` and `cutover.job.*`.
 
+## T48 done (2026-12-14, `claude/t48-discover-neighbours`, from `main` 0c1dd8d; laptop clone, a worktree)
+**P7's fourth and last DISCOVER session: neighbours, the album of the day and the dig, DISCOVER's gate.** Spec: [docs/specs/p7-new-modules.md](docs/specs/p7-new-modules.md) ("Built in T48"); decision in `docs/explain/decisions.md`. jimbo-dj read at 1d8a7cb (`similar.py`, `discover.py`, `related.py`), `git show` only. No play-counting rule touched; the legacy DB only read.
+- **Vendored unchanged:** jimbo-dj's Radio (`similar.more_like`, `seed_tracks`, `plex_sonic`, `seed_info`) into `vendor/similar.py`; `discover.py` now whole (`album_of_the_day`).
+- **Neighbours** (`/discover/neighbours?artist_key=|style=`): by sound (Radio's 50 closest tracks grouped into artists and analyzer styles, each with how many of the 50 and its closest track), by MusicBrainz relations only as cached (members, bands, jimbo-dj's `mb_related`; nothing fetched), each saying why. On `/discover` (a teaser for the artist you've played most lately) and every artist and style story ("Its neighbours").
+- **Today** on `/discover`: the album of the day (jimbo-dj's, the listening time zone's day) and the newest library dig; `GET /api/discover/day` is jimbo-dj's `GET /api/discover`. traqfreq's home is the map, so they're on DISCOVER (spec, "Not as written").
+- **DISCOVER's gate** (`GET /api/discover/gate`, `scripts/d_gate.py --url`, cards on `/discover` and SETUP): 1 the same as jimbo-dj on the copy day (new releases, closed journey phases), 2 a week of jobs (`releases`, `journey`, `stats` **and `release_tracks`**, decided: DISCOVER's nightly job on the same copy; `c6_gate.missed` now takes a job list; switch-off check clean), 3 every number and wishlist change accounted for (the log replays to the wishlist, every undo names its change; the script adds PX check 2 for module D).
+- **PX:** `discover.neighbours`, `.close`, `.day`, `.day_plays`, `.dig` (module D); a style line on a number page opens TAGS' style page; the crawl opens four neighbours pages and five more rows pages; `px-gaps.json` empty. 0 and adding up before an index or the caches.
+- **Changed in passing:** the Keep fresh job now remakes kept-fresh Radio playlists (it has `more_like` now), as jimbo-dj does; before it named them "can't remake yet".
+- **jimbo-ui:** nothing new from jimbo-ui; nothing new in `jimbo-ui.json` (the gate card is a page part of blocks). jimbo-ui 0.19.0 is out (breaking); traqfreq stays on 0.18.3.
+- Tests: pytest 1791 (`tests/test_discover_neighbours.py` 15), Vitest 650 (`discover.test.tsx` 15; the crawl 400), `check.mjs`, `check.test.mjs` 8, `tsc`, build. Python from the main clone's `.venv` with `PYTHONPATH=src`.
+
+### For Ryan (T48, live: DISCOVER's gate)
+Deploy this `main`. DISCOVER's gate needs cut-over 8 (`traqfreq-cutover copy discover --reason …`, after cut-over 6), DISCOVER on (SETUP → Modules) and a week of nights. Then, from the laptop:
+`python scripts/d_gate.py --url http://macmini:4492` (exit 0 passed). Check 1 compares against jimbo-dj's file as it is: run it before jimbo-dj is opened again, or a release it re-read is named. Relations show only what jimbo-dj or the enricher cached (no MusicBrainz requests for them). Kept-fresh Radio playlists are now remade by the Keep fresh job.
+
+### Next: T49
+The language loop, drafts from a prompt (spec, "The language loop: T49–T50"): Ollama drafts a Junction tree from words, given the ladder's tags, styles and `rules.py`'s grammar; tags not in the library dropped and listed; each line its conditions, count and why; edit and redraft. DISCOVER's code is done; its gate on live data is Ryan's (above).
+
 ## T47 done (2026-12-14, `claude/t47-discover-wishlist`, from `main` b50fb95; laptop clone, a worktree)
 **P7's third session: played not owned, missing tracks, the wishlist.** Spec: [docs/specs/p7-new-modules.md](docs/specs/p7-new-modules.md) ("Built in T47"); decision in `docs/explain/decisions.md`. jimbo-dj read at 1d8a7cb (`pages.py`'s `missing`), `git show` only. No play-counting rule touched; the legacy DB only read.
 - **Played not owned** (`/discover/unowned`): `pages.missing` vendored unchanged (`vendor/missing.py`); each line's plays open their own rows.
@@ -650,7 +668,7 @@ First session of **cut-over 2 (history imports)**. Spec notes: [docs/specs/t29-c
 ### For Ryan (T47, live: after cut-over 8)
 Deploy this `main` (nothing new needed in `.env`; `TRAQFREQ_RELEASE_TRACKS=off` to stop the job). After `traqfreq-cutover copy discover`, SETUP → Scheduled jobs shows "Read albums' track lists" with its next time; its first runs take 50 minutes each until every owned album with a MusicBrainz release is read. Until then missing tracks says "not checked yet". The wishlist works as soon as DISCOVER is switched on.
 
-### Next: T48
+### Next: T48 (done)
 Neighbours of an artist or a tag (by sound: `similar.more_like` and the vectors index, vendored; by MusicBrainz relations where cached), each saying why it's there; the album of the day and the dig (`discover.py`, vendored) for Home; DISCOVER's gate `scripts/d_gate.py` (its third check counts the wishlist's changes: `wishlist_log` and its undos).
 
 ## T46 done (2026-12-14, `claude/t46-discover-page`, from `main` 6c95b19; laptop clone, a worktree)
