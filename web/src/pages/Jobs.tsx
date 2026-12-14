@@ -66,10 +66,14 @@ export function JobsCard() {
                 onRun={() => act(`run-${j.id}`, () => tf('c6.jobs.started', { job: j.label }), () => runJob(j.id, why))} />
             ))}
           </Rows>
-          <Pad><Label><Px kind="label">{t('c6.p7')}</Px></Label><Note><Px kind="label">{t('c6.p7.body')}</Px></Note></Pad>
-          <Rows label={t('c6.p7')}>
-            {s.p7.map((p) => <Line key={p.id} label={p.label} hint={<Px kind="setting">{`${p.when} · ${p.why}`}</Px>}><Px kind="label"><StatusBadge state="off" label={t('c6.p7.badge')} /></Px></Line>)}
-          </Rows>
+          {s.p7.length > 0 && (  /* T45: none left (DISCOVER took over releases, journey and stats) */
+            <>
+              <Pad><Label><Px kind="label">{t('c6.p7')}</Px></Label><Note><Px kind="label">{t('c6.p7.body')}</Px></Note></Pad>
+              <Rows label={t('c6.p7')}>
+                {s.p7.map((p) => <Line key={p.id} label={p.label} hint={<Px kind="setting">{`${p.when} · ${p.why}`}</Px>}><Px kind="label"><StatusBadge state="off" label={t('c6.p7.badge')} /></Px></Line>)}
+              </Rows>
+            </>
+          )}
           <JimbodjLine s={s} />
           <Pad>
             <div><Onward to={SETUP_LOG} label={t('c6.log.open')} /></div>

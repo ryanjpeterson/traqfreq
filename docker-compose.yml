@@ -59,6 +59,9 @@ services:
       # T44, cut-over 7: the nightly backup of library.sqlite and traqfreq.sqlite into /data/backups (HH:MM in TZ, off for
       # none), 7 daily and 4 weekly; jimbo-backup copies that folder to the backup drives (deploy/jimbo-backup).
       TRAQFREQ_BACKUP: ${TRAQFREQ_BACKUP:-01:30}
+      # T45, cut-over 8 (P7 DISCOVER): the releases, journey and stats jobs at jimbo-dj's times (SCHEDULE_RELEASES 03:30,
+      # SCHEDULE_JOURNEY 04:30, SCHEDULE_STATS hourly :05, in TZ) once discover is owned; off = none of the three.
+      TRAQFREQ_DISCOVER_JOBS: ${TRAQFREQ_DISCOVER_JOBS:-on}
     ports:
       - "${TRAQFREQ_PORT:-4492}:4492"
     volumes:

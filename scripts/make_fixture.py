@@ -469,7 +469,7 @@ WRAPPED_STATS = [
 ]
 
 
-def build(out: Path, checks: bool = False, analyzer: bool = False) -> Path:
+def build(out: Path, checks: bool = False, analyzer: bool = False, discover: bool = False) -> Path:
     out.parent.mkdir(parents=True, exist_ok=True)
     out.unlink(missing_ok=True)
     conn = sqlite3.connect(out)
@@ -562,6 +562,8 @@ def build(out: Path, checks: bool = False, analyzer: bool = False) -> Path:
         conn.executemany("INSERT INTO bans VALUES (?, ?, ?, ?, ?)", BANS)
         if analyzer:
             _analyzer(conn)
+        if discover:
+            _discover(conn)
     conn.close()
     return out
 
@@ -645,10 +647,96 @@ def load_snapshots(data_dir: Path) -> list[str]:
     return [s["server"] for s in snaps]
 
 
+# T45, cut-over 8 (DISCOVER's caches): jimbo-dj's mb_artist_pages and mb_artist_names (musicbrainz.py PAGE_SCHEMA),
+# journey_events (journey.py SCHEMA) with meta journey_state, and setlist_cache (setlists.py), as at 1d8a7cb, only with
+# build(discover=True), so the rest of the fixture stays as it was. Invented: The Paper Lanterns' page (one release out
+# a month before the sync, one coming next spring, one dated by year only, which jimbo-dj leaves out), a page that
+# failed, a name with no confident match, two journey events and one cached setlist.
+DISCOVER_SCHEMA = """
+CREATE TABLE IF NOT EXISTS mb_artist_pages (
+    mbid        TEXT PRIMARY KEY,
+    fetched_at  INTEGER NOT NULL,
+    status      TEXT NOT NULL,     -- ok | missing | error
+    data        TEXT               -- JSON: links, members, member_of, discography, life span, area…
+);
+CREATE TABLE IF NOT EXISTS mb_artist_names (
+    name        TEXT PRIMARY KEY,  -- history.norm_artist(name)
+    fetched_at  INTEGER NOT NULL,
+    mbid        TEXT,              -- NULL: MusicBrainz has no confident match
+    found_name  TEXT
+);
+CREATE TABLE IF NOT EXISTS journey_events (
+    id          TEXT PRIMARY KEY,   -- event|kind|key|start
+    event       TEXT NOT NULL,      -- phase | first
+    kind        TEXT NOT NULL,      -- artist | album | track | family | style
+    scale       TEXT,               -- phase | era (a phase of ERA_WEEKS or more)
+    key         TEXT NOT NULL,
+    name        TEXT NOT NULL,
+    sub         TEXT,               -- an album's or song's artist, a style's family
+    ordinal     INTEGER,            -- the nth phase of this thing
+    start       TEXT NOT NULL,      -- YYYY-MM-DD, the first day
+    end         TEXT NOT NULL,      -- YYYY-MM-DD, the last day
+    plays       INTEGER NOT NULL,
+    share       REAL,               -- of all your plays in the phase
+    ongoing     INTEGER NOT NULL DEFAULT 0,
+    title       TEXT NOT NULL,
+    blurb       TEXT NOT NULL,
+    link        TEXT,               -- JSON: what the page links to
+    first_seen  INTEGER NOT NULL,
+    updated_at  INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS journey_start ON journey_events(start);
+CREATE TABLE IF NOT EXISTS setlist_cache (id TEXT PRIMARY KEY, fetched_at INTEGER NOT NULL, data TEXT NOT NULL);
+"""
+LANTERNS = "00000000-0000-4000-8000-000000000302"
+LANTERNS_PAGE = {
+    "name": "The Paper Lanterns", "disambiguation": None, "type": "Group", "country": "GB", "area": "United Kingdom",
+    "begin_area": "Brighton", "begin": "2016", "end": None, "ended": False, "genres": {}, "links": [], "members": [],
+    "member_of": [], "v": 2,
+    "discography": [
+        {"mbid": "00000000-0000-4000-9000-000000000401", "title": "Low Tide Radio", "first_release": "2021-03-12",
+         "type": "Album", "secondary": []},
+        {"mbid": "00000000-0000-4000-9000-000000000402", "title": "Night Ferry", "first_release": "2026-10-02",
+         "type": "Album", "secondary": []},
+        {"mbid": "00000000-0000-4000-9000-000000000403", "title": "Spring Tide", "first_release": "2027-04-16",
+         "type": "EP", "secondary": []},
+        {"mbid": "00000000-0000-4000-9000-000000000404", "title": "Year Only", "first_release": "2026",
+         "type": "Single", "secondary": []},
+    ],
+}
+MB_PAGES = [(LANTERNS, SYNC - 86400, "ok", json.dumps(LANTERNS_PAGE)),
+            ("00000000-0000-4000-8000-000000000399", SYNC - 3600, "error", None)]
+MB_NAMES = [("nobodyknown", SYNC - 7200, None, None)]
+JOURNEY = [
+    ("phase|artist|paperlanterns|2026-10-05", "phase", "artist", "phase", "paperlanterns", "The Paper Lanterns", None, 1,
+     "2026-10-05", "2026-10-25", 40, 0.31, 0, "Your first big The Paper Lanterns phase",
+     "It took over 3 weeks of October 2026. It ruled with an iron fist: 31% of everything you played.",
+     json.dumps({"artist": "The Paper Lanterns"}), 0, SYNC - 600),
+    ("first|artist|kollektivnord|2025-01-06", "first", "artist", None, "kollektivnord", "Kollektiv Nord", None, None,
+     "2025-01-06", "2025-02-03", 310, None, 0, "You got into Kollektiv Nord",
+     "February 2025: the week it went from a curiosity to a habit. 310 plays since.",
+     json.dumps({"artist": "Kollektiv Nord"}), 0, SYNC - 600),
+]
+JOURNEY_STATE = json.dumps({"stamp": ["1", 0, "2026-11-05"], "built_at": SYNC - 600, "seconds": 0.4, "events": 2,
+                            "phases": 1})
+SETLISTS = [("setlist:7bd6b2c0", SYNC - 172800, json.dumps({"artist": "Ada Vey", "songs": ["Morning Static"]}))]
+
+
+def _discover(conn: sqlite3.Connection) -> None:
+    conn.executescript(DISCOVER_SCHEMA)
+    conn.executemany("INSERT INTO mb_artist_pages VALUES (?, ?, ?, ?)", MB_PAGES)
+    conn.executemany("INSERT INTO mb_artist_names VALUES (?, ?, ?, ?)", MB_NAMES)
+    conn.executemany(f"INSERT INTO journey_events VALUES ({', '.join('?' * 18)})", JOURNEY)
+    conn.execute("INSERT INTO meta VALUES ('journey_state', ?)", (JOURNEY_STATE,))
+    conn.executemany("INSERT INTO setlist_cache VALUES (?, ?, ?)", SETLISTS)
+
+
 if __name__ == "__main__":
     if "--snapshots" in sys.argv:  # python scripts/make_fixture.py --snapshots <data dir>
         print(load_snapshots(Path(sys.argv[sys.argv.index("--snapshots") + 1])))
         sys.exit(0)
-    args = [a for a in sys.argv[1:] if a not in ("--checks", "--analyzer")]
+    args = [a for a in sys.argv[1:] if a not in ("--checks", "--analyzer", "--discover")]
     target = Path(args[0]) if args else Path(__file__).resolve().parents[1] / "tests/fixtures/legacy.sqlite"
-    print(build(target, checks="--checks" in sys.argv, analyzer="--analyzer" in sys.argv))
+    print(build(target, checks="--checks" in sys.argv, analyzer="--analyzer" in sys.argv,
+                discover="--discover" in sys.argv))
+

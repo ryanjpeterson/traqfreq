@@ -45,7 +45,7 @@ The phases and sessions are planned in [docs/specs/README.md](../specs/README.md
 
 ## Later
 
-- **P7 new modules, T45–T74** ([spec](../specs/p7-new-modules.md), planned 2026-12-10): DISCOVER first (T45–T48; it takes over jimbo-dj's `releases`, `journey` and `stats` jobs and the caches they write, named on SETUP since T42), then the language loop (T49–T50), FETCH (T51–T60) and MIXES (T61–T74). Six open questions for Ryan in the spec.
+- **P7 new modules, T45–T74** ([spec](../specs/p7-new-modules.md), planned 2026-12-10): DISCOVER first (T45–T48; it takes over jimbo-dj's `releases`, `journey` and `stats` jobs and the caches they write, named on SETUP since T42; T45 done 2026-12-14: cut-over 8 built on the fixture, the three jobs taken over, the DISCOVER switch, Ryan's live steps in HANDOFF after cut-over 6; T46, the DISCOVER page, next), then the language loop (T49–T50), FETCH (T51–T60) and MIXES (T61–T74). Six open questions for Ryan in the spec.
 - **P8** retire jimbo-dj; the other nine design directions ship as skins.
 
 ## Ideas

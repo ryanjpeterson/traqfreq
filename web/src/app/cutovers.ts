@@ -13,7 +13,8 @@ export type SwitchOff = {
   marks: Record<string, { copied: string | number | null; now: string | number | null; moved: boolean }>;
 } | { error: string };
 export type Cutover = {
-  name: string; title: string; tables: string[]; state: CutoverState; copied_at: number | null; note: string | null;
+  name: string; title: string; tables: string[]; optional?: string[]; state: CutoverState; copied_at: number | null;
+  note: string | null;
   switch_off: SwitchOff | null;
 };
 export type Run = {

@@ -96,6 +96,9 @@ class Settings:
     # scheduler at TRAQFREQ_BACKUP ("HH:MM" in TZ, 01:30 by default from the environment, before jimbo-backup's 03:00);
     # off/None for a Settings made in code (tests).
     backup: str | None = None
+    # T45, cut-over 8 (P7): DISCOVER's three jobs (releases, journey, stats) at jimbo-dj's times once discover is owned;
+    # TRAQFREQ_DISCOVER_JOBS=off turns them off. On from the environment; off for a Settings made in code (tests).
+    discover_jobs: bool = False
 
     @classmethod
     def from_env(cls, env: dict[str, str] | None = None) -> "Settings":
@@ -134,4 +137,5 @@ class Settings:
             file_tags=(env.get("TRAQFREQ_FILE_TAGS") or "on").strip().lower() not in ("0", "off", "false", "no"),
             scheduler=(env.get("TRAQFREQ_SCHEDULER") or "on").strip().lower() not in ("0", "off", "false", "no"),
             backup=parse_nightly(env.get("TRAQFREQ_BACKUP", "01:30"), "TRAQFREQ_BACKUP"),
+            discover_jobs=(env.get("TRAQFREQ_DISCOVER_JOBS") or "on").strip().lower() not in ("0", "off", "false", "no"),
         )

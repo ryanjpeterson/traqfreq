@@ -2,6 +2,12 @@
 
 ## Log
 
+### 2026-12-14 — Cut-over 8 copies jimbo-dj's stats as a yardstick; DISCOVER switched in a table
+- **Context:** T45 takes over jimbo-dj's `releases`, `journey` and `stats` jobs. Its `stats` job writes only the `stats` table: jimbo-dj's statcache rows, which the P1/P2 compare pages measure against. jimbo-dj has no switch for its other writers of these tables (`_warm` at start, its pages, an import's journey rebuild).
+- **Decision (T45):** cut-over 8 copies `mb_artist_pages`, `journey_events`, `setlist_cache` and `stats` (each only when jimbo-dj has made it) by P6's mechanics. The copied `stats` rows stay as copied; traqfreq's `stats` job rebuilds traqfreq's own summaries instead. After the copy jimbo-dj isn't restarted or opened, and the switch-off check names any row it writes anyway. A module's switch is a row in `modules` (`library.sqlite`), set on SETUP with a reason and logged with an undo; without a row `TRAQFREQ_MODULES` decides, as before. DISCOVER is off by default. jimbo-dj read at 1d8a7cb, its `main`.
+- **Alternatives:** running jimbo-dj's `stats.py` on the copy (two writers of one yardstick; traqfreq's pages never read those rows); leaving `stats` uncopied (the compare pages would keep reading a table jimbo-dj may still write); the switch in `.env` only (no reason, no log, a redeploy for each change).
+- **Consequences:** traqfreq writes every DISCOVER cache once `discover` is owned. The P1/P2 yardstick is frozen at the copy. The live step comes after cut-over 6, and the HANDOFF steps say not to wake jimbo-dj after the copy.
+
 ### 2026-12-10 — P7 planned from the deck and jimbo-dj's code; DISCOVER first
 - **Context:** the deck says P7's module specs are on the build prompt doc's Modules page, but no copy is in the repo or on the laptop.
 - **Decision (Ryan):** plan from the deck's summaries (DISCOVER 4 sessions, language loop 2, FETCH 10, MIXES 14) and jimbo-dj's code (`docs/specs/p7-new-modules.md`); DISCOVER first. The build prompt doc wins where it differs, and each module's first session reads it if supplied.

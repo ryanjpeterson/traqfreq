@@ -44,7 +44,7 @@ def jimbodj(js: dict, now: float) -> dict:
 # --- 2 --------------------------------------------------------------------------------------------------------
 def owned(settings) -> dict:
     rows = []
-    for name in dict.fromkeys(j.cutover for j in scheduler.TAKEN.values() if j.cutover):
+    for name in dict.fromkeys(scheduler.TAKEN[j].cutover for j in scheduler.MOVED):  # cut-over 6's (not P7's)
         rec = own.record(settings.data_dir, name)
         rows.append({"cutover": name, "state": rec["state"], "copied_at": _when(rec["copied_at"]),
                      "jobs": [j for j in scheduler.MOVED if scheduler.TAKEN[j].cutover == name],

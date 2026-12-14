@@ -85,16 +85,17 @@ describe('the cut-overs card on SETUP', () => {
     expect(within(row('Analyzer')).getByText('Not copied')).toBeTruthy();  // T35: plex's copy, not the analyzer's
     expect(c.getByText('Nothing missed')).toBeTruthy();
     const runs = within(c.getByRole('list', { name: 'Runs' }));
-    // newest first: MusicBrainz, Plex plays, ListenBrainz (T33, right after Last.fm), Last.fm, the sync
+    // newest first: MusicBrainz, Plex plays, ListenBrainz (T33), the one recount of C1b (the sync reads Last.fm no more), the sync
     expect(runs.getAllByText('Done')).toHaveLength(5);
     expect(runs.getAllByRole('listitem').map((li) => li.dataset.check?.split(' · ')[0]))
-      .toEqual(['MusicBrainz', 'Plex plays', 'ListenBrainz import', 'Last.fm import', 'Plex sync']);
+      .toEqual(['MusicBrainz', 'Plex plays', 'ListenBrainz import', 'Plays recounted', 'Plex sync']);
     expect(runs.getByText(/^5 tracks read from Plex, 1 no longer there/)).toBeTruthy();
     expect(runs.getAllByText(/^Why: Nightly \(02:00\) · Undo: Nothing to undo: a sync only mirrors Plex/)).toHaveLength(1);
-    expect(runs.getByText(/^2 new listens of 4 read/)).toBeTruthy();
-    expect(runs.getByText(/Undo: Import 6 added listens ids 12–13: traqfreq-cutover undo 6 --reason … sets them aside/)).toBeTruthy();
-    // T33: the ListenBrainz listen of the play Last.fm has is kept, not counted again
-    expect(runs.getByText(/^1 new listens of 1 read \(3 listens in all are another play's duplicate\)/)).toBeTruthy();
+    expect(runs.getByText(/^2 new listens of 4 read/)).toBeTruthy(); // Plex's plays
+    expect(runs.getByText(/Undo: Import 5 added listens ids 11–12: traqfreq-cutover undo 5 --reason … sets them aside/)).toBeTruthy();
+    // T33: the ListenBrainz listen of the play another source has is kept, not counted again
+    expect(runs.getByText(/^1 new listens of 1 read \(2 listens in all are another play's duplicate\)/)).toBeTruthy();
+    expect(runs.getByText(/^Every listen counted again in the order Plex, Spotify, Apple Music, Last\.fm, ListenBrainz/)).toBeTruthy();
     expect(runs.getByText('1 found, 0 not on MusicBrainz, 0 failed')).toBeTruthy();
     expect(within(c.getByRole('group', { name: 'Play log' })).getByText('0 left to look up')).toBeTruthy();
   });

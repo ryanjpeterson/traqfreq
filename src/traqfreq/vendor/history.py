@@ -4,7 +4,9 @@
 vendor/jimbodj_library.py; and ``track_stats``, a stand-in (below). ``listen_tz`` is T8's stand-in
 (vendor/jimbodj_history.py: the zone set by ``in_zone``); ``ensure_schema`` is a stand-in that does nothing,
 because the legacy database is read-only and jimbo-dj made the tables. T39 copies ``DAY``, ``last_of``, ``band_share`` and
-``lost_love`` unchanged for the mixes (vendor/mixes.py ``build``) and Keep fresh (vendor/refresh.py)."""
+``lost_love`` unchanged for the mixes (vendor/mixes.py ``build``) and Keep fresh (vendor/refresh.py). T45 (DISCOVER) copies
+``_summaries``, ``_cached`` and ``names`` unchanged for the vendored releases.py and journey.py, and takes ``SOURCES``,
+``Names``, ``_fold`` and ``norm_title`` from the copies in vendor/jimbodj_history.py (story.py, releases.py)."""
 from __future__ import annotations
 
 import datetime as dt
@@ -14,12 +16,15 @@ import sqlite3
 
 import contextlib
 import contextvars
+from collections.abc import Callable
 
 from .jimbodj_history import listen_tz  # noqa: F401 - stand-in (T8)
 from .jimbodj_history import match_key, norm_artist  # noqa: F401 - copies (T5), bans.Bans calls them
 from .jimbodj_library import plays_of  # noqa: F401 - copy (T9), browse._with_plays calls it
+from .jimbodj_history import SOURCES, Names, _fold, norm_title  # noqa: F401 - copies (T5); T45: releases, journey, story
 
-VENDORED_FROM = "jimbo-dj 1d8a7cb src/jimbodj/history.py (_range, listened_keys; T39: DAY, last_of, band_share, lost_love)"
+VENDORED_FROM = ("jimbo-dj 1d8a7cb src/jimbodj/history.py (_range, listened_keys; T39: DAY, last_of, band_share, lost_love; "
+                 "T45: _summaries, _cached, names)")
 
 
 # --- src/jimbodj/history.py -------------------------------------------------------------------------------
@@ -96,3 +101,24 @@ def lost_love(m: dict, hist: dict[int, dict], now: float) -> float:
         return 0.0
     years = (now - last) / (365 * DAY)
     return math.log1p(plays) * min(1.0, 0.6 + 0.2 * years) * (1.0 if h else 0.8)
+
+
+# --- T45: names and the in-memory summaries, for releases.py and journey.py (copied unchanged) ----------------
+def names(con: sqlite3.Connection) -> Names:
+    """Names, kept until the next import, rematch or library sync."""
+    from .db import get_meta
+    return _cached(con, ("names", get_meta(con, "last_sync")), lambda: Names(con))
+
+
+_summaries: dict = {}
+
+
+def _cached(con: sqlite3.Connection, key: tuple, make: Callable[[], dict]) -> dict:
+    """Overview and Wrapped, kept until the next import or rematch (and the day, for on this day)."""
+    from .db import get_meta
+    k = (get_meta(con, "history_version"), dt.date.today().isoformat(), *key)
+    if k not in _summaries:
+        if len(_summaries) > 64:
+            _summaries.clear()
+        _summaries[k] = make()
+    return _summaries[k]

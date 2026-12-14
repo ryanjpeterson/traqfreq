@@ -51,7 +51,7 @@ describe("traqfreq's backups (T44)", () => {
     expect(within(kept).getAllByText(/^Daily · /)).toHaveLength(7);
     expect(within(kept).getAllByText(/^Weekly · /)).toHaveLength(2);
     expect(within(kept).getAllByText('Checked')).toHaveLength(9);
-    expect(within(kept).getAllByText(/library\.sqlite \d+ rows in 19 tables, checked/).length).toBe(9);
+    expect(within(kept).getAllByText(/library\.sqlite \d+ rows in 20 tables, checked/).length).toBe(9);
     expect(screen.getByText('Last backup checked')).toBeTruthy();
     expect(screen.getByText(/^Last run .*: Backed up 2026-11-16: /)).toBeTruthy();
     expect(screen.getByText(/^Last restore .*: Restore of 2026-11-16 on laptop: restore check ok; P1–P5 numbers equal/)).toBeTruthy();
