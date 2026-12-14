@@ -35,7 +35,7 @@ import threading
 import time
 from urllib.parse import quote
 
-from . import history, legacy, library, own, store, tags
+from . import history, legacy, library, own, release_tracks, store, tags
 from .playlog import StepFailed, StepRefused
 from .settings import Settings
 from .vendor import journey, musicbrainz, releases, schedule
@@ -45,7 +45,9 @@ log = logging.getLogger(__name__)
 
 CUTOVER = "discover"
 JOBS = ("releases", "journey", "stats")
-LABEL = {j: schedule.JOBS[j][0] for j in JOBS}
+# T47: traqfreq's own DISCOVER job (no jimbo-dj counterpart): each album's MusicBrainz track list (release_tracks).
+OWN_JOBS = ("release_tracks",)
+LABEL = {**{j: schedule.JOBS[j][0] for j in JOBS}, "release_tracks": "Read albums' track lists"}
 NOTHING = "Nothing was written."
 UNDO = {
     "releases": "Nothing to undo: these are MusicBrainz's answers kept as a cache (mb_artist_pages, mb_artist_names); "
@@ -56,6 +58,8 @@ UNDO = {
                "rollback discover --reason ….",
     "stats": "Nothing to undo: it only builds traqfreq's own summaries (traqfreq.sqlite) ahead of the pages that read "
              "them; jimbo-dj's stats rows are kept as copied.",
+    "release_tracks": "Nothing to undo: these are MusicBrainz's answers kept as a cache (mb_release_tracks, traqfreq's "
+                      "own table); each release is read again after 120 days. Missing tracks only reads it.",
 }
 # stats: traqfreq's summaries the job keeps built, each (name in store.stats, its key, its builder).
 SUMMARIES = ("history.summary", "library.stats", "tags.ladder")
@@ -72,8 +76,8 @@ def _refuse(settings: Settings, job: str, t0: float, reason: str, why: str):
 
 def _check(settings: Settings, job: str, t0: float, reason: str) -> None:
     """A reason, and the discover cut-over (and plex, which the jobs read) owned; otherwise refused and logged."""
-    if job not in JOBS:
-        raise StepRefused(f"no DISCOVER job {job!r}: one of {', '.join(JOBS)}")
+    if job not in JOBS + OWN_JOBS:
+        raise StepRefused(f"no DISCOVER job {job!r}: one of {', '.join(JOBS + OWN_JOBS)}")
     if not (reason or "").strip():
         raise StepRefused("a reason is required")
     for name in (CUTOVER, "plex"):
@@ -166,7 +170,20 @@ def _stats(settings: Settings, _con: sqlite3.Connection) -> tuple[dict, str]:
     return counts, note
 
 
-WORK = {"releases": _releases, "journey": _journey, "stats": _stats}
+def _release_tracks(settings: Settings, con: sqlite3.Connection) -> tuple[dict, str]:
+    """T47: each live album's MusicBrainz release track list into mb_release_tracks (traqfreq.release_tracks)."""
+    if not musicbrainz.enabled():
+        raise StepRefused("MusicBrainz is off (TRAQFREQ_MUSICBRAINZ=0)")
+    before = _rows(con, release_tracks.TABLE)
+    r = release_tracks.refresh(con)
+    counts = {**r, "releases_before": before, "releases": _rows(con, release_tracks.TABLE)}
+    note = (f"{r['ok']:,} track lists read" + (f", {r['missing']:,} not in MusicBrainz" if r["missing"] else "")
+            + (f", {r['errors']:,} failed" if r["errors"] else "") + (f", {r['left']:,} left for next time" if r["left"] else "")
+            if r["looked_up"] or r["left"] else "every album's track list is current")
+    return counts, note
+
+
+WORK = {"releases": _releases, "journey": _journey, "stats": _stats, "release_tracks": _release_tracks}
 
 
 def run(settings: Settings, job: str, reason: str) -> dict:
@@ -216,8 +233,10 @@ def state(settings: Settings) -> dict:
             finally:
                 conn.close()
     jobs = []
-    for j in JOBS:
+    for j in JOBS + OWN_JOBS:
         last = own.runs(settings.data_dir, limit=1, job=j)
-        jobs.append({"id": j, "label": LABEL[j], "when": schedule.describe(j), "last": last[0] if last else None})
+        jobs.append({"id": j, "label": LABEL[j], "when": schedule.describe(j) if j in JOBS else
+                     (f"Every day at {settings.release_tracks}" if settings.release_tracks else "Off"),
+                     "last": last[0] if last else None})
     return {"cutover": CUTOVER, "state": rec["state"], "copied_at": rec["copied_at"], "tables": tables, "jobs": jobs,
             "musicbrainz": musicbrainz.enabled(), "kept": "stats"}

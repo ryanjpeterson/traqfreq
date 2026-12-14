@@ -747,6 +747,53 @@ DISCOVER_HISTORY_VERSION = "1793848000.5"
 DISCOVER_LISTENS = [
     ("plex", f"2026-10-2{d}T19:00:00Z", 245000, "The Paper Lanterns", "Static Gulls", "Low Tide Radio", "plex:104", 1,
      "paperlanterns|staticgulls", 104, None) for d in (0, 1, 2)]
+# T47: plays of what the library hasn't got (only with build(discover=True)): an artist only in the history (Marram
+# Grass, two songs off "Shore Lines") and an Ada Vey live album the library doesn't have. Each artist stays under
+# releases.MIN_PLAYS (3), so T46's followed artists are as they were. Their match keys match no track (NULL).
+DISCOVER_LISTENS += [
+    ("spotify", "2026-10-15T18:00:00Z", 201000, "Marram Grass", "Dune Song", "Shore Lines", "spotify:track:m1", 1,
+     "marramgrass|dunesong", None, None),
+    ("lastfm", "2026-10-16T18:30:00Z", None, "Marram Grass", "Salt Wind", "Shore Lines", None, 1,
+     "marramgrass|saltwind", None, None),
+    ("applemusic", "2026-10-17T20:00:00Z", 260000, "Ada Vey", "Morning Static (Live)", "Live at the Hall", None, 1,
+     "adavey|morningstatic", None, None),
+]
+DISCOVER_MATCHES = [("marramgrass|dunesong", None), ("marramgrass|saltwind", None), ("adavey|morningstatic", None)]
+# T47: Quiet Engines (203) has a MusicBrainz release ID that MusicBrainz doesn't know (404: "not found"); Ringbahn
+# (201) has none ("no MusicBrainz match"). Low Tide Radio (202)'s release has four tracks: the library has two (one by
+# its title, one with "(Remastered 2024)" on it), so two are missing. MusicBrainz's answers for the stand-in (tests)
+# and for numbers_answers.py's mb_release_tracks rows (load_release_tracks).
+QUIET_ENGINES_MBID = "00000000-0000-4000-8000-000000000203"
+MB_RELEASE_TRACKS = {
+    "00000000-0000-4000-8000-000000000202": {
+        "id": "00000000-0000-4000-8000-000000000202", "title": "Low Tide Radio", "media": [{"position": 1, "tracks": [
+            {"position": 1, "number": "1", "title": "Harbour Lights", "length": 221000,
+             "recording": {"id": "00000000-0000-4000-a000-000000000001", "title": "Harbour Lights"}},
+            {"position": 2, "number": "2", "title": "Static Gulls (Remastered 2024)", "length": 245000,
+             "recording": {"id": "00000000-0000-4000-a000-000000000002", "title": "Static Gulls"}},
+            {"position": 3, "number": "3", "title": "Paper Boats", "length": 198000,
+             "recording": {"id": "00000000-0000-4000-a000-000000000003", "title": "Paper Boats"}},
+            {"position": 4, "number": "4", "title": "Lighthouse (Reprise)", "length": 132000,
+             "recording": {"id": "00000000-0000-4000-a000-000000000004", "title": "Lighthouse (Reprise)"}}]}]},
+    QUIET_ENGINES_MBID: None,  # 404
+}
+
+
+def load_release_tracks(data_dir: Path, at: int = SYNC + 7200) -> int:
+    """T47: the release_tracks job's rows for the fixture's releases, written into traqfreq's library.sqlite under
+    data_dir (needs traqfreq importable: PYTHONPATH=src), as the job writes them. Never a real data dir."""
+    from traqfreq import own, release_tracks
+    con = own.connect(Path(data_dir))
+    try:
+        for mbid, d in MB_RELEASE_TRACKS.items():
+            row = ((mbid, at, "ok", d["title"], json.dumps(release_tracks._tracks(d))) if d else
+                   (mbid, at, "missing", None, None))
+            con.execute("INSERT OR REPLACE INTO mb_release_tracks VALUES (?, ?, ?, ?, ?)", row)
+    finally:
+        con.close()
+    return len(MB_RELEASE_TRACKS)
+
+
 JOURNEY_STATE = json.dumps({"stamp": ["1", 0, "2026-11-05"], "built_at": SYNC - 600, "seconds": 0.4, "events": 6,
                             "phases": 5})
 SETLISTS = [("setlist:7bd6b2c0", SYNC - 172800, json.dumps({"artist": "Ada Vey", "songs": ["Morning Static"]}))]
@@ -760,6 +807,8 @@ def _discover(conn: sqlite3.Connection) -> None:
     conn.executemany(f"INSERT INTO journey_events VALUES ({', '.join('?' * 18)})", JOURNEY)
     conn.execute("INSERT INTO meta VALUES ('journey_state', ?)", (JOURNEY_STATE,))
     conn.executemany("INSERT INTO setlist_cache VALUES (?, ?, ?)", SETLISTS)
+    conn.executemany("INSERT INTO listen_matches VALUES (?, ?)", DISCOVER_MATCHES)
+    conn.execute("UPDATE albums SET mbid = ? WHERE album_key = 203", (QUIET_ENGINES_MBID,))
 
 
 if __name__ == "__main__":

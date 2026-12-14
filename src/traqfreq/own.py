@@ -79,9 +79,30 @@ CREATE TABLE IF NOT EXISTS jobs (
 -- TRAQFREQ_MODULES decides. "on" is quoted: it's an SQL keyword.
 CREATE TABLE IF NOT EXISTS modules (id TEXT PRIMARY KEY, "on" INTEGER NOT NULL, set_at REAL NOT NULL, reason TEXT NOT NULL);
 """
+# T47 (P7 DISCOVER): traqfreq's own cache of each album's MusicBrainz release track list (traqfreq.release_tracks), filled
+# by the release_tracks job: status ok, missing (MusicBrainz has no such release) or error; tracks is JSON.
+SCHEMA_RELEASE_TRACKS = """
+CREATE TABLE IF NOT EXISTS mb_release_tracks (
+    mbid TEXT PRIMARY KEY, fetched_at INTEGER NOT NULL, status TEXT NOT NULL, title TEXT, tracks TEXT
+);
+"""
+# T47: the wishlist (traqfreq.wishlist): one row per artist, album or track ever wished for (listed 1 while it's on the
+# list), and every add, remove and undo with its reason and the row before and after, so each can be undone.
+SCHEMA_WISHLIST = """
+CREATE TABLE IF NOT EXISTS wishlist (
+    key TEXT PRIMARY KEY, kind TEXT NOT NULL, artist TEXT NOT NULL, title TEXT, album TEXT, mbid TEXT,
+    origin TEXT NOT NULL, listed INTEGER NOT NULL, added_at REAL NOT NULL, reason TEXT NOT NULL, changed_at REAL NOT NULL
+);
+CREATE TABLE IF NOT EXISTS wishlist_log (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, at REAL NOT NULL, key TEXT NOT NULL, action TEXT NOT NULL,
+    reason TEXT NOT NULL, before TEXT, after TEXT, undoes INTEGER, undone_by INTEGER, run_id INTEGER
+);
+"""
+SCHEMA += SCHEMA_RELEASE_TRACKS + SCHEMA_WISHLIST
 OWNED, ROLLED_BACK = "owned", "rolled_back"
 TRAQFREQ_TABLES = frozenset({"meta", "cutovers", "cutover_log", "runs", "listens_import", "import_aside",
-                             "import_state", "analysis_log", "playlist_log", "tag_log", "jobs", "modules"})
+                             "import_state", "analysis_log", "playlist_log", "tag_log", "jobs", "modules",
+                             "mb_release_tracks", "wishlist", "wishlist_log"})
 
 
 @dataclass(frozen=True)

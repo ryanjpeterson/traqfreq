@@ -76,8 +76,12 @@ TAKEN: dict[str, Job] = {
     "backup": Job("backup", None, backups.JOB, "TRAQFREQ_BACKUP"),
     # T45, cut-over 8 (P7): DISCOVER's three, logged under their own names.
     **{j: Job(j, discover.CUTOVER, j, "TRAQFREQ_DISCOVER_JOBS") for j in discover.JOBS},
+    # T47: traqfreq's own DISCOVER job (no jimbo-dj counterpart), due once cut-over 8 is owned, at its own time.
+    "release_tracks": Job("release_tracks", discover.CUTOVER, "release_tracks", "TRAQFREQ_RELEASE_TRACKS"),
 }
-OWN = ("backup",)  # traqfreq's own jobs (no jimbo-dj counterpart, no cut-over), after jimbo-dj's
+# traqfreq's own jobs (no jimbo-dj counterpart), after jimbo-dj's: T47's DISCOVER job, then the backup (no cut-over).
+OWN = discover.OWN_JOBS + ("backup",)
+DAILY = ("sync", "backup") + discover.OWN_JOBS  # the jobs traqfreq times itself (an "HH:MM" setting each)
 DISCOVER = discover.JOBS  # T45: taken over with cut-over 8; DISCOVER's gate (T48) counts them
 # jimbo-dj's jobs taken over in P6, in jimbo-dj's order: cut-over 6's gate counts these.
 MOVED = tuple(j for j in schedule.JOBS if j in TAKEN and j not in DISCOVER)
@@ -94,20 +98,23 @@ _start_lock = threading.Lock()
 
 # --- each job's time ------------------------------------------------------------------------------------------
 def label(job: str) -> str:
+    if job in discover.OWN_JOBS:
+        return discover.LABEL[job]
     return backups.LABEL if job == "backup" else schedule.JOBS[job][0]
 
 
 def when_env(job: str) -> str:
-    return {"sync": "TRAQFREQ_NIGHTLY", "backup": "TRAQFREQ_BACKUP"}.get(job) or schedule.JOBS[job][1]
+    return ({"sync": "TRAQFREQ_NIGHTLY", "backup": "TRAQFREQ_BACKUP", "release_tracks": "TRAQFREQ_RELEASE_TRACKS"}.get(job)
+            or schedule.JOBS[job][1])
 
 
 def _daily(job: str, settings: Settings) -> str | None:
-    """The "HH:MM" of a job traqfreq times itself (the sync, the backup), or None when it's off."""
-    return settings.nightly if job == "sync" else settings.backup
+    """The "HH:MM" of a job traqfreq times itself (the sync, the backup, T47's release_tracks), or None when it's off."""
+    return {"sync": settings.nightly, "release_tracks": settings.release_tracks}.get(job, settings.backup)
 
 
 def when(settings: Settings, job: str) -> str:
-    if job in ("sync", "backup"):
+    if job in DAILY:
         at = _daily(job, settings)
         return f"Every day at {at}" if at else f"Off ({when_env(job)}=off)"
     return schedule.describe(job)
@@ -118,7 +125,7 @@ def tz(settings: Settings) -> str:
 
 
 def next_after(settings: Settings, job: str, after: float) -> float | None:
-    if job in ("sync", "backup"):
+    if job in DAILY:
         at = _daily(job, settings)
         return nightly.next_after(at, after, nightly.zone(settings)) if at else None
     return schedule.next_after(job, after)
@@ -133,13 +140,15 @@ def env_on(settings: Settings, job: str) -> bool:
         return bool(settings.backup)
     if job in DISCOVER:
         return bool(settings.discover_jobs)
+    if job in discover.OWN_JOBS:
+        return bool(settings.release_tracks)
     return bool(settings.playlist_jobs)
 
 
 def scheduled_reason(settings: Settings, job: str) -> str:
     if job == "sync":
         return nightly.REASON.format(at=settings.nightly)
-    return SCHEDULED.format(label=label(job), when=when(settings, job) if job == "backup" else schedule.describe(job))
+    return SCHEDULED.format(label=label(job), when=when(settings, job) if job in DAILY else schedule.describe(job))
 
 
 # --- the jobs table -------------------------------------------------------------------------------------------
@@ -232,7 +241,7 @@ def _call(settings: Settings, job: str, reason: str, transport=None) -> dict:
             out = file_tags.run(settings, reason)
         elif job == "backup":
             out = backups.run(settings, reason)
-        elif job in DISCOVER:
+        elif job in DISCOVER or job in discover.OWN_JOBS:
             out = discover.run(settings, job, reason)
         else:
             out = playlist_jobs.run(settings, job, reason)
