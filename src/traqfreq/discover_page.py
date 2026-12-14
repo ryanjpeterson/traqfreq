@@ -126,7 +126,8 @@ def _release_list(conn: sqlite3.Connection, default_tz: str | None) -> dict:
         for r in new[k]:
             a = followed.get(r["artist_mbid"])
             norm = a["norm"] if a else norm_artist(r["artist"])
-            out[k].append({**r, "list": k, "artist_norm": norm, "story": artist_subject(conn, norm, r["artist_mbid"], lib)})
+            out[k].append({**r, "list": k, "artist_norm": norm, "story": artist_subject(conn, norm, r["artist_mbid"], lib),
+                           "wish": f"album:{norm}|{norm_title(r['title'])}"})  # T47: its wishlist key
     return {"today": today.isoformat(), "lists": out, "out_now_days": new["out_now_days"],
             "ahead_days": new["ahead_days"]}
 
@@ -401,3 +402,138 @@ def story_page(conn: sqlite3.Connection, params: dict, default_tz: str | None) -
             "last": _local_day(last, tz).isoformat() if last else None, "today": today.isoformat(),
             "timezone": getattr(tz, "key", str(tz)), "moments": list(reversed(moments)), "phases": phases,
             "rules": {"plays": RULES["plays"].format(what=what, page=page), "phase_plays": RULES["phase_plays"]}}
+
+
+# --- T47: played not owned ---------------------------------------------------------------------------------------------
+# jimbo-dj's "Not in your library" (pages.missing, vendored unchanged: vendor/missing.py) lists the most played first
+# (100, as its GET /api/history/missing). For PX each item also needs its key and its plays' rows, which the copy
+# doesn't return: ``_unowned`` walks the same listens the same way (the copy's query and rules) keeping the keys, and
+# tests/test_discover_wishlist.py checks its lists are the copy's, item for item.
+
+UNOWNED_KINDS = ("artist", "album", "track")
+UNOWNED_LIMIT = 100
+UNOWNED_SQL = ("SELECT l.id, l.source, l.artist, l.title, l.album, l.match_key, l.started_at FROM listens l "
+               "LEFT JOIN listen_matches m ON m.match_key = l.match_key "
+               "WHERE l.counted=1 AND l.rating_key IS NULL AND m.rating_key IS NULL")
+RULES.update({
+    "unowned": "what you've played that isn't in the library (jimbo-dj's pages.missing, vendored): the counted listens "
+               "that matched no library track; an artist with no live track is not owned, an album not owned is one "
+               "no live album has (same artist and title, normalised), most played first",
+    "unowned_plays": "the counted listens that matched no library track (a listen's own track, or its match key's): "
+                     "{what}",
+})
+UNOWNED_WORDS = {"artist": "by this artist", "album": "on this album", "song": "of this song", None: "all of them"}
+
+
+def _unowned_ready(conn: sqlite3.Connection) -> bool:
+    return {"listens", "listen_matches", "tracks"} <= legacy.table_names(conn)
+
+
+def _unowned(conn: sqlite3.Connection) -> dict:
+    """pages.missing's counts, keyed: artists by normalised name, albums by (name, title), songs by match key."""
+    from .vendor.missing import norm_artist as na_, norm_title as nt_
+    lib_artists = set()
+    for r in conn.execute("SELECT DISTINCT artist FROM tracks WHERE removed_at IS NULL UNION SELECT DISTINCT "
+                          "track_artist FROM tracks WHERE removed_at IS NULL"):
+        if r[0]:
+            lib_artists.add(na_(r[0]))
+    owned_albums = {(na_(r[0]), nt_(r[1])) for r in conn.execute(
+        "SELECT artist, album FROM tracks WHERE removed_at IS NULL GROUP BY album_key")}
+    artists, artist_names, songs, song_meta, albums, album_meta = Counter(), {}, Counter(), {}, Counter(), {}
+    first, last = {}, {}
+    for r in conn.execute(UNOWNED_SQL):
+        na = r["match_key"].split("|", 1)[0]
+        if not na:
+            continue
+        if na not in lib_artists:
+            artists[na] += 1
+            artist_names.setdefault(na, Counter())[r["artist"]] += 1
+            first[na] = min(first.get(na, r["started_at"]), r["started_at"])
+            last[na] = max(last.get(na, 0), r["started_at"])
+        songs[r["match_key"]] += 1
+        song_meta.setdefault(r["match_key"], (r["artist"], r["title"], na in lib_artists))
+        if r["album"]:
+            ak = (na, nt_(r["album"]))
+            if ak not in owned_albums and ak[1]:
+                albums[ak] += 1
+                album_meta.setdefault(ak, (r["artist"], r["album"], na in lib_artists))
+    return {
+        "artist": [{"kind": "artist", "key": a, "name": artist_names[a].most_common(1)[0][0], "artist": None,
+                    "plays": n, "first": first[a], "last": last[a], "artist_in_library": False,
+                    "params": {"artist": a}, "wish": f"artist:{a}"} for a, n in artists.most_common()],
+        "album": [{"kind": "album", "key": f"{k[0]}|{k[1]}", "name": album_meta[k][1], "artist": album_meta[k][0],
+                   "plays": n, "artist_in_library": album_meta[k][2], "params": {"album": f"{k[0]}|{k[1]}"},
+                   "wish": f"album:{k[0]}|{k[1]}"} for k, n in albums.most_common()],
+        "track": [{"kind": "track", "key": k, "name": song_meta[k][1], "artist": song_meta[k][0], "plays": n,
+                   "artist_in_library": song_meta[k][2], "params": {"song": k}, "wish": f"track:{k}"}
+                  for k, n in songs.most_common()],
+        "plays": sum(songs.values()),
+    }
+
+
+def unowned_rows(conn: sqlite3.Connection, kind: str) -> list[dict]:
+    """PX: ``discover.unowned``' rows: every artist, album or song played and not owned, most played first."""
+    if kind not in UNOWNED_KINDS:
+        raise ValueError(f"kind is one of {', '.join(UNOWNED_KINDS)}")
+    if not _unowned_ready(conn):
+        return []
+    return _unowned(conn)[kind]
+
+
+def unowned_page(conn: sqlite3.Connection, limit: int = UNOWNED_LIMIT) -> dict:
+    """``GET /api/discover/unowned``: jimbo-dj's ``GET /api/history/missing`` (the most played 100 of each), each item
+    with its key, its plays' params and its wishlist key, and the totals."""
+    if not _unowned_ready(conn):
+        raise NotReady("no play log yet: listens and listen_matches not there")
+    u = _unowned(conn)
+    return {"artists": u["artist"][:limit], "albums": u["album"][:limit], "tracks": u["track"][:limit], "limit": limit,
+            "totals": {"artists": len(u["artist"]), "albums": len(u["album"]), "tracks": len(u["track"]),
+                       "plays": u["plays"]},
+            "rules": {"unowned": RULES["unowned"]}}
+
+
+def unowned_plays_rows(conn: sqlite3.Connection, params: dict, default_tz: str | None) -> dict:
+    """PX: ``discover.unowned_plays``' rows: the listens played and not owned (all of them, an artist's by normalised
+    name, an album's by "name|title", a song's by match key), newest first, as HISTORY's rows."""
+    from .vendor.missing import norm_title as nt_
+    given = [k for k in ("artist", "album", "song") if params.get(k)]
+    if len(given) > 1:
+        raise ValueError("give one of artist, album or song, or none")
+    tz = history.listen_tz(conn, default_tz)
+    if not _unowned_ready(conn):
+        return {"rows": [], "tz": tz, "rule": RULES["unowned_plays"].format(what=UNOWNED_WORDS[None]), "name": None}
+    owned_albums: set = set()
+    if "album" in params:
+        owned_albums = {(norm_artist(r[0]), nt_(r[1])) for r in conn.execute(
+            "SELECT artist, album FROM tracks WHERE removed_at IS NULL GROUP BY album_key")}
+    rows, names = [], Counter()
+    for r in conn.execute(UNOWNED_SQL + " ORDER BY l.started_at DESC, l.id DESC"):
+        na = r["match_key"].split("|", 1)[0]
+        if not na:
+            continue
+        if "artist" in params and na != params["artist"]:
+            continue
+        if "song" in params and r["match_key"] != params["song"]:
+            continue
+        if "album" in params:
+            if not r["album"]:
+                continue
+            ak = (na, nt_(r["album"]))
+            if f"{ak[0]}|{ak[1]}" != params["album"] or ak in owned_albums or not ak[1]:
+                continue
+            names[r["album"]] += 1
+        elif "song" in params:
+            names[r["title"]] += 1
+        else:
+            names[r["artist"]] += 1
+        rows.append(r)
+    word = given[0] if given else None
+    name = names.most_common(1)[0][0] if given and names else None
+    return {"rows": rows, "tz": tz, "rule": RULES["unowned_plays"].format(what=UNOWNED_WORDS[word]), "name": name}
+
+
+def unowned_listen(r, tz) -> dict:
+    """One listen played and not owned, as HISTORY's rows show it."""
+    return {"id": r["id"], "source": r["source"], "started_at": legacy._iso(r["started_at"]), "ms_played": None,
+            "artist": r["artist"], "title": r["title"], "album": r["album"], "dup_of": None, "rating_key": None,
+            "source_name": SOURCES.get(r["source"], r["source"])}

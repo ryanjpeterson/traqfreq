@@ -72,7 +72,7 @@ def test_registry_takes_over_the_three_threads_and_names_the_rest_for_p7():
     # T45: DISCOVER's three are taken over too (cut-over 8), in jimbo-dj's order; T44's backup after jimbo-dj's jobs
     assert scheduler.DISCOVER == ("releases", "journey", "stats")
     assert scheduler.ORDER == ("sync", "daily_mix", "weekly_mix", "recluster", "dig_mix", "this_day", "refresh",
-                               "releases", "journey", "stats", "file_tags", "backup")
+                               "releases", "journey", "stats", "file_tags", "release_tracks", "backup")
     assert set(scheduler.MOVED) | set(scheduler.DISCOVER) == set(schedule.JOBS)  # every jimbo-dj job is traqfreq's
     assert scheduler.P7 == {}
     assert {scheduler.TAKEN[j].cutover for j in scheduler.DISCOVER} == {"discover"}
@@ -238,7 +238,8 @@ def test_api(owned):
     c = TestClient(create_app(owned))
     st = c.get("/api/jobs").json()
     assert [j["id"] for j in st["jobs"]] == list(scheduler.ORDER)
-    assert all(j["owned"] for j in st["jobs"] if j["id"] not in scheduler.DISCOVER)  # T45: discover isn't copied here
+    # T45: discover isn't copied here (nor is T47's release_tracks, which waits for it)
+    assert all(j["owned"] for j in st["jobs"] if j["id"] not in scheduler.DISCOVER + ("release_tracks",))
     assert all(j["next"] for j in st["jobs"] if j["id"] in scheduler.MOVED)  # the backup is off here (TRAQFREQ_BACKUP)
     assert c.post("/api/jobs/file_tags", json={"reason": REASON}).status_code == 400  # enabled missing
     assert c.post("/api/jobs/file_tags", json={"enabled": False}).status_code == 409  # no reason

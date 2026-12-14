@@ -121,6 +121,13 @@
         "note": "T46: an artist's, album's, song's or style's page (LIBRARY, TAGS) to its story on DISCOVER: blocks' Onward (a secondary Button with a Link), only while DISCOVER is switched on (L2)"
       },
       {
+        "name": "WishButton",
+        "path": "src/components/WishButton.tsx",
+        "kind": "domain",
+        "matches": null,
+        "note": "T47: a line's way onto DISCOVER's wishlist (played not owned, missing tracks, a new release): a secondary Button that's off until the page's reason (a TextField, useWish) is given, or a StatusBadge \"On the wishlist\"; the result in a toast"
+      },
+      {
         "name": "Check",
         "path": "src/pages/blocks.tsx",
         "kind": "domain",

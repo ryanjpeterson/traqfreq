@@ -12,7 +12,7 @@ from datetime import date, datetime
 from urllib.parse import urlencode
 from zoneinfo import ZoneInfo
 
-from . import __version__, analysis, ask, backups, brand, c1_gate, c2_gate, c3_gate, c4_gate, c5_gate, c6_gate, c7_gate, counted, discover_page, entities, file_tags, history, identity, imports, junction, legacy, library, library_gate, matching, nightly, numbers, own, periods, playlog, plexsync, playlist_jobs, playlist_push, playlist_writes, playlists, playlists_compare, proposals, reach, reading, recap, scheduler, servers, servers_gate, store, tagfix, tagpages, tags, tags_gate
+from . import __version__, analysis, ask, backups, brand, c1_gate, c2_gate, c3_gate, c4_gate, c5_gate, c6_gate, c7_gate, counted, discover_page, entities, file_tags, history, identity, imports, junction, legacy, library, library_gate, matching, nightly, numbers, own, periods, playlog, plexsync, playlist_jobs, playlist_push, playlist_writes, playlists, playlists_compare, proposals, reach, reading, recap, release_tracks, scheduler, servers, servers_gate, store, tagfix, tagpages, tags, tags_gate, wishlist
 from .settings import Settings
 from . import modules as modules_mod
 
@@ -512,8 +512,74 @@ def create_app(settings: Settings | None = None, server_transport=None, ask_tran
                 out["releases"] = discover_page.releases_page(conn, settings.tz)
             if have["journey"]:
                 out["journey"] = discover_page.journey_page(conn)
+            # T47: played not owned, missing tracks and the wishlist, each counted (their own pages list them)
+            un = discover_page.unowned_page(conn, 0)["totals"] if discover_page._unowned_ready(conn) else None
+            out["parts"] = {"unowned": un, "albums": release_tracks.summary(release_tracks.albums(conn, settings.data_dir)),
+                            "wishlist": len(wishlist.items(settings.data_dir))}
+            out["wished"] = wishlist.listed_keys(settings.data_dir)
             return out
         return read_discover(run)
+
+    # --- T47: played not owned, missing tracks, the wishlist ------------------------------------------------------
+
+    @app.get("/api/discover/unowned")
+    def discover_unowned() -> dict:
+        """T47: what you've played that isn't in the library (jimbo-dj's GET /api/history/missing, pages.missing
+        vendored): the most played 100 artists, albums and songs, each with its plays' params and wishlist key."""
+        discover_on()
+        return read_discover(lambda c: {**discover_page.unowned_page(c), "wished": wishlist.listed_keys(settings.data_dir)})
+
+    @app.get("/api/discover/tracks")
+    def discover_tracks() -> dict:
+        """T47: missing tracks: every album with a live track against its MusicBrainz release's track list
+        (mb_release_tracks, the release_tracks job), each saying its state (an album with no match says so)."""
+        discover_on()
+
+        def run(conn):
+            rows = release_tracks.albums(conn, settings.data_dir)
+            return {"albums": rows, "counts": release_tracks.summary(rows),
+                    "rules": {k: v.format(interval=release_tracks.musicbrainz.INTERVAL, days=release_tracks.REFRESH_DAYS)
+                              for k, v in release_tracks.RULES.items()},
+                    "job": scheduler.job_state(settings, "release_tracks"),
+                    "musicbrainz": release_tracks.musicbrainz.enabled(),
+                    "wished": wishlist.listed_keys(settings.data_dir)}
+        return read_discover(run)
+
+    @app.get("/api/discover/wishlist")
+    def discover_wishlist() -> dict:
+        """T47: the wishlist (traqfreq's table): what's on it, by kind and where it came from, and its newest changes,
+        each with its reason and undo."""
+        discover_on()
+        return wishlist.page(settings.data_dir)
+
+    def _wish(fn):
+        discover_on()
+        try:
+            return fn()
+        except wishlist.BadRequest as e:
+            raise HTTPException(400, str(e))
+        except playlog.StepRefused as e:
+            raise HTTPException(409, str(e))
+
+    @app.post("/api/discover/wishlist")
+    def discover_wish_add(body: dict | None = None) -> dict:
+        """T47: add an artist, album or track: ``{kind, artist, title?, album?, mbid?, origin, reason}`` (origin:
+        unowned, gaps or releases). Logged (wishlist_log and runs) with its reason and undo; 409 when it's on already
+        or there's no reason, 400 for a bad item."""
+        b = body or {}
+        return _wish(lambda: wishlist.add(settings, b, _reason(b)))
+
+    @app.post("/api/discover/wishlist/remove")
+    def discover_wish_remove(body: dict | None = None) -> dict:
+        """T47: take an item off: ``{key, reason}``. Logged with its undo; 409 when it isn't on it."""
+        b = body or {}
+        return _wish(lambda: wishlist.remove(settings, str(b.get("key") or ""), _reason(b)))
+
+    @app.post("/api/discover/wishlist/undo/{change_id}")
+    def discover_wish_undo(change_id: int, body: dict | None = None) -> dict:
+        """T47: undo one change (``{reason}``): the item goes back as it was before it. 409 when already undone or
+        changed since; 400 for no such change."""
+        return _wish(lambda: wishlist.undo(settings, change_id, _reason(body)))
 
     @app.get("/api/discover/story")
     def discover_story(request: Request) -> dict:
@@ -535,7 +601,8 @@ def create_app(settings: Settings | None = None, server_transport=None, ask_tran
         """T46: every row a DISCOVER number counts (its "All N rows" page), paged."""
         discover_on()
         raw = {k: v for k, v in request.query_params.items() if k not in ("offset", "limit")}
-        return read_discover(lambda c: numbers.discover_rows(c, f"discover.{name}", raw, settings.tz, offset, limit))
+        return read_discover(lambda c: numbers.discover_rows(c, f"discover.{name}", raw, settings.tz, offset, limit,
+                                                             settings.data_dir))
 
     def cached_answer(conn, name: str) -> dict:
         """PX (TX3): a TAGS or SETUP page's own answer, from the cache its endpoint uses (the value as it shows it)."""

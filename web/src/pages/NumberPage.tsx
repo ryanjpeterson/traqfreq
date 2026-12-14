@@ -78,7 +78,7 @@ function tsWords(a: NumberAnswer): string[] {
 }
 
 /** DISCOVER's params in words (T46): a list, a state, an event's kind, each by its words where it has them. */
-const D_PARAMS = ['list', 'matched', 'checked', 'due', 'event', 'scale', 'kind', 'key', 'ongoing', 'style'] as const;
+const D_PARAMS = ['list', 'matched', 'checked', 'due', 'event', 'scale', 'kind', 'key', 'ongoing', 'style', 'state', 'origin', 'action'] as const;
 function dWords(a: NumberAnswer): string[] {
   const p = a.params;
   return D_PARAMS.filter((k) => p[k] != null && !(a.name && k === 'style'))

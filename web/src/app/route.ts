@@ -71,8 +71,11 @@ const TAGS_SUBS: Record<string, TagsSub> = { '/tags/albums': 'albums', '/tags/ar
 
 /** T46: DISCOVER's pages: a story (/discover/story?<one subject>), the rows behind a DISCOVER number
  *  (/discover/rows/<metric>?<params>) and its number pages. */
-export type DiscoverSub = 'story' | 'rows' | 'number';
-const DISCOVER_SUBS: Record<string, DiscoverSub> = { '/discover/story': 'story' };
+export type DiscoverSub = 'story' | 'rows' | 'number' | 'unowned' | 'tracks' | 'wishlist';
+/** T47: played not owned, missing tracks and the wishlist, each a page of /discover. */
+const DISCOVER_SUBS: Record<string, DiscoverSub> = {
+  '/discover/story': 'story', '/discover/unowned': 'unowned', '/discover/tracks': 'tracks', '/discover/wishlist': 'wishlist',
+};
 
 /** PX: every route the app has, as a path or a pattern (`:key`, `:ref`, `:tag`, `:metric`), for the crawl
  *  (web/src/test/px-crawl.test.tsx): a route missing from px-routes.json fails it, so no new page is left out. */

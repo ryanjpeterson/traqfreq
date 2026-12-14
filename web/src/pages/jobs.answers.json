@@ -220,6 +220,25 @@
           "running": false
         },
         {
+          "id": "release_tracks",
+          "label": "Read albums' track lists",
+          "when": "Off (TRAQFREQ_RELEASE_TRACKS=off)",
+          "when_env": "TRAQFREQ_RELEASE_TRACKS",
+          "cutover": "discover",
+          "owned": false,
+          "env": "TRAQFREQ_RELEASE_TRACKS",
+          "env_on": false,
+          "enabled": true,
+          "on": false,
+          "set_at": null,
+          "set_reason": null,
+          "last_scheduled": null,
+          "next": null,
+          "logs": "release_tracks",
+          "last": null,
+          "running": false
+        },
+        {
           "id": "backup",
           "label": "Back up traqfreq's databases",
           "when": "Off (TRAQFREQ_BACKUP=off)",
@@ -863,6 +882,25 @@
             "reason": "Scheduled: Read the files' genre tags (Every day at 02:45)",
             "undo": "Nothing to undo: the run only records what the files hold."
           },
+          "running": false
+        },
+        {
+          "id": "release_tracks",
+          "label": "Read albums' track lists",
+          "when": "Off (TRAQFREQ_RELEASE_TRACKS=off)",
+          "when_env": "TRAQFREQ_RELEASE_TRACKS",
+          "cutover": "discover",
+          "owned": false,
+          "env": "TRAQFREQ_RELEASE_TRACKS",
+          "env_on": false,
+          "enabled": true,
+          "on": false,
+          "set_at": null,
+          "set_reason": null,
+          "last_scheduled": null,
+          "next": null,
+          "logs": "release_tracks",
+          "last": null,
           "running": false
         },
         {

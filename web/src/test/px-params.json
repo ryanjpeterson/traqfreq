@@ -1,4 +1,12 @@
 {
+  "discover.albums": [
+    "",
+    "?state=complete",
+    "?state=gaps",
+    "?state=no_match",
+    "?state=not_checked",
+    "?state=not_found"
+  ],
   "discover.events": [
     "",
     "?event=first",
@@ -44,6 +52,10 @@
     "?due=true",
     "?matched=true"
   ],
+  "discover.gaps": [
+    "",
+    "?album_key=202"
+  ],
   "discover.plays": [
     "?album_key=202",
     "?album_key=202&end=1792735200&start=1792476000",
@@ -76,6 +88,43 @@
     "?list=out_now&artist=paperlanterns",
     "?list=owned",
     "?list=owned&artist=paperlanterns"
+  ],
+  "discover.unowned": [
+    "?kind=album",
+    "?kind=artist",
+    "?kind=track"
+  ],
+  "discover.unowned_plays": [
+    "",
+    "?album=adavey%7Cliveatthehall",
+    "?album=marramgrass%7Cshorelines",
+    "?artist=marramgrass",
+    "?artist=nobodyknown",
+    "?song=adavey%7Cmorningstatic",
+    "?song=marramgrass%7Cdunesong",
+    "?song=marramgrass%7Csaltwind",
+    "?song=nobodyknown%7Cghostsong"
+  ],
+  "discover.wishlist": [
+    "",
+    "?kind=album",
+    "?kind=album&origin=releases",
+    "?kind=album&origin=unowned",
+    "?kind=artist",
+    "?kind=track",
+    "?kind=track&origin=gaps",
+    "?origin=gaps",
+    "?origin=gaps&kind=track",
+    "?origin=releases",
+    "?origin=releases&kind=album",
+    "?origin=unowned",
+    "?origin=unowned&kind=album"
+  ],
+  "discover.wishlist_changes": [
+    "",
+    "?action=add",
+    "?action=remove",
+    "?action=undo"
   ],
   "history.duplicates": [
     "",

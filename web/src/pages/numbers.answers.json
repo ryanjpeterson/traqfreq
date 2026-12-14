@@ -559,6 +559,24 @@
       },
       "seconds": 0.0
     },
+    "parts": {
+      "albums": {
+        "albums": 3,
+        "complete": 0,
+        "gaps": 1,
+        "missing": 2,
+        "no_match": 1,
+        "not_checked": 0,
+        "not_found": 1
+      },
+      "unowned": {
+        "albums": 2,
+        "artists": 2,
+        "plays": 4,
+        "tracks": 4
+      },
+      "wishlist": 3
+    },
     "ready": {
       "journey": true,
       "releases": true
@@ -583,7 +601,8 @@
           },
           "title": "Spring Tide",
           "type": "EP",
-          "upcoming": true
+          "upcoming": true,
+          "wish": "album:paperlanterns|springtide"
         }
       ],
       "out_now": [
@@ -604,7 +623,8 @@
           },
           "title": "Night Ferry",
           "type": "Album",
-          "upcoming": false
+          "upcoming": false,
+          "wish": "album:paperlanterns|nightferry"
         }
       ],
       "out_now_days": 120,
@@ -626,7 +646,8 @@
           },
           "title": "Low Tide Radio (Deluxe Edition)",
           "type": "Album",
-          "upcoming": false
+          "upcoming": false,
+          "wish": "album:paperlanterns|lowtideradio"
         }
       ],
       "rules": {
@@ -642,7 +663,48 @@
         "min_plays": 3
       },
       "today": "2026-11-08"
-    }
+    },
+    "wished": [
+      "album:marramgrass|shorelines",
+      "album:paperlanterns|nightferry",
+      "track:paperlanterns|paperboats"
+    ]
+  },
+  "/api/discover/rows/albums?limit=100": {
+    "items": null,
+    "kind": "album",
+    "limit": 100,
+    "lines": [
+      {
+        "fact": "gaps",
+        "key": 202,
+        "link": "album",
+        "sub": "The Paper Lanterns · 2 of 4 missing",
+        "title": "Low Tide Radio"
+      },
+      {
+        "fact": "no_match",
+        "key": 201,
+        "link": "album",
+        "sub": "Kollektiv Nord",
+        "title": "Ringbahn"
+      },
+      {
+        "fact": "not_found",
+        "key": 203,
+        "link": "album",
+        "sub": "Ada Vey",
+        "title": "Quiet Engines"
+      }
+    ],
+    "metric": "discover.albums",
+    "name": null,
+    "number": "/discover/n/albums",
+    "offset": 0,
+    "params": {},
+    "timezone": null,
+    "total": 3,
+    "unit": "album"
   },
   "/api/discover/rows/events?limit=100": {
     "items": null,
@@ -722,6 +784,35 @@
     "timezone": null,
     "total": 1,
     "unit": "artist"
+  },
+  "/api/discover/rows/gaps?limit=100": {
+    "items": null,
+    "kind": "track",
+    "limit": 100,
+    "lines": [
+      {
+        "fact": "1-3",
+        "key": "track:paperlanterns|paperboats",
+        "link": null,
+        "sub": "Low Tide Radio · The Paper Lanterns",
+        "title": "Paper Boats"
+      },
+      {
+        "fact": "1-4",
+        "key": "track:paperlanterns|lighthouse",
+        "link": null,
+        "sub": "Low Tide Radio · The Paper Lanterns",
+        "title": "Lighthouse (Reprise)"
+      }
+    ],
+    "metric": "discover.gaps",
+    "name": null,
+    "number": "/discover/n/gaps",
+    "offset": 0,
+    "params": {},
+    "timezone": null,
+    "total": 2,
+    "unit": "track"
   },
   "/api/discover/rows/plays?artist=paperlanterns&limit=100": {
     "items": [
@@ -835,6 +926,217 @@
     "timezone": null,
     "total": 3,
     "unit": "release"
+  },
+  "/api/discover/rows/unowned?kind=album&limit=100": {
+    "items": null,
+    "kind": "entry",
+    "limit": 100,
+    "lines": [
+      {
+        "fact": "2",
+        "key": "marramgrass|shorelines",
+        "link": null,
+        "sub": "Marram Grass",
+        "title": "Shore Lines"
+      },
+      {
+        "fact": "1",
+        "key": "adavey|liveatthehall",
+        "link": null,
+        "sub": "Ada Vey",
+        "title": "Live at the Hall"
+      }
+    ],
+    "metric": "discover.unowned",
+    "name": null,
+    "number": "/discover/n/unowned?kind=album",
+    "offset": 0,
+    "params": {
+      "kind": "album"
+    },
+    "timezone": null,
+    "total": 2,
+    "unit": "entry"
+  },
+  "/api/discover/rows/unowned?kind=artist&limit=100": {
+    "items": null,
+    "kind": "entry",
+    "limit": 100,
+    "lines": [
+      {
+        "fact": "2",
+        "key": "marramgrass",
+        "link": null,
+        "sub": null,
+        "title": "Marram Grass"
+      },
+      {
+        "fact": "1",
+        "key": "nobodyknown",
+        "link": null,
+        "sub": null,
+        "title": "Nobody Known"
+      }
+    ],
+    "metric": "discover.unowned",
+    "name": null,
+    "number": "/discover/n/unowned?kind=artist",
+    "offset": 0,
+    "params": {
+      "kind": "artist"
+    },
+    "timezone": null,
+    "total": 2,
+    "unit": "entry"
+  },
+  "/api/discover/rows/unowned_plays?limit=100": {
+    "items": [
+      {
+        "album": null,
+        "artist": "Nobody Known",
+        "dup_of": null,
+        "id": 9,
+        "ms_played": null,
+        "rating_key": null,
+        "source": "lastfm",
+        "source_name": "Last.fm",
+        "started_at": "2026-11-04T19:05:00Z",
+        "title": "Ghost Song (Live)"
+      },
+      {
+        "album": "Live at the Hall",
+        "artist": "Ada Vey",
+        "dup_of": null,
+        "id": 15,
+        "ms_played": null,
+        "rating_key": null,
+        "source": "applemusic",
+        "source_name": "Apple Music",
+        "started_at": "2026-10-17T20:00:00Z",
+        "title": "Morning Static (Live)"
+      },
+      {
+        "album": "Shore Lines",
+        "artist": "Marram Grass",
+        "dup_of": null,
+        "id": 14,
+        "ms_played": null,
+        "rating_key": null,
+        "source": "lastfm",
+        "source_name": "Last.fm",
+        "started_at": "2026-10-16T18:30:00Z",
+        "title": "Salt Wind"
+      },
+      {
+        "album": "Shore Lines",
+        "artist": "Marram Grass",
+        "dup_of": null,
+        "id": 13,
+        "ms_played": null,
+        "rating_key": null,
+        "source": "spotify",
+        "source_name": "Spotify",
+        "started_at": "2026-10-15T18:00:00Z",
+        "title": "Dune Song"
+      }
+    ],
+    "kind": "listen",
+    "limit": 100,
+    "lines": null,
+    "metric": "discover.unowned_plays",
+    "name": null,
+    "number": "/discover/n/unowned_plays",
+    "offset": 0,
+    "params": {},
+    "timezone": "America/Denver",
+    "total": 4,
+    "unit": "play"
+  },
+  "/api/discover/rows/wishlist?limit=100": {
+    "items": null,
+    "kind": "entry",
+    "limit": 100,
+    "lines": [
+      {
+        "fact": "album",
+        "key": "album:marramgrass|shorelines",
+        "link": null,
+        "sub": "Marram Grass",
+        "title": "Shore Lines"
+      },
+      {
+        "fact": "album",
+        "key": "album:paperlanterns|nightferry",
+        "link": null,
+        "sub": "The Paper Lanterns",
+        "title": "Night Ferry"
+      },
+      {
+        "fact": "track",
+        "key": "track:paperlanterns|paperboats",
+        "link": null,
+        "sub": "The Paper Lanterns · Low Tide Radio",
+        "title": "Paper Boats"
+      }
+    ],
+    "metric": "discover.wishlist",
+    "name": null,
+    "number": "/discover/n/wishlist",
+    "offset": 0,
+    "params": {},
+    "timezone": null,
+    "total": 3,
+    "unit": "entry"
+  },
+  "/api/discover/rows/wishlist_changes?limit=100": {
+    "items": null,
+    "kind": "change",
+    "limit": 100,
+    "lines": [
+      {
+        "fact": "undo",
+        "key": 5,
+        "link": null,
+        "sub": "Fixture: wanted after all",
+        "title": "#5 Night Ferry by The Paper Lanterns"
+      },
+      {
+        "fact": "remove",
+        "key": 4,
+        "link": null,
+        "sub": "Fixture: changed my mind",
+        "title": "#4 Night Ferry by The Paper Lanterns"
+      },
+      {
+        "fact": "add",
+        "key": 3,
+        "link": null,
+        "sub": "Fixture: wanted",
+        "title": "#3 Night Ferry by The Paper Lanterns"
+      },
+      {
+        "fact": "add",
+        "key": 2,
+        "link": null,
+        "sub": "Fixture: wanted",
+        "title": "#2 Paper Boats by The Paper Lanterns"
+      },
+      {
+        "fact": "add",
+        "key": 1,
+        "link": null,
+        "sub": "Fixture: wanted",
+        "title": "#1 Shore Lines by Marram Grass"
+      }
+    ],
+    "metric": "discover.wishlist_changes",
+    "name": null,
+    "number": "/discover/n/wishlist_changes",
+    "offset": 0,
+    "params": {},
+    "timezone": null,
+    "total": 5,
+    "unit": "change"
   },
   "/api/discover/story?album_key=202": {
     "first": "2026-10-20",
@@ -1331,6 +1633,506 @@
     },
     "timezone": "America/Denver",
     "today": "2026-11-08"
+  },
+  "/api/discover/tracks": {
+    "albums": [
+      {
+        "album": "Low Tide Radio",
+        "album_key": 202,
+        "artist": "The Paper Lanterns",
+        "checked_at": 1793851200,
+        "gaps": [
+          {
+            "album": "Low Tide Radio",
+            "album_key": 202,
+            "artist": "The Paper Lanterns",
+            "disc": 1,
+            "how": null,
+            "length_ms": 198000,
+            "mbid": "00000000-0000-4000-8000-000000000202",
+            "number": "3",
+            "owned_by": null,
+            "position": 3,
+            "recording": "00000000-0000-4000-a000-000000000003",
+            "title": "Paper Boats",
+            "wish": "track:paperlanterns|paperboats"
+          },
+          {
+            "album": "Low Tide Radio",
+            "album_key": 202,
+            "artist": "The Paper Lanterns",
+            "disc": 1,
+            "how": null,
+            "length_ms": 132000,
+            "mbid": "00000000-0000-4000-8000-000000000202",
+            "number": "4",
+            "owned_by": null,
+            "position": 4,
+            "recording": "00000000-0000-4000-a000-000000000004",
+            "title": "Lighthouse (Reprise)",
+            "wish": "track:paperlanterns|lighthouse"
+          }
+        ],
+        "mbid": "00000000-0000-4000-8000-000000000202",
+        "missing": 2,
+        "release_title": "Low Tide Radio",
+        "state": "gaps",
+        "tracks": [
+          {
+            "disc": 1,
+            "how": "title",
+            "length_ms": 221000,
+            "number": "1",
+            "owned_by": 103,
+            "position": 1,
+            "recording": "00000000-0000-4000-a000-000000000001",
+            "title": "Harbour Lights"
+          },
+          {
+            "disc": 1,
+            "how": "title",
+            "length_ms": 245000,
+            "number": "2",
+            "owned_by": 104,
+            "position": 2,
+            "recording": "00000000-0000-4000-a000-000000000002",
+            "title": "Static Gulls (Remastered 2024)"
+          },
+          {
+            "disc": 1,
+            "how": null,
+            "length_ms": 198000,
+            "number": "3",
+            "owned_by": null,
+            "position": 3,
+            "recording": "00000000-0000-4000-a000-000000000003",
+            "title": "Paper Boats"
+          },
+          {
+            "disc": 1,
+            "how": null,
+            "length_ms": 132000,
+            "number": "4",
+            "owned_by": null,
+            "position": 4,
+            "recording": "00000000-0000-4000-a000-000000000004",
+            "title": "Lighthouse (Reprise)"
+          }
+        ],
+        "tracks_owned": 2,
+        "tracks_release": 4
+      },
+      {
+        "album": "Ringbahn",
+        "album_key": 201,
+        "artist": "Kollektiv Nord",
+        "checked_at": null,
+        "gaps": [],
+        "mbid": null,
+        "missing": 0,
+        "release_title": null,
+        "state": "no_match",
+        "tracks": null,
+        "tracks_owned": 2,
+        "tracks_release": null
+      },
+      {
+        "album": "Quiet Engines",
+        "album_key": 203,
+        "artist": "Ada Vey",
+        "checked_at": 1793851200,
+        "gaps": [],
+        "mbid": "00000000-0000-4000-8000-000000000203",
+        "missing": 0,
+        "release_title": null,
+        "state": "not_found",
+        "tracks": null,
+        "tracks_owned": 1,
+        "tracks_release": null
+      }
+    ],
+    "counts": {
+      "albums": 3,
+      "complete": 0,
+      "gaps": 1,
+      "missing": 2,
+      "no_match": 1,
+      "not_checked": 0,
+      "not_found": 1
+    },
+    "job": {
+      "cutover": "discover",
+      "enabled": true,
+      "env": "TRAQFREQ_RELEASE_TRACKS",
+      "env_on": false,
+      "id": "release_tracks",
+      "label": "Read albums' track lists",
+      "last": null,
+      "last_scheduled": null,
+      "logs": "release_tracks",
+      "next": null,
+      "on": false,
+      "owned": false,
+      "running": false,
+      "set_at": null,
+      "set_reason": null,
+      "when": "Off (TRAQFREQ_RELEASE_TRACKS=off)",
+      "when_env": "TRAQFREQ_RELEASE_TRACKS"
+    },
+    "musicbrainz": true,
+    "rules": {
+      "albums": "each album with a live track: its MusicBrainz release (albums.mbid, from Plex) against the release's track list (mb_release_tracks, read by the release_tracks job). gaps: tracks on the release the library hasn't got; complete; no MusicBrainz match: Plex gave no release ID; not found: MusicBrainz has no release with that ID; not checked: the job hasn't read it yet",
+      "gaps": "a track on the album's MusicBrainz release that no live track of the album matches: not the same title (jimbo-dj's norm_title, without \"(Remastered)\", \"[Live]\" and the like), nor the same disc and track number as a live track whose title matched none",
+      "job": "the release_tracks job reads each album's release once (release/<mbid>?inc=recordings), one request every 1.1 s, again after 120 days (a failed read after a day), only while cut-over 8 is owned and MusicBrainz is on"
+    },
+    "wished": [
+      "album:marramgrass|shorelines",
+      "album:paperlanterns|nightferry",
+      "track:paperlanterns|paperboats"
+    ]
+  },
+  "/api/discover/unowned": {
+    "albums": [
+      {
+        "artist": "Marram Grass",
+        "artist_in_library": false,
+        "key": "marramgrass|shorelines",
+        "kind": "album",
+        "name": "Shore Lines",
+        "params": {
+          "album": "marramgrass|shorelines"
+        },
+        "plays": 2,
+        "wish": "album:marramgrass|shorelines"
+      },
+      {
+        "artist": "Ada Vey",
+        "artist_in_library": true,
+        "key": "adavey|liveatthehall",
+        "kind": "album",
+        "name": "Live at the Hall",
+        "params": {
+          "album": "adavey|liveatthehall"
+        },
+        "plays": 1,
+        "wish": "album:adavey|liveatthehall"
+      }
+    ],
+    "artists": [
+      {
+        "artist": null,
+        "artist_in_library": false,
+        "first": 1792087200,
+        "key": "marramgrass",
+        "kind": "artist",
+        "last": 1792175400,
+        "name": "Marram Grass",
+        "params": {
+          "artist": "marramgrass"
+        },
+        "plays": 2,
+        "wish": "artist:marramgrass"
+      },
+      {
+        "artist": null,
+        "artist_in_library": false,
+        "first": 1793819100,
+        "key": "nobodyknown",
+        "kind": "artist",
+        "last": 1793819100,
+        "name": "Nobody Known",
+        "params": {
+          "artist": "nobodyknown"
+        },
+        "plays": 1,
+        "wish": "artist:nobodyknown"
+      }
+    ],
+    "limit": 100,
+    "rules": {
+      "unowned": "what you've played that isn't in the library (jimbo-dj's pages.missing, vendored): the counted listens that matched no library track; an artist with no live track is not owned, an album not owned is one no live album has (same artist and title, normalised), most played first"
+    },
+    "totals": {
+      "albums": 2,
+      "artists": 2,
+      "plays": 4,
+      "tracks": 4
+    },
+    "tracks": [
+      {
+        "artist": "Nobody Known",
+        "artist_in_library": false,
+        "key": "nobodyknown|ghostsong",
+        "kind": "track",
+        "name": "Ghost Song (Live)",
+        "params": {
+          "song": "nobodyknown|ghostsong"
+        },
+        "plays": 1,
+        "wish": "track:nobodyknown|ghostsong"
+      },
+      {
+        "artist": "Marram Grass",
+        "artist_in_library": false,
+        "key": "marramgrass|dunesong",
+        "kind": "track",
+        "name": "Dune Song",
+        "params": {
+          "song": "marramgrass|dunesong"
+        },
+        "plays": 1,
+        "wish": "track:marramgrass|dunesong"
+      },
+      {
+        "artist": "Marram Grass",
+        "artist_in_library": false,
+        "key": "marramgrass|saltwind",
+        "kind": "track",
+        "name": "Salt Wind",
+        "params": {
+          "song": "marramgrass|saltwind"
+        },
+        "plays": 1,
+        "wish": "track:marramgrass|saltwind"
+      },
+      {
+        "artist": "Ada Vey",
+        "artist_in_library": true,
+        "key": "adavey|morningstatic",
+        "kind": "track",
+        "name": "Morning Static (Live)",
+        "params": {
+          "song": "adavey|morningstatic"
+        },
+        "plays": 1,
+        "wish": "track:adavey|morningstatic"
+      }
+    ],
+    "wished": [
+      "album:marramgrass|shorelines",
+      "album:paperlanterns|nightferry",
+      "track:paperlanterns|paperboats"
+    ]
+  },
+  "/api/discover/wishlist": {
+    "actions": {
+      "add": 3,
+      "remove": 1,
+      "undo": 1
+    },
+    "changes": [
+      {
+        "action": "undo",
+        "after": {
+          "added_at": 1794200400.0,
+          "album": null,
+          "artist": "The Paper Lanterns",
+          "changed_at": 1794200400.0,
+          "key": "album:paperlanterns|nightferry",
+          "kind": "album",
+          "listed": 1,
+          "mbid": "00000000-0000-4000-9000-000000000402",
+          "origin": "releases",
+          "reason": "Fixture: wanted",
+          "title": "Night Ferry"
+        },
+        "at": 1794200400.0,
+        "before": {
+          "added_at": 1794200400.0,
+          "album": null,
+          "artist": "The Paper Lanterns",
+          "changed_at": 1794200400.0,
+          "key": "album:paperlanterns|nightferry",
+          "kind": "album",
+          "listed": 0,
+          "mbid": "00000000-0000-4000-9000-000000000402",
+          "origin": "releases",
+          "reason": "Fixture: wanted",
+          "title": "Night Ferry"
+        },
+        "id": 5,
+        "key": "album:paperlanterns|nightferry",
+        "kind": "album",
+        "reason": "Fixture: wanted after all",
+        "run_id": 5,
+        "undoes": 4,
+        "undone_by": null,
+        "what": "Night Ferry by The Paper Lanterns"
+      },
+      {
+        "action": "remove",
+        "after": {
+          "added_at": 1794200400.0,
+          "album": null,
+          "artist": "The Paper Lanterns",
+          "changed_at": 1794200400.0,
+          "key": "album:paperlanterns|nightferry",
+          "kind": "album",
+          "listed": 0,
+          "mbid": "00000000-0000-4000-9000-000000000402",
+          "origin": "releases",
+          "reason": "Fixture: wanted",
+          "title": "Night Ferry"
+        },
+        "at": 1794200400.0,
+        "before": {
+          "added_at": 1794200400.0,
+          "album": null,
+          "artist": "The Paper Lanterns",
+          "changed_at": 1794200400.0,
+          "key": "album:paperlanterns|nightferry",
+          "kind": "album",
+          "listed": 1,
+          "mbid": "00000000-0000-4000-9000-000000000402",
+          "origin": "releases",
+          "reason": "Fixture: wanted",
+          "title": "Night Ferry"
+        },
+        "id": 4,
+        "key": "album:paperlanterns|nightferry",
+        "kind": "album",
+        "reason": "Fixture: changed my mind",
+        "run_id": 4,
+        "undoes": null,
+        "undone_by": 5,
+        "what": "Night Ferry by The Paper Lanterns"
+      },
+      {
+        "action": "add",
+        "after": {
+          "added_at": 1794200400.0,
+          "album": null,
+          "artist": "The Paper Lanterns",
+          "changed_at": 1794200400.0,
+          "key": "album:paperlanterns|nightferry",
+          "kind": "album",
+          "listed": 1,
+          "mbid": "00000000-0000-4000-9000-000000000402",
+          "origin": "releases",
+          "reason": "Fixture: wanted",
+          "title": "Night Ferry"
+        },
+        "at": 1794200400.0,
+        "before": null,
+        "id": 3,
+        "key": "album:paperlanterns|nightferry",
+        "kind": "album",
+        "reason": "Fixture: wanted",
+        "run_id": 3,
+        "undoes": null,
+        "undone_by": null,
+        "what": "Night Ferry by The Paper Lanterns"
+      },
+      {
+        "action": "add",
+        "after": {
+          "added_at": 1794200400.0,
+          "album": "Low Tide Radio",
+          "artist": "The Paper Lanterns",
+          "changed_at": 1794200400.0,
+          "key": "track:paperlanterns|paperboats",
+          "kind": "track",
+          "listed": 1,
+          "mbid": null,
+          "origin": "gaps",
+          "reason": "Fixture: wanted",
+          "title": "Paper Boats"
+        },
+        "at": 1794200400.0,
+        "before": null,
+        "id": 2,
+        "key": "track:paperlanterns|paperboats",
+        "kind": "track",
+        "reason": "Fixture: wanted",
+        "run_id": 2,
+        "undoes": null,
+        "undone_by": null,
+        "what": "Paper Boats by The Paper Lanterns"
+      },
+      {
+        "action": "add",
+        "after": {
+          "added_at": 1794200400.0,
+          "album": null,
+          "artist": "Marram Grass",
+          "changed_at": 1794200400.0,
+          "key": "album:marramgrass|shorelines",
+          "kind": "album",
+          "listed": 1,
+          "mbid": null,
+          "origin": "unowned",
+          "reason": "Fixture: wanted",
+          "title": "Shore Lines"
+        },
+        "at": 1794200400.0,
+        "before": null,
+        "id": 1,
+        "key": "album:marramgrass|shorelines",
+        "kind": "album",
+        "reason": "Fixture: wanted",
+        "run_id": 1,
+        "undoes": null,
+        "undone_by": null,
+        "what": "Shore Lines by Marram Grass"
+      }
+    ],
+    "changes_total": 5,
+    "items": [
+      {
+        "added_at": 1794200400.0,
+        "album": null,
+        "artist": "Marram Grass",
+        "changed_at": 1794200400.0,
+        "key": "album:marramgrass|shorelines",
+        "kind": "album",
+        "listed": true,
+        "mbid": null,
+        "origin": "unowned",
+        "reason": "Fixture: wanted",
+        "title": "Shore Lines"
+      },
+      {
+        "added_at": 1794200400.0,
+        "album": null,
+        "artist": "The Paper Lanterns",
+        "changed_at": 1794200400.0,
+        "key": "album:paperlanterns|nightferry",
+        "kind": "album",
+        "listed": true,
+        "mbid": "00000000-0000-4000-9000-000000000402",
+        "origin": "releases",
+        "reason": "Fixture: wanted",
+        "title": "Night Ferry"
+      },
+      {
+        "added_at": 1794200400.0,
+        "album": "Low Tide Radio",
+        "artist": "The Paper Lanterns",
+        "changed_at": 1794200400.0,
+        "key": "track:paperlanterns|paperboats",
+        "kind": "track",
+        "listed": true,
+        "mbid": null,
+        "origin": "gaps",
+        "reason": "Fixture: wanted",
+        "title": "Paper Boats"
+      }
+    ],
+    "kinds": {
+      "album": 2,
+      "artist": 0,
+      "track": 1
+    },
+    "origins": {
+      "gaps": 1,
+      "releases": 1,
+      "unowned": 1
+    },
+    "rules": {
+      "changes": "every add, remove and undo (wishlist_log), newest first, each with its reason and the item before and after; an undo puts the item back as it was before the change it undoes",
+      "wishlist": "the artists, albums and tracks on the wishlist (traqfreq's wishlist table), newest first; each added from played not owned, missing tracks or a new release, with its reason. Nothing is fetched: FETCH reads it later"
+    },
+    "total": 3
   },
   "/api/history/compare": {
     "cache": {
@@ -10485,6 +11287,25 @@
         "when_env": "SCHEDULE_FILE_TAGS"
       },
       {
+        "cutover": "discover",
+        "enabled": true,
+        "env": "TRAQFREQ_RELEASE_TRACKS",
+        "env_on": false,
+        "id": "release_tracks",
+        "label": "Read albums' track lists",
+        "last": null,
+        "last_scheduled": null,
+        "logs": "release_tracks",
+        "next": null,
+        "on": false,
+        "owned": false,
+        "running": false,
+        "set_at": null,
+        "set_reason": null,
+        "when": "Off (TRAQFREQ_RELEASE_TRACKS=off)",
+        "when_env": "TRAQFREQ_RELEASE_TRACKS"
+      },
+      {
         "cutover": null,
         "enabled": true,
         "env": "TRAQFREQ_BACKUP",
@@ -16696,8 +17517,672 @@
         ],
         "source": "jimbo-dj's rule (releases.py, journey.py, story.py, vendored unchanged at 1d8a7cb), the page traqfreq's (T46)",
         "unit": "play"
+      },
+      {
+        "id": "discover.unowned",
+        "kind": "entry",
+        "label": "px.metric.discover.unowned",
+        "module": "D",
+        "params": [
+          {
+            "name": "kind",
+            "required": true,
+            "type": "str"
+          }
+        ],
+        "rowless": false,
+        "shown_on": [
+          "/discover",
+          "/discover/unowned"
+        ],
+        "source": "jimbo-dj's rule (pages.missing, vendored unchanged at 1d8a7cb), the page traqfreq's (T47)",
+        "unit": "entry"
+      },
+      {
+        "id": "discover.unowned_plays",
+        "kind": "listen",
+        "label": "px.metric.discover.unowned_plays",
+        "module": "D",
+        "params": [
+          {
+            "name": "artist",
+            "required": false,
+            "type": "str"
+          },
+          {
+            "name": "album",
+            "required": false,
+            "type": "str"
+          },
+          {
+            "name": "song",
+            "required": false,
+            "type": "str"
+          }
+        ],
+        "rowless": false,
+        "shown_on": [
+          "/discover/unowned"
+        ],
+        "source": "jimbo-dj's rule (pages.missing, vendored unchanged at 1d8a7cb), the page traqfreq's (T47)",
+        "unit": "play"
+      },
+      {
+        "id": "discover.albums",
+        "kind": "album",
+        "label": "px.metric.discover.albums",
+        "module": "D",
+        "params": [
+          {
+            "name": "state",
+            "required": false,
+            "type": "str"
+          }
+        ],
+        "rowless": false,
+        "shown_on": [
+          "/discover",
+          "/discover/tracks"
+        ],
+        "source": "traqfreq's rule (T47: release_tracks), each album against its MusicBrainz release's track list",
+        "unit": "album"
+      },
+      {
+        "id": "discover.gaps",
+        "kind": "track",
+        "label": "px.metric.discover.gaps",
+        "module": "D",
+        "params": [
+          {
+            "name": "album_key",
+            "required": false,
+            "type": "int"
+          }
+        ],
+        "rowless": false,
+        "shown_on": [
+          "/discover",
+          "/discover/tracks"
+        ],
+        "source": "traqfreq's rule (T47: release_tracks), each album against its MusicBrainz release's track list",
+        "unit": "track"
+      },
+      {
+        "id": "discover.wishlist",
+        "kind": "entry",
+        "label": "px.metric.discover.wishlist",
+        "module": "D",
+        "params": [
+          {
+            "name": "kind",
+            "required": false,
+            "type": "str"
+          },
+          {
+            "name": "origin",
+            "required": false,
+            "type": "str"
+          }
+        ],
+        "rowless": false,
+        "shown_on": [
+          "/discover",
+          "/discover/wishlist"
+        ],
+        "source": "traqfreq's wishlist (T47: the wishlist and wishlist_log tables)",
+        "unit": "entry"
+      },
+      {
+        "id": "discover.wishlist_changes",
+        "kind": "change",
+        "label": "px.metric.discover.wishlist_changes",
+        "module": "D",
+        "params": [
+          {
+            "name": "action",
+            "required": false,
+            "type": "str"
+          }
+        ],
+        "rowless": false,
+        "shown_on": [
+          "/discover/wishlist"
+        ],
+        "source": "traqfreq's wishlist (T47: the wishlist and wishlist_log tables)",
+        "unit": "change"
       }
     ]
+  },
+  "/api/numbers/discover.albums": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {
+      "state": [
+        {
+          "href": "/discover/n/albums?state=gaps",
+          "key": "gaps",
+          "name": "gaps",
+          "value": 1
+        },
+        {
+          "href": "/discover/n/albums?state=no_match",
+          "key": "no_match",
+          "name": "no_match",
+          "value": 1
+        },
+        {
+          "href": "/discover/n/albums?state=not_found",
+          "key": "not_found",
+          "name": "not_found",
+          "value": 1
+        }
+      ]
+    },
+    "id": "discover.albums",
+    "kind": "album",
+    "label": "px.metric.discover.albums",
+    "module": "D",
+    "name": null,
+    "params": {},
+    "periods": null,
+    "query": "albums (live tracks) ⟕ mb_release_tracks ON albums.mbid",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/albums",
+      "first": [
+        {
+          "album": "Low Tide Radio",
+          "album_key": 202,
+          "artist": "The Paper Lanterns",
+          "checked_at": 1793851200,
+          "gaps": [
+            {
+              "album": "Low Tide Radio",
+              "album_key": 202,
+              "artist": "The Paper Lanterns",
+              "disc": 1,
+              "how": null,
+              "length_ms": 198000,
+              "mbid": "00000000-0000-4000-8000-000000000202",
+              "number": "3",
+              "owned_by": null,
+              "position": 3,
+              "recording": "00000000-0000-4000-a000-000000000003",
+              "title": "Paper Boats",
+              "wish": "track:paperlanterns|paperboats"
+            },
+            {
+              "album": "Low Tide Radio",
+              "album_key": 202,
+              "artist": "The Paper Lanterns",
+              "disc": 1,
+              "how": null,
+              "length_ms": 132000,
+              "mbid": "00000000-0000-4000-8000-000000000202",
+              "number": "4",
+              "owned_by": null,
+              "position": 4,
+              "recording": "00000000-0000-4000-a000-000000000004",
+              "title": "Lighthouse (Reprise)",
+              "wish": "track:paperlanterns|lighthouse"
+            }
+          ],
+          "mbid": "00000000-0000-4000-8000-000000000202",
+          "missing": 2,
+          "release_title": "Low Tide Radio",
+          "state": "gaps",
+          "tracks": [
+            {
+              "disc": 1,
+              "how": "title",
+              "length_ms": 221000,
+              "number": "1",
+              "owned_by": 103,
+              "position": 1,
+              "recording": "00000000-0000-4000-a000-000000000001",
+              "title": "Harbour Lights"
+            },
+            {
+              "disc": 1,
+              "how": "title",
+              "length_ms": 245000,
+              "number": "2",
+              "owned_by": 104,
+              "position": 2,
+              "recording": "00000000-0000-4000-a000-000000000002",
+              "title": "Static Gulls (Remastered 2024)"
+            },
+            {
+              "disc": 1,
+              "how": null,
+              "length_ms": 198000,
+              "number": "3",
+              "owned_by": null,
+              "position": 3,
+              "recording": "00000000-0000-4000-a000-000000000003",
+              "title": "Paper Boats"
+            },
+            {
+              "disc": 1,
+              "how": null,
+              "length_ms": 132000,
+              "number": "4",
+              "owned_by": null,
+              "position": 4,
+              "recording": "00000000-0000-4000-a000-000000000004",
+              "title": "Lighthouse (Reprise)"
+            }
+          ],
+          "tracks_owned": 2,
+          "tracks_release": 4
+        },
+        {
+          "album": "Ringbahn",
+          "album_key": 201,
+          "artist": "Kollektiv Nord",
+          "checked_at": null,
+          "gaps": [],
+          "mbid": null,
+          "missing": 0,
+          "release_title": null,
+          "state": "no_match",
+          "tracks": null,
+          "tracks_owned": 2,
+          "tracks_release": null
+        },
+        {
+          "album": "Quiet Engines",
+          "album_key": 203,
+          "artist": "Ada Vey",
+          "checked_at": 1793851200,
+          "gaps": [],
+          "mbid": "00000000-0000-4000-8000-000000000203",
+          "missing": 0,
+          "release_title": null,
+          "state": "not_found",
+          "tracks": null,
+          "tracks_owned": 1,
+          "tracks_release": null
+        }
+      ],
+      "href": "/discover/rows/albums",
+      "kind": "album",
+      "lines": [
+        {
+          "fact": "gaps",
+          "key": 202,
+          "link": "album",
+          "sub": "The Paper Lanterns · 2 of 4 missing",
+          "title": "Low Tide Radio"
+        },
+        {
+          "fact": "no_match",
+          "key": 201,
+          "link": "album",
+          "sub": "Kollektiv Nord",
+          "title": "Ringbahn"
+        },
+        {
+          "fact": "not_found",
+          "key": 203,
+          "link": "album",
+          "sub": "Ada Vey",
+          "title": "Quiet Engines"
+        }
+      ],
+      "sum": null,
+      "total": 3
+    },
+    "rule": "each album with a live track: its MusicBrainz release (albums.mbid, from Plex) against the release's track list (mb_release_tracks, read by the release_tracks job). gaps: tracks on the release the library hasn't got; complete; no MusicBrainz match: Plex gave no release ID; not found: MusicBrainz has no release with that ID; not checked: the job hasn't read it yet",
+    "rules": {
+      "gaps": "a track on the album's MusicBrainz release that no live track of the album matches: not the same title (jimbo-dj's norm_title, without \"(Remastered)\", \"[Live]\" and the like), nor the same disc and track number as a live track whose title matched none"
+    },
+    "shown_on": [
+      "/discover",
+      "/discover/tracks"
+    ],
+    "source": "traqfreq's rule (T47: release_tracks), each album against its MusicBrainz release's track list",
+    "timezone": null,
+    "unit": "album",
+    "value": 3,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.albums?state=complete": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "discover.albums",
+    "kind": "album",
+    "label": "px.metric.discover.albums",
+    "module": "D",
+    "name": null,
+    "params": {
+      "state": "complete"
+    },
+    "periods": null,
+    "query": "albums (live tracks) ⟕ mb_release_tracks ON albums.mbid",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/albums?state=complete",
+      "first": [],
+      "href": "/discover/rows/albums?state=complete",
+      "kind": "album",
+      "lines": [],
+      "sum": null,
+      "total": 0
+    },
+    "rule": "each album with a live track: its MusicBrainz release (albums.mbid, from Plex) against the release's track list (mb_release_tracks, read by the release_tracks job). gaps: tracks on the release the library hasn't got; complete; no MusicBrainz match: Plex gave no release ID; not found: MusicBrainz has no release with that ID; not checked: the job hasn't read it yet",
+    "rules": {
+      "gaps": "a track on the album's MusicBrainz release that no live track of the album matches: not the same title (jimbo-dj's norm_title, without \"(Remastered)\", \"[Live]\" and the like), nor the same disc and track number as a live track whose title matched none"
+    },
+    "shown_on": [
+      "/discover",
+      "/discover/tracks"
+    ],
+    "source": "traqfreq's rule (T47: release_tracks), each album against its MusicBrainz release's track list",
+    "timezone": null,
+    "unit": "album",
+    "value": 0,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.albums?state=gaps": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "discover.albums",
+    "kind": "album",
+    "label": "px.metric.discover.albums",
+    "module": "D",
+    "name": null,
+    "params": {
+      "state": "gaps"
+    },
+    "periods": null,
+    "query": "albums (live tracks) ⟕ mb_release_tracks ON albums.mbid",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/albums?state=gaps",
+      "first": [
+        {
+          "album": "Low Tide Radio",
+          "album_key": 202,
+          "artist": "The Paper Lanterns",
+          "checked_at": 1793851200,
+          "gaps": [
+            {
+              "album": "Low Tide Radio",
+              "album_key": 202,
+              "artist": "The Paper Lanterns",
+              "disc": 1,
+              "how": null,
+              "length_ms": 198000,
+              "mbid": "00000000-0000-4000-8000-000000000202",
+              "number": "3",
+              "owned_by": null,
+              "position": 3,
+              "recording": "00000000-0000-4000-a000-000000000003",
+              "title": "Paper Boats",
+              "wish": "track:paperlanterns|paperboats"
+            },
+            {
+              "album": "Low Tide Radio",
+              "album_key": 202,
+              "artist": "The Paper Lanterns",
+              "disc": 1,
+              "how": null,
+              "length_ms": 132000,
+              "mbid": "00000000-0000-4000-8000-000000000202",
+              "number": "4",
+              "owned_by": null,
+              "position": 4,
+              "recording": "00000000-0000-4000-a000-000000000004",
+              "title": "Lighthouse (Reprise)",
+              "wish": "track:paperlanterns|lighthouse"
+            }
+          ],
+          "mbid": "00000000-0000-4000-8000-000000000202",
+          "missing": 2,
+          "release_title": "Low Tide Radio",
+          "state": "gaps",
+          "tracks": [
+            {
+              "disc": 1,
+              "how": "title",
+              "length_ms": 221000,
+              "number": "1",
+              "owned_by": 103,
+              "position": 1,
+              "recording": "00000000-0000-4000-a000-000000000001",
+              "title": "Harbour Lights"
+            },
+            {
+              "disc": 1,
+              "how": "title",
+              "length_ms": 245000,
+              "number": "2",
+              "owned_by": 104,
+              "position": 2,
+              "recording": "00000000-0000-4000-a000-000000000002",
+              "title": "Static Gulls (Remastered 2024)"
+            },
+            {
+              "disc": 1,
+              "how": null,
+              "length_ms": 198000,
+              "number": "3",
+              "owned_by": null,
+              "position": 3,
+              "recording": "00000000-0000-4000-a000-000000000003",
+              "title": "Paper Boats"
+            },
+            {
+              "disc": 1,
+              "how": null,
+              "length_ms": 132000,
+              "number": "4",
+              "owned_by": null,
+              "position": 4,
+              "recording": "00000000-0000-4000-a000-000000000004",
+              "title": "Lighthouse (Reprise)"
+            }
+          ],
+          "tracks_owned": 2,
+          "tracks_release": 4
+        }
+      ],
+      "href": "/discover/rows/albums?state=gaps",
+      "kind": "album",
+      "lines": [
+        {
+          "fact": "gaps",
+          "key": 202,
+          "link": "album",
+          "sub": "The Paper Lanterns · 2 of 4 missing",
+          "title": "Low Tide Radio"
+        }
+      ],
+      "sum": null,
+      "total": 1
+    },
+    "rule": "each album with a live track: its MusicBrainz release (albums.mbid, from Plex) against the release's track list (mb_release_tracks, read by the release_tracks job). gaps: tracks on the release the library hasn't got; complete; no MusicBrainz match: Plex gave no release ID; not found: MusicBrainz has no release with that ID; not checked: the job hasn't read it yet",
+    "rules": {
+      "gaps": "a track on the album's MusicBrainz release that no live track of the album matches: not the same title (jimbo-dj's norm_title, without \"(Remastered)\", \"[Live]\" and the like), nor the same disc and track number as a live track whose title matched none"
+    },
+    "shown_on": [
+      "/discover",
+      "/discover/tracks"
+    ],
+    "source": "traqfreq's rule (T47: release_tracks), each album against its MusicBrainz release's track list",
+    "timezone": null,
+    "unit": "album",
+    "value": 1,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.albums?state=no_match": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "discover.albums",
+    "kind": "album",
+    "label": "px.metric.discover.albums",
+    "module": "D",
+    "name": null,
+    "params": {
+      "state": "no_match"
+    },
+    "periods": null,
+    "query": "albums (live tracks) ⟕ mb_release_tracks ON albums.mbid",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/albums?state=no_match",
+      "first": [
+        {
+          "album": "Ringbahn",
+          "album_key": 201,
+          "artist": "Kollektiv Nord",
+          "checked_at": null,
+          "gaps": [],
+          "mbid": null,
+          "missing": 0,
+          "release_title": null,
+          "state": "no_match",
+          "tracks": null,
+          "tracks_owned": 2,
+          "tracks_release": null
+        }
+      ],
+      "href": "/discover/rows/albums?state=no_match",
+      "kind": "album",
+      "lines": [
+        {
+          "fact": "no_match",
+          "key": 201,
+          "link": "album",
+          "sub": "Kollektiv Nord",
+          "title": "Ringbahn"
+        }
+      ],
+      "sum": null,
+      "total": 1
+    },
+    "rule": "each album with a live track: its MusicBrainz release (albums.mbid, from Plex) against the release's track list (mb_release_tracks, read by the release_tracks job). gaps: tracks on the release the library hasn't got; complete; no MusicBrainz match: Plex gave no release ID; not found: MusicBrainz has no release with that ID; not checked: the job hasn't read it yet",
+    "rules": {
+      "gaps": "a track on the album's MusicBrainz release that no live track of the album matches: not the same title (jimbo-dj's norm_title, without \"(Remastered)\", \"[Live]\" and the like), nor the same disc and track number as a live track whose title matched none"
+    },
+    "shown_on": [
+      "/discover",
+      "/discover/tracks"
+    ],
+    "source": "traqfreq's rule (T47: release_tracks), each album against its MusicBrainz release's track list",
+    "timezone": null,
+    "unit": "album",
+    "value": 1,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.albums?state=not_checked": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "discover.albums",
+    "kind": "album",
+    "label": "px.metric.discover.albums",
+    "module": "D",
+    "name": null,
+    "params": {
+      "state": "not_checked"
+    },
+    "periods": null,
+    "query": "albums (live tracks) ⟕ mb_release_tracks ON albums.mbid",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/albums?state=not_checked",
+      "first": [],
+      "href": "/discover/rows/albums?state=not_checked",
+      "kind": "album",
+      "lines": [],
+      "sum": null,
+      "total": 0
+    },
+    "rule": "each album with a live track: its MusicBrainz release (albums.mbid, from Plex) against the release's track list (mb_release_tracks, read by the release_tracks job). gaps: tracks on the release the library hasn't got; complete; no MusicBrainz match: Plex gave no release ID; not found: MusicBrainz has no release with that ID; not checked: the job hasn't read it yet",
+    "rules": {
+      "gaps": "a track on the album's MusicBrainz release that no live track of the album matches: not the same title (jimbo-dj's norm_title, without \"(Remastered)\", \"[Live]\" and the like), nor the same disc and track number as a live track whose title matched none"
+    },
+    "shown_on": [
+      "/discover",
+      "/discover/tracks"
+    ],
+    "source": "traqfreq's rule (T47: release_tracks), each album against its MusicBrainz release's track list",
+    "timezone": null,
+    "unit": "album",
+    "value": 0,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.albums?state=not_found": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "discover.albums",
+    "kind": "album",
+    "label": "px.metric.discover.albums",
+    "module": "D",
+    "name": null,
+    "params": {
+      "state": "not_found"
+    },
+    "periods": null,
+    "query": "albums (live tracks) ⟕ mb_release_tracks ON albums.mbid",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/albums?state=not_found",
+      "first": [
+        {
+          "album": "Quiet Engines",
+          "album_key": 203,
+          "artist": "Ada Vey",
+          "checked_at": 1793851200,
+          "gaps": [],
+          "mbid": "00000000-0000-4000-8000-000000000203",
+          "missing": 0,
+          "release_title": null,
+          "state": "not_found",
+          "tracks": null,
+          "tracks_owned": 1,
+          "tracks_release": null
+        }
+      ],
+      "href": "/discover/rows/albums?state=not_found",
+      "kind": "album",
+      "lines": [
+        {
+          "fact": "not_found",
+          "key": 203,
+          "link": "album",
+          "sub": "Ada Vey",
+          "title": "Quiet Engines"
+        }
+      ],
+      "sum": null,
+      "total": 1
+    },
+    "rule": "each album with a live track: its MusicBrainz release (albums.mbid, from Plex) against the release's track list (mb_release_tracks, read by the release_tracks job). gaps: tracks on the release the library hasn't got; complete; no MusicBrainz match: Plex gave no release ID; not found: MusicBrainz has no release with that ID; not checked: the job hasn't read it yet",
+    "rules": {
+      "gaps": "a track on the album's MusicBrainz release that no live track of the album matches: not the same title (jimbo-dj's norm_title, without \"(Remastered)\", \"[Live]\" and the like), nor the same disc and track number as a live track whose title matched none"
+    },
+    "shown_on": [
+      "/discover",
+      "/discover/tracks"
+    ],
+    "source": "traqfreq's rule (T47: release_tracks), each album against its MusicBrainz release's track list",
+    "timezone": null,
+    "unit": "album",
+    "value": 1,
+    "value_from": "rows",
+    "why": null
   },
   "/api/numbers/discover.events": {
     "adds_up": true,
@@ -19451,6 +20936,183 @@
     "value_from": "page",
     "why": null
   },
+  "/api/numbers/discover.gaps": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {
+      "album_key": [
+        {
+          "href": "/discover/n/gaps?album_key=202",
+          "key": "202",
+          "name": "Low Tide Radio",
+          "value": 2
+        }
+      ]
+    },
+    "id": "discover.gaps",
+    "kind": "track",
+    "label": "px.metric.discover.gaps",
+    "module": "D",
+    "name": null,
+    "params": {},
+    "periods": null,
+    "query": "the release's tracks no live track of the album matches",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/gaps",
+      "first": [
+        {
+          "album": "Low Tide Radio",
+          "album_key": 202,
+          "artist": "The Paper Lanterns",
+          "disc": 1,
+          "how": null,
+          "length_ms": 198000,
+          "mbid": "00000000-0000-4000-8000-000000000202",
+          "number": "3",
+          "owned_by": null,
+          "position": 3,
+          "recording": "00000000-0000-4000-a000-000000000003",
+          "title": "Paper Boats",
+          "wish": "track:paperlanterns|paperboats"
+        },
+        {
+          "album": "Low Tide Radio",
+          "album_key": 202,
+          "artist": "The Paper Lanterns",
+          "disc": 1,
+          "how": null,
+          "length_ms": 132000,
+          "mbid": "00000000-0000-4000-8000-000000000202",
+          "number": "4",
+          "owned_by": null,
+          "position": 4,
+          "recording": "00000000-0000-4000-a000-000000000004",
+          "title": "Lighthouse (Reprise)",
+          "wish": "track:paperlanterns|lighthouse"
+        }
+      ],
+      "href": "/discover/rows/gaps",
+      "kind": "track",
+      "lines": [
+        {
+          "fact": "1-3",
+          "key": "track:paperlanterns|paperboats",
+          "link": null,
+          "sub": "Low Tide Radio · The Paper Lanterns",
+          "title": "Paper Boats"
+        },
+        {
+          "fact": "1-4",
+          "key": "track:paperlanterns|lighthouse",
+          "link": null,
+          "sub": "Low Tide Radio · The Paper Lanterns",
+          "title": "Lighthouse (Reprise)"
+        }
+      ],
+      "sum": null,
+      "total": 2
+    },
+    "rule": "a track on the album's MusicBrainz release that no live track of the album matches: not the same title (jimbo-dj's norm_title, without \"(Remastered)\", \"[Live]\" and the like), nor the same disc and track number as a live track whose title matched none",
+    "rules": {
+      "albums": "each album with a live track: its MusicBrainz release (albums.mbid, from Plex) against the release's track list (mb_release_tracks, read by the release_tracks job). gaps: tracks on the release the library hasn't got; complete; no MusicBrainz match: Plex gave no release ID; not found: MusicBrainz has no release with that ID; not checked: the job hasn't read it yet"
+    },
+    "shown_on": [
+      "/discover",
+      "/discover/tracks"
+    ],
+    "source": "traqfreq's rule (T47: release_tracks), each album against its MusicBrainz release's track list",
+    "timezone": null,
+    "unit": "track",
+    "value": 2,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.gaps?album_key=202": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "discover.gaps",
+    "kind": "track",
+    "label": "px.metric.discover.gaps",
+    "module": "D",
+    "name": "Low Tide Radio",
+    "params": {
+      "album_key": 202
+    },
+    "periods": null,
+    "query": "the release's tracks no live track of the album matches",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/gaps?album_key=202",
+      "first": [
+        {
+          "album": "Low Tide Radio",
+          "album_key": 202,
+          "artist": "The Paper Lanterns",
+          "disc": 1,
+          "how": null,
+          "length_ms": 198000,
+          "mbid": "00000000-0000-4000-8000-000000000202",
+          "number": "3",
+          "owned_by": null,
+          "position": 3,
+          "recording": "00000000-0000-4000-a000-000000000003",
+          "title": "Paper Boats",
+          "wish": "track:paperlanterns|paperboats"
+        },
+        {
+          "album": "Low Tide Radio",
+          "album_key": 202,
+          "artist": "The Paper Lanterns",
+          "disc": 1,
+          "how": null,
+          "length_ms": 132000,
+          "mbid": "00000000-0000-4000-8000-000000000202",
+          "number": "4",
+          "owned_by": null,
+          "position": 4,
+          "recording": "00000000-0000-4000-a000-000000000004",
+          "title": "Lighthouse (Reprise)",
+          "wish": "track:paperlanterns|lighthouse"
+        }
+      ],
+      "href": "/discover/rows/gaps?album_key=202",
+      "kind": "track",
+      "lines": [
+        {
+          "fact": "1-3",
+          "key": "track:paperlanterns|paperboats",
+          "link": null,
+          "sub": "Low Tide Radio · The Paper Lanterns",
+          "title": "Paper Boats"
+        },
+        {
+          "fact": "1-4",
+          "key": "track:paperlanterns|lighthouse",
+          "link": null,
+          "sub": "Low Tide Radio · The Paper Lanterns",
+          "title": "Lighthouse (Reprise)"
+        }
+      ],
+      "sum": null,
+      "total": 2
+    },
+    "rule": "a track on the album's MusicBrainz release that no live track of the album matches: not the same title (jimbo-dj's norm_title, without \"(Remastered)\", \"[Live]\" and the like), nor the same disc and track number as a live track whose title matched none",
+    "rules": {
+      "albums": "each album with a live track: its MusicBrainz release (albums.mbid, from Plex) against the release's track list (mb_release_tracks, read by the release_tracks job). gaps: tracks on the release the library hasn't got; complete; no MusicBrainz match: Plex gave no release ID; not found: MusicBrainz has no release with that ID; not checked: the job hasn't read it yet"
+    },
+    "shown_on": [
+      "/discover",
+      "/discover/tracks"
+    ],
+    "source": "traqfreq's rule (T47: release_tracks), each album against its MusicBrainz release's track list",
+    "timezone": null,
+    "unit": "track",
+    "value": 2,
+    "value_from": "rows",
+    "why": null
+  },
   "/api/numbers/discover.plays?album_key=202": {
     "adds_up": true,
     "elsewhere": [],
@@ -20673,7 +22335,8 @@
           },
           "title": "Night Ferry",
           "type": "Album",
-          "upcoming": false
+          "upcoming": false,
+          "wish": "album:paperlanterns|nightferry"
         },
         {
           "album_key": null,
@@ -20692,7 +22355,8 @@
           },
           "title": "Spring Tide",
           "type": "EP",
-          "upcoming": true
+          "upcoming": true,
+          "wish": "album:paperlanterns|springtide"
         },
         {
           "album_key": 202,
@@ -20711,7 +22375,8 @@
           },
           "title": "Low Tide Radio (Deluxe Edition)",
           "type": "Album",
-          "upcoming": false
+          "upcoming": false,
+          "wish": "album:paperlanterns|lowtideradio"
         }
       ],
       "href": "/discover/rows/releases",
@@ -20810,7 +22475,8 @@
           },
           "title": "Night Ferry",
           "type": "Album",
-          "upcoming": false
+          "upcoming": false,
+          "wish": "album:paperlanterns|nightferry"
         },
         {
           "album_key": null,
@@ -20829,7 +22495,8 @@
           },
           "title": "Spring Tide",
           "type": "EP",
-          "upcoming": true
+          "upcoming": true,
+          "wish": "album:paperlanterns|springtide"
         },
         {
           "album_key": 202,
@@ -20848,7 +22515,8 @@
           },
           "title": "Low Tide Radio (Deluxe Edition)",
           "type": "Album",
-          "upcoming": false
+          "upcoming": false,
+          "wish": "album:paperlanterns|lowtideradio"
         }
       ],
       "href": "/discover/rows/releases?artist=paperlanterns",
@@ -20935,7 +22603,8 @@
           },
           "title": "Spring Tide",
           "type": "EP",
-          "upcoming": true
+          "upcoming": true,
+          "wish": "album:paperlanterns|springtide"
         }
       ],
       "href": "/discover/rows/releases?list=coming_up",
@@ -21000,7 +22669,8 @@
           },
           "title": "Spring Tide",
           "type": "EP",
-          "upcoming": true
+          "upcoming": true,
+          "wish": "album:paperlanterns|springtide"
         }
       ],
       "href": "/discover/rows/releases?list=coming_up&artist=paperlanterns",
@@ -21073,7 +22743,8 @@
           },
           "title": "Night Ferry",
           "type": "Album",
-          "upcoming": false
+          "upcoming": false,
+          "wish": "album:paperlanterns|nightferry"
         }
       ],
       "href": "/discover/rows/releases?list=out_now",
@@ -21138,7 +22809,8 @@
           },
           "title": "Night Ferry",
           "type": "Album",
-          "upcoming": false
+          "upcoming": false,
+          "wish": "album:paperlanterns|nightferry"
         }
       ],
       "href": "/discover/rows/releases?list=out_now&artist=paperlanterns",
@@ -21211,7 +22883,8 @@
           },
           "title": "Low Tide Radio (Deluxe Edition)",
           "type": "Album",
-          "upcoming": false
+          "upcoming": false,
+          "wish": "album:paperlanterns|lowtideradio"
         }
       ],
       "href": "/discover/rows/releases?list=owned",
@@ -21276,7 +22949,8 @@
           },
           "title": "Low Tide Radio (Deluxe Edition)",
           "type": "Album",
-          "upcoming": false
+          "upcoming": false,
+          "wish": "album:paperlanterns|lowtideradio"
         }
       ],
       "href": "/discover/rows/releases?list=owned&artist=paperlanterns",
@@ -21301,6 +22975,2240 @@
     "source": "jimbo-dj's rule (releases.py, journey.py, story.py, vendored unchanged at 1d8a7cb), the page traqfreq's (T46)",
     "timezone": null,
     "unit": "release",
+    "value": 1,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.unowned?kind=album": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "discover.unowned",
+    "kind": "entry",
+    "label": "px.metric.discover.unowned",
+    "module": "D",
+    "name": null,
+    "params": {
+      "kind": "album"
+    },
+    "periods": null,
+    "query": "SELECT l.id, l.source, l.artist, l.title, l.album, l.match_key, l.started_at FROM listens l LEFT JOIN listen_matches m ON m.match_key = l.match_key WHERE l.counted=1 AND l.rating_key IS NULL AND m.rating_key IS NULL",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/unowned?kind=album",
+      "first": [
+        {
+          "artist": "Marram Grass",
+          "artist_in_library": false,
+          "key": "marramgrass|shorelines",
+          "kind": "album",
+          "name": "Shore Lines",
+          "params": {
+            "album": "marramgrass|shorelines"
+          },
+          "plays": 2,
+          "wish": "album:marramgrass|shorelines"
+        },
+        {
+          "artist": "Ada Vey",
+          "artist_in_library": true,
+          "key": "adavey|liveatthehall",
+          "kind": "album",
+          "name": "Live at the Hall",
+          "params": {
+            "album": "adavey|liveatthehall"
+          },
+          "plays": 1,
+          "wish": "album:adavey|liveatthehall"
+        }
+      ],
+      "href": "/discover/rows/unowned?kind=album",
+      "kind": "entry",
+      "lines": [
+        {
+          "fact": "2",
+          "key": "marramgrass|shorelines",
+          "link": null,
+          "sub": "Marram Grass",
+          "title": "Shore Lines"
+        },
+        {
+          "fact": "1",
+          "key": "adavey|liveatthehall",
+          "link": null,
+          "sub": "Ada Vey",
+          "title": "Live at the Hall"
+        }
+      ],
+      "sum": null,
+      "total": 2
+    },
+    "rule": "what you've played that isn't in the library (jimbo-dj's pages.missing, vendored): the counted listens that matched no library track; an artist with no live track is not owned, an album not owned is one no live album has (same artist and title, normalised), most played first",
+    "rules": {},
+    "shown_on": [
+      "/discover",
+      "/discover/unowned"
+    ],
+    "source": "jimbo-dj's rule (pages.missing, vendored unchanged at 1d8a7cb), the page traqfreq's (T47)",
+    "timezone": null,
+    "unit": "entry",
+    "value": 2,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.unowned?kind=artist": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "discover.unowned",
+    "kind": "entry",
+    "label": "px.metric.discover.unowned",
+    "module": "D",
+    "name": null,
+    "params": {
+      "kind": "artist"
+    },
+    "periods": null,
+    "query": "SELECT l.id, l.source, l.artist, l.title, l.album, l.match_key, l.started_at FROM listens l LEFT JOIN listen_matches m ON m.match_key = l.match_key WHERE l.counted=1 AND l.rating_key IS NULL AND m.rating_key IS NULL",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/unowned?kind=artist",
+      "first": [
+        {
+          "artist": null,
+          "artist_in_library": false,
+          "first": 1792087200,
+          "key": "marramgrass",
+          "kind": "artist",
+          "last": 1792175400,
+          "name": "Marram Grass",
+          "params": {
+            "artist": "marramgrass"
+          },
+          "plays": 2,
+          "wish": "artist:marramgrass"
+        },
+        {
+          "artist": null,
+          "artist_in_library": false,
+          "first": 1793819100,
+          "key": "nobodyknown",
+          "kind": "artist",
+          "last": 1793819100,
+          "name": "Nobody Known",
+          "params": {
+            "artist": "nobodyknown"
+          },
+          "plays": 1,
+          "wish": "artist:nobodyknown"
+        }
+      ],
+      "href": "/discover/rows/unowned?kind=artist",
+      "kind": "entry",
+      "lines": [
+        {
+          "fact": "2",
+          "key": "marramgrass",
+          "link": null,
+          "sub": null,
+          "title": "Marram Grass"
+        },
+        {
+          "fact": "1",
+          "key": "nobodyknown",
+          "link": null,
+          "sub": null,
+          "title": "Nobody Known"
+        }
+      ],
+      "sum": null,
+      "total": 2
+    },
+    "rule": "what you've played that isn't in the library (jimbo-dj's pages.missing, vendored): the counted listens that matched no library track; an artist with no live track is not owned, an album not owned is one no live album has (same artist and title, normalised), most played first",
+    "rules": {},
+    "shown_on": [
+      "/discover",
+      "/discover/unowned"
+    ],
+    "source": "jimbo-dj's rule (pages.missing, vendored unchanged at 1d8a7cb), the page traqfreq's (T47)",
+    "timezone": null,
+    "unit": "entry",
+    "value": 2,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.unowned?kind=track": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "discover.unowned",
+    "kind": "entry",
+    "label": "px.metric.discover.unowned",
+    "module": "D",
+    "name": null,
+    "params": {
+      "kind": "track"
+    },
+    "periods": null,
+    "query": "SELECT l.id, l.source, l.artist, l.title, l.album, l.match_key, l.started_at FROM listens l LEFT JOIN listen_matches m ON m.match_key = l.match_key WHERE l.counted=1 AND l.rating_key IS NULL AND m.rating_key IS NULL",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/unowned?kind=track",
+      "first": [
+        {
+          "artist": "Nobody Known",
+          "artist_in_library": false,
+          "key": "nobodyknown|ghostsong",
+          "kind": "track",
+          "name": "Ghost Song (Live)",
+          "params": {
+            "song": "nobodyknown|ghostsong"
+          },
+          "plays": 1,
+          "wish": "track:nobodyknown|ghostsong"
+        },
+        {
+          "artist": "Marram Grass",
+          "artist_in_library": false,
+          "key": "marramgrass|dunesong",
+          "kind": "track",
+          "name": "Dune Song",
+          "params": {
+            "song": "marramgrass|dunesong"
+          },
+          "plays": 1,
+          "wish": "track:marramgrass|dunesong"
+        },
+        {
+          "artist": "Marram Grass",
+          "artist_in_library": false,
+          "key": "marramgrass|saltwind",
+          "kind": "track",
+          "name": "Salt Wind",
+          "params": {
+            "song": "marramgrass|saltwind"
+          },
+          "plays": 1,
+          "wish": "track:marramgrass|saltwind"
+        },
+        {
+          "artist": "Ada Vey",
+          "artist_in_library": true,
+          "key": "adavey|morningstatic",
+          "kind": "track",
+          "name": "Morning Static (Live)",
+          "params": {
+            "song": "adavey|morningstatic"
+          },
+          "plays": 1,
+          "wish": "track:adavey|morningstatic"
+        }
+      ],
+      "href": "/discover/rows/unowned?kind=track",
+      "kind": "entry",
+      "lines": [
+        {
+          "fact": "1",
+          "key": "nobodyknown|ghostsong",
+          "link": null,
+          "sub": "Nobody Known",
+          "title": "Ghost Song (Live)"
+        },
+        {
+          "fact": "1",
+          "key": "marramgrass|dunesong",
+          "link": null,
+          "sub": "Marram Grass",
+          "title": "Dune Song"
+        },
+        {
+          "fact": "1",
+          "key": "marramgrass|saltwind",
+          "link": null,
+          "sub": "Marram Grass",
+          "title": "Salt Wind"
+        },
+        {
+          "fact": "1",
+          "key": "adavey|morningstatic",
+          "link": null,
+          "sub": "Ada Vey",
+          "title": "Morning Static (Live)"
+        }
+      ],
+      "sum": null,
+      "total": 4
+    },
+    "rule": "what you've played that isn't in the library (jimbo-dj's pages.missing, vendored): the counted listens that matched no library track; an artist with no live track is not owned, an album not owned is one no live album has (same artist and title, normalised), most played first",
+    "rules": {},
+    "shown_on": [
+      "/discover",
+      "/discover/unowned"
+    ],
+    "source": "jimbo-dj's rule (pages.missing, vendored unchanged at 1d8a7cb), the page traqfreq's (T47)",
+    "timezone": null,
+    "unit": "entry",
+    "value": 4,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.unowned_plays": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "discover.unowned_plays",
+    "kind": "listen",
+    "label": "px.metric.discover.unowned_plays",
+    "module": "D",
+    "name": null,
+    "params": {},
+    "periods": null,
+    "query": "SELECT l.id, l.source, l.artist, l.title, l.album, l.match_key, l.started_at FROM listens l LEFT JOIN listen_matches m ON m.match_key = l.match_key WHERE l.counted=1 AND l.rating_key IS NULL AND m.rating_key IS NULL",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/unowned_plays",
+      "first": [
+        {
+          "album": null,
+          "artist": "Nobody Known",
+          "dup_of": null,
+          "id": 9,
+          "ms_played": null,
+          "rating_key": null,
+          "source": "lastfm",
+          "source_name": "Last.fm",
+          "started_at": "2026-11-04T19:05:00Z",
+          "title": "Ghost Song (Live)"
+        },
+        {
+          "album": "Live at the Hall",
+          "artist": "Ada Vey",
+          "dup_of": null,
+          "id": 15,
+          "ms_played": null,
+          "rating_key": null,
+          "source": "applemusic",
+          "source_name": "Apple Music",
+          "started_at": "2026-10-17T20:00:00Z",
+          "title": "Morning Static (Live)"
+        },
+        {
+          "album": "Shore Lines",
+          "artist": "Marram Grass",
+          "dup_of": null,
+          "id": 14,
+          "ms_played": null,
+          "rating_key": null,
+          "source": "lastfm",
+          "source_name": "Last.fm",
+          "started_at": "2026-10-16T18:30:00Z",
+          "title": "Salt Wind"
+        },
+        {
+          "album": "Shore Lines",
+          "artist": "Marram Grass",
+          "dup_of": null,
+          "id": 13,
+          "ms_played": null,
+          "rating_key": null,
+          "source": "spotify",
+          "source_name": "Spotify",
+          "started_at": "2026-10-15T18:00:00Z",
+          "title": "Dune Song"
+        }
+      ],
+      "href": "/discover/rows/unowned_plays",
+      "kind": "listen",
+      "lines": null,
+      "sum": null,
+      "total": 4
+    },
+    "rule": "the counted listens that matched no library track (a listen's own track, or its match key's): all of them",
+    "rules": {
+      "unowned": "what you've played that isn't in the library (jimbo-dj's pages.missing, vendored): the counted listens that matched no library track; an artist with no live track is not owned, an album not owned is one no live album has (same artist and title, normalised), most played first"
+    },
+    "shown_on": [
+      "/discover/unowned"
+    ],
+    "source": "jimbo-dj's rule (pages.missing, vendored unchanged at 1d8a7cb), the page traqfreq's (T47)",
+    "timezone": "America/Denver",
+    "unit": "play",
+    "value": 4,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.unowned_plays?album=adavey%7Cliveatthehall": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "discover.unowned_plays",
+    "kind": "listen",
+    "label": "px.metric.discover.unowned_plays",
+    "module": "D",
+    "name": "Live at the Hall",
+    "params": {
+      "album": "adavey|liveatthehall"
+    },
+    "periods": null,
+    "query": "SELECT l.id, l.source, l.artist, l.title, l.album, l.match_key, l.started_at FROM listens l LEFT JOIN listen_matches m ON m.match_key = l.match_key WHERE l.counted=1 AND l.rating_key IS NULL AND m.rating_key IS NULL",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/unowned_plays?album=adavey%7Cliveatthehall",
+      "first": [
+        {
+          "album": "Live at the Hall",
+          "artist": "Ada Vey",
+          "dup_of": null,
+          "id": 15,
+          "ms_played": null,
+          "rating_key": null,
+          "source": "applemusic",
+          "source_name": "Apple Music",
+          "started_at": "2026-10-17T20:00:00Z",
+          "title": "Morning Static (Live)"
+        }
+      ],
+      "href": "/discover/rows/unowned_plays?album=adavey%7Cliveatthehall",
+      "kind": "listen",
+      "lines": null,
+      "sum": null,
+      "total": 1
+    },
+    "rule": "the counted listens that matched no library track (a listen's own track, or its match key's): on this album",
+    "rules": {
+      "unowned": "what you've played that isn't in the library (jimbo-dj's pages.missing, vendored): the counted listens that matched no library track; an artist with no live track is not owned, an album not owned is one no live album has (same artist and title, normalised), most played first"
+    },
+    "shown_on": [
+      "/discover/unowned"
+    ],
+    "source": "jimbo-dj's rule (pages.missing, vendored unchanged at 1d8a7cb), the page traqfreq's (T47)",
+    "timezone": "America/Denver",
+    "unit": "play",
+    "value": 1,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.unowned_plays?album=marramgrass%7Cshorelines": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "discover.unowned_plays",
+    "kind": "listen",
+    "label": "px.metric.discover.unowned_plays",
+    "module": "D",
+    "name": "Shore Lines",
+    "params": {
+      "album": "marramgrass|shorelines"
+    },
+    "periods": null,
+    "query": "SELECT l.id, l.source, l.artist, l.title, l.album, l.match_key, l.started_at FROM listens l LEFT JOIN listen_matches m ON m.match_key = l.match_key WHERE l.counted=1 AND l.rating_key IS NULL AND m.rating_key IS NULL",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/unowned_plays?album=marramgrass%7Cshorelines",
+      "first": [
+        {
+          "album": "Shore Lines",
+          "artist": "Marram Grass",
+          "dup_of": null,
+          "id": 14,
+          "ms_played": null,
+          "rating_key": null,
+          "source": "lastfm",
+          "source_name": "Last.fm",
+          "started_at": "2026-10-16T18:30:00Z",
+          "title": "Salt Wind"
+        },
+        {
+          "album": "Shore Lines",
+          "artist": "Marram Grass",
+          "dup_of": null,
+          "id": 13,
+          "ms_played": null,
+          "rating_key": null,
+          "source": "spotify",
+          "source_name": "Spotify",
+          "started_at": "2026-10-15T18:00:00Z",
+          "title": "Dune Song"
+        }
+      ],
+      "href": "/discover/rows/unowned_plays?album=marramgrass%7Cshorelines",
+      "kind": "listen",
+      "lines": null,
+      "sum": null,
+      "total": 2
+    },
+    "rule": "the counted listens that matched no library track (a listen's own track, or its match key's): on this album",
+    "rules": {
+      "unowned": "what you've played that isn't in the library (jimbo-dj's pages.missing, vendored): the counted listens that matched no library track; an artist with no live track is not owned, an album not owned is one no live album has (same artist and title, normalised), most played first"
+    },
+    "shown_on": [
+      "/discover/unowned"
+    ],
+    "source": "jimbo-dj's rule (pages.missing, vendored unchanged at 1d8a7cb), the page traqfreq's (T47)",
+    "timezone": "America/Denver",
+    "unit": "play",
+    "value": 2,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.unowned_plays?artist=marramgrass": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "discover.unowned_plays",
+    "kind": "listen",
+    "label": "px.metric.discover.unowned_plays",
+    "module": "D",
+    "name": "Marram Grass",
+    "params": {
+      "artist": "marramgrass"
+    },
+    "periods": null,
+    "query": "SELECT l.id, l.source, l.artist, l.title, l.album, l.match_key, l.started_at FROM listens l LEFT JOIN listen_matches m ON m.match_key = l.match_key WHERE l.counted=1 AND l.rating_key IS NULL AND m.rating_key IS NULL",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/unowned_plays?artist=marramgrass",
+      "first": [
+        {
+          "album": "Shore Lines",
+          "artist": "Marram Grass",
+          "dup_of": null,
+          "id": 14,
+          "ms_played": null,
+          "rating_key": null,
+          "source": "lastfm",
+          "source_name": "Last.fm",
+          "started_at": "2026-10-16T18:30:00Z",
+          "title": "Salt Wind"
+        },
+        {
+          "album": "Shore Lines",
+          "artist": "Marram Grass",
+          "dup_of": null,
+          "id": 13,
+          "ms_played": null,
+          "rating_key": null,
+          "source": "spotify",
+          "source_name": "Spotify",
+          "started_at": "2026-10-15T18:00:00Z",
+          "title": "Dune Song"
+        }
+      ],
+      "href": "/discover/rows/unowned_plays?artist=marramgrass",
+      "kind": "listen",
+      "lines": null,
+      "sum": null,
+      "total": 2
+    },
+    "rule": "the counted listens that matched no library track (a listen's own track, or its match key's): by this artist",
+    "rules": {
+      "unowned": "what you've played that isn't in the library (jimbo-dj's pages.missing, vendored): the counted listens that matched no library track; an artist with no live track is not owned, an album not owned is one no live album has (same artist and title, normalised), most played first"
+    },
+    "shown_on": [
+      "/discover/unowned"
+    ],
+    "source": "jimbo-dj's rule (pages.missing, vendored unchanged at 1d8a7cb), the page traqfreq's (T47)",
+    "timezone": "America/Denver",
+    "unit": "play",
+    "value": 2,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.unowned_plays?artist=nobodyknown": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "discover.unowned_plays",
+    "kind": "listen",
+    "label": "px.metric.discover.unowned_plays",
+    "module": "D",
+    "name": "Nobody Known",
+    "params": {
+      "artist": "nobodyknown"
+    },
+    "periods": null,
+    "query": "SELECT l.id, l.source, l.artist, l.title, l.album, l.match_key, l.started_at FROM listens l LEFT JOIN listen_matches m ON m.match_key = l.match_key WHERE l.counted=1 AND l.rating_key IS NULL AND m.rating_key IS NULL",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/unowned_plays?artist=nobodyknown",
+      "first": [
+        {
+          "album": null,
+          "artist": "Nobody Known",
+          "dup_of": null,
+          "id": 9,
+          "ms_played": null,
+          "rating_key": null,
+          "source": "lastfm",
+          "source_name": "Last.fm",
+          "started_at": "2026-11-04T19:05:00Z",
+          "title": "Ghost Song (Live)"
+        }
+      ],
+      "href": "/discover/rows/unowned_plays?artist=nobodyknown",
+      "kind": "listen",
+      "lines": null,
+      "sum": null,
+      "total": 1
+    },
+    "rule": "the counted listens that matched no library track (a listen's own track, or its match key's): by this artist",
+    "rules": {
+      "unowned": "what you've played that isn't in the library (jimbo-dj's pages.missing, vendored): the counted listens that matched no library track; an artist with no live track is not owned, an album not owned is one no live album has (same artist and title, normalised), most played first"
+    },
+    "shown_on": [
+      "/discover/unowned"
+    ],
+    "source": "jimbo-dj's rule (pages.missing, vendored unchanged at 1d8a7cb), the page traqfreq's (T47)",
+    "timezone": "America/Denver",
+    "unit": "play",
+    "value": 1,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.unowned_plays?song=adavey%7Cmorningstatic": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "discover.unowned_plays",
+    "kind": "listen",
+    "label": "px.metric.discover.unowned_plays",
+    "module": "D",
+    "name": "Morning Static (Live)",
+    "params": {
+      "song": "adavey|morningstatic"
+    },
+    "periods": null,
+    "query": "SELECT l.id, l.source, l.artist, l.title, l.album, l.match_key, l.started_at FROM listens l LEFT JOIN listen_matches m ON m.match_key = l.match_key WHERE l.counted=1 AND l.rating_key IS NULL AND m.rating_key IS NULL",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/unowned_plays?song=adavey%7Cmorningstatic",
+      "first": [
+        {
+          "album": "Live at the Hall",
+          "artist": "Ada Vey",
+          "dup_of": null,
+          "id": 15,
+          "ms_played": null,
+          "rating_key": null,
+          "source": "applemusic",
+          "source_name": "Apple Music",
+          "started_at": "2026-10-17T20:00:00Z",
+          "title": "Morning Static (Live)"
+        }
+      ],
+      "href": "/discover/rows/unowned_plays?song=adavey%7Cmorningstatic",
+      "kind": "listen",
+      "lines": null,
+      "sum": null,
+      "total": 1
+    },
+    "rule": "the counted listens that matched no library track (a listen's own track, or its match key's): of this song",
+    "rules": {
+      "unowned": "what you've played that isn't in the library (jimbo-dj's pages.missing, vendored): the counted listens that matched no library track; an artist with no live track is not owned, an album not owned is one no live album has (same artist and title, normalised), most played first"
+    },
+    "shown_on": [
+      "/discover/unowned"
+    ],
+    "source": "jimbo-dj's rule (pages.missing, vendored unchanged at 1d8a7cb), the page traqfreq's (T47)",
+    "timezone": "America/Denver",
+    "unit": "play",
+    "value": 1,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.unowned_plays?song=marramgrass%7Cdunesong": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "discover.unowned_plays",
+    "kind": "listen",
+    "label": "px.metric.discover.unowned_plays",
+    "module": "D",
+    "name": "Dune Song",
+    "params": {
+      "song": "marramgrass|dunesong"
+    },
+    "periods": null,
+    "query": "SELECT l.id, l.source, l.artist, l.title, l.album, l.match_key, l.started_at FROM listens l LEFT JOIN listen_matches m ON m.match_key = l.match_key WHERE l.counted=1 AND l.rating_key IS NULL AND m.rating_key IS NULL",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/unowned_plays?song=marramgrass%7Cdunesong",
+      "first": [
+        {
+          "album": "Shore Lines",
+          "artist": "Marram Grass",
+          "dup_of": null,
+          "id": 13,
+          "ms_played": null,
+          "rating_key": null,
+          "source": "spotify",
+          "source_name": "Spotify",
+          "started_at": "2026-10-15T18:00:00Z",
+          "title": "Dune Song"
+        }
+      ],
+      "href": "/discover/rows/unowned_plays?song=marramgrass%7Cdunesong",
+      "kind": "listen",
+      "lines": null,
+      "sum": null,
+      "total": 1
+    },
+    "rule": "the counted listens that matched no library track (a listen's own track, or its match key's): of this song",
+    "rules": {
+      "unowned": "what you've played that isn't in the library (jimbo-dj's pages.missing, vendored): the counted listens that matched no library track; an artist with no live track is not owned, an album not owned is one no live album has (same artist and title, normalised), most played first"
+    },
+    "shown_on": [
+      "/discover/unowned"
+    ],
+    "source": "jimbo-dj's rule (pages.missing, vendored unchanged at 1d8a7cb), the page traqfreq's (T47)",
+    "timezone": "America/Denver",
+    "unit": "play",
+    "value": 1,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.unowned_plays?song=marramgrass%7Csaltwind": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "discover.unowned_plays",
+    "kind": "listen",
+    "label": "px.metric.discover.unowned_plays",
+    "module": "D",
+    "name": "Salt Wind",
+    "params": {
+      "song": "marramgrass|saltwind"
+    },
+    "periods": null,
+    "query": "SELECT l.id, l.source, l.artist, l.title, l.album, l.match_key, l.started_at FROM listens l LEFT JOIN listen_matches m ON m.match_key = l.match_key WHERE l.counted=1 AND l.rating_key IS NULL AND m.rating_key IS NULL",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/unowned_plays?song=marramgrass%7Csaltwind",
+      "first": [
+        {
+          "album": "Shore Lines",
+          "artist": "Marram Grass",
+          "dup_of": null,
+          "id": 14,
+          "ms_played": null,
+          "rating_key": null,
+          "source": "lastfm",
+          "source_name": "Last.fm",
+          "started_at": "2026-10-16T18:30:00Z",
+          "title": "Salt Wind"
+        }
+      ],
+      "href": "/discover/rows/unowned_plays?song=marramgrass%7Csaltwind",
+      "kind": "listen",
+      "lines": null,
+      "sum": null,
+      "total": 1
+    },
+    "rule": "the counted listens that matched no library track (a listen's own track, or its match key's): of this song",
+    "rules": {
+      "unowned": "what you've played that isn't in the library (jimbo-dj's pages.missing, vendored): the counted listens that matched no library track; an artist with no live track is not owned, an album not owned is one no live album has (same artist and title, normalised), most played first"
+    },
+    "shown_on": [
+      "/discover/unowned"
+    ],
+    "source": "jimbo-dj's rule (pages.missing, vendored unchanged at 1d8a7cb), the page traqfreq's (T47)",
+    "timezone": "America/Denver",
+    "unit": "play",
+    "value": 1,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.unowned_plays?song=nobodyknown%7Cghostsong": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "discover.unowned_plays",
+    "kind": "listen",
+    "label": "px.metric.discover.unowned_plays",
+    "module": "D",
+    "name": "Ghost Song (Live)",
+    "params": {
+      "song": "nobodyknown|ghostsong"
+    },
+    "periods": null,
+    "query": "SELECT l.id, l.source, l.artist, l.title, l.album, l.match_key, l.started_at FROM listens l LEFT JOIN listen_matches m ON m.match_key = l.match_key WHERE l.counted=1 AND l.rating_key IS NULL AND m.rating_key IS NULL",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/unowned_plays?song=nobodyknown%7Cghostsong",
+      "first": [
+        {
+          "album": null,
+          "artist": "Nobody Known",
+          "dup_of": null,
+          "id": 9,
+          "ms_played": null,
+          "rating_key": null,
+          "source": "lastfm",
+          "source_name": "Last.fm",
+          "started_at": "2026-11-04T19:05:00Z",
+          "title": "Ghost Song (Live)"
+        }
+      ],
+      "href": "/discover/rows/unowned_plays?song=nobodyknown%7Cghostsong",
+      "kind": "listen",
+      "lines": null,
+      "sum": null,
+      "total": 1
+    },
+    "rule": "the counted listens that matched no library track (a listen's own track, or its match key's): of this song",
+    "rules": {
+      "unowned": "what you've played that isn't in the library (jimbo-dj's pages.missing, vendored): the counted listens that matched no library track; an artist with no live track is not owned, an album not owned is one no live album has (same artist and title, normalised), most played first"
+    },
+    "shown_on": [
+      "/discover/unowned"
+    ],
+    "source": "jimbo-dj's rule (pages.missing, vendored unchanged at 1d8a7cb), the page traqfreq's (T47)",
+    "timezone": "America/Denver",
+    "unit": "play",
+    "value": 1,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.wishlist": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {
+      "kind": [
+        {
+          "href": "/discover/n/wishlist?kind=album",
+          "key": "album",
+          "name": "album",
+          "value": 2
+        },
+        {
+          "href": "/discover/n/wishlist?kind=track",
+          "key": "track",
+          "name": "track",
+          "value": 1
+        }
+      ],
+      "origin": [
+        {
+          "href": "/discover/n/wishlist?origin=gaps",
+          "key": "gaps",
+          "name": "gaps",
+          "value": 1
+        },
+        {
+          "href": "/discover/n/wishlist?origin=releases",
+          "key": "releases",
+          "name": "releases",
+          "value": 1
+        },
+        {
+          "href": "/discover/n/wishlist?origin=unowned",
+          "key": "unowned",
+          "name": "unowned",
+          "value": 1
+        }
+      ]
+    },
+    "id": "discover.wishlist",
+    "kind": "entry",
+    "label": "px.metric.discover.wishlist",
+    "module": "D",
+    "name": null,
+    "params": {},
+    "periods": null,
+    "query": "SELECT * FROM wishlist WHERE listed = 1 ORDER BY added_at DESC",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/wishlist",
+      "first": [
+        {
+          "added_at": 1794200400.0,
+          "album": null,
+          "artist": "Marram Grass",
+          "changed_at": 1794200400.0,
+          "key": "album:marramgrass|shorelines",
+          "kind": "album",
+          "listed": true,
+          "mbid": null,
+          "origin": "unowned",
+          "reason": "Fixture: wanted",
+          "title": "Shore Lines"
+        },
+        {
+          "added_at": 1794200400.0,
+          "album": null,
+          "artist": "The Paper Lanterns",
+          "changed_at": 1794200400.0,
+          "key": "album:paperlanterns|nightferry",
+          "kind": "album",
+          "listed": true,
+          "mbid": "00000000-0000-4000-9000-000000000402",
+          "origin": "releases",
+          "reason": "Fixture: wanted",
+          "title": "Night Ferry"
+        },
+        {
+          "added_at": 1794200400.0,
+          "album": "Low Tide Radio",
+          "artist": "The Paper Lanterns",
+          "changed_at": 1794200400.0,
+          "key": "track:paperlanterns|paperboats",
+          "kind": "track",
+          "listed": true,
+          "mbid": null,
+          "origin": "gaps",
+          "reason": "Fixture: wanted",
+          "title": "Paper Boats"
+        }
+      ],
+      "href": "/discover/rows/wishlist",
+      "kind": "entry",
+      "lines": [
+        {
+          "fact": "album",
+          "key": "album:marramgrass|shorelines",
+          "link": null,
+          "sub": "Marram Grass",
+          "title": "Shore Lines"
+        },
+        {
+          "fact": "album",
+          "key": "album:paperlanterns|nightferry",
+          "link": null,
+          "sub": "The Paper Lanterns",
+          "title": "Night Ferry"
+        },
+        {
+          "fact": "track",
+          "key": "track:paperlanterns|paperboats",
+          "link": null,
+          "sub": "The Paper Lanterns · Low Tide Radio",
+          "title": "Paper Boats"
+        }
+      ],
+      "sum": null,
+      "total": 3
+    },
+    "rule": "the artists, albums and tracks on the wishlist (traqfreq's wishlist table), newest first; each added from played not owned, missing tracks or a new release, with its reason. Nothing is fetched: FETCH reads it later",
+    "rules": {},
+    "shown_on": [
+      "/discover",
+      "/discover/wishlist"
+    ],
+    "source": "traqfreq's wishlist (T47: the wishlist and wishlist_log tables)",
+    "timezone": null,
+    "unit": "entry",
+    "value": 3,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.wishlist?kind=album": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {
+      "origin": [
+        {
+          "href": "/discover/n/wishlist?kind=album&origin=releases",
+          "key": "releases",
+          "name": "releases",
+          "value": 1
+        },
+        {
+          "href": "/discover/n/wishlist?kind=album&origin=unowned",
+          "key": "unowned",
+          "name": "unowned",
+          "value": 1
+        }
+      ]
+    },
+    "id": "discover.wishlist",
+    "kind": "entry",
+    "label": "px.metric.discover.wishlist",
+    "module": "D",
+    "name": null,
+    "params": {
+      "kind": "album"
+    },
+    "periods": null,
+    "query": "SELECT * FROM wishlist WHERE listed = 1 ORDER BY added_at DESC",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/wishlist?kind=album",
+      "first": [
+        {
+          "added_at": 1794200400.0,
+          "album": null,
+          "artist": "Marram Grass",
+          "changed_at": 1794200400.0,
+          "key": "album:marramgrass|shorelines",
+          "kind": "album",
+          "listed": true,
+          "mbid": null,
+          "origin": "unowned",
+          "reason": "Fixture: wanted",
+          "title": "Shore Lines"
+        },
+        {
+          "added_at": 1794200400.0,
+          "album": null,
+          "artist": "The Paper Lanterns",
+          "changed_at": 1794200400.0,
+          "key": "album:paperlanterns|nightferry",
+          "kind": "album",
+          "listed": true,
+          "mbid": "00000000-0000-4000-9000-000000000402",
+          "origin": "releases",
+          "reason": "Fixture: wanted",
+          "title": "Night Ferry"
+        }
+      ],
+      "href": "/discover/rows/wishlist?kind=album",
+      "kind": "entry",
+      "lines": [
+        {
+          "fact": "album",
+          "key": "album:marramgrass|shorelines",
+          "link": null,
+          "sub": "Marram Grass",
+          "title": "Shore Lines"
+        },
+        {
+          "fact": "album",
+          "key": "album:paperlanterns|nightferry",
+          "link": null,
+          "sub": "The Paper Lanterns",
+          "title": "Night Ferry"
+        }
+      ],
+      "sum": null,
+      "total": 2
+    },
+    "rule": "the artists, albums and tracks on the wishlist (traqfreq's wishlist table), newest first; each added from played not owned, missing tracks or a new release, with its reason. Nothing is fetched: FETCH reads it later",
+    "rules": {},
+    "shown_on": [
+      "/discover",
+      "/discover/wishlist"
+    ],
+    "source": "traqfreq's wishlist (T47: the wishlist and wishlist_log tables)",
+    "timezone": null,
+    "unit": "entry",
+    "value": 2,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.wishlist?kind=album&origin=releases": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "discover.wishlist",
+    "kind": "entry",
+    "label": "px.metric.discover.wishlist",
+    "module": "D",
+    "name": null,
+    "params": {
+      "kind": "album",
+      "origin": "releases"
+    },
+    "periods": null,
+    "query": "SELECT * FROM wishlist WHERE listed = 1 ORDER BY added_at DESC",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/wishlist?kind=album&origin=releases",
+      "first": [
+        {
+          "added_at": 1794200400.0,
+          "album": null,
+          "artist": "The Paper Lanterns",
+          "changed_at": 1794200400.0,
+          "key": "album:paperlanterns|nightferry",
+          "kind": "album",
+          "listed": true,
+          "mbid": "00000000-0000-4000-9000-000000000402",
+          "origin": "releases",
+          "reason": "Fixture: wanted",
+          "title": "Night Ferry"
+        }
+      ],
+      "href": "/discover/rows/wishlist?kind=album&origin=releases",
+      "kind": "entry",
+      "lines": [
+        {
+          "fact": "album",
+          "key": "album:paperlanterns|nightferry",
+          "link": null,
+          "sub": "The Paper Lanterns",
+          "title": "Night Ferry"
+        }
+      ],
+      "sum": null,
+      "total": 1
+    },
+    "rule": "the artists, albums and tracks on the wishlist (traqfreq's wishlist table), newest first; each added from played not owned, missing tracks or a new release, with its reason. Nothing is fetched: FETCH reads it later",
+    "rules": {},
+    "shown_on": [
+      "/discover",
+      "/discover/wishlist"
+    ],
+    "source": "traqfreq's wishlist (T47: the wishlist and wishlist_log tables)",
+    "timezone": null,
+    "unit": "entry",
+    "value": 1,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.wishlist?kind=album&origin=unowned": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "discover.wishlist",
+    "kind": "entry",
+    "label": "px.metric.discover.wishlist",
+    "module": "D",
+    "name": null,
+    "params": {
+      "kind": "album",
+      "origin": "unowned"
+    },
+    "periods": null,
+    "query": "SELECT * FROM wishlist WHERE listed = 1 ORDER BY added_at DESC",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/wishlist?kind=album&origin=unowned",
+      "first": [
+        {
+          "added_at": 1794200400.0,
+          "album": null,
+          "artist": "Marram Grass",
+          "changed_at": 1794200400.0,
+          "key": "album:marramgrass|shorelines",
+          "kind": "album",
+          "listed": true,
+          "mbid": null,
+          "origin": "unowned",
+          "reason": "Fixture: wanted",
+          "title": "Shore Lines"
+        }
+      ],
+      "href": "/discover/rows/wishlist?kind=album&origin=unowned",
+      "kind": "entry",
+      "lines": [
+        {
+          "fact": "album",
+          "key": "album:marramgrass|shorelines",
+          "link": null,
+          "sub": "Marram Grass",
+          "title": "Shore Lines"
+        }
+      ],
+      "sum": null,
+      "total": 1
+    },
+    "rule": "the artists, albums and tracks on the wishlist (traqfreq's wishlist table), newest first; each added from played not owned, missing tracks or a new release, with its reason. Nothing is fetched: FETCH reads it later",
+    "rules": {},
+    "shown_on": [
+      "/discover",
+      "/discover/wishlist"
+    ],
+    "source": "traqfreq's wishlist (T47: the wishlist and wishlist_log tables)",
+    "timezone": null,
+    "unit": "entry",
+    "value": 1,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.wishlist?kind=artist": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "discover.wishlist",
+    "kind": "entry",
+    "label": "px.metric.discover.wishlist",
+    "module": "D",
+    "name": null,
+    "params": {
+      "kind": "artist"
+    },
+    "periods": null,
+    "query": "SELECT * FROM wishlist WHERE listed = 1 ORDER BY added_at DESC",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/wishlist?kind=artist",
+      "first": [],
+      "href": "/discover/rows/wishlist?kind=artist",
+      "kind": "entry",
+      "lines": [],
+      "sum": null,
+      "total": 0
+    },
+    "rule": "the artists, albums and tracks on the wishlist (traqfreq's wishlist table), newest first; each added from played not owned, missing tracks or a new release, with its reason. Nothing is fetched: FETCH reads it later",
+    "rules": {},
+    "shown_on": [
+      "/discover",
+      "/discover/wishlist"
+    ],
+    "source": "traqfreq's wishlist (T47: the wishlist and wishlist_log tables)",
+    "timezone": null,
+    "unit": "entry",
+    "value": 0,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.wishlist?kind=track": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {
+      "origin": [
+        {
+          "href": "/discover/n/wishlist?kind=track&origin=gaps",
+          "key": "gaps",
+          "name": "gaps",
+          "value": 1
+        }
+      ]
+    },
+    "id": "discover.wishlist",
+    "kind": "entry",
+    "label": "px.metric.discover.wishlist",
+    "module": "D",
+    "name": null,
+    "params": {
+      "kind": "track"
+    },
+    "periods": null,
+    "query": "SELECT * FROM wishlist WHERE listed = 1 ORDER BY added_at DESC",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/wishlist?kind=track",
+      "first": [
+        {
+          "added_at": 1794200400.0,
+          "album": "Low Tide Radio",
+          "artist": "The Paper Lanterns",
+          "changed_at": 1794200400.0,
+          "key": "track:paperlanterns|paperboats",
+          "kind": "track",
+          "listed": true,
+          "mbid": null,
+          "origin": "gaps",
+          "reason": "Fixture: wanted",
+          "title": "Paper Boats"
+        }
+      ],
+      "href": "/discover/rows/wishlist?kind=track",
+      "kind": "entry",
+      "lines": [
+        {
+          "fact": "track",
+          "key": "track:paperlanterns|paperboats",
+          "link": null,
+          "sub": "The Paper Lanterns · Low Tide Radio",
+          "title": "Paper Boats"
+        }
+      ],
+      "sum": null,
+      "total": 1
+    },
+    "rule": "the artists, albums and tracks on the wishlist (traqfreq's wishlist table), newest first; each added from played not owned, missing tracks or a new release, with its reason. Nothing is fetched: FETCH reads it later",
+    "rules": {},
+    "shown_on": [
+      "/discover",
+      "/discover/wishlist"
+    ],
+    "source": "traqfreq's wishlist (T47: the wishlist and wishlist_log tables)",
+    "timezone": null,
+    "unit": "entry",
+    "value": 1,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.wishlist?kind=track&origin=gaps": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "discover.wishlist",
+    "kind": "entry",
+    "label": "px.metric.discover.wishlist",
+    "module": "D",
+    "name": null,
+    "params": {
+      "kind": "track",
+      "origin": "gaps"
+    },
+    "periods": null,
+    "query": "SELECT * FROM wishlist WHERE listed = 1 ORDER BY added_at DESC",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/wishlist?kind=track&origin=gaps",
+      "first": [
+        {
+          "added_at": 1794200400.0,
+          "album": "Low Tide Radio",
+          "artist": "The Paper Lanterns",
+          "changed_at": 1794200400.0,
+          "key": "track:paperlanterns|paperboats",
+          "kind": "track",
+          "listed": true,
+          "mbid": null,
+          "origin": "gaps",
+          "reason": "Fixture: wanted",
+          "title": "Paper Boats"
+        }
+      ],
+      "href": "/discover/rows/wishlist?kind=track&origin=gaps",
+      "kind": "entry",
+      "lines": [
+        {
+          "fact": "track",
+          "key": "track:paperlanterns|paperboats",
+          "link": null,
+          "sub": "The Paper Lanterns · Low Tide Radio",
+          "title": "Paper Boats"
+        }
+      ],
+      "sum": null,
+      "total": 1
+    },
+    "rule": "the artists, albums and tracks on the wishlist (traqfreq's wishlist table), newest first; each added from played not owned, missing tracks or a new release, with its reason. Nothing is fetched: FETCH reads it later",
+    "rules": {},
+    "shown_on": [
+      "/discover",
+      "/discover/wishlist"
+    ],
+    "source": "traqfreq's wishlist (T47: the wishlist and wishlist_log tables)",
+    "timezone": null,
+    "unit": "entry",
+    "value": 1,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.wishlist?origin=gaps": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {
+      "kind": [
+        {
+          "href": "/discover/n/wishlist?origin=gaps&kind=track",
+          "key": "track",
+          "name": "track",
+          "value": 1
+        }
+      ]
+    },
+    "id": "discover.wishlist",
+    "kind": "entry",
+    "label": "px.metric.discover.wishlist",
+    "module": "D",
+    "name": null,
+    "params": {
+      "origin": "gaps"
+    },
+    "periods": null,
+    "query": "SELECT * FROM wishlist WHERE listed = 1 ORDER BY added_at DESC",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/wishlist?origin=gaps",
+      "first": [
+        {
+          "added_at": 1794200400.0,
+          "album": "Low Tide Radio",
+          "artist": "The Paper Lanterns",
+          "changed_at": 1794200400.0,
+          "key": "track:paperlanterns|paperboats",
+          "kind": "track",
+          "listed": true,
+          "mbid": null,
+          "origin": "gaps",
+          "reason": "Fixture: wanted",
+          "title": "Paper Boats"
+        }
+      ],
+      "href": "/discover/rows/wishlist?origin=gaps",
+      "kind": "entry",
+      "lines": [
+        {
+          "fact": "track",
+          "key": "track:paperlanterns|paperboats",
+          "link": null,
+          "sub": "The Paper Lanterns · Low Tide Radio",
+          "title": "Paper Boats"
+        }
+      ],
+      "sum": null,
+      "total": 1
+    },
+    "rule": "the artists, albums and tracks on the wishlist (traqfreq's wishlist table), newest first; each added from played not owned, missing tracks or a new release, with its reason. Nothing is fetched: FETCH reads it later",
+    "rules": {},
+    "shown_on": [
+      "/discover",
+      "/discover/wishlist"
+    ],
+    "source": "traqfreq's wishlist (T47: the wishlist and wishlist_log tables)",
+    "timezone": null,
+    "unit": "entry",
+    "value": 1,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.wishlist?origin=gaps&kind=track": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "discover.wishlist",
+    "kind": "entry",
+    "label": "px.metric.discover.wishlist",
+    "module": "D",
+    "name": null,
+    "params": {
+      "kind": "track",
+      "origin": "gaps"
+    },
+    "periods": null,
+    "query": "SELECT * FROM wishlist WHERE listed = 1 ORDER BY added_at DESC",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/wishlist?origin=gaps&kind=track",
+      "first": [
+        {
+          "added_at": 1794200400.0,
+          "album": "Low Tide Radio",
+          "artist": "The Paper Lanterns",
+          "changed_at": 1794200400.0,
+          "key": "track:paperlanterns|paperboats",
+          "kind": "track",
+          "listed": true,
+          "mbid": null,
+          "origin": "gaps",
+          "reason": "Fixture: wanted",
+          "title": "Paper Boats"
+        }
+      ],
+      "href": "/discover/rows/wishlist?origin=gaps&kind=track",
+      "kind": "entry",
+      "lines": [
+        {
+          "fact": "track",
+          "key": "track:paperlanterns|paperboats",
+          "link": null,
+          "sub": "The Paper Lanterns · Low Tide Radio",
+          "title": "Paper Boats"
+        }
+      ],
+      "sum": null,
+      "total": 1
+    },
+    "rule": "the artists, albums and tracks on the wishlist (traqfreq's wishlist table), newest first; each added from played not owned, missing tracks or a new release, with its reason. Nothing is fetched: FETCH reads it later",
+    "rules": {},
+    "shown_on": [
+      "/discover",
+      "/discover/wishlist"
+    ],
+    "source": "traqfreq's wishlist (T47: the wishlist and wishlist_log tables)",
+    "timezone": null,
+    "unit": "entry",
+    "value": 1,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.wishlist?origin=releases": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {
+      "kind": [
+        {
+          "href": "/discover/n/wishlist?origin=releases&kind=album",
+          "key": "album",
+          "name": "album",
+          "value": 1
+        }
+      ]
+    },
+    "id": "discover.wishlist",
+    "kind": "entry",
+    "label": "px.metric.discover.wishlist",
+    "module": "D",
+    "name": null,
+    "params": {
+      "origin": "releases"
+    },
+    "periods": null,
+    "query": "SELECT * FROM wishlist WHERE listed = 1 ORDER BY added_at DESC",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/wishlist?origin=releases",
+      "first": [
+        {
+          "added_at": 1794200400.0,
+          "album": null,
+          "artist": "The Paper Lanterns",
+          "changed_at": 1794200400.0,
+          "key": "album:paperlanterns|nightferry",
+          "kind": "album",
+          "listed": true,
+          "mbid": "00000000-0000-4000-9000-000000000402",
+          "origin": "releases",
+          "reason": "Fixture: wanted",
+          "title": "Night Ferry"
+        }
+      ],
+      "href": "/discover/rows/wishlist?origin=releases",
+      "kind": "entry",
+      "lines": [
+        {
+          "fact": "album",
+          "key": "album:paperlanterns|nightferry",
+          "link": null,
+          "sub": "The Paper Lanterns",
+          "title": "Night Ferry"
+        }
+      ],
+      "sum": null,
+      "total": 1
+    },
+    "rule": "the artists, albums and tracks on the wishlist (traqfreq's wishlist table), newest first; each added from played not owned, missing tracks or a new release, with its reason. Nothing is fetched: FETCH reads it later",
+    "rules": {},
+    "shown_on": [
+      "/discover",
+      "/discover/wishlist"
+    ],
+    "source": "traqfreq's wishlist (T47: the wishlist and wishlist_log tables)",
+    "timezone": null,
+    "unit": "entry",
+    "value": 1,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.wishlist?origin=releases&kind=album": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "discover.wishlist",
+    "kind": "entry",
+    "label": "px.metric.discover.wishlist",
+    "module": "D",
+    "name": null,
+    "params": {
+      "kind": "album",
+      "origin": "releases"
+    },
+    "periods": null,
+    "query": "SELECT * FROM wishlist WHERE listed = 1 ORDER BY added_at DESC",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/wishlist?origin=releases&kind=album",
+      "first": [
+        {
+          "added_at": 1794200400.0,
+          "album": null,
+          "artist": "The Paper Lanterns",
+          "changed_at": 1794200400.0,
+          "key": "album:paperlanterns|nightferry",
+          "kind": "album",
+          "listed": true,
+          "mbid": "00000000-0000-4000-9000-000000000402",
+          "origin": "releases",
+          "reason": "Fixture: wanted",
+          "title": "Night Ferry"
+        }
+      ],
+      "href": "/discover/rows/wishlist?origin=releases&kind=album",
+      "kind": "entry",
+      "lines": [
+        {
+          "fact": "album",
+          "key": "album:paperlanterns|nightferry",
+          "link": null,
+          "sub": "The Paper Lanterns",
+          "title": "Night Ferry"
+        }
+      ],
+      "sum": null,
+      "total": 1
+    },
+    "rule": "the artists, albums and tracks on the wishlist (traqfreq's wishlist table), newest first; each added from played not owned, missing tracks or a new release, with its reason. Nothing is fetched: FETCH reads it later",
+    "rules": {},
+    "shown_on": [
+      "/discover",
+      "/discover/wishlist"
+    ],
+    "source": "traqfreq's wishlist (T47: the wishlist and wishlist_log tables)",
+    "timezone": null,
+    "unit": "entry",
+    "value": 1,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.wishlist?origin=unowned": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {
+      "kind": [
+        {
+          "href": "/discover/n/wishlist?origin=unowned&kind=album",
+          "key": "album",
+          "name": "album",
+          "value": 1
+        }
+      ]
+    },
+    "id": "discover.wishlist",
+    "kind": "entry",
+    "label": "px.metric.discover.wishlist",
+    "module": "D",
+    "name": null,
+    "params": {
+      "origin": "unowned"
+    },
+    "periods": null,
+    "query": "SELECT * FROM wishlist WHERE listed = 1 ORDER BY added_at DESC",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/wishlist?origin=unowned",
+      "first": [
+        {
+          "added_at": 1794200400.0,
+          "album": null,
+          "artist": "Marram Grass",
+          "changed_at": 1794200400.0,
+          "key": "album:marramgrass|shorelines",
+          "kind": "album",
+          "listed": true,
+          "mbid": null,
+          "origin": "unowned",
+          "reason": "Fixture: wanted",
+          "title": "Shore Lines"
+        }
+      ],
+      "href": "/discover/rows/wishlist?origin=unowned",
+      "kind": "entry",
+      "lines": [
+        {
+          "fact": "album",
+          "key": "album:marramgrass|shorelines",
+          "link": null,
+          "sub": "Marram Grass",
+          "title": "Shore Lines"
+        }
+      ],
+      "sum": null,
+      "total": 1
+    },
+    "rule": "the artists, albums and tracks on the wishlist (traqfreq's wishlist table), newest first; each added from played not owned, missing tracks or a new release, with its reason. Nothing is fetched: FETCH reads it later",
+    "rules": {},
+    "shown_on": [
+      "/discover",
+      "/discover/wishlist"
+    ],
+    "source": "traqfreq's wishlist (T47: the wishlist and wishlist_log tables)",
+    "timezone": null,
+    "unit": "entry",
+    "value": 1,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.wishlist?origin=unowned&kind=album": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "discover.wishlist",
+    "kind": "entry",
+    "label": "px.metric.discover.wishlist",
+    "module": "D",
+    "name": null,
+    "params": {
+      "kind": "album",
+      "origin": "unowned"
+    },
+    "periods": null,
+    "query": "SELECT * FROM wishlist WHERE listed = 1 ORDER BY added_at DESC",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/wishlist?origin=unowned&kind=album",
+      "first": [
+        {
+          "added_at": 1794200400.0,
+          "album": null,
+          "artist": "Marram Grass",
+          "changed_at": 1794200400.0,
+          "key": "album:marramgrass|shorelines",
+          "kind": "album",
+          "listed": true,
+          "mbid": null,
+          "origin": "unowned",
+          "reason": "Fixture: wanted",
+          "title": "Shore Lines"
+        }
+      ],
+      "href": "/discover/rows/wishlist?origin=unowned&kind=album",
+      "kind": "entry",
+      "lines": [
+        {
+          "fact": "album",
+          "key": "album:marramgrass|shorelines",
+          "link": null,
+          "sub": "Marram Grass",
+          "title": "Shore Lines"
+        }
+      ],
+      "sum": null,
+      "total": 1
+    },
+    "rule": "the artists, albums and tracks on the wishlist (traqfreq's wishlist table), newest first; each added from played not owned, missing tracks or a new release, with its reason. Nothing is fetched: FETCH reads it later",
+    "rules": {},
+    "shown_on": [
+      "/discover",
+      "/discover/wishlist"
+    ],
+    "source": "traqfreq's wishlist (T47: the wishlist and wishlist_log tables)",
+    "timezone": null,
+    "unit": "entry",
+    "value": 1,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.wishlist_changes": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {
+      "action": [
+        {
+          "href": "/discover/n/wishlist_changes?action=add",
+          "key": "add",
+          "name": "add",
+          "value": 3
+        },
+        {
+          "href": "/discover/n/wishlist_changes?action=remove",
+          "key": "remove",
+          "name": "remove",
+          "value": 1
+        },
+        {
+          "href": "/discover/n/wishlist_changes?action=undo",
+          "key": "undo",
+          "name": "undo",
+          "value": 1
+        }
+      ]
+    },
+    "id": "discover.wishlist_changes",
+    "kind": "change",
+    "label": "px.metric.discover.wishlist_changes",
+    "module": "D",
+    "name": null,
+    "params": {},
+    "periods": null,
+    "query": "SELECT * FROM wishlist_log ORDER BY id DESC",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/wishlist_changes",
+      "first": [
+        {
+          "action": "undo",
+          "after": {
+            "added_at": 1794200400.0,
+            "album": null,
+            "artist": "The Paper Lanterns",
+            "changed_at": 1794200400.0,
+            "key": "album:paperlanterns|nightferry",
+            "kind": "album",
+            "listed": 1,
+            "mbid": "00000000-0000-4000-9000-000000000402",
+            "origin": "releases",
+            "reason": "Fixture: wanted",
+            "title": "Night Ferry"
+          },
+          "at": 1794200400.0,
+          "before": {
+            "added_at": 1794200400.0,
+            "album": null,
+            "artist": "The Paper Lanterns",
+            "changed_at": 1794200400.0,
+            "key": "album:paperlanterns|nightferry",
+            "kind": "album",
+            "listed": 0,
+            "mbid": "00000000-0000-4000-9000-000000000402",
+            "origin": "releases",
+            "reason": "Fixture: wanted",
+            "title": "Night Ferry"
+          },
+          "id": 5,
+          "key": "album:paperlanterns|nightferry",
+          "kind": "album",
+          "reason": "Fixture: wanted after all",
+          "run_id": 5,
+          "undoes": 4,
+          "undone_by": null,
+          "what": "Night Ferry by The Paper Lanterns"
+        },
+        {
+          "action": "remove",
+          "after": {
+            "added_at": 1794200400.0,
+            "album": null,
+            "artist": "The Paper Lanterns",
+            "changed_at": 1794200400.0,
+            "key": "album:paperlanterns|nightferry",
+            "kind": "album",
+            "listed": 0,
+            "mbid": "00000000-0000-4000-9000-000000000402",
+            "origin": "releases",
+            "reason": "Fixture: wanted",
+            "title": "Night Ferry"
+          },
+          "at": 1794200400.0,
+          "before": {
+            "added_at": 1794200400.0,
+            "album": null,
+            "artist": "The Paper Lanterns",
+            "changed_at": 1794200400.0,
+            "key": "album:paperlanterns|nightferry",
+            "kind": "album",
+            "listed": 1,
+            "mbid": "00000000-0000-4000-9000-000000000402",
+            "origin": "releases",
+            "reason": "Fixture: wanted",
+            "title": "Night Ferry"
+          },
+          "id": 4,
+          "key": "album:paperlanterns|nightferry",
+          "kind": "album",
+          "reason": "Fixture: changed my mind",
+          "run_id": 4,
+          "undoes": null,
+          "undone_by": 5,
+          "what": "Night Ferry by The Paper Lanterns"
+        },
+        {
+          "action": "add",
+          "after": {
+            "added_at": 1794200400.0,
+            "album": null,
+            "artist": "The Paper Lanterns",
+            "changed_at": 1794200400.0,
+            "key": "album:paperlanterns|nightferry",
+            "kind": "album",
+            "listed": 1,
+            "mbid": "00000000-0000-4000-9000-000000000402",
+            "origin": "releases",
+            "reason": "Fixture: wanted",
+            "title": "Night Ferry"
+          },
+          "at": 1794200400.0,
+          "before": null,
+          "id": 3,
+          "key": "album:paperlanterns|nightferry",
+          "kind": "album",
+          "reason": "Fixture: wanted",
+          "run_id": 3,
+          "undoes": null,
+          "undone_by": null,
+          "what": "Night Ferry by The Paper Lanterns"
+        },
+        {
+          "action": "add",
+          "after": {
+            "added_at": 1794200400.0,
+            "album": "Low Tide Radio",
+            "artist": "The Paper Lanterns",
+            "changed_at": 1794200400.0,
+            "key": "track:paperlanterns|paperboats",
+            "kind": "track",
+            "listed": 1,
+            "mbid": null,
+            "origin": "gaps",
+            "reason": "Fixture: wanted",
+            "title": "Paper Boats"
+          },
+          "at": 1794200400.0,
+          "before": null,
+          "id": 2,
+          "key": "track:paperlanterns|paperboats",
+          "kind": "track",
+          "reason": "Fixture: wanted",
+          "run_id": 2,
+          "undoes": null,
+          "undone_by": null,
+          "what": "Paper Boats by The Paper Lanterns"
+        },
+        {
+          "action": "add",
+          "after": {
+            "added_at": 1794200400.0,
+            "album": null,
+            "artist": "Marram Grass",
+            "changed_at": 1794200400.0,
+            "key": "album:marramgrass|shorelines",
+            "kind": "album",
+            "listed": 1,
+            "mbid": null,
+            "origin": "unowned",
+            "reason": "Fixture: wanted",
+            "title": "Shore Lines"
+          },
+          "at": 1794200400.0,
+          "before": null,
+          "id": 1,
+          "key": "album:marramgrass|shorelines",
+          "kind": "album",
+          "reason": "Fixture: wanted",
+          "run_id": 1,
+          "undoes": null,
+          "undone_by": null,
+          "what": "Shore Lines by Marram Grass"
+        }
+      ],
+      "href": "/discover/rows/wishlist_changes",
+      "kind": "change",
+      "lines": [
+        {
+          "fact": "undo",
+          "key": 5,
+          "link": null,
+          "sub": "Fixture: wanted after all",
+          "title": "#5 Night Ferry by The Paper Lanterns"
+        },
+        {
+          "fact": "remove",
+          "key": 4,
+          "link": null,
+          "sub": "Fixture: changed my mind",
+          "title": "#4 Night Ferry by The Paper Lanterns"
+        },
+        {
+          "fact": "add",
+          "key": 3,
+          "link": null,
+          "sub": "Fixture: wanted",
+          "title": "#3 Night Ferry by The Paper Lanterns"
+        },
+        {
+          "fact": "add",
+          "key": 2,
+          "link": null,
+          "sub": "Fixture: wanted",
+          "title": "#2 Paper Boats by The Paper Lanterns"
+        },
+        {
+          "fact": "add",
+          "key": 1,
+          "link": null,
+          "sub": "Fixture: wanted",
+          "title": "#1 Shore Lines by Marram Grass"
+        }
+      ],
+      "sum": null,
+      "total": 5
+    },
+    "rule": "every add, remove and undo (wishlist_log), newest first, each with its reason and the item before and after; an undo puts the item back as it was before the change it undoes",
+    "rules": {},
+    "shown_on": [
+      "/discover/wishlist"
+    ],
+    "source": "traqfreq's wishlist (T47: the wishlist and wishlist_log tables)",
+    "timezone": null,
+    "unit": "change",
+    "value": 5,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.wishlist_changes?action=add": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "discover.wishlist_changes",
+    "kind": "change",
+    "label": "px.metric.discover.wishlist_changes",
+    "module": "D",
+    "name": null,
+    "params": {
+      "action": "add"
+    },
+    "periods": null,
+    "query": "SELECT * FROM wishlist_log ORDER BY id DESC",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/wishlist_changes?action=add",
+      "first": [
+        {
+          "action": "add",
+          "after": {
+            "added_at": 1794200400.0,
+            "album": null,
+            "artist": "The Paper Lanterns",
+            "changed_at": 1794200400.0,
+            "key": "album:paperlanterns|nightferry",
+            "kind": "album",
+            "listed": 1,
+            "mbid": "00000000-0000-4000-9000-000000000402",
+            "origin": "releases",
+            "reason": "Fixture: wanted",
+            "title": "Night Ferry"
+          },
+          "at": 1794200400.0,
+          "before": null,
+          "id": 3,
+          "key": "album:paperlanterns|nightferry",
+          "kind": "album",
+          "reason": "Fixture: wanted",
+          "run_id": 3,
+          "undoes": null,
+          "undone_by": null,
+          "what": "Night Ferry by The Paper Lanterns"
+        },
+        {
+          "action": "add",
+          "after": {
+            "added_at": 1794200400.0,
+            "album": "Low Tide Radio",
+            "artist": "The Paper Lanterns",
+            "changed_at": 1794200400.0,
+            "key": "track:paperlanterns|paperboats",
+            "kind": "track",
+            "listed": 1,
+            "mbid": null,
+            "origin": "gaps",
+            "reason": "Fixture: wanted",
+            "title": "Paper Boats"
+          },
+          "at": 1794200400.0,
+          "before": null,
+          "id": 2,
+          "key": "track:paperlanterns|paperboats",
+          "kind": "track",
+          "reason": "Fixture: wanted",
+          "run_id": 2,
+          "undoes": null,
+          "undone_by": null,
+          "what": "Paper Boats by The Paper Lanterns"
+        },
+        {
+          "action": "add",
+          "after": {
+            "added_at": 1794200400.0,
+            "album": null,
+            "artist": "Marram Grass",
+            "changed_at": 1794200400.0,
+            "key": "album:marramgrass|shorelines",
+            "kind": "album",
+            "listed": 1,
+            "mbid": null,
+            "origin": "unowned",
+            "reason": "Fixture: wanted",
+            "title": "Shore Lines"
+          },
+          "at": 1794200400.0,
+          "before": null,
+          "id": 1,
+          "key": "album:marramgrass|shorelines",
+          "kind": "album",
+          "reason": "Fixture: wanted",
+          "run_id": 1,
+          "undoes": null,
+          "undone_by": null,
+          "what": "Shore Lines by Marram Grass"
+        }
+      ],
+      "href": "/discover/rows/wishlist_changes?action=add",
+      "kind": "change",
+      "lines": [
+        {
+          "fact": "add",
+          "key": 3,
+          "link": null,
+          "sub": "Fixture: wanted",
+          "title": "#3 Night Ferry by The Paper Lanterns"
+        },
+        {
+          "fact": "add",
+          "key": 2,
+          "link": null,
+          "sub": "Fixture: wanted",
+          "title": "#2 Paper Boats by The Paper Lanterns"
+        },
+        {
+          "fact": "add",
+          "key": 1,
+          "link": null,
+          "sub": "Fixture: wanted",
+          "title": "#1 Shore Lines by Marram Grass"
+        }
+      ],
+      "sum": null,
+      "total": 3
+    },
+    "rule": "every add, remove and undo (wishlist_log), newest first, each with its reason and the item before and after; an undo puts the item back as it was before the change it undoes",
+    "rules": {},
+    "shown_on": [
+      "/discover/wishlist"
+    ],
+    "source": "traqfreq's wishlist (T47: the wishlist and wishlist_log tables)",
+    "timezone": null,
+    "unit": "change",
+    "value": 3,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.wishlist_changes?action=remove": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "discover.wishlist_changes",
+    "kind": "change",
+    "label": "px.metric.discover.wishlist_changes",
+    "module": "D",
+    "name": null,
+    "params": {
+      "action": "remove"
+    },
+    "periods": null,
+    "query": "SELECT * FROM wishlist_log ORDER BY id DESC",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/wishlist_changes?action=remove",
+      "first": [
+        {
+          "action": "remove",
+          "after": {
+            "added_at": 1794200400.0,
+            "album": null,
+            "artist": "The Paper Lanterns",
+            "changed_at": 1794200400.0,
+            "key": "album:paperlanterns|nightferry",
+            "kind": "album",
+            "listed": 0,
+            "mbid": "00000000-0000-4000-9000-000000000402",
+            "origin": "releases",
+            "reason": "Fixture: wanted",
+            "title": "Night Ferry"
+          },
+          "at": 1794200400.0,
+          "before": {
+            "added_at": 1794200400.0,
+            "album": null,
+            "artist": "The Paper Lanterns",
+            "changed_at": 1794200400.0,
+            "key": "album:paperlanterns|nightferry",
+            "kind": "album",
+            "listed": 1,
+            "mbid": "00000000-0000-4000-9000-000000000402",
+            "origin": "releases",
+            "reason": "Fixture: wanted",
+            "title": "Night Ferry"
+          },
+          "id": 4,
+          "key": "album:paperlanterns|nightferry",
+          "kind": "album",
+          "reason": "Fixture: changed my mind",
+          "run_id": 4,
+          "undoes": null,
+          "undone_by": 5,
+          "what": "Night Ferry by The Paper Lanterns"
+        }
+      ],
+      "href": "/discover/rows/wishlist_changes?action=remove",
+      "kind": "change",
+      "lines": [
+        {
+          "fact": "remove",
+          "key": 4,
+          "link": null,
+          "sub": "Fixture: changed my mind",
+          "title": "#4 Night Ferry by The Paper Lanterns"
+        }
+      ],
+      "sum": null,
+      "total": 1
+    },
+    "rule": "every add, remove and undo (wishlist_log), newest first, each with its reason and the item before and after; an undo puts the item back as it was before the change it undoes",
+    "rules": {},
+    "shown_on": [
+      "/discover/wishlist"
+    ],
+    "source": "traqfreq's wishlist (T47: the wishlist and wishlist_log tables)",
+    "timezone": null,
+    "unit": "change",
+    "value": 1,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.wishlist_changes?action=undo": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "discover.wishlist_changes",
+    "kind": "change",
+    "label": "px.metric.discover.wishlist_changes",
+    "module": "D",
+    "name": null,
+    "params": {
+      "action": "undo"
+    },
+    "periods": null,
+    "query": "SELECT * FROM wishlist_log ORDER BY id DESC",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/wishlist_changes?action=undo",
+      "first": [
+        {
+          "action": "undo",
+          "after": {
+            "added_at": 1794200400.0,
+            "album": null,
+            "artist": "The Paper Lanterns",
+            "changed_at": 1794200400.0,
+            "key": "album:paperlanterns|nightferry",
+            "kind": "album",
+            "listed": 1,
+            "mbid": "00000000-0000-4000-9000-000000000402",
+            "origin": "releases",
+            "reason": "Fixture: wanted",
+            "title": "Night Ferry"
+          },
+          "at": 1794200400.0,
+          "before": {
+            "added_at": 1794200400.0,
+            "album": null,
+            "artist": "The Paper Lanterns",
+            "changed_at": 1794200400.0,
+            "key": "album:paperlanterns|nightferry",
+            "kind": "album",
+            "listed": 0,
+            "mbid": "00000000-0000-4000-9000-000000000402",
+            "origin": "releases",
+            "reason": "Fixture: wanted",
+            "title": "Night Ferry"
+          },
+          "id": 5,
+          "key": "album:paperlanterns|nightferry",
+          "kind": "album",
+          "reason": "Fixture: wanted after all",
+          "run_id": 5,
+          "undoes": 4,
+          "undone_by": null,
+          "what": "Night Ferry by The Paper Lanterns"
+        }
+      ],
+      "href": "/discover/rows/wishlist_changes?action=undo",
+      "kind": "change",
+      "lines": [
+        {
+          "fact": "undo",
+          "key": 5,
+          "link": null,
+          "sub": "Fixture: wanted after all",
+          "title": "#5 Night Ferry by The Paper Lanterns"
+        }
+      ],
+      "sum": null,
+      "total": 1
+    },
+    "rule": "every add, remove and undo (wishlist_log), newest first, each with its reason and the item before and after; an undo puts the item back as it was before the change it undoes",
+    "rules": {},
+    "shown_on": [
+      "/discover/wishlist"
+    ],
+    "source": "traqfreq's wishlist (T47: the wishlist and wishlist_log tables)",
+    "timezone": null,
+    "unit": "change",
     "value": 1,
     "value_from": "rows",
     "why": null

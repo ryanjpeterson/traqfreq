@@ -63,6 +63,8 @@ PARAM_TYPES: dict[str, type] = {
     "side": str, "job": str, "failed": bool, "table": str, "gate": str, "matches": bool,
     # DISCOVER (T46): a release list, the followed artists' states, the journey's events, a story's subject
     "list": str, "checked": bool, "due": bool, "event": str, "scale": str, "kind": str, "key": str, "ongoing": bool,
+    # DISCOVER (T47): an album's state against its MusicBrainz release, where a wish came from, a wishlist change
+    "state": str, "origin": str, "action": str,
 }
 # LIBRARY's rows endpoints use some of HISTORY's names for other things: an artist, album or track is its key there.
 LIBRARY_TYPES: dict[str, type] = {"artist": int, "album": int, "song": bool}
@@ -128,6 +130,9 @@ MATCHING = "traqfreq's matching on the stored snapshots (T14)"
 RUNS = "traqfreq's log of every run (T42: runs)"
 COMPARE = "the gate's compare: jimbo-dj's stored numbers next to traqfreq's (P1: T8, P2: T12)"
 DISCOVER = "jimbo-dj's rule (releases.py, journey.py, story.py, vendored unchanged at 1d8a7cb), the page traqfreq's (T46)"
+UNOWNED = "jimbo-dj's rule (pages.missing, vendored unchanged at 1d8a7cb), the page traqfreq's (T47)"
+GAPS = "traqfreq's rule (T47: release_tracks), each album against its MusicBrainz release's track list"
+WISHLIST = "traqfreq's wishlist (T47: the wishlist and wishlist_log tables)"
 _COPY_PARAMS = ("issue", "song", "file", "has_file", "versions", "rating_key")
 
 REGISTRY: dict[str, Metric] = {m.id: m for m in (
@@ -220,6 +225,19 @@ REGISTRY: dict[str, Metric] = {m.id: m for m in (
     Metric("discover.plays", "D", "px.metric.discover.plays", "listen", "play", "",
            ("artist_key", "artist", "album_key", "track", "style", "period", "start", "end"), "plays", DISCOVER,
            ("/discover",)),
+    # --- DISCOVER (T47): played not owned and its plays, albums against their release, missing tracks, the wishlist ---
+    Metric("discover.unowned", "D", "px.metric.discover.unowned", "entry", "entry", "", ("kind",), "unowned", UNOWNED,
+           ("/discover", "/discover/unowned"), required=("kind",)),
+    Metric("discover.unowned_plays", "D", "px.metric.discover.unowned_plays", "listen", "play", "",
+           ("artist", "album", "song"), "unowned_plays", UNOWNED, ("/discover/unowned",)),
+    Metric("discover.albums", "D", "px.metric.discover.albums", "album", "album", "", ("state",), "albums", GAPS,
+           ("/discover", "/discover/tracks")),
+    Metric("discover.gaps", "D", "px.metric.discover.gaps", "track", "track", "", ("album_key",), "gaps", GAPS,
+           ("/discover", "/discover/tracks")),
+    Metric("discover.wishlist", "D", "px.metric.discover.wishlist", "entry", "entry", "", ("kind", "origin"),
+           "wishlist", WISHLIST, ("/discover", "/discover/wishlist")),
+    Metric("discover.wishlist_changes", "D", "px.metric.discover.wishlist_changes", "change", "change", "",
+           ("action",), "changes", WISHLIST, ("/discover/wishlist",)),
 )}
 
 
@@ -1467,8 +1485,122 @@ def _d_plays(ctx: Ctx, m: Metric, p: dict, values_only: bool) -> dict:
             "api": api, "href": href_, "facets": {}, "name": name, "timezone": getattr(tz, "key", str(tz))}
 
 
+# --- DISCOVER (T47): played not owned, missing tracks, the wishlist ----------------------------------------------------
+
+def _d_unowned_line(r: dict) -> dict:
+    return _line(r["name"] or "?", r["artist"], None, r["key"], f"{r['plays']:,}")
+
+
+def _d_unowned(ctx: Ctx, m: Metric, p: dict, values_only: bool) -> dict:
+    from . import discover_page as dp
+    rows = dp.unowned_rows(ctx.conn, p["kind"])
+    out = {"total": len(rows), "page": None}
+    if values_only:
+        return out
+    api, href_ = _d_urls(m, p)
+    return {**out, "first": rows[:FIRST], "lines": [_d_unowned_line(r) for r in rows[:FIRST]],
+            "rule": dp.RULES["unowned"], "rules": {}, "query": dp.UNOWNED_SQL, "api": api, "href": href_,
+            "facets": {}, "name": None}
+
+
+def _d_unowned_plays(ctx: Ctx, m: Metric, p: dict, values_only: bool) -> dict:
+    from . import discover_page as dp
+    q = dp.unowned_plays_rows(ctx.conn, p, ctx.tz)
+    rows, tz = q["rows"], q["tz"]
+    out = {"total": len(rows), "page": None}
+    if values_only:
+        return out
+    api, href_ = _d_urls(m, p)
+    return {**out, "kind": "listen", "first": [dp.unowned_listen(r, tz) for r in rows[:FIRST]], "lines": None,
+            "rule": q["rule"], "rules": {"unowned": dp.RULES["unowned"]}, "query": dp.UNOWNED_SQL, "api": api,
+            "href": href_, "facets": {}, "name": q["name"], "timezone": getattr(tz, "key", str(tz))}
+
+
+def _d_album_line(a: dict) -> dict:
+    sub = " · ".join(x for x in (a["artist"], f"{a['missing']} of {a['tracks_release']} missing"
+                                 if a["state"] == "gaps" else None) if x)
+    return _line(a["album"] or "?", sub, "album", a["album_key"], a["state"])
+
+
+def _d_albums(ctx: Ctx, m: Metric, p: dict, values_only: bool) -> dict:
+    from . import release_tracks as rt
+    rows = rt.album_rows(ctx.conn, ctx.data_dir, p.get("state"))
+    out = {"total": len(rows), "page": None}
+    if values_only:
+        return out
+    api, href_ = _d_urls(m, p)
+    facets = {}
+    if "state" not in p:
+        facets["state"] = _facet(m, p, "state", Counter(a["state"] for a in rows), {})
+    return {**out, "first": rows[:FIRST], "lines": [_d_album_line(a) for a in rows[:FIRST]], "rule": rt.RULES["albums"],
+            "rules": {"gaps": rt.RULES["gaps"]}, "query": "albums (live tracks) ⟕ mb_release_tracks ON albums.mbid",
+            "api": api, "href": href_, "facets": facets, "name": None}
+
+
+def _d_gap_line(g: dict) -> dict:
+    sub = " · ".join(x for x in (g["album"], g["artist"]) if x)
+    return _line(g["title"] or "?", sub, None, g["wish"], f"{g['disc']}-{g['number'] or g['position']}")
+
+
+def _d_gaps(ctx: Ctx, m: Metric, p: dict, values_only: bool) -> dict:
+    from . import release_tracks as rt
+    rows = rt.gap_rows(ctx.conn, ctx.data_dir, p.get("album_key"))
+    out = {"total": len(rows), "page": None}
+    if values_only:
+        return out
+    api, href_ = _d_urls(m, p)
+    facets = {}
+    if "album_key" not in p:
+        facets["album_key"] = _facet(m, p, "album_key", Counter(g["album_key"] for g in rows),
+                                     {g["album_key"]: g["album"] for g in rows})
+    name = rows[0]["album"] if "album_key" in p and rows else None
+    return {**out, "first": rows[:FIRST], "lines": [_d_gap_line(g) for g in rows[:FIRST]], "rule": rt.RULES["gaps"],
+            "rules": {"albums": rt.RULES["albums"]}, "query": "the release's tracks no live track of the album matches",
+            "api": api, "href": href_, "facets": facets, "name": name}
+
+
+def _d_wish_line(r: dict) -> dict:
+    sub = " · ".join(x for x in (r["artist"] if r["kind"] != "artist" else None, r.get("album")) if x)
+    return _line(r["title"] or r["artist"], sub or None, None, r["key"], r["kind"])
+
+
+def _d_wishlist(ctx: Ctx, m: Metric, p: dict, values_only: bool) -> dict:
+    from . import wishlist
+    rows = wishlist.items(ctx.data_dir, p.get("kind"), p.get("origin"))
+    out = {"total": len(rows), "page": None}
+    if values_only:
+        return out
+    api, href_ = _d_urls(m, p)
+    facets = {}
+    for f in ("kind", "origin"):
+        if f not in p:
+            facets[f] = _facet(m, p, f, Counter(r[f] for r in rows), {})
+    return {**out, "first": rows[:FIRST], "lines": [_d_wish_line(r) for r in rows[:FIRST]],
+            "rule": wishlist.RULES["wishlist"], "rules": {}, "query": "SELECT * FROM wishlist WHERE listed = 1 "
+            "ORDER BY added_at DESC", "api": api, "href": href_, "facets": facets, "name": None}
+
+
+def _d_change_line(c: dict) -> dict:
+    return _line(f"#{c['id']} {c['what']}", c["reason"], None, c["id"], c["action"])
+
+
+def _d_changes(ctx: Ctx, m: Metric, p: dict, values_only: bool) -> dict:
+    from . import wishlist
+    rows = wishlist.changes(ctx.data_dir, p.get("action"))
+    out = {"total": len(rows), "page": None}
+    if values_only:
+        return out
+    api, href_ = _d_urls(m, p)
+    facets = {}
+    if "action" not in p:
+        facets["action"] = _facet(m, p, "action", Counter(c["action"] for c in rows), {})
+    return {**out, "first": rows[:FIRST], "lines": [_d_change_line(c) for c in rows[:FIRST]],
+            "rule": wishlist.RULES["changes"], "rules": {}, "query": "SELECT * FROM wishlist_log ORDER BY id DESC",
+            "api": api, "href": href_, "facets": facets, "name": None}
+
+
 def discover_rows(conn: sqlite3.Connection, metric_id: str, raw: dict[str, str], default_tz: str | None,
-                  offset: int = 0, limit: int = 100) -> dict:
+                  offset: int = 0, limit: int = 100, data_dir=None) -> dict:
     """``GET /api/discover/rows/{name}``: every row a DISCOVER number counts, paged, one line each (a story's plays as
     HISTORY's listens): the rows page its "All N rows" opens."""
     from . import discover_page as dp
@@ -1484,6 +1616,21 @@ def discover_rows(conn: sqlite3.Connection, metric_id: str, raw: dict[str, str],
         rows, tz = q["rows"], q["tz"]
         return {**out, "total": len(rows), "items": [dp.listen_out(r, tz) for r in rows[offset:offset + limit]],
                 "timezone": getattr(tz, "key", str(tz)), "name": out["name"] or q["name"]}
+    if m.id == "discover.unowned_plays":
+        q = dp.unowned_plays_rows(conn, p, default_tz)
+        rows, tz = q["rows"], q["tz"]
+        return {**out, "total": len(rows), "items": [dp.unowned_listen(r, tz) for r in rows[offset:offset + limit]],
+                "timezone": getattr(tz, "key", str(tz)), "name": out["name"] or q["name"]}
+    from . import release_tracks as rt, wishlist
+    more = {"discover.unowned": (lambda: dp.unowned_rows(conn, p["kind"]), _d_unowned_line),
+            "discover.albums": (lambda: rt.album_rows(conn, data_dir, p.get("state")), _d_album_line),
+            "discover.gaps": (lambda: rt.gap_rows(conn, data_dir, p.get("album_key")), _d_gap_line),
+            "discover.wishlist": (lambda: wishlist.items(data_dir, p.get("kind"), p.get("origin")), _d_wish_line),
+            "discover.wishlist_changes": (lambda: wishlist.changes(data_dir, p.get("action")), _d_change_line)}
+    if m.id in more:
+        rows_of, line = more[m.id]
+        rows = rows_of()
+        return {**out, "total": len(rows), "lines": [line(r) for r in rows[offset:offset + limit]]}
     if m.id == "discover.releases":
         rows = dp.release_rows(conn, default_tz, p.get("list"), p.get("artist"))
         lines = [_d_release_line(r) for r in rows[offset:offset + limit]]
@@ -1499,7 +1646,9 @@ def discover_rows(conn: sqlite3.Connection, metric_id: str, raw: dict[str, str],
 
 _TS = {
     "discover.releases": _d_releases, "discover.followed": _d_followed, "discover.events": _d_events,
-    "discover.plays": _d_plays,
+    "discover.plays": _d_plays, "discover.unowned": _d_unowned, "discover.unowned_plays": _d_unowned_plays,
+    "discover.albums": _d_albums, "discover.gaps": _d_gaps, "discover.wishlist": _d_wishlist,
+    "discover.wishlist_changes": _d_changes,
     "tags.albums": _tag_albums, "tags.artists": _tag_artists, "tags.tracks": _tag_tracks, "tags.plays": _tag_tracks,
     "tags.tags": _tag_list, "tags.proposals": _proposals,
     "tags.sound_tracks": _sound_tracks, "tags.sound_plays": _sound_tracks, "tags.spelling": _spelling,
