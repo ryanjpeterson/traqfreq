@@ -183,14 +183,14 @@ def test_copy_checks_every_table_and_the_meta(plex):
     t = rec["check"]["tables"]
     assert set(t) == {"mb_artist_pages", "journey_events", "setlist_cache", "stats"}
     assert {k: v["traqfreq"] for k, v in t.items()} == {
-        "mb_artist_pages": 2, "journey_events": 2, "setlist_cache": 1, "stats": len(MF.STATS) + 2 + len(MF.WRAPPED_STATS)}
+        "mb_artist_pages": 2, "journey_events": len(MF.JOURNEY), "setlist_cache": 1, "stats": len(MF.STATS) + 2 + len(MF.WRAPPED_STATS)}
     assert all(v["jimbodj"] == v["traqfreq"] and not v["only_jimbodj"] and not v["only_traqfreq"] for v in t.values())
     assert rec["check"]["meta"]["journey_state"]["traqfreq"] == MF.JOURNEY_STATE
     assert rec["check"]["after_copy"] == {"made": [], "copied": ["mb_artist_pages", "mb_artist_names", "journey_events"]}
     assert _digest(plex.legacy_db) == before  # jimbo-dj's file untouched
     con = own.reader(plex.legacy_db, plex.data_dir)  # the pages read the copy now
     try:
-        assert con.execute("SELECT COUNT(*) FROM journey_events").fetchone()[0] == 2
+        assert con.execute("SELECT COUNT(*) FROM journey_events").fetchone()[0] == len(MF.JOURNEY)
         assert con.execute("SELECT value FROM meta WHERE key = 'journey_state'").fetchone()[0] == MF.JOURNEY_STATE
     finally:
         con.close()
@@ -234,8 +234,8 @@ def test_switch_off_check_names_what_jimbodj_wrote_since(owned):
     _jd(owned.legacy_db, "INSERT INTO mb_artist_pages VALUES ('x', ?, 'ok', '{}')", (later,))
     so = own.switch_off(owned.legacy_db, rec)
     by = {t["table"]: t for t in so["tables"]}
-    assert not so["clean"] and so["missed"] == 2 + 1 + 1
-    assert by["journey_events"]["new"] == 2 and by["stats"]["new"] == 1 and by["mb_artist_pages"]["new"] == 1
+    assert not so["clean"] and so["missed"] == len(MF.JOURNEY) + 1 + 1
+    assert by["journey_events"]["new"] == len(MF.JOURNEY) and by["stats"]["new"] == 1 and by["mb_artist_pages"]["new"] == 1
     assert by["mb_artist_pages"]["examples"][0]["mbid"] == "x" and by["setlist_cache"]["new"] == 0
     card = next(c for c in own.status(owned.data_dir, legacy_db=owned.legacy_db)["cutovers"] if c["name"] == "discover")
     assert card["switch_off"]["clean"] is False and card["optional"] == ["mb_artist_pages", "journey_events",

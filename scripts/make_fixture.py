@@ -531,7 +531,8 @@ def build(out: Path, checks: bool = False, analyzer: bool = False, discover: boo
         conn.executemany(
             "INSERT INTO listens (id, source, started_at, ms_played, artist, title, album, uri, counted, match_key,"
             " rating_key, dup_of) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-            [(i, src, _t(at), *rest) for i, (src, at, *rest) in enumerate(LISTENS + (CHECK_LISTENS if checks else []), 1)],
+            [(i, src, _t(at), *rest) for i, (src, at, *rest)
+             in enumerate(LISTENS + (CHECK_LISTENS if checks else []) + (DISCOVER_LISTENS if discover else []), 1)],
         )
         conn.executemany("INSERT INTO listen_matches VALUES (?, ?)", MATCHES)
         conn.executemany("INSERT INTO history_imports VALUES (?, ?, ?, ?, ?, ?)", IMPORTS)
@@ -702,6 +703,9 @@ LANTERNS_PAGE = {
          "type": "EP", "secondary": []},
         {"mbid": "00000000-0000-4000-9000-000000000404", "title": "Year Only", "first_release": "2026",
          "type": "Single", "secondary": []},
+        # T46: an edition of an album the library has: owned (releases.edition_free), not new
+        {"mbid": "00000000-0000-4000-9000-000000000405", "title": "Low Tide Radio (Deluxe Edition)",
+         "first_release": "2026-09-18", "type": "Album", "secondary": []},
     ],
 }
 MB_PAGES = [(LANTERNS, SYNC - 86400, "ok", json.dumps(LANTERNS_PAGE)),
@@ -716,9 +720,32 @@ JOURNEY = [
      "2025-01-06", "2025-02-03", 310, None, 0, "You got into Kollektiv Nord",
      "February 2025: the week it went from a curiosity to a habit. 310 plays since.",
      json.dumps({"artist": "Kollektiv Nord"}), 0, SYNC - 600),
+    # T46: an album binge, a song on repeat (only in the history), a style era still going, a genre family's phase
+    ("phase|album|202|2026-10-19", "phase", "album", "phase", "202", "Low Tide Radio", "The Paper Lanterns", 1,
+     "2026-10-19", "2026-11-01", 25, 0.12, 0, "Your first Low Tide Radio binge",
+     "It took over 2 weeks of October 2026. 12% of everything you played, which is a lot for one record.",
+     json.dumps({"album_key": 202, "artist": "The Paper Lanterns", "album": "Low Tide Radio"}), 0, SYNC - 600),
+    ("phase|track|nobodyknown|ghostsong|2026-08-03", "phase", "track", "phase", "nobodyknown|ghostsong", "Ghost Song (Live)",
+     "Nobody Known", 1, "2026-08-03", "2026-08-23", 20, 0.05, 0, "Your Ghost Song (Live) fixation",
+     "It took over 3 weeks of August 2026. 5% of everything you played, which is a lot for one song. 20 plays. "
+     "The neighbours have been informed.",
+     json.dumps({"artist": "Nobody Known", "title": "Ghost Song (Live)"}), 0, SYNC - 600),
+    ("phase|style|Dark Ambient|2026-06-01", "phase", "style", "era", "Dark Ambient", "Dark Ambient", "Electronic", 1,
+     "2026-06-01", "2026-11-04", 140, 0.18, 1, "We are living in the Dark Ambient Years",
+     "It's been going since June 2026, and it isn't over yet. Tightening its grip: 18% of everything you've played "
+     "lately.", json.dumps({"style": "Dark Ambient"}), 0, SYNC - 600),
+    ("phase|family|Rock|2025-03-03", "phase", "family", "phase", "Rock", "Rock", None, 1, "2025-03-03", "2025-03-30",
+     70, 0.4, 0, "Your first big rock phase",
+     "It took over all of March 2025. It ruled with an iron fist: 40% of everything you played.",
+     json.dumps({"family": "Rock"}), 0, SYNC - 600),
 ]
-JOURNEY_STATE = json.dumps({"stamp": ["1", 0, "2026-11-05"], "built_at": SYNC - 600, "seconds": 0.4, "events": 2,
-                            "phases": 1})
+# T46: three more invented plays of The Paper Lanterns (Plex, Static Gulls), so the artist is followed for new
+# releases (releases.MIN_PLAYS: 3); only with build(discover=True).
+DISCOVER_LISTENS = [
+    ("plex", f"2026-10-2{d}T19:00:00Z", 245000, "The Paper Lanterns", "Static Gulls", "Low Tide Radio", "plex:104", 1,
+     "paperlanterns|staticgulls", 104, None) for d in (0, 1, 2)]
+JOURNEY_STATE = json.dumps({"stamp": ["1", 0, "2026-11-05"], "built_at": SYNC - 600, "seconds": 0.4, "events": 6,
+                            "phases": 5})
 SETLISTS = [("setlist:7bd6b2c0", SYNC - 172800, json.dumps({"artist": "Ada Vey", "songs": ["Morning Static"]}))]
 
 

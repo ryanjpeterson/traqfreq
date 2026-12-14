@@ -124,6 +124,59 @@ with tempfile.TemporaryDirectory() as d, mock.patch("time.time", lambda: NOW):
             r = c.get(api_of(href))
             out[api_of(href)] = r.json() if r.status_code == 200 else r.status_code
     out["/api/numbers"] = c.get("/api/numbers").json()
+
+    # T46: DISCOVER on the fixture with its caches (build(discover=True): releases, the journey, three more plays), on
+    # its own copy so every answer above stays as it was; DISCOVER switched on. Its pages, their stories and rows, and
+    # every number they link to (each with its facets one link deep).
+    ddb = mf.build(Path(d) / "jimbodj-discover.sqlite", discover=True)
+    ds = Settings(data_dir=Path(d) / "data-discover", legacy_db=ddb, port=4492, host="127.0.0.1", tz="America/Denver",
+                  modules=frozenset({"L", "H", "T", "D", "S"}))
+    dc = TestClient(create_app(ds))
+
+    def q(params: dict) -> str:
+        return urlencode({k: ("true" if v is True else "false" if v is False else v) for k, v in params.items()})
+
+    home = dc.get("/api/discover").json()
+    out["/api/discover"] = home
+    nums: list[tuple[str, dict]] = [("discover.releases", {}), ("discover.followed", {}), ("discover.events", {})]
+    nums += [("discover.releases", {"list": k}) for k in ("out_now", "coming_up", "owned")]
+    nums += [("discover.followed", {k: True}) for k in ("matched", "checked", "due")]
+    nums += [("discover.events", p) for p in ({"event": "phase"}, {"scale": "era"}, {"event": "first"}, {"ongoing": True})]
+    stories = [{"artist_key": 302}, {"artist_key": 301}, {"artist": "nobodyknown"}, {"album_key": 202}, {"track": 104},
+               {"style": "Dark Ambient"}]
+    for k in ("out_now", "coming_up", "owned"):
+        for r in home["releases"][k]:
+            nums.append(("discover.plays", {"artist": r["artist_norm"]}))
+    for e in home["journey"]["events"]:
+        if e["event"] == "phase":
+            nums.append(("discover.events", {"event": "phase", "kind": e["kind"], "key": e["key"]}))
+        if e["story"] is None:
+            nums.append(("discover.events", {"kind": e["kind"], "key": e["key"]}))
+        elif e["story"] not in stories:
+            stories.append(e["story"])
+    for st in stories:
+        url = f"/api/discover/story?{q(st)}"
+        page = dc.get(url).json()
+        out[url] = page
+        nums.append(("discover.plays", st))
+        nums += [("discover.plays", m["plays"]) for m in page["moments"]]
+        for e in page["phases"]:
+            if e["event"] == "phase":
+                nums.append(("discover.events", {"event": "phase", "kind": e["kind"], "key": e["key"]}))
+    for name, params in (("releases", {}), ("followed", {}), ("events", {}), ("plays", {"artist": "paperlanterns"})):
+        url = f"/api/discover/rows/{name}?{q({**params, 'limit': 100})}"
+        out[url] = dc.get(url).json()
+    seen = set()
+    for mid, params in nums:
+        url = f"/api/numbers/{mid}" + (f"?{q(params)}" if params else "")
+        if url in seen:
+            continue
+        seen.add(url)
+        top = dc.get(url).json()
+        out[url] = top
+        for href in [x["href"] for items in top["facets"].values() for x in items] + [e["href"] for e in top["elsewhere"]]:
+            r = dc.get(api_of(href))
+            out[api_of(href)] = r.json() if r.status_code == 200 else r.status_code
 def _pin(x):
     """A cache's build time is pinned; so is how long it took (it differs every run)."""
     if isinstance(x, dict):

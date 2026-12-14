@@ -12,7 +12,7 @@ from datetime import date, datetime
 from urllib.parse import urlencode
 from zoneinfo import ZoneInfo
 
-from . import __version__, analysis, ask, backups, brand, c1_gate, c2_gate, c3_gate, c4_gate, c5_gate, c6_gate, c7_gate, counted, entities, file_tags, history, identity, imports, junction, legacy, library, library_gate, matching, nightly, numbers, own, periods, playlog, plexsync, playlist_jobs, playlist_push, playlist_writes, playlists, playlists_compare, proposals, reach, reading, recap, scheduler, servers, servers_gate, store, tagfix, tagpages, tags, tags_gate
+from . import __version__, analysis, ask, backups, brand, c1_gate, c2_gate, c3_gate, c4_gate, c5_gate, c6_gate, c7_gate, counted, discover_page, entities, file_tags, history, identity, imports, junction, legacy, library, library_gate, matching, nightly, numbers, own, periods, playlog, plexsync, playlist_jobs, playlist_push, playlist_writes, playlists, playlists_compare, proposals, reach, reading, recap, scheduler, servers, servers_gate, store, tagfix, tagpages, tags, tags_gate
 from .settings import Settings
 from . import modules as modules_mod
 
@@ -475,7 +475,67 @@ def create_app(settings: Settings | None = None, server_transport=None, ask_tran
             return read_tags(answer)
         if module == "S":
             return read_setup(answer)
+        if module == "D":
+            return read_discover(answer)
         return read_history(answer)
+
+    # --- T46: DISCOVER (read-only; shown only while the DISCOVER switch is on) ------------------------------------
+
+    def read_discover(fn):
+        """DISCOVER's answers: 404 for no such artist, album, song or style (or a cache not made yet), 400 for bad
+        params."""
+        def run(conn):
+            try:
+                return fn(conn)
+            except (discover_page.NotFound, discover_page.NotReady, library.NoLibrary, tags.NotFound,
+                    numbers.UnknownNumber, LookupError) as e:
+                raise HTTPException(404, str(e))
+            except ValueError as e:
+                raise HTTPException(400, str(e))
+        return read_legacy(run)
+
+    def discover_on() -> None:
+        if "D" not in modules_mod.on(settings):
+            raise HTTPException(404, "DISCOVER is switched off (SETUP → Modules)")
+
+    @app.get("/api/discover")
+    def discover_home() -> dict:
+        """T46: the DISCOVER page: new releases (jimbo-dj's GET /api/releases: out now, coming soon, owned, and the
+        followed artists' status) and the journey (its GET /api/journey: phases, eras and firsts), each part null with
+        the reason while its cache isn't there."""
+        discover_on()
+
+        def run(conn):
+            have = discover_page.ready(conn)
+            out: dict = {"ready": have, "releases": None, "journey": None}
+            if have["releases"]:
+                out["releases"] = discover_page.releases_page(conn, settings.tz)
+            if have["journey"]:
+                out["journey"] = discover_page.journey_page(conn)
+            return out
+        return read_discover(run)
+
+    @app.get("/api/discover/story")
+    def discover_story(request: Request) -> dict:
+        """T46: the story of one artist (artist_key, or artist: a normalised name only in the history), album
+        (album_key), song (track: every copy) or style: its dated moments, each with its plays, and its phases."""
+        discover_on()
+        raw = dict(request.query_params)
+        params = {k: raw[k] for k in discover_page.SUBJECTS if raw.get(k)}
+        for k in ("artist_key", "album_key", "track"):
+            if k in params:
+                try:
+                    params[k] = int(params[k])
+                except ValueError:
+                    raise HTTPException(400, f"{k} is a whole number")
+        return read_discover(lambda c: discover_page.story_page(c, params, settings.tz))
+
+    @app.get("/api/discover/rows/{name}")
+    def discover_rows(name: str, request: Request, offset: int = 0, limit: int = 100) -> dict:
+        """T46: every row a DISCOVER number counts (its "All N rows" page), paged."""
+        discover_on()
+        raw = {k: v for k, v in request.query_params.items() if k not in ("offset", "limit")}
+        return read_discover(lambda c: numbers.discover_rows(c, f"discover.{name}", raw, settings.tz, offset, limit))
 
     def cached_answer(conn, name: str) -> dict:
         """PX (TX3): a TAGS or SETUP page's own answer, from the cache its endpoint uses (the value as it shows it)."""

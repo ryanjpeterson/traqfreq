@@ -10,7 +10,7 @@ export const MODULE_PATH: Record<ModuleId, string> = {
 export type Route =
   | { page: 'map' }
   | { page: 'search' }
-  | { page: 'module'; module: ModuleId; sub?: HistorySub | LibrarySub | SetupSub | TagsSub; key?: number; tag?: string; ref?: string }
+  | { page: 'module'; module: ModuleId; sub?: HistorySub | LibrarySub | SetupSub | TagsSub | DiscoverSub; key?: number; tag?: string; ref?: string }
   | { page: 'notFound' };
 
 /** HISTORY's rows page: the listens behind a number (query string = the filters). */
@@ -69,26 +69,35 @@ export type TagsSub = 'albums' | 'artists' | 'list' | 'album' | 'track' | 'propo
 const TAGS_SUBS: Record<string, TagsSub> = { '/tags/albums': 'albums', '/tags/artists': 'artists', '/tags/list': 'list',
   '/tags/proposals': 'proposals', '/tags/proposals/albums': 'proposalAlbums', '/tags/map': 'map', '/tags/tracks': 'tracks' };
 
+/** T46: DISCOVER's pages: a story (/discover/story?<one subject>), the rows behind a DISCOVER number
+ *  (/discover/rows/<metric>?<params>) and its number pages. */
+export type DiscoverSub = 'story' | 'rows' | 'number';
+const DISCOVER_SUBS: Record<string, DiscoverSub> = { '/discover/story': 'story' };
+
 /** PX: every route the app has, as a path or a pattern (`:key`, `:ref`, `:tag`, `:metric`), for the crawl
  *  (web/src/test/px-crawl.test.tsx): a route missing from px-routes.json fails it, so no new page is left out. */
 export const ROUTES: string[] = [
   '/', '/search', ...Object.values(MODULE_PATH),
   ...Object.keys(HISTORY_SUBS), ...Object.keys(LIBRARY_SUBS), ...Object.keys(SETUP_SUBS), ...Object.keys(TAGS_SUBS),
+  ...Object.keys(DISCOVER_SUBS), '/discover/rows/:metric', '/discover/n/:metric',
   '/library/album/:key', '/library/artist/:key', '/library/track/:key', '/library/playlists/:ref',
   '/tags/album/:key', '/tags/track/:key', '/tags/tag/:tag', '/tags/style/:tag', '/tags/mood/:tag', '/tags/spelling/:tag',
   '/history/n/:metric', '/library/n/:metric', '/tags/n/:metric', '/setup/n/:metric',
 ];
 
 /** PX: the modules a number page can belong to, by the first part of its path. */
-const NUMBER_MODULE: Record<string, ModuleId> = { history: 'H', library: 'L', tags: 'T', setup: 'S' };
+const NUMBER_MODULE: Record<string, ModuleId> = { history: 'H', library: 'L', tags: 'T', setup: 'S', discover: 'D' };
 
 export function parseRoute(pathname: string): Route {
   const path = pathname.replace(/[?#].*$/, '').replace(/\/+$/, '') || '/';
   if (path === '/') return { page: 'map' };
   if (path === '/search') return { page: 'search' };
   /** PX: a number's own page, /<module>/n/<metric>?<params> (the metric's id is <module>.<metric>). */
-  const num = /^\/(history|library|tags|setup)\/n\/([a-z][a-z0-9_]*)$/.exec(path);
+  const num = /^\/(history|library|tags|setup|discover)\/n\/([a-z][a-z0-9_]*)$/.exec(path);
   if (num) return { page: 'module', module: NUMBER_MODULE[num[1]], sub: 'number', ref: `${num[1]}.${num[2]}` };
+  if (DISCOVER_SUBS[path]) return { page: 'module', module: 'D', sub: DISCOVER_SUBS[path] };
+  const drows = /^\/discover\/rows\/([a-z][a-z0-9_]*)$/.exec(path);
+  if (drows) return { page: 'module', module: 'D', sub: 'rows', ref: `discover.${drows[1]}` };
   if (LIBRARY_SUBS[path]) return { page: 'module', module: 'L', sub: LIBRARY_SUBS[path] };
   const entity = /^\/library\/(album|artist|track)\/(\d+)$/.exec(path);
   if (entity) return { page: 'module', module: 'L', sub: entity[1] as LibrarySub, key: Number(entity[2]) };

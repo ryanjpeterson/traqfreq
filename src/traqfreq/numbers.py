@@ -61,6 +61,8 @@ PARAM_TYPES: dict[str, type] = {
     # SETUP (TX3): the copies, the matches, the runs, jimbo-dj's tables, the compare gates
     "issue": str, "file": str, "has_file": bool, "versions": bool, "rating_key": int, "tier": str, "reason": str,
     "side": str, "job": str, "failed": bool, "table": str, "gate": str, "matches": bool,
+    # DISCOVER (T46): a release list, the followed artists' states, the journey's events, a story's subject
+    "list": str, "checked": bool, "due": bool, "event": str, "scale": str, "kind": str, "key": str, "ongoing": bool,
 }
 # LIBRARY's rows endpoints use some of HISTORY's names for other things: an artist, album or track is its key there.
 LIBRARY_TYPES: dict[str, type] = {"artist": int, "album": int, "song": bool}
@@ -125,6 +127,7 @@ IDENTITY = "traqfreq's identity of every live Plex copy (T13)"
 MATCHING = "traqfreq's matching on the stored snapshots (T14)"
 RUNS = "traqfreq's log of every run (T42: runs)"
 COMPARE = "the gate's compare: jimbo-dj's stored numbers next to traqfreq's (P1: T8, P2: T12)"
+DISCOVER = "jimbo-dj's rule (releases.py, journey.py, story.py, vendored unchanged at 1d8a7cb), the page traqfreq's (T46)"
 _COPY_PARAMS = ("issue", "song", "file", "has_file", "versions", "rating_key")
 
 REGISTRY: dict[str, Metric] = {m.id: m for m in (
@@ -207,6 +210,16 @@ REGISTRY: dict[str, Metric] = {m.id: m for m in (
                              "reads)"),
     Metric("setup.compared", "S", "px.metric.setup.compared", "compare", "row", "", ("gate", "matches"), "stored",
            COMPARE, ("/setup",), required=("gate",)),
+    # --- DISCOVER (T46): new releases, the artists followed for them, the journey, a story's plays ---
+    Metric("discover.releases", "D", "px.metric.discover.releases", "release", "release", "", ("list", "artist"),
+           "releases", DISCOVER, ("/discover",)),
+    Metric("discover.followed", "D", "px.metric.discover.followed", "artist", "artist", "",
+           ("matched", "checked", "due"), "followed", DISCOVER, ("/discover",)),
+    Metric("discover.events", "D", "px.metric.discover.events", "event", "event", "",
+           ("event", "scale", "kind", "key", "ongoing"), "events", DISCOVER, ("/discover",)),
+    Metric("discover.plays", "D", "px.metric.discover.plays", "listen", "play", "",
+           ("artist_key", "artist", "album_key", "track", "style", "period", "start", "end"), "plays", DISCOVER,
+           ("/discover",)),
 )}
 
 
@@ -265,7 +278,7 @@ def _qs(params: dict) -> str:
 
 def href(m: Metric, params: dict) -> str:
     """The number page: /<module>/n/<name>?<params> (``numHref`` in web/src/app/numbers.ts builds the same)."""
-    module = {"H": "history", "L": "library", "T": "tags", "S": "setup"}[m.module]
+    module = {"H": "history", "L": "library", "T": "tags", "S": "setup", "D": "discover"}[m.module]
     q = _qs(params)
     return f"/{module}/n/{m.id.split('.', 1)[1]}" + (f"?{q}" if q else "")
 
@@ -461,7 +474,7 @@ def answer(conn: sqlite3.Connection, metric_id: str, raw: dict[str, str], defaul
     name = raw.get("name") or None
     ctx = Ctx(conn, default_tz, summary_of, stats_of, data_dir=data_dir, roots=roots, settings=settings,
               cache_of=cache_of)
-    if m.module in ("T", "S"):
+    if m.module in ("T", "S", "D"):
         return _ts_answer(ctx, m, params, name)
     if m.module == "H":
         return _history_answer(ctx, m, params, name)
@@ -798,7 +811,7 @@ def _listens_answer(ctx: Ctx, m: Metric, params: dict, name: str | None) -> dict
 def value_of(ctx: Ctx, metric_id: str, params: dict) -> int | float:
     """A number's value as its page gives it (the page's own, else its rows' count or sum)."""
     m = metric(metric_id)
-    if m.module in ("T", "S"):
+    if m.module in ("T", "S", "D"):
         r = _ts_rows(ctx, m, params, values_only=True)
         return r["total"] if r["page"] is None else r["page"]
     if m.module == "H":
@@ -1351,7 +1364,142 @@ def _compared(ctx: Ctx, m: Metric, p: dict, values_only: bool) -> dict:
             "name": None}
 
 
+# --- DISCOVER (T46): the rows the page lists (discover_page), counted here ------------------------------------------
+
+def _d_urls(m: Metric, p: dict) -> tuple[str, str]:
+    qs = _qs(p)
+    name = m.id.split(".", 1)[1]
+    return (f"/api/discover/rows/{name}" + (f"?{qs}" if qs else ""), f"/discover/rows/{name}" + (f"?{qs}" if qs else ""))
+
+
+def _d_release_line(r: dict) -> dict:
+    sub = " · ".join(x for x in (r["artist"], r["date"], r.get("type")) if x)
+    return _line(r["title"], sub, "album" if r.get("album_key") else None, r.get("album_key"), r["list"])
+
+
+def _d_releases(ctx: Ctx, m: Metric, p: dict, values_only: bool) -> dict:
+    from . import discover_page as dp
+    from .vendor import releases
+    rows = dp.release_rows(ctx.conn, ctx.tz, p.get("list"), p.get("artist"))
+    out = {"total": len(rows), "page": None}
+    if values_only:
+        return out
+    api, page = _d_urls(m, p)
+    facets = {}
+    if "list" not in p:
+        facets["list"] = _facet(m, p, "list", Counter(r["list"] for r in rows), {})
+    if "artist" not in p:
+        facets["artist"] = _facet(m, p, "artist", Counter(r["artist_norm"] for r in rows),
+                                  {r["artist_norm"]: r["artist"] for r in rows})
+    return {**out, "first": rows[:FIRST], "lines": [_d_release_line(r) for r in rows[:FIRST]],
+            "rule": dp.RULES["releases"].format(out=releases.OUT_NOW_DAYS, ahead=releases.AHEAD_DAYS), "rules": {},
+            "query": "releases.new_releases(con, today) → out_now, coming_up, owned", "api": api, "href": page,
+            "facets": facets, "name": None}
+
+
+def _d_followed(ctx: Ctx, m: Metric, p: dict, values_only: bool) -> dict:
+    from . import discover_page as dp
+    from .vendor import releases
+    rows = dp.followed_rows(ctx.conn, p.get("matched"), p.get("checked"), p.get("due"))
+    page = None
+    if not p or (len(p) == 1 and next(iter(p.values())) is True):
+        st = releases.status(ctx.conn)
+        page = st["followed"] if not p else st[next(iter(p))]
+    out = {"total": len(rows), "page": page}
+    if values_only:
+        return out
+    api, href_ = _d_urls(m, p)
+    return {**out, "first": rows[:FIRST],
+            "lines": [_line(r["name"], None, "artist" if r["story"].get("artist_key") else None,
+                            r["story"].get("artist_key"), f"{r['plays']:,}") for r in rows[:FIRST]],
+            "rule": dp.RULES["followed"].format(min=releases.MIN_PLAYS), "rules": {},
+            "query": "releases.followed(con), releases.due(con)", "api": api, "href": href_, "facets": {}, "name": None}
+
+
+def _d_event_line(e: dict) -> dict:
+    story = e.get("story") or {}
+    link, key = None, None
+    for param, kind in (("album_key", "album"), ("artist_key", "artist"), ("track", "track")):
+        if story.get(param):
+            link, key = kind, story[param]
+            break
+    return _line(e["title"], e.get("span"), link, key, e["scale"] or e["event"])
+
+
+def _d_events(ctx: Ctx, m: Metric, p: dict, values_only: bool) -> dict:
+    from . import discover_page as dp
+    rows = dp.event_rows(ctx.conn, p.get("event"), p.get("scale"), p.get("kind"), p.get("key"), p.get("ongoing"))
+    out = {"total": len(rows), "page": None}
+    if values_only:
+        return out
+    api, href_ = _d_urls(m, p)
+    facets = {}
+    for f in ("event", "kind"):
+        if f not in p:
+            facets[f] = _facet(m, p, f, Counter(e[f] for e in rows), {})
+    return {**out, "first": rows[:FIRST], "lines": [_d_event_line(e) for e in rows[:FIRST]],
+            "rule": dp.RULES["events"], "rules": {"phase_plays": dp.RULES["phase_plays"]},
+            "query": "SELECT * FROM journey_events ORDER BY start DESC, event DESC", "api": api, "href": href_,
+            "facets": facets, "name": None}
+
+
+def _d_span_words(p: dict, tz) -> str | None:
+    if "start" not in p and "end" not in p:
+        return None
+    fmt = lambda ts: datetime.fromtimestamp(ts, tz).strftime("%-d %b %Y")  # noqa: E731
+    a = fmt(p["start"]) if "start" in p else "…"
+    b = fmt(p["end"] - 1) if "end" in p else "…"
+    return a if a == b else f"{a} – {b}"
+
+
+def _d_plays(ctx: Ctx, m: Metric, p: dict, values_only: bool) -> dict:
+    from . import discover_page as dp
+    q = dp.plays_rows(ctx.conn, p, ctx.tz)
+    rows, tz = q["rows"], q["tz"]
+    out = {"total": len(rows), "page": None}
+    if values_only:
+        return out
+    api, href_ = _d_urls(m, p)
+    name = " · ".join(x for x in (q["name"], _d_span_words(p, tz)) if x)
+    return {**out, "kind": "listen", "first": [dp.listen_out(r, tz) for r in rows[:FIRST]], "lines": None,
+            "rule": q["rule"], "rules": {},
+            "query": f"story listens of {q['param']}={q['value']}" + (f", period {p['period']}" if "period" in p else ""),
+            "api": api, "href": href_, "facets": {}, "name": name, "timezone": getattr(tz, "key", str(tz))}
+
+
+def discover_rows(conn: sqlite3.Connection, metric_id: str, raw: dict[str, str], default_tz: str | None,
+                  offset: int = 0, limit: int = 100) -> dict:
+    """``GET /api/discover/rows/{name}``: every row a DISCOVER number counts, paged, one line each (a story's plays as
+    HISTORY's listens): the rows page its "All N rows" opens."""
+    from . import discover_page as dp
+    m = metric(metric_id)
+    if m.module != "D":
+        raise UnknownNumber(f"{metric_id!r} is not a DISCOVER number")
+    p = parse_params(m, raw)
+    limit, offset = max(1, min(int(limit), 500)), max(0, int(offset))
+    out = {"metric": m.id, "params": p, "kind": m.kind, "unit": m.unit, "offset": offset, "limit": limit,
+           "number": href(m, p), "lines": None, "items": None, "timezone": None, "name": raw.get("name")}
+    if m.id == "discover.plays":
+        q = dp.plays_rows(conn, p, default_tz)
+        rows, tz = q["rows"], q["tz"]
+        return {**out, "total": len(rows), "items": [dp.listen_out(r, tz) for r in rows[offset:offset + limit]],
+                "timezone": getattr(tz, "key", str(tz)), "name": out["name"] or q["name"]}
+    if m.id == "discover.releases":
+        rows = dp.release_rows(conn, default_tz, p.get("list"), p.get("artist"))
+        lines = [_d_release_line(r) for r in rows[offset:offset + limit]]
+    elif m.id == "discover.followed":
+        rows = dp.followed_rows(conn, p.get("matched"), p.get("checked"), p.get("due"))
+        lines = [_line(r["name"], None, "artist" if r["story"].get("artist_key") else None, r["story"].get("artist_key"),
+                       f"{r['plays']:,}") for r in rows[offset:offset + limit]]
+    else:
+        rows = dp.event_rows(conn, p.get("event"), p.get("scale"), p.get("kind"), p.get("key"), p.get("ongoing"))
+        lines = [_d_event_line(e) for e in rows[offset:offset + limit]]
+    return {**out, "total": len(rows), "lines": lines}
+
+
 _TS = {
+    "discover.releases": _d_releases, "discover.followed": _d_followed, "discover.events": _d_events,
+    "discover.plays": _d_plays,
     "tags.albums": _tag_albums, "tags.artists": _tag_artists, "tags.tracks": _tag_tracks, "tags.plays": _tag_tracks,
     "tags.tags": _tag_list, "tags.proposals": _proposals,
     "tags.sound_tracks": _sound_tracks, "tags.sound_plays": _sound_tracks, "tags.spelling": _spelling,
@@ -1378,7 +1526,7 @@ def _ts_answer(ctx: Ctx, m: Metric, params: dict, name: str | None) -> dict:
         **_base(m, params, name or r.get("name")),
         "value": value, "value_from": "rows" if page is None else "page", "adds_up": value == total,
         "rule": r["rule"], "query": r["query"], "query_params": r.get("query_params", []),
-        "rules": {k: v for k, v in r["rules"].items() if v and v != r["rule"]}, "timezone": None,
+        "rules": {k: v for k, v in r["rules"].items() if v and v != r["rule"]}, "timezone": r.get("timezone"),
         "rows": rows, "why": m.why if m.rowless else None,
         "periods": None, "facets": {k: v for k, v in r["facets"].items() if v},
         "elsewhere": _elsewhere(ctx, m, params),

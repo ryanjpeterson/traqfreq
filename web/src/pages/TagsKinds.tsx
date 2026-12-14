@@ -3,6 +3,7 @@ import { Columns, Page, Section } from '@/components/ui/kit';
 import { ModuleHead } from '@/components/ModuleHead';
 import { NumLink, Px } from '@/components/NumLink';
 import { TagLink } from '@/components/TagLink';
+import { StoryLink } from '@/components/StoryLink';
 import { StatusBadge } from '@/components/StatusBadge';
 import { t, tf, type StringKey } from '@/copy/t';
 import { numHref, type NumParams } from '@/app/numbers';
@@ -55,6 +56,7 @@ function SoundBody({ d, kind, narrow }: { d: SoundTagPage; kind: SoundKind; narr
   const r = d.related;
   return (
     <>
+      {kind === 'style' && <StoryLink subject={{ style: name }} />}
       {d.genre && (
         <Section title={t('tags.style.genreLabel')}>
           <p className="text-15">
