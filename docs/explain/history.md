@@ -31,6 +31,7 @@
 | 2026-12-03 | T41: the files' genre tags too (only with `MUSIC_MOUNT_MODE=rw`, through a guarded writer), jimbo-dj's `file_tags` read on traqfreq's copy, cut-over 5's gate; cut-over 5 is built |
 | 2026-12-08 | Cut-over 1 live on the mini: copied, jimbo-dj's sync off, the first sync through (path check on live tracks only). C1b: Plex first in the source order, Last.fm history only (its API needs Pro). C1c: from August 2025 Last.fm only fills gaps (no other source within 3 h); the rest is `covered` |
 | 2026-12-14 | T45, P7 begins: cut-over 8 copies DISCOVER's caches (`mb_artist_pages`, `journey_events`, `setlist_cache`, `stats`); jimbo-dj's `releases`, `journey` and `stats` jobs taken over by the scheduler (vendored unchanged); the DISCOVER switch on SETUP, off by default |
+| 2026-12-14 | T47: played not owned (jimbo-dj's list, vendored), missing tracks (owned albums against their MusicBrainz release's track list, a new throttled `release_tracks` job and cache), the wishlist (traqfreq's own, every add, remove and undo logged with its reason); six more DISCOVER numbers, crawled |
 | 2026-12-14 | T46: the DISCOVER page: new releases out now and coming soon, the journey, a story for each artist, album, song and style linked from LIBRARY and TAGS; four DISCOVER numbers in the registry, crawled, every number a link |
 | 2026-12-04 | Track and listen lists show each track's cover and its listen time or facts, as a list or tiles; the why only where a row needs it; jimbo-ui#16 (`TrackRow imageUrl`) opened, pending in traqfreq meanwhile |
 

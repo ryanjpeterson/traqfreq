@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 ### Added
+- T47 (P7, DISCOVER): played not owned (`/discover/unowned`): artists, albums and songs you've played but don't have, most played first, each opening its plays (jimbo-dj's list, vendored unchanged).
+- T47: missing tracks (`/discover/tracks`): albums you own part of, against their MusicBrainz release's track list; an album with no MusicBrainz match says so. The track lists come from a new job, `release_tracks` (05:30, `TRAQFREQ_RELEASE_TRACKS`), throttled as the enricher is, once DISCOVER's cut-over has run.
+- T47: the wishlist (`/discover/wishlist`): add an artist, album or track from played not owned, missing tracks or a new release; remove it or undo any change, each with a reason and in the log. Nothing is fetched yet.
+- T47: every new DISCOVER number opens its own page (played not owned, its plays, albums checked, missing tracks, the wishlist and its changes); "Where to go next" on `/discover`.
 - T46 (P7, DISCOVER): the DISCOVER page, shown while DISCOVER is switched on: new releases from the artists you play (out now, coming soon, already in your library), most played first, each linking its artist and the artist's plays, and the artists followed; the journey's phases, eras and firsts, and what's happening now.
 - T46: a story for every artist, album, song and analyzer style (`/discover/story`): the dated moments in its plays (where it started, the biggest day, month and year, streaks, comebacks, milestones, whole-album days), each opening its own plays, and its phases and firsts. "Its story" on LIBRARY's artist, album and track pages and TAGS' style pages.
 - T46: every DISCOVER number opens its own page (new releases, artists followed, journey events, a story's plays), with all its rows a page away.

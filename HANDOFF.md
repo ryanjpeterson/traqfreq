@@ -638,6 +638,21 @@ First session of **cut-over 2 (history imports)**. Spec notes: [docs/specs/t29-c
 - Tests: pytest 339 (`tests/test_imports.py` 8: refused before the copy with no file made; Spotify (podcast and video file skipped, the play already there kept out, no IP in library.sqlite, legacy file byte-identical, read again adds nothing, undo/redo back exactly); Last.fm export counted once with Spotify and undo giving the Spotify play its count back; Apple Music day summary then Play Activity (summary taken out, artist filled in, undo order enforced, both undone back to the start); redo after SQLite reused the ids; jimbo-dj's imports refused, T31's backfilled and undone; the vendored readers; the API and the command). `test_own` knows the new tables and leaves `/api/imports` out of "same before and after a copy". Vitest 185 (+1: the new job names; the T31 undo text assertion follows the new wording). `check.mjs`, 8 self-tests, build, `docker build .`. uv 0.13.10 from a throwaway venv again.
 - **For T33 (ListenBrainz):** a new source in `PRIORITY` and `DEDUPE_SECONDS` (a traqfreq extension beside the vendored constants, not an edit of them), its free API with an optional user token (a secret like the Last.fm key), counted once with Last.fm. Run it through `playlog._import` so it gets the undo record for free; add its job to `imports.IMPORT_JOBS` and `cutover.job.*`.
 
+## T47 done (2026-12-14, `claude/t47-discover-wishlist`, from `main` b50fb95; laptop clone, a worktree)
+**P7's third session: played not owned, missing tracks, the wishlist.** Spec: [docs/specs/p7-new-modules.md](docs/specs/p7-new-modules.md) ("Built in T47"); decision in `docs/explain/decisions.md`. jimbo-dj read at 1d8a7cb (`pages.py`'s `missing`), `git show` only. No play-counting rule touched; the legacy DB only read.
+- **Played not owned** (`/discover/unowned`): `pages.missing` vendored unchanged (`vendor/missing.py`); each line's plays open their own rows.
+- **Missing tracks** (`/discover/tracks`): owned albums against their MusicBrainz release's track list: gaps, complete, no match, not found, not checked. New cache `mb_release_tracks` (`library.sqlite`), filled by the new **`release_tracks` job** (05:30, `TRAQFREQ_RELEASE_TRACKS`, throttled 1.1 s, 50 minutes a run at most), refused and logged until `discover` is owned and while MusicBrainz is off.
+- **The wishlist** (`/discover/wishlist`): traqfreq's own `wishlist` and `wishlist_log`. Add an artist, album or track from any of the three lists or a release (`WishButton`), remove it, undo any change; each with a reason, logged in `wishlist_log` and `runs`. Nothing fetched yet.
+- **PX:** `discover.unowned`, `.unowned_plays`, `.albums`, `.gaps`, `.wishlist`, `.wishlist_changes` (module D); "Where to go next" on `/discover`; the crawl opens the three pages and seven rows pages; `px-gaps.json` empty. 0 and adding up before cut-over 8's caches.
+- **jimbo-ui:** nothing new from jimbo-ui; `WishButton` in `components.local`. jimbo-ui 0.19.0 is out (breaking); traqfreq stays on 0.18.3.
+- Tests: pytest 1740 (`tests/test_discover_wishlist.py` 16), Vitest 595 (`discover.test.tsx` 11; the crawl 349; jobs and backups count the new job and tables), `check.mjs`, `check.test.mjs` 8, `tsc`, build. Python from the main clone's `.venv` with `PYTHONPATH=src`.
+
+### For Ryan (T47, live: after cut-over 8)
+Deploy this `main` (nothing new needed in `.env`; `TRAQFREQ_RELEASE_TRACKS=off` to stop the job). After `traqfreq-cutover copy discover`, SETUP → Scheduled jobs shows "Read albums' track lists" with its next time; its first runs take 50 minutes each until every owned album with a MusicBrainz release is read. Until then missing tracks says "not checked yet". The wishlist works as soon as DISCOVER is switched on.
+
+### Next: T48
+Neighbours of an artist or a tag (by sound: `similar.more_like` and the vectors index, vendored; by MusicBrainz relations where cached), each saying why it's there; the album of the day and the dig (`discover.py`, vendored) for Home; DISCOVER's gate `scripts/d_gate.py` (its third check counts the wishlist's changes: `wishlist_log` and its undos).
+
 ## T46 done (2026-12-14, `claude/t46-discover-page`, from `main` 6c95b19; laptop clone, a worktree)
 **P7's second session: the DISCOVER page.** Spec: [docs/specs/p7-new-modules.md](docs/specs/p7-new-modules.md) ("Built in T46"); decision in `docs/explain/decisions.md`. jimbo-dj read at 1d8a7cb (`GET /api/releases`, `GET /api/journey`, `pages.py`'s `story`), `git show` only. Read-only: nothing writes; no play-counting rule touched.
 - **`/discover`** (only while DISCOVER is on; every `/api/discover…` is 404 off): new releases out now, coming soon and already in your library, most played artist first, each linking its artist (the library's page, else the artist's story) and the artist's plays; the artists followed (matched, checked, due); the journey's phases, eras, firsts and what's happening now, each opening its story.
@@ -650,7 +665,7 @@ First session of **cut-over 2 (history imports)**. Spec notes: [docs/specs/t29-c
 ### For Ryan (T46, live: after cut-over 8)
 Deploy this `main`, then SETUP → Modules, a reason, DISCOVER on. `/discover` reads jimbo-dj's caches until cut-over 8 copies them (the page works either way); `traqfreq-cutover copy discover` first if the releases and journey should be traqfreq's own.
 
-### Next: T47
+### Next: T47 (done)
 Played not owned (`pages.missing`, vendored), missing tracks (`mb_release_tracks`, a throttled job), the wishlist (traqfreq's own table, each add and remove logged and undone). Add them as parts of `/discover` and metrics in module D; the crawl entries are in `px-routes.json`.
 
 ## T45 done (2026-12-14, `claude/t45-discover-cutover`, from `main` 1ce260e; laptop clone, a worktree)
