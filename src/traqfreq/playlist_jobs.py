@@ -202,7 +202,7 @@ def _refresh(j: _Job, today: dt.date | None) -> str:
             refresh.rebuild(con, idx, pid, d, exclude=_bans(con))
         except (refresh.Unsupported, make.Unmakeable, KeyError, ValueError, ImportError, AttributeError) as e:
             why = str(e) if isinstance(e, (refresh.Unsupported, make.Unmakeable, KeyError, ValueError)) else \
-                "traqfreq can't remake this kind yet (jimbo-dj's Radio, journey and New releases come later)"
+                "traqfreq can't remake this kind yet (jimbo-dj's journey and New releases come later)"
             failed.append({"playlist_id": pid, "title": before and before["title"], "why": why[:200]})
             marks.pop(str(pid))
             continue

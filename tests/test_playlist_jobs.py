@@ -227,22 +227,22 @@ def test_refresh(owned, fakes):
     w = db.connect(own.path(owned.data_dir))
     try:
         refresh.set_every(w, 1, "daily")  # 🧭 Night lines: a rules tree (in Plex)
-        refresh.set_every(w, 7, "weekly")  # 🔁 More like Westkreuz: a Radio, which traqfreq can't remake yet
+        refresh.set_every(w, 7, "weekly")  # 🔁 More like Westkreuz: a Radio, remade by Radio (T48 vendored more_like)
     finally:
         w.close()
     r = playlist_jobs.run(owned, "refresh", REASON, today=PLAYED)
-    assert r["counts"]["due"] == 2 and r["counts"]["refreshed"] == 1 and r["counts"]["failed"] == 1
-    assert not r["ok"]  # one couldn't be remade: named, and the run says so
-    assert r["counts"]["refresh_failures"][0]["playlist_id"] == 7 and "can't remake" in r["counts"]["refresh_failures"][0]["why"]
-    assert r["counts"]["refreshed_before"] == {"1": None}
-    assert [p["server"] for p in r["pushed"]] == ["plex"] and r["pushed"][0]["title"] == "\U0001F9ED Night lines"
+    assert r["ok"] and r["counts"]["due"] == 2 and r["counts"]["refreshed"] == 2 and r["counts"]["failed"] == 0
+    assert "refresh_failures" not in r["counts"]
+    assert r["counts"]["refreshed_before"] == {"1": None, "7": None}
+    assert [(p["server"], p["title"]) for p in r["pushed"]] == [
+        ("plex", "\U0001F9ED Night lines"), ("plex", "\U0001F501 More like Westkreuz")]
     assert _lib(owned, "SELECT refreshed FROM saved_playlists WHERE id = 1")[0][0] == "2026-11-01"
     assert "Refreshed today (2026-11-01)" in _lib(owned, "SELECT summary FROM saved_playlists WHERE id = 1")[0][0]
     again = playlist_jobs.run(owned, "refresh", REASON, today=PLAYED)
-    assert again["counts"]["due"] == 1  # Night lines done for today; the Radio still waits
+    assert again["counts"]["due"] == 0  # both done for today
     playlist_jobs.undo_run(owned, again["run_id"], "nothing changed")
     playlist_jobs.undo_run(owned, r["run_id"], "back")
-    assert _lib(owned, "SELECT refreshed FROM saved_playlists WHERE id = 1")[0][0] is None
+    assert _lib(owned, "SELECT refreshed FROM saved_playlists WHERE id IN (1, 7)") == [(None,), (None,)]
 
 
 # --- re-clustering ---------------------------------------------------------------------------------------------------
