@@ -12,7 +12,7 @@ from datetime import date, datetime
 from urllib.parse import urlencode
 from zoneinfo import ZoneInfo
 
-from . import __version__, analysis, ask, backups, brand, c1_gate, c2_gate, c3_gate, c4_gate, c5_gate, c6_gate, c7_gate, counted, discover_page, entities, file_tags, history, identity, imports, junction, legacy, library, library_gate, matching, nightly, numbers, own, periods, playlog, plexsync, playlist_jobs, playlist_push, playlist_writes, playlists, playlists_compare, proposals, reach, reading, recap, release_tracks, scheduler, servers, servers_gate, store, tagfix, tagpages, tags, tags_gate, wishlist
+from . import __version__, analysis, ask, backups, brand, c1_gate, c2_gate, c3_gate, c4_gate, c5_gate, c6_gate, c7_gate, counted, d_gate, discover_page, entities, file_tags, history, identity, imports, junction, legacy, library, library_gate, matching, neighbours, nightly, numbers, own, periods, playlog, plexsync, playlist_jobs, playlist_push, playlist_writes, playlists, playlists_compare, proposals, reach, reading, recap, release_tracks, scheduler, servers, servers_gate, store, tagfix, tagpages, tags, tags_gate, wishlist
 from .settings import Settings
 from . import modules as modules_mod
 
@@ -517,6 +517,10 @@ def create_app(settings: Settings | None = None, server_transport=None, ask_tran
             out["parts"] = {"unowned": un, "albums": release_tracks.summary(release_tracks.albums(conn, settings.data_dir)),
                             "wishlist": len(wishlist.items(settings.data_dir))}
             out["wished"] = wishlist.listed_keys(settings.data_dir)
+            # T48: the album of the day and the dig, and the neighbours of the artist played most lately
+            out["day"] = neighbours.day_page(conn, settings.tz)
+            seed = neighbours.home_seed(conn)
+            out["neighbours"] = neighbours.neighbours_page(conn, {"artist_key": seed}, settings.tz) if seed else None
             return out
         return read_discover(run)
 
@@ -603,6 +607,30 @@ def create_app(settings: Settings | None = None, server_transport=None, ask_tran
         raw = {k: v for k, v in request.query_params.items() if k not in ("offset", "limit")}
         return read_discover(lambda c: numbers.discover_rows(c, f"discover.{name}", raw, settings.tz, offset, limit,
                                                              settings.data_dir))
+
+    # --- T48: neighbours, the album of the day and the dig, DISCOVER's gate ---------------------------------------
+
+    @app.get("/api/discover/neighbours")
+    def discover_neighbours(artist_key: int | None = None, style: str | None = None) -> dict:
+        """T48: the neighbours of a library artist (artist_key) or an analyzer style: by sound (jimbo-dj's Radio,
+        similar.more_like over the vectors index) and, for an artist, by MusicBrainz relations where cached; each with
+        why it's there."""
+        discover_on()
+        params = {k: v for k, v in (("artist_key", artist_key), ("style", style)) if v not in (None, "")}
+        return read_discover(lambda c: neighbours.neighbours_page(c, params, settings.tz))
+
+    @app.get("/api/discover/day")
+    def discover_day() -> dict:
+        """T48: jimbo-dj's GET /api/discover (Home's discovery): the album of the day and the newest library dig."""
+        discover_on()
+        return read_discover(lambda c: neighbours.day_page(c, settings.tz))
+
+    @app.get("/api/discover/gate")
+    def discover_gate() -> dict:
+        """T48: DISCOVER's gate (d_gate): the same as jimbo-dj on the copy day, a week of jobs, every number and
+        wishlist change accounted for. Read-only; answers whatever the switch (SETUP shows it). ``scripts/d_gate.py
+        --url`` prints it."""
+        return d_gate.check(settings)
 
     def cached_answer(conn, name: str) -> dict:
         """PX (TX3): a TAGS or SETUP page's own answer, from the cache its endpoint uses (the value as it shows it)."""

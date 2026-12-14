@@ -64,11 +64,12 @@ def _dues(settings, job: str, start: float, end: float) -> list[float]:
     return out
 
 
-def missed(settings, now: float, runs: list[dict] | None = None) -> dict:
+def missed(settings, now: float, runs: list[dict] | None = None, jobs: tuple[str, ...] | None = None) -> dict:
+    """``jobs``: cut-over 6's (``scheduler.MOVED``) unless given (T48: DISCOVER's gate asks for its own four)."""
     rows_by_id = scheduler._rows(settings.data_dir)
     every = runs if runs is not None else own.runs(settings.data_dir, 100_000)
     rows = []
-    for j in scheduler.MOVED:  # jimbo-dj's jobs (the backup is cut-over 7's gate)
+    for j in (jobs if jobs is not None else scheduler.MOVED):  # jimbo-dj's jobs (the backup is cut-over 7's gate)
         job = scheduler.TAKEN[j]
         row = rows_by_id.get(j)
         on = scheduler.env_on(settings, j) and scheduler.enabled(row)
