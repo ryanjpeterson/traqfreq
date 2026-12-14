@@ -358,6 +358,980 @@
       "started": false
     }
   },
+  "/api/discover": {
+    "journey": {
+      "built_at": 1793843400,
+      "counts": {
+        "eras": 1,
+        "firsts": 1,
+        "now": 1,
+        "phases": 5
+      },
+      "events": [
+        {
+          "blurb": "It took over 2 weeks of October 2026. 12% of everything you played, which is a lot for one record.",
+          "end": "2026-11-01",
+          "event": "phase",
+          "first_seen": 0,
+          "id": "phase|album|202|2026-10-19",
+          "key": "202",
+          "kind": "album",
+          "link": {
+            "album": "Low Tide Radio",
+            "album_key": 202,
+            "artist": "The Paper Lanterns"
+          },
+          "name": "Low Tide Radio",
+          "of": 1,
+          "ongoing": false,
+          "ordinal": 1,
+          "plays": 25,
+          "scale": "phase",
+          "share": 0.12,
+          "span": "Oct 2026",
+          "start": "2026-10-19",
+          "story": {
+            "album_key": 202
+          },
+          "sub": "The Paper Lanterns",
+          "title": "Your first Low Tide Radio binge"
+        },
+        {
+          "blurb": "It took over 3 weeks of October 2026. It ruled with an iron fist: 31% of everything you played.",
+          "end": "2026-10-25",
+          "event": "phase",
+          "first_seen": 0,
+          "id": "phase|artist|paperlanterns|2026-10-05",
+          "key": "paperlanterns",
+          "kind": "artist",
+          "link": {
+            "artist": "The Paper Lanterns"
+          },
+          "name": "The Paper Lanterns",
+          "of": 1,
+          "ongoing": false,
+          "ordinal": 1,
+          "plays": 40,
+          "scale": "phase",
+          "share": 0.31,
+          "span": "Oct 2026",
+          "start": "2026-10-05",
+          "story": {
+            "artist_key": 302
+          },
+          "sub": null,
+          "title": "Your first big The Paper Lanterns phase"
+        },
+        {
+          "blurb": "It took over 3 weeks of August 2026. 5% of everything you played, which is a lot for one song. 20 plays. The neighbours have been informed.",
+          "end": "2026-08-23",
+          "event": "phase",
+          "first_seen": 0,
+          "id": "phase|track|nobodyknown|ghostsong|2026-08-03",
+          "key": "nobodyknown|ghostsong",
+          "kind": "track",
+          "link": {
+            "artist": "Nobody Known",
+            "title": "Ghost Song (Live)"
+          },
+          "name": "Ghost Song (Live)",
+          "of": 1,
+          "ongoing": false,
+          "ordinal": 1,
+          "plays": 20,
+          "scale": "phase",
+          "share": 0.05,
+          "span": "Aug 2026",
+          "start": "2026-08-03",
+          "story": {
+            "artist": "nobodyknown"
+          },
+          "sub": "Nobody Known",
+          "title": "Your Ghost Song (Live) fixation"
+        },
+        {
+          "blurb": "It's been going since June 2026, and it isn't over yet. Tightening its grip: 18% of everything you've played lately.",
+          "end": "2026-11-04",
+          "event": "phase",
+          "first_seen": 0,
+          "id": "phase|style|Dark Ambient|2026-06-01",
+          "key": "Dark Ambient",
+          "kind": "style",
+          "link": {
+            "style": "Dark Ambient"
+          },
+          "name": "Dark Ambient",
+          "of": 1,
+          "ongoing": true,
+          "ordinal": 1,
+          "plays": 140,
+          "scale": "era",
+          "share": 0.18,
+          "span": "Since Jun 2026",
+          "start": "2026-06-01",
+          "story": {
+            "style": "Dark Ambient"
+          },
+          "sub": "Electronic",
+          "title": "We are living in the Dark Ambient Years"
+        },
+        {
+          "blurb": "It took over all of March 2025. It ruled with an iron fist: 40% of everything you played.",
+          "end": "2025-03-30",
+          "event": "phase",
+          "first_seen": 0,
+          "id": "phase|family|Rock|2025-03-03",
+          "key": "Rock",
+          "kind": "family",
+          "link": {
+            "family": "Rock"
+          },
+          "name": "Rock",
+          "of": 1,
+          "ongoing": false,
+          "ordinal": 1,
+          "plays": 70,
+          "scale": "phase",
+          "share": 0.4,
+          "span": "Mar 2025",
+          "start": "2025-03-03",
+          "story": null,
+          "sub": null,
+          "title": "Your first big rock phase"
+        },
+        {
+          "blurb": "February 2025: the week it went from a curiosity to a habit. 310 plays since.",
+          "end": "2025-02-03",
+          "event": "first",
+          "first_seen": 0,
+          "id": "first|artist|kollektivnord|2025-01-06",
+          "key": "kollektivnord",
+          "kind": "artist",
+          "link": {
+            "artist": "Kollektiv Nord"
+          },
+          "name": "Kollektiv Nord",
+          "ongoing": false,
+          "ordinal": null,
+          "plays": 310,
+          "scale": null,
+          "share": null,
+          "span": "Feb 2025",
+          "start": "2025-01-06",
+          "story": {
+            "artist_key": 301
+          },
+          "sub": null,
+          "title": "You got into Kollektiv Nord"
+        }
+      ],
+      "now": [
+        {
+          "blurb": "It's been going since June 2026, and it isn't over yet. Tightening its grip: 18% of everything you've played lately.",
+          "end": "2026-11-04",
+          "event": "phase",
+          "first_seen": 0,
+          "id": "phase|style|Dark Ambient|2026-06-01",
+          "key": "Dark Ambient",
+          "kind": "style",
+          "link": {
+            "style": "Dark Ambient"
+          },
+          "name": "Dark Ambient",
+          "of": 1,
+          "ongoing": true,
+          "ordinal": 1,
+          "plays": 140,
+          "scale": "era",
+          "share": 0.18,
+          "span": "Since Jun 2026",
+          "start": "2026-06-01",
+          "story": {
+            "style": "Dark Ambient"
+          },
+          "sub": "Electronic",
+          "title": "We are living in the Dark Ambient Years"
+        }
+      ],
+      "rules": {
+        "events": "journey_events: phases (a stretch when one artist, album, song, genre family or style took a much bigger share of your plays than usual; 13 weeks or more is an era) and firsts (when a genre, style or big artist first became a habit), newest first (journey.load, vendored)",
+        "phase_plays": "a phase's plays and share are its own row's values (journey_events.plays, .share): the journey counts each play in a week, a style's plays outside the library by the styles most of the artist's tracks have, so they are the journey's, not a filter of listens"
+      },
+      "seconds": 0.0
+    },
+    "ready": {
+      "journey": true,
+      "releases": true
+    },
+    "releases": {
+      "ahead_days": 365,
+      "coming_up": [
+        {
+          "album_key": null,
+          "artist": "The Paper Lanterns",
+          "artist_mbid": "00000000-0000-4000-8000-000000000302",
+          "artist_norm": "paperlanterns",
+          "artist_plays": 5,
+          "artist_rank": 0,
+          "date": "2027-04-16",
+          "list": "coming_up",
+          "mbid": "00000000-0000-4000-9000-000000000403",
+          "precision": "day",
+          "secondary": [],
+          "story": {
+            "artist_key": 302
+          },
+          "title": "Spring Tide",
+          "type": "EP",
+          "upcoming": true
+        }
+      ],
+      "out_now": [
+        {
+          "album_key": null,
+          "artist": "The Paper Lanterns",
+          "artist_mbid": "00000000-0000-4000-8000-000000000302",
+          "artist_norm": "paperlanterns",
+          "artist_plays": 5,
+          "artist_rank": 0,
+          "date": "2026-10-02",
+          "list": "out_now",
+          "mbid": "00000000-0000-4000-9000-000000000402",
+          "precision": "day",
+          "secondary": [],
+          "story": {
+            "artist_key": 302
+          },
+          "title": "Night Ferry",
+          "type": "Album",
+          "upcoming": false
+        }
+      ],
+      "out_now_days": 120,
+      "owned": [
+        {
+          "album_key": 202,
+          "artist": "The Paper Lanterns",
+          "artist_mbid": "00000000-0000-4000-8000-000000000302",
+          "artist_norm": "paperlanterns",
+          "artist_plays": 5,
+          "artist_rank": 0,
+          "date": "2026-09-18",
+          "list": "owned",
+          "mbid": "00000000-0000-4000-9000-000000000405",
+          "precision": "day",
+          "secondary": [],
+          "story": {
+            "artist_key": 302
+          },
+          "title": "Low Tide Radio (Deluxe Edition)",
+          "type": "Album",
+          "upcoming": false
+        }
+      ],
+      "rules": {
+        "followed": "every artist in the history with at least 3 counted plays, most played first, up to 2,000; matched: a MusicBrainz ID (Plex's, or a confident name match); checked: its page read at the current version; due: a check is due (releases.followed, status, due, vendored)",
+        "releases": "release groups on each followed artist's MusicBrainz page (cached in mb_artist_pages), dated to the month or day, first released in the last 120 days (out now) or up to 365 days ahead (coming soon); one already in the library (same release group, or same artist and title without its edition) is owned. Most played artist first (releases.new_releases, vendored)"
+      },
+      "status": {
+        "checked": 1,
+        "due": 0,
+        "enabled": true,
+        "followed": 1,
+        "matched": 1,
+        "min_plays": 3
+      },
+      "today": "2026-11-08"
+    }
+  },
+  "/api/discover/rows/events?limit=100": {
+    "items": null,
+    "kind": "event",
+    "limit": 100,
+    "lines": [
+      {
+        "fact": "phase",
+        "key": 202,
+        "link": "album",
+        "sub": "Oct 2026",
+        "title": "Your first Low Tide Radio binge"
+      },
+      {
+        "fact": "phase",
+        "key": 302,
+        "link": "artist",
+        "sub": "Oct 2026",
+        "title": "Your first big The Paper Lanterns phase"
+      },
+      {
+        "fact": "phase",
+        "key": null,
+        "link": null,
+        "sub": "Aug 2026",
+        "title": "Your Ghost Song (Live) fixation"
+      },
+      {
+        "fact": "era",
+        "key": null,
+        "link": null,
+        "sub": "Since Jun 2026",
+        "title": "We are living in the Dark Ambient Years"
+      },
+      {
+        "fact": "phase",
+        "key": null,
+        "link": null,
+        "sub": "Mar 2025",
+        "title": "Your first big rock phase"
+      },
+      {
+        "fact": "first",
+        "key": 301,
+        "link": "artist",
+        "sub": "Feb 2025",
+        "title": "You got into Kollektiv Nord"
+      }
+    ],
+    "metric": "discover.events",
+    "name": null,
+    "number": "/discover/n/events",
+    "offset": 0,
+    "params": {},
+    "timezone": null,
+    "total": 6,
+    "unit": "event"
+  },
+  "/api/discover/rows/followed?limit=100": {
+    "items": null,
+    "kind": "artist",
+    "limit": 100,
+    "lines": [
+      {
+        "fact": "5",
+        "key": 302,
+        "link": "artist",
+        "sub": null,
+        "title": "The Paper Lanterns"
+      }
+    ],
+    "metric": "discover.followed",
+    "name": null,
+    "number": "/discover/n/followed",
+    "offset": 0,
+    "params": {},
+    "timezone": null,
+    "total": 1,
+    "unit": "artist"
+  },
+  "/api/discover/rows/plays?artist=paperlanterns&limit=100": {
+    "items": [
+      {
+        "album": null,
+        "artist": "Paper Lanterns",
+        "dup_of": null,
+        "id": null,
+        "ms_played": null,
+        "rating_key": 104,
+        "source": "spotify",
+        "source_name": "Spotify",
+        "started_at": "2026-11-02T08:10:00Z",
+        "title": "Static Gulls"
+      },
+      {
+        "album": "Low Tide Radio",
+        "artist": "The Paper Lanterns",
+        "dup_of": null,
+        "id": null,
+        "ms_played": null,
+        "rating_key": 103,
+        "source": "plex",
+        "source_name": "Plex",
+        "started_at": "2026-11-01T20:21:00Z",
+        "title": "Harbour Lights"
+      },
+      {
+        "album": "Low Tide Radio",
+        "artist": "The Paper Lanterns",
+        "dup_of": null,
+        "id": null,
+        "ms_played": null,
+        "rating_key": 104,
+        "source": "plex",
+        "source_name": "Plex",
+        "started_at": "2026-10-22T19:00:00Z",
+        "title": "Static Gulls"
+      },
+      {
+        "album": "Low Tide Radio",
+        "artist": "The Paper Lanterns",
+        "dup_of": null,
+        "id": null,
+        "ms_played": null,
+        "rating_key": 104,
+        "source": "plex",
+        "source_name": "Plex",
+        "started_at": "2026-10-21T19:00:00Z",
+        "title": "Static Gulls"
+      },
+      {
+        "album": "Low Tide Radio",
+        "artist": "The Paper Lanterns",
+        "dup_of": null,
+        "id": null,
+        "ms_played": null,
+        "rating_key": 104,
+        "source": "plex",
+        "source_name": "Plex",
+        "started_at": "2026-10-20T19:00:00Z",
+        "title": "Static Gulls"
+      }
+    ],
+    "kind": "listen",
+    "limit": 100,
+    "lines": null,
+    "metric": "discover.plays",
+    "name": "The Paper Lanterns",
+    "number": "/discover/n/plays?artist=paperlanterns",
+    "offset": 0,
+    "params": {
+      "artist": "paperlanterns"
+    },
+    "timezone": "America/Denver",
+    "total": 5,
+    "unit": "play"
+  },
+  "/api/discover/rows/releases?limit=100": {
+    "items": null,
+    "kind": "release",
+    "limit": 100,
+    "lines": [
+      {
+        "fact": "out_now",
+        "key": null,
+        "link": null,
+        "sub": "The Paper Lanterns · 2026-10-02 · Album",
+        "title": "Night Ferry"
+      },
+      {
+        "fact": "coming_up",
+        "key": null,
+        "link": null,
+        "sub": "The Paper Lanterns · 2027-04-16 · EP",
+        "title": "Spring Tide"
+      },
+      {
+        "fact": "owned",
+        "key": 202,
+        "link": "album",
+        "sub": "The Paper Lanterns · 2026-09-18 · Album",
+        "title": "Low Tide Radio (Deluxe Edition)"
+      }
+    ],
+    "metric": "discover.releases",
+    "name": null,
+    "number": "/discover/n/releases",
+    "offset": 0,
+    "params": {},
+    "timezone": null,
+    "total": 3,
+    "unit": "release"
+  },
+  "/api/discover/story?album_key=202": {
+    "first": "2026-10-20",
+    "last": "2026-11-02",
+    "moments": [
+      {
+        "body": "Every single day from 20 Oct 2026 to 22 Oct 2026, 3 plays in all. Commitment.",
+        "date": "2026-10-20",
+        "id": "album-streak",
+        "label": "Longest streak",
+        "link": {
+          "day": "2026-10-20"
+        },
+        "meta": null,
+        "plays": {
+          "album_key": 202,
+          "end": 1792735200,
+          "start": 1792476000
+        },
+        "title": "3 days in a row",
+        "type": "streak",
+        "value": 3
+      },
+      {
+        "body": "Tuesday 20 October 2026, at 13:00, on Plex. Nobody knew what was coming.",
+        "date": "2026-10-20",
+        "id": "album-first",
+        "label": "First listen",
+        "link": {
+          "day": "2026-10-20"
+        },
+        "meta": null,
+        "plays": {
+          "album_key": 202,
+          "period": "2026-10-20"
+        },
+        "title": "Where it all started with Static Gulls",
+        "type": "first",
+        "value": 1
+      }
+    ],
+    "phases": [
+      {
+        "blurb": "It took over 2 weeks of October 2026. 12% of everything you played, which is a lot for one record.",
+        "end": "2026-11-01",
+        "event": "phase",
+        "first_seen": 0,
+        "id": "phase|album|202|2026-10-19",
+        "key": "202",
+        "kind": "album",
+        "link": {
+          "album": "Low Tide Radio",
+          "album_key": 202,
+          "artist": "The Paper Lanterns"
+        },
+        "name": "Low Tide Radio",
+        "of": 1,
+        "ongoing": false,
+        "ordinal": 1,
+        "plays": 25,
+        "scale": "phase",
+        "share": 0.12,
+        "span": "Oct 2026",
+        "start": "2026-10-19",
+        "story": {
+          "album_key": 202
+        },
+        "sub": "The Paper Lanterns",
+        "title": "Your first Low Tide Radio binge"
+      }
+    ],
+    "plays": 5,
+    "rules": {
+      "phase_plays": "a phase's plays and share are its own row's values (journey_events.plays, .share): the journey counts each play in a week, a style's plays outside the library by the styles most of the artist's tracks have, so they are the journey's, not a filter of listens",
+      "plays": "the counted listens of this album's exact copies (jimbo-dj's album page), in the listening time zone"
+    },
+    "subject": {
+      "kind": "album",
+      "name": "Low Tide Radio",
+      "page": {
+        "album": 202
+      },
+      "param": "album_key",
+      "sub": "The Paper Lanterns",
+      "value": 202
+    },
+    "timezone": "America/Denver",
+    "today": "2026-11-08"
+  },
+  "/api/discover/story?artist=nobodyknown": {
+    "first": "2026-11-04",
+    "last": "2026-11-04",
+    "moments": [
+      {
+        "body": "Wednesday 4 November 2026, at 12:05, on Last.fm. Nobody knew what was coming.",
+        "date": "2026-11-04",
+        "id": "artist-first",
+        "label": "First listen",
+        "link": {
+          "day": "2026-11-04"
+        },
+        "meta": null,
+        "plays": {
+          "artist": "nobodyknown",
+          "period": "2026-11-04"
+        },
+        "title": "Where it all started with Ghost Song (Live)",
+        "type": "first",
+        "value": 1
+      }
+    ],
+    "phases": [
+      {
+        "blurb": "It took over 3 weeks of August 2026. 5% of everything you played, which is a lot for one song. 20 plays. The neighbours have been informed.",
+        "end": "2026-08-23",
+        "event": "phase",
+        "first_seen": 0,
+        "id": "phase|track|nobodyknown|ghostsong|2026-08-03",
+        "key": "nobodyknown|ghostsong",
+        "kind": "track",
+        "link": {
+          "artist": "Nobody Known",
+          "title": "Ghost Song (Live)"
+        },
+        "name": "Ghost Song (Live)",
+        "of": 1,
+        "ongoing": false,
+        "ordinal": 1,
+        "plays": 20,
+        "scale": "phase",
+        "share": 0.05,
+        "span": "Aug 2026",
+        "start": "2026-08-03",
+        "story": {
+          "artist": "nobodyknown"
+        },
+        "sub": "Nobody Known",
+        "title": "Your Ghost Song (Live) fixation"
+      }
+    ],
+    "plays": 1,
+    "rules": {
+      "phase_plays": "a phase's plays and share are its own row's values (journey_events.plays, .share): the journey counts each play in a week, a style's plays outside the library by the styles most of the artist's tracks have, so they are the journey's, not a filter of listens",
+      "plays": "the counted listens of this artist: every listen whose match key starts with its normalised name (jimbo-dj's artist page), in the listening time zone"
+    },
+    "subject": {
+      "kind": "artist",
+      "name": "Nobody Known",
+      "page": null,
+      "param": "artist",
+      "sub": null,
+      "value": "nobodyknown"
+    },
+    "timezone": "America/Denver",
+    "today": "2026-11-08"
+  },
+  "/api/discover/story?artist_key=301": {
+    "first": "2025-12-31",
+    "last": "2026-11-01",
+    "moments": [
+      {
+        "body": "1 plays, more than any other year. 50% of your all-time total.",
+        "date": "2026-11-01",
+        "id": "artist-year",
+        "label": "Biggest year",
+        "link": {
+          "year": 2026
+        },
+        "meta": null,
+        "plays": {
+          "artist_key": 301,
+          "period": "2026"
+        },
+        "title": "2026 was the year",
+        "type": "year",
+        "value": 1
+      },
+      {
+        "body": "Nothing from 31 Dec 2025 until Sunday 1 November 2026. Absence, fondness, etc.",
+        "date": "2026-11-01",
+        "id": "artist-comeback",
+        "label": "The comeback",
+        "link": {
+          "day": "2026-11-01"
+        },
+        "meta": null,
+        "plays": {
+          "artist_key": 301,
+          "period": "2026-11-01"
+        },
+        "title": "Back after 10 months with Westkreuz",
+        "type": "comeback",
+        "value": 1
+      },
+      {
+        "body": "Wednesday 31 December 2025, at 22:30, on Last.fm. Nobody knew what was coming.",
+        "date": "2025-12-31",
+        "id": "artist-first",
+        "label": "First listen",
+        "link": {
+          "day": "2025-12-31"
+        },
+        "meta": null,
+        "plays": {
+          "artist_key": 301,
+          "period": "2025-12-31"
+        },
+        "title": "Where it all started with Ostkreuz",
+        "type": "first",
+        "value": 1
+      }
+    ],
+    "phases": [
+      {
+        "blurb": "February 2025: the week it went from a curiosity to a habit. 310 plays since.",
+        "end": "2025-02-03",
+        "event": "first",
+        "first_seen": 0,
+        "id": "first|artist|kollektivnord|2025-01-06",
+        "key": "kollektivnord",
+        "kind": "artist",
+        "link": {
+          "artist": "Kollektiv Nord"
+        },
+        "name": "Kollektiv Nord",
+        "ongoing": false,
+        "ordinal": null,
+        "plays": 310,
+        "scale": null,
+        "share": null,
+        "span": "Feb 2025",
+        "start": "2025-01-06",
+        "story": {
+          "artist_key": 301
+        },
+        "sub": null,
+        "title": "You got into Kollektiv Nord"
+      }
+    ],
+    "plays": 2,
+    "rules": {
+      "phase_plays": "a phase's plays and share are its own row's values (journey_events.plays, .share): the journey counts each play in a week, a style's plays outside the library by the styles most of the artist's tracks have, so they are the journey's, not a filter of listens",
+      "plays": "the counted listens of this library artist: by its name, plus those matched to its tracks (jimbo-dj's artist page), in the listening time zone"
+    },
+    "subject": {
+      "kind": "artist",
+      "name": "Kollektiv Nord",
+      "page": {
+        "artist": 301
+      },
+      "param": "artist_key",
+      "sub": null,
+      "value": 301
+    },
+    "timezone": "America/Denver",
+    "today": "2026-11-08"
+  },
+  "/api/discover/story?artist_key=302": {
+    "first": "2026-10-20",
+    "last": "2026-11-02",
+    "moments": [
+      {
+        "body": "Every single day from 20 Oct 2026 to 22 Oct 2026, 3 plays in all. Commitment.",
+        "date": "2026-10-20",
+        "id": "artist-streak",
+        "label": "Longest streak",
+        "link": {
+          "day": "2026-10-20"
+        },
+        "meta": null,
+        "plays": {
+          "artist_key": 302,
+          "end": 1792735200,
+          "start": 1792476000
+        },
+        "title": "3 days in a row",
+        "type": "streak",
+        "value": 3
+      },
+      {
+        "body": "Tuesday 20 October 2026, at 13:00, on Plex. Nobody knew what was coming.",
+        "date": "2026-10-20",
+        "id": "artist-first",
+        "label": "First listen",
+        "link": {
+          "day": "2026-10-20"
+        },
+        "meta": null,
+        "plays": {
+          "artist_key": 302,
+          "period": "2026-10-20"
+        },
+        "title": "Where it all started with Static Gulls",
+        "type": "first",
+        "value": 1
+      }
+    ],
+    "phases": [
+      {
+        "blurb": "It took over 2 weeks of October 2026. 12% of everything you played, which is a lot for one record.",
+        "end": "2026-11-01",
+        "event": "phase",
+        "first_seen": 0,
+        "id": "phase|album|202|2026-10-19",
+        "key": "202",
+        "kind": "album",
+        "link": {
+          "album": "Low Tide Radio",
+          "album_key": 202,
+          "artist": "The Paper Lanterns"
+        },
+        "name": "Low Tide Radio",
+        "of": 1,
+        "ongoing": false,
+        "ordinal": 1,
+        "plays": 25,
+        "scale": "phase",
+        "share": 0.12,
+        "span": "Oct 2026",
+        "start": "2026-10-19",
+        "story": {
+          "album_key": 202
+        },
+        "sub": "The Paper Lanterns",
+        "title": "Your first Low Tide Radio binge"
+      },
+      {
+        "blurb": "It took over 3 weeks of October 2026. It ruled with an iron fist: 31% of everything you played.",
+        "end": "2026-10-25",
+        "event": "phase",
+        "first_seen": 0,
+        "id": "phase|artist|paperlanterns|2026-10-05",
+        "key": "paperlanterns",
+        "kind": "artist",
+        "link": {
+          "artist": "The Paper Lanterns"
+        },
+        "name": "The Paper Lanterns",
+        "of": 1,
+        "ongoing": false,
+        "ordinal": 1,
+        "plays": 40,
+        "scale": "phase",
+        "share": 0.31,
+        "span": "Oct 2026",
+        "start": "2026-10-05",
+        "story": {
+          "artist_key": 302
+        },
+        "sub": null,
+        "title": "Your first big The Paper Lanterns phase"
+      }
+    ],
+    "plays": 5,
+    "rules": {
+      "phase_plays": "a phase's plays and share are its own row's values (journey_events.plays, .share): the journey counts each play in a week, a style's plays outside the library by the styles most of the artist's tracks have, so they are the journey's, not a filter of listens",
+      "plays": "the counted listens of this library artist: by its name, plus those matched to its tracks (jimbo-dj's artist page), in the listening time zone"
+    },
+    "subject": {
+      "kind": "artist",
+      "name": "The Paper Lanterns",
+      "page": {
+        "artist": 302
+      },
+      "param": "artist_key",
+      "sub": null,
+      "value": 302
+    },
+    "timezone": "America/Denver",
+    "today": "2026-11-08"
+  },
+  "/api/discover/story?style=Dark+Ambient": {
+    "first": "2026-11-01",
+    "last": "2026-11-01",
+    "moments": [
+      {
+        "body": "Sunday 1 November 2026, at 13:15, on Last.fm. Nobody knew what was coming.",
+        "date": "2026-11-01",
+        "id": "style-first",
+        "label": "First listen",
+        "link": {
+          "day": "2026-11-01"
+        },
+        "meta": null,
+        "plays": {
+          "period": "2026-11-01",
+          "style": "Dark Ambient"
+        },
+        "title": "Where it all started with Westkreuz",
+        "type": "first",
+        "value": 1
+      }
+    ],
+    "phases": [
+      {
+        "blurb": "It's been going since June 2026, and it isn't over yet. Tightening its grip: 18% of everything you've played lately.",
+        "end": "2026-11-04",
+        "event": "phase",
+        "first_seen": 0,
+        "id": "phase|style|Dark Ambient|2026-06-01",
+        "key": "Dark Ambient",
+        "kind": "style",
+        "link": {
+          "style": "Dark Ambient"
+        },
+        "name": "Dark Ambient",
+        "of": 1,
+        "ongoing": true,
+        "ordinal": 1,
+        "plays": 140,
+        "scale": "era",
+        "share": 0.18,
+        "span": "Since Jun 2026",
+        "start": "2026-06-01",
+        "story": {
+          "style": "Dark Ambient"
+        },
+        "sub": "Electronic",
+        "title": "We are living in the Dark Ambient Years"
+      }
+    ],
+    "plays": 1,
+    "rules": {
+      "phase_plays": "a phase's plays and share are its own row's values (journey_events.plays, .share): the journey counts each play in a week, a style's plays outside the library by the styles most of the artist's tracks have, so they are the journey's, not a filter of listens",
+      "plays": "the counted listens of the live tracks keeping this analyzer style (jimbo-dj's style page), in the listening time zone"
+    },
+    "subject": {
+      "kind": "style",
+      "name": "Dark Ambient",
+      "page": null,
+      "param": "style",
+      "sub": null,
+      "value": "Dark Ambient"
+    },
+    "timezone": "America/Denver",
+    "today": "2026-11-08"
+  },
+  "/api/discover/story?track=104": {
+    "first": "2026-10-20",
+    "last": "2026-11-02",
+    "moments": [
+      {
+        "body": "Every single day from 20 Oct 2026 to 22 Oct 2026, 3 plays in all. Commitment.",
+        "date": "2026-10-20",
+        "id": "track-streak",
+        "label": "Longest streak",
+        "link": {
+          "day": "2026-10-20"
+        },
+        "meta": null,
+        "plays": {
+          "end": 1792735200,
+          "start": 1792476000,
+          "track": 104
+        },
+        "title": "3 days in a row",
+        "type": "streak",
+        "value": 3
+      },
+      {
+        "body": "Tuesday 20 October 2026, at 13:00, on Plex. Nobody knew what was coming.",
+        "date": "2026-10-20",
+        "id": "track-first",
+        "label": "First listen",
+        "link": {
+          "day": "2026-10-20"
+        },
+        "meta": null,
+        "plays": {
+          "period": "2026-10-20",
+          "track": 104
+        },
+        "title": "Where it all started",
+        "type": "first",
+        "value": 1
+      }
+    ],
+    "phases": [],
+    "plays": 4,
+    "rules": {
+      "phase_plays": "a phase's plays and share are its own row's values (journey_events.plays, .share): the journey counts each play in a week, a style's plays outside the library by the styles most of the artist's tracks have, so they are the journey's, not a filter of listens",
+      "plays": "the counted listens of every copy of this song (jimbo-dj's song page), in the listening time zone"
+    },
+    "subject": {
+      "kind": "track",
+      "name": "Static Gulls",
+      "page": {
+        "song": "true",
+        "track": 104
+      },
+      "param": "track",
+      "sub": "The Paper Lanterns",
+      "value": 104
+    },
+    "timezone": "America/Denver",
+    "today": "2026-11-08"
+  },
   "/api/history/compare": {
     "cache": {
       "built_at": 1794200400.0,
@@ -15576,8 +16550,4760 @@
         ],
         "source": "the gate's compare: jimbo-dj's stored numbers next to traqfreq's (P1: T8, P2: T12)",
         "unit": "row"
+      },
+      {
+        "id": "discover.releases",
+        "kind": "release",
+        "label": "px.metric.discover.releases",
+        "module": "D",
+        "params": [
+          {
+            "name": "list",
+            "required": false,
+            "type": "str"
+          },
+          {
+            "name": "artist",
+            "required": false,
+            "type": "str"
+          }
+        ],
+        "rowless": false,
+        "shown_on": [
+          "/discover"
+        ],
+        "source": "jimbo-dj's rule (releases.py, journey.py, story.py, vendored unchanged at 1d8a7cb), the page traqfreq's (T46)",
+        "unit": "release"
+      },
+      {
+        "id": "discover.followed",
+        "kind": "artist",
+        "label": "px.metric.discover.followed",
+        "module": "D",
+        "params": [
+          {
+            "name": "matched",
+            "required": false,
+            "type": "bool"
+          },
+          {
+            "name": "checked",
+            "required": false,
+            "type": "bool"
+          },
+          {
+            "name": "due",
+            "required": false,
+            "type": "bool"
+          }
+        ],
+        "rowless": false,
+        "shown_on": [
+          "/discover"
+        ],
+        "source": "jimbo-dj's rule (releases.py, journey.py, story.py, vendored unchanged at 1d8a7cb), the page traqfreq's (T46)",
+        "unit": "artist"
+      },
+      {
+        "id": "discover.events",
+        "kind": "event",
+        "label": "px.metric.discover.events",
+        "module": "D",
+        "params": [
+          {
+            "name": "event",
+            "required": false,
+            "type": "str"
+          },
+          {
+            "name": "scale",
+            "required": false,
+            "type": "str"
+          },
+          {
+            "name": "kind",
+            "required": false,
+            "type": "str"
+          },
+          {
+            "name": "key",
+            "required": false,
+            "type": "str"
+          },
+          {
+            "name": "ongoing",
+            "required": false,
+            "type": "bool"
+          }
+        ],
+        "rowless": false,
+        "shown_on": [
+          "/discover"
+        ],
+        "source": "jimbo-dj's rule (releases.py, journey.py, story.py, vendored unchanged at 1d8a7cb), the page traqfreq's (T46)",
+        "unit": "event"
+      },
+      {
+        "id": "discover.plays",
+        "kind": "listen",
+        "label": "px.metric.discover.plays",
+        "module": "D",
+        "params": [
+          {
+            "name": "artist_key",
+            "required": false,
+            "type": "int"
+          },
+          {
+            "name": "artist",
+            "required": false,
+            "type": "str"
+          },
+          {
+            "name": "album_key",
+            "required": false,
+            "type": "int"
+          },
+          {
+            "name": "track",
+            "required": false,
+            "type": "int"
+          },
+          {
+            "name": "style",
+            "required": false,
+            "type": "str"
+          },
+          {
+            "name": "period",
+            "required": false,
+            "type": "str"
+          },
+          {
+            "name": "start",
+            "required": false,
+            "type": "int"
+          },
+          {
+            "name": "end",
+            "required": false,
+            "type": "int"
+          }
+        ],
+        "rowless": false,
+        "shown_on": [
+          "/discover"
+        ],
+        "source": "jimbo-dj's rule (releases.py, journey.py, story.py, vendored unchanged at 1d8a7cb), the page traqfreq's (T46)",
+        "unit": "play"
       }
     ]
+  },
+  "/api/numbers/discover.events": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {
+      "event": [
+        {
+          "href": "/discover/n/events?event=phase",
+          "key": "phase",
+          "name": "phase",
+          "value": 5
+        },
+        {
+          "href": "/discover/n/events?event=first",
+          "key": "first",
+          "name": "first",
+          "value": 1
+        }
+      ],
+      "kind": [
+        {
+          "href": "/discover/n/events?kind=artist",
+          "key": "artist",
+          "name": "artist",
+          "value": 2
+        },
+        {
+          "href": "/discover/n/events?kind=album",
+          "key": "album",
+          "name": "album",
+          "value": 1
+        },
+        {
+          "href": "/discover/n/events?kind=family",
+          "key": "family",
+          "name": "family",
+          "value": 1
+        },
+        {
+          "href": "/discover/n/events?kind=style",
+          "key": "style",
+          "name": "style",
+          "value": 1
+        },
+        {
+          "href": "/discover/n/events?kind=track",
+          "key": "track",
+          "name": "track",
+          "value": 1
+        }
+      ]
+    },
+    "id": "discover.events",
+    "kind": "event",
+    "label": "px.metric.discover.events",
+    "module": "D",
+    "name": null,
+    "params": {},
+    "periods": null,
+    "query": "SELECT * FROM journey_events ORDER BY start DESC, event DESC",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/events",
+      "first": [
+        {
+          "blurb": "It took over 2 weeks of October 2026. 12% of everything you played, which is a lot for one record.",
+          "end": "2026-11-01",
+          "event": "phase",
+          "first_seen": 0,
+          "id": "phase|album|202|2026-10-19",
+          "key": "202",
+          "kind": "album",
+          "link": {
+            "album": "Low Tide Radio",
+            "album_key": 202,
+            "artist": "The Paper Lanterns"
+          },
+          "name": "Low Tide Radio",
+          "of": 1,
+          "ongoing": false,
+          "ordinal": 1,
+          "plays": 25,
+          "scale": "phase",
+          "share": 0.12,
+          "span": "Oct 2026",
+          "start": "2026-10-19",
+          "story": {
+            "album_key": 202
+          },
+          "sub": "The Paper Lanterns",
+          "title": "Your first Low Tide Radio binge"
+        },
+        {
+          "blurb": "It took over 3 weeks of October 2026. It ruled with an iron fist: 31% of everything you played.",
+          "end": "2026-10-25",
+          "event": "phase",
+          "first_seen": 0,
+          "id": "phase|artist|paperlanterns|2026-10-05",
+          "key": "paperlanterns",
+          "kind": "artist",
+          "link": {
+            "artist": "The Paper Lanterns"
+          },
+          "name": "The Paper Lanterns",
+          "of": 1,
+          "ongoing": false,
+          "ordinal": 1,
+          "plays": 40,
+          "scale": "phase",
+          "share": 0.31,
+          "span": "Oct 2026",
+          "start": "2026-10-05",
+          "story": {
+            "artist_key": 302
+          },
+          "sub": null,
+          "title": "Your first big The Paper Lanterns phase"
+        },
+        {
+          "blurb": "It took over 3 weeks of August 2026. 5% of everything you played, which is a lot for one song. 20 plays. The neighbours have been informed.",
+          "end": "2026-08-23",
+          "event": "phase",
+          "first_seen": 0,
+          "id": "phase|track|nobodyknown|ghostsong|2026-08-03",
+          "key": "nobodyknown|ghostsong",
+          "kind": "track",
+          "link": {
+            "artist": "Nobody Known",
+            "title": "Ghost Song (Live)"
+          },
+          "name": "Ghost Song (Live)",
+          "of": 1,
+          "ongoing": false,
+          "ordinal": 1,
+          "plays": 20,
+          "scale": "phase",
+          "share": 0.05,
+          "span": "Aug 2026",
+          "start": "2026-08-03",
+          "story": {
+            "artist": "nobodyknown"
+          },
+          "sub": "Nobody Known",
+          "title": "Your Ghost Song (Live) fixation"
+        },
+        {
+          "blurb": "It's been going since June 2026, and it isn't over yet. Tightening its grip: 18% of everything you've played lately.",
+          "end": "2026-11-04",
+          "event": "phase",
+          "first_seen": 0,
+          "id": "phase|style|Dark Ambient|2026-06-01",
+          "key": "Dark Ambient",
+          "kind": "style",
+          "link": {
+            "style": "Dark Ambient"
+          },
+          "name": "Dark Ambient",
+          "of": 1,
+          "ongoing": true,
+          "ordinal": 1,
+          "plays": 140,
+          "scale": "era",
+          "share": 0.18,
+          "span": "Since Jun 2026",
+          "start": "2026-06-01",
+          "story": {
+            "style": "Dark Ambient"
+          },
+          "sub": "Electronic",
+          "title": "We are living in the Dark Ambient Years"
+        },
+        {
+          "blurb": "It took over all of March 2025. It ruled with an iron fist: 40% of everything you played.",
+          "end": "2025-03-30",
+          "event": "phase",
+          "first_seen": 0,
+          "id": "phase|family|Rock|2025-03-03",
+          "key": "Rock",
+          "kind": "family",
+          "link": {
+            "family": "Rock"
+          },
+          "name": "Rock",
+          "of": 1,
+          "ongoing": false,
+          "ordinal": 1,
+          "plays": 70,
+          "scale": "phase",
+          "share": 0.4,
+          "span": "Mar 2025",
+          "start": "2025-03-03",
+          "story": null,
+          "sub": null,
+          "title": "Your first big rock phase"
+        },
+        {
+          "blurb": "February 2025: the week it went from a curiosity to a habit. 310 plays since.",
+          "end": "2025-02-03",
+          "event": "first",
+          "first_seen": 0,
+          "id": "first|artist|kollektivnord|2025-01-06",
+          "key": "kollektivnord",
+          "kind": "artist",
+          "link": {
+            "artist": "Kollektiv Nord"
+          },
+          "name": "Kollektiv Nord",
+          "ongoing": false,
+          "ordinal": null,
+          "plays": 310,
+          "scale": null,
+          "share": null,
+          "span": "Feb 2025",
+          "start": "2025-01-06",
+          "story": {
+            "artist_key": 301
+          },
+          "sub": null,
+          "title": "You got into Kollektiv Nord"
+        }
+      ],
+      "href": "/discover/rows/events",
+      "kind": "event",
+      "lines": [
+        {
+          "fact": "phase",
+          "key": 202,
+          "link": "album",
+          "sub": "Oct 2026",
+          "title": "Your first Low Tide Radio binge"
+        },
+        {
+          "fact": "phase",
+          "key": 302,
+          "link": "artist",
+          "sub": "Oct 2026",
+          "title": "Your first big The Paper Lanterns phase"
+        },
+        {
+          "fact": "phase",
+          "key": null,
+          "link": null,
+          "sub": "Aug 2026",
+          "title": "Your Ghost Song (Live) fixation"
+        },
+        {
+          "fact": "era",
+          "key": null,
+          "link": null,
+          "sub": "Since Jun 2026",
+          "title": "We are living in the Dark Ambient Years"
+        },
+        {
+          "fact": "phase",
+          "key": null,
+          "link": null,
+          "sub": "Mar 2025",
+          "title": "Your first big rock phase"
+        },
+        {
+          "fact": "first",
+          "key": 301,
+          "link": "artist",
+          "sub": "Feb 2025",
+          "title": "You got into Kollektiv Nord"
+        }
+      ],
+      "sum": null,
+      "total": 6
+    },
+    "rule": "journey_events: phases (a stretch when one artist, album, song, genre family or style took a much bigger share of your plays than usual; 13 weeks or more is an era) and firsts (when a genre, style or big artist first became a habit), newest first (journey.load, vendored)",
+    "rules": {
+      "phase_plays": "a phase's plays and share are its own row's values (journey_events.plays, .share): the journey counts each play in a week, a style's plays outside the library by the styles most of the artist's tracks have, so they are the journey's, not a filter of listens"
+    },
+    "shown_on": [
+      "/discover"
+    ],
+    "source": "jimbo-dj's rule (releases.py, journey.py, story.py, vendored unchanged at 1d8a7cb), the page traqfreq's (T46)",
+    "timezone": null,
+    "unit": "event",
+    "value": 6,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.events?event=first": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {
+      "kind": [
+        {
+          "href": "/discover/n/events?event=first&kind=artist",
+          "key": "artist",
+          "name": "artist",
+          "value": 1
+        }
+      ]
+    },
+    "id": "discover.events",
+    "kind": "event",
+    "label": "px.metric.discover.events",
+    "module": "D",
+    "name": null,
+    "params": {
+      "event": "first"
+    },
+    "periods": null,
+    "query": "SELECT * FROM journey_events ORDER BY start DESC, event DESC",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/events?event=first",
+      "first": [
+        {
+          "blurb": "February 2025: the week it went from a curiosity to a habit. 310 plays since.",
+          "end": "2025-02-03",
+          "event": "first",
+          "first_seen": 0,
+          "id": "first|artist|kollektivnord|2025-01-06",
+          "key": "kollektivnord",
+          "kind": "artist",
+          "link": {
+            "artist": "Kollektiv Nord"
+          },
+          "name": "Kollektiv Nord",
+          "ongoing": false,
+          "ordinal": null,
+          "plays": 310,
+          "scale": null,
+          "share": null,
+          "span": "Feb 2025",
+          "start": "2025-01-06",
+          "story": {
+            "artist_key": 301
+          },
+          "sub": null,
+          "title": "You got into Kollektiv Nord"
+        }
+      ],
+      "href": "/discover/rows/events?event=first",
+      "kind": "event",
+      "lines": [
+        {
+          "fact": "first",
+          "key": 301,
+          "link": "artist",
+          "sub": "Feb 2025",
+          "title": "You got into Kollektiv Nord"
+        }
+      ],
+      "sum": null,
+      "total": 1
+    },
+    "rule": "journey_events: phases (a stretch when one artist, album, song, genre family or style took a much bigger share of your plays than usual; 13 weeks or more is an era) and firsts (when a genre, style or big artist first became a habit), newest first (journey.load, vendored)",
+    "rules": {
+      "phase_plays": "a phase's plays and share are its own row's values (journey_events.plays, .share): the journey counts each play in a week, a style's plays outside the library by the styles most of the artist's tracks have, so they are the journey's, not a filter of listens"
+    },
+    "shown_on": [
+      "/discover"
+    ],
+    "source": "jimbo-dj's rule (releases.py, journey.py, story.py, vendored unchanged at 1d8a7cb), the page traqfreq's (T46)",
+    "timezone": null,
+    "unit": "event",
+    "value": 1,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.events?event=first&kind=artist": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "discover.events",
+    "kind": "event",
+    "label": "px.metric.discover.events",
+    "module": "D",
+    "name": null,
+    "params": {
+      "event": "first",
+      "kind": "artist"
+    },
+    "periods": null,
+    "query": "SELECT * FROM journey_events ORDER BY start DESC, event DESC",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/events?event=first&kind=artist",
+      "first": [
+        {
+          "blurb": "February 2025: the week it went from a curiosity to a habit. 310 plays since.",
+          "end": "2025-02-03",
+          "event": "first",
+          "first_seen": 0,
+          "id": "first|artist|kollektivnord|2025-01-06",
+          "key": "kollektivnord",
+          "kind": "artist",
+          "link": {
+            "artist": "Kollektiv Nord"
+          },
+          "name": "Kollektiv Nord",
+          "ongoing": false,
+          "ordinal": null,
+          "plays": 310,
+          "scale": null,
+          "share": null,
+          "span": "Feb 2025",
+          "start": "2025-01-06",
+          "story": {
+            "artist_key": 301
+          },
+          "sub": null,
+          "title": "You got into Kollektiv Nord"
+        }
+      ],
+      "href": "/discover/rows/events?event=first&kind=artist",
+      "kind": "event",
+      "lines": [
+        {
+          "fact": "first",
+          "key": 301,
+          "link": "artist",
+          "sub": "Feb 2025",
+          "title": "You got into Kollektiv Nord"
+        }
+      ],
+      "sum": null,
+      "total": 1
+    },
+    "rule": "journey_events: phases (a stretch when one artist, album, song, genre family or style took a much bigger share of your plays than usual; 13 weeks or more is an era) and firsts (when a genre, style or big artist first became a habit), newest first (journey.load, vendored)",
+    "rules": {
+      "phase_plays": "a phase's plays and share are its own row's values (journey_events.plays, .share): the journey counts each play in a week, a style's plays outside the library by the styles most of the artist's tracks have, so they are the journey's, not a filter of listens"
+    },
+    "shown_on": [
+      "/discover"
+    ],
+    "source": "jimbo-dj's rule (releases.py, journey.py, story.py, vendored unchanged at 1d8a7cb), the page traqfreq's (T46)",
+    "timezone": null,
+    "unit": "event",
+    "value": 1,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.events?event=phase": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {
+      "kind": [
+        {
+          "href": "/discover/n/events?event=phase&kind=album",
+          "key": "album",
+          "name": "album",
+          "value": 1
+        },
+        {
+          "href": "/discover/n/events?event=phase&kind=artist",
+          "key": "artist",
+          "name": "artist",
+          "value": 1
+        },
+        {
+          "href": "/discover/n/events?event=phase&kind=family",
+          "key": "family",
+          "name": "family",
+          "value": 1
+        },
+        {
+          "href": "/discover/n/events?event=phase&kind=style",
+          "key": "style",
+          "name": "style",
+          "value": 1
+        },
+        {
+          "href": "/discover/n/events?event=phase&kind=track",
+          "key": "track",
+          "name": "track",
+          "value": 1
+        }
+      ]
+    },
+    "id": "discover.events",
+    "kind": "event",
+    "label": "px.metric.discover.events",
+    "module": "D",
+    "name": null,
+    "params": {
+      "event": "phase"
+    },
+    "periods": null,
+    "query": "SELECT * FROM journey_events ORDER BY start DESC, event DESC",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/events?event=phase",
+      "first": [
+        {
+          "blurb": "It took over 2 weeks of October 2026. 12% of everything you played, which is a lot for one record.",
+          "end": "2026-11-01",
+          "event": "phase",
+          "first_seen": 0,
+          "id": "phase|album|202|2026-10-19",
+          "key": "202",
+          "kind": "album",
+          "link": {
+            "album": "Low Tide Radio",
+            "album_key": 202,
+            "artist": "The Paper Lanterns"
+          },
+          "name": "Low Tide Radio",
+          "of": 1,
+          "ongoing": false,
+          "ordinal": 1,
+          "plays": 25,
+          "scale": "phase",
+          "share": 0.12,
+          "span": "Oct 2026",
+          "start": "2026-10-19",
+          "story": {
+            "album_key": 202
+          },
+          "sub": "The Paper Lanterns",
+          "title": "Your first Low Tide Radio binge"
+        },
+        {
+          "blurb": "It took over 3 weeks of October 2026. It ruled with an iron fist: 31% of everything you played.",
+          "end": "2026-10-25",
+          "event": "phase",
+          "first_seen": 0,
+          "id": "phase|artist|paperlanterns|2026-10-05",
+          "key": "paperlanterns",
+          "kind": "artist",
+          "link": {
+            "artist": "The Paper Lanterns"
+          },
+          "name": "The Paper Lanterns",
+          "of": 1,
+          "ongoing": false,
+          "ordinal": 1,
+          "plays": 40,
+          "scale": "phase",
+          "share": 0.31,
+          "span": "Oct 2026",
+          "start": "2026-10-05",
+          "story": {
+            "artist_key": 302
+          },
+          "sub": null,
+          "title": "Your first big The Paper Lanterns phase"
+        },
+        {
+          "blurb": "It took over 3 weeks of August 2026. 5% of everything you played, which is a lot for one song. 20 plays. The neighbours have been informed.",
+          "end": "2026-08-23",
+          "event": "phase",
+          "first_seen": 0,
+          "id": "phase|track|nobodyknown|ghostsong|2026-08-03",
+          "key": "nobodyknown|ghostsong",
+          "kind": "track",
+          "link": {
+            "artist": "Nobody Known",
+            "title": "Ghost Song (Live)"
+          },
+          "name": "Ghost Song (Live)",
+          "of": 1,
+          "ongoing": false,
+          "ordinal": 1,
+          "plays": 20,
+          "scale": "phase",
+          "share": 0.05,
+          "span": "Aug 2026",
+          "start": "2026-08-03",
+          "story": {
+            "artist": "nobodyknown"
+          },
+          "sub": "Nobody Known",
+          "title": "Your Ghost Song (Live) fixation"
+        },
+        {
+          "blurb": "It's been going since June 2026, and it isn't over yet. Tightening its grip: 18% of everything you've played lately.",
+          "end": "2026-11-04",
+          "event": "phase",
+          "first_seen": 0,
+          "id": "phase|style|Dark Ambient|2026-06-01",
+          "key": "Dark Ambient",
+          "kind": "style",
+          "link": {
+            "style": "Dark Ambient"
+          },
+          "name": "Dark Ambient",
+          "of": 1,
+          "ongoing": true,
+          "ordinal": 1,
+          "plays": 140,
+          "scale": "era",
+          "share": 0.18,
+          "span": "Since Jun 2026",
+          "start": "2026-06-01",
+          "story": {
+            "style": "Dark Ambient"
+          },
+          "sub": "Electronic",
+          "title": "We are living in the Dark Ambient Years"
+        },
+        {
+          "blurb": "It took over all of March 2025. It ruled with an iron fist: 40% of everything you played.",
+          "end": "2025-03-30",
+          "event": "phase",
+          "first_seen": 0,
+          "id": "phase|family|Rock|2025-03-03",
+          "key": "Rock",
+          "kind": "family",
+          "link": {
+            "family": "Rock"
+          },
+          "name": "Rock",
+          "of": 1,
+          "ongoing": false,
+          "ordinal": 1,
+          "plays": 70,
+          "scale": "phase",
+          "share": 0.4,
+          "span": "Mar 2025",
+          "start": "2025-03-03",
+          "story": null,
+          "sub": null,
+          "title": "Your first big rock phase"
+        }
+      ],
+      "href": "/discover/rows/events?event=phase",
+      "kind": "event",
+      "lines": [
+        {
+          "fact": "phase",
+          "key": 202,
+          "link": "album",
+          "sub": "Oct 2026",
+          "title": "Your first Low Tide Radio binge"
+        },
+        {
+          "fact": "phase",
+          "key": 302,
+          "link": "artist",
+          "sub": "Oct 2026",
+          "title": "Your first big The Paper Lanterns phase"
+        },
+        {
+          "fact": "phase",
+          "key": null,
+          "link": null,
+          "sub": "Aug 2026",
+          "title": "Your Ghost Song (Live) fixation"
+        },
+        {
+          "fact": "era",
+          "key": null,
+          "link": null,
+          "sub": "Since Jun 2026",
+          "title": "We are living in the Dark Ambient Years"
+        },
+        {
+          "fact": "phase",
+          "key": null,
+          "link": null,
+          "sub": "Mar 2025",
+          "title": "Your first big rock phase"
+        }
+      ],
+      "sum": null,
+      "total": 5
+    },
+    "rule": "journey_events: phases (a stretch when one artist, album, song, genre family or style took a much bigger share of your plays than usual; 13 weeks or more is an era) and firsts (when a genre, style or big artist first became a habit), newest first (journey.load, vendored)",
+    "rules": {
+      "phase_plays": "a phase's plays and share are its own row's values (journey_events.plays, .share): the journey counts each play in a week, a style's plays outside the library by the styles most of the artist's tracks have, so they are the journey's, not a filter of listens"
+    },
+    "shown_on": [
+      "/discover"
+    ],
+    "source": "jimbo-dj's rule (releases.py, journey.py, story.py, vendored unchanged at 1d8a7cb), the page traqfreq's (T46)",
+    "timezone": null,
+    "unit": "event",
+    "value": 5,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.events?event=phase&kind=album": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "discover.events",
+    "kind": "event",
+    "label": "px.metric.discover.events",
+    "module": "D",
+    "name": null,
+    "params": {
+      "event": "phase",
+      "kind": "album"
+    },
+    "periods": null,
+    "query": "SELECT * FROM journey_events ORDER BY start DESC, event DESC",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/events?event=phase&kind=album",
+      "first": [
+        {
+          "blurb": "It took over 2 weeks of October 2026. 12% of everything you played, which is a lot for one record.",
+          "end": "2026-11-01",
+          "event": "phase",
+          "first_seen": 0,
+          "id": "phase|album|202|2026-10-19",
+          "key": "202",
+          "kind": "album",
+          "link": {
+            "album": "Low Tide Radio",
+            "album_key": 202,
+            "artist": "The Paper Lanterns"
+          },
+          "name": "Low Tide Radio",
+          "of": 1,
+          "ongoing": false,
+          "ordinal": 1,
+          "plays": 25,
+          "scale": "phase",
+          "share": 0.12,
+          "span": "Oct 2026",
+          "start": "2026-10-19",
+          "story": {
+            "album_key": 202
+          },
+          "sub": "The Paper Lanterns",
+          "title": "Your first Low Tide Radio binge"
+        }
+      ],
+      "href": "/discover/rows/events?event=phase&kind=album",
+      "kind": "event",
+      "lines": [
+        {
+          "fact": "phase",
+          "key": 202,
+          "link": "album",
+          "sub": "Oct 2026",
+          "title": "Your first Low Tide Radio binge"
+        }
+      ],
+      "sum": null,
+      "total": 1
+    },
+    "rule": "journey_events: phases (a stretch when one artist, album, song, genre family or style took a much bigger share of your plays than usual; 13 weeks or more is an era) and firsts (when a genre, style or big artist first became a habit), newest first (journey.load, vendored)",
+    "rules": {
+      "phase_plays": "a phase's plays and share are its own row's values (journey_events.plays, .share): the journey counts each play in a week, a style's plays outside the library by the styles most of the artist's tracks have, so they are the journey's, not a filter of listens"
+    },
+    "shown_on": [
+      "/discover"
+    ],
+    "source": "jimbo-dj's rule (releases.py, journey.py, story.py, vendored unchanged at 1d8a7cb), the page traqfreq's (T46)",
+    "timezone": null,
+    "unit": "event",
+    "value": 1,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.events?event=phase&kind=album&key=202": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "discover.events",
+    "kind": "event",
+    "label": "px.metric.discover.events",
+    "module": "D",
+    "name": null,
+    "params": {
+      "event": "phase",
+      "key": "202",
+      "kind": "album"
+    },
+    "periods": null,
+    "query": "SELECT * FROM journey_events ORDER BY start DESC, event DESC",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/events?event=phase&kind=album&key=202",
+      "first": [
+        {
+          "blurb": "It took over 2 weeks of October 2026. 12% of everything you played, which is a lot for one record.",
+          "end": "2026-11-01",
+          "event": "phase",
+          "first_seen": 0,
+          "id": "phase|album|202|2026-10-19",
+          "key": "202",
+          "kind": "album",
+          "link": {
+            "album": "Low Tide Radio",
+            "album_key": 202,
+            "artist": "The Paper Lanterns"
+          },
+          "name": "Low Tide Radio",
+          "of": 1,
+          "ongoing": false,
+          "ordinal": 1,
+          "plays": 25,
+          "scale": "phase",
+          "share": 0.12,
+          "span": "Oct 2026",
+          "start": "2026-10-19",
+          "story": {
+            "album_key": 202
+          },
+          "sub": "The Paper Lanterns",
+          "title": "Your first Low Tide Radio binge"
+        }
+      ],
+      "href": "/discover/rows/events?event=phase&kind=album&key=202",
+      "kind": "event",
+      "lines": [
+        {
+          "fact": "phase",
+          "key": 202,
+          "link": "album",
+          "sub": "Oct 2026",
+          "title": "Your first Low Tide Radio binge"
+        }
+      ],
+      "sum": null,
+      "total": 1
+    },
+    "rule": "journey_events: phases (a stretch when one artist, album, song, genre family or style took a much bigger share of your plays than usual; 13 weeks or more is an era) and firsts (when a genre, style or big artist first became a habit), newest first (journey.load, vendored)",
+    "rules": {
+      "phase_plays": "a phase's plays and share are its own row's values (journey_events.plays, .share): the journey counts each play in a week, a style's plays outside the library by the styles most of the artist's tracks have, so they are the journey's, not a filter of listens"
+    },
+    "shown_on": [
+      "/discover"
+    ],
+    "source": "jimbo-dj's rule (releases.py, journey.py, story.py, vendored unchanged at 1d8a7cb), the page traqfreq's (T46)",
+    "timezone": null,
+    "unit": "event",
+    "value": 1,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.events?event=phase&kind=artist": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "discover.events",
+    "kind": "event",
+    "label": "px.metric.discover.events",
+    "module": "D",
+    "name": null,
+    "params": {
+      "event": "phase",
+      "kind": "artist"
+    },
+    "periods": null,
+    "query": "SELECT * FROM journey_events ORDER BY start DESC, event DESC",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/events?event=phase&kind=artist",
+      "first": [
+        {
+          "blurb": "It took over 3 weeks of October 2026. It ruled with an iron fist: 31% of everything you played.",
+          "end": "2026-10-25",
+          "event": "phase",
+          "first_seen": 0,
+          "id": "phase|artist|paperlanterns|2026-10-05",
+          "key": "paperlanterns",
+          "kind": "artist",
+          "link": {
+            "artist": "The Paper Lanterns"
+          },
+          "name": "The Paper Lanterns",
+          "of": 1,
+          "ongoing": false,
+          "ordinal": 1,
+          "plays": 40,
+          "scale": "phase",
+          "share": 0.31,
+          "span": "Oct 2026",
+          "start": "2026-10-05",
+          "story": {
+            "artist_key": 302
+          },
+          "sub": null,
+          "title": "Your first big The Paper Lanterns phase"
+        }
+      ],
+      "href": "/discover/rows/events?event=phase&kind=artist",
+      "kind": "event",
+      "lines": [
+        {
+          "fact": "phase",
+          "key": 302,
+          "link": "artist",
+          "sub": "Oct 2026",
+          "title": "Your first big The Paper Lanterns phase"
+        }
+      ],
+      "sum": null,
+      "total": 1
+    },
+    "rule": "journey_events: phases (a stretch when one artist, album, song, genre family or style took a much bigger share of your plays than usual; 13 weeks or more is an era) and firsts (when a genre, style or big artist first became a habit), newest first (journey.load, vendored)",
+    "rules": {
+      "phase_plays": "a phase's plays and share are its own row's values (journey_events.plays, .share): the journey counts each play in a week, a style's plays outside the library by the styles most of the artist's tracks have, so they are the journey's, not a filter of listens"
+    },
+    "shown_on": [
+      "/discover"
+    ],
+    "source": "jimbo-dj's rule (releases.py, journey.py, story.py, vendored unchanged at 1d8a7cb), the page traqfreq's (T46)",
+    "timezone": null,
+    "unit": "event",
+    "value": 1,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.events?event=phase&kind=artist&key=paperlanterns": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "discover.events",
+    "kind": "event",
+    "label": "px.metric.discover.events",
+    "module": "D",
+    "name": null,
+    "params": {
+      "event": "phase",
+      "key": "paperlanterns",
+      "kind": "artist"
+    },
+    "periods": null,
+    "query": "SELECT * FROM journey_events ORDER BY start DESC, event DESC",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/events?event=phase&kind=artist&key=paperlanterns",
+      "first": [
+        {
+          "blurb": "It took over 3 weeks of October 2026. It ruled with an iron fist: 31% of everything you played.",
+          "end": "2026-10-25",
+          "event": "phase",
+          "first_seen": 0,
+          "id": "phase|artist|paperlanterns|2026-10-05",
+          "key": "paperlanterns",
+          "kind": "artist",
+          "link": {
+            "artist": "The Paper Lanterns"
+          },
+          "name": "The Paper Lanterns",
+          "of": 1,
+          "ongoing": false,
+          "ordinal": 1,
+          "plays": 40,
+          "scale": "phase",
+          "share": 0.31,
+          "span": "Oct 2026",
+          "start": "2026-10-05",
+          "story": {
+            "artist_key": 302
+          },
+          "sub": null,
+          "title": "Your first big The Paper Lanterns phase"
+        }
+      ],
+      "href": "/discover/rows/events?event=phase&kind=artist&key=paperlanterns",
+      "kind": "event",
+      "lines": [
+        {
+          "fact": "phase",
+          "key": 302,
+          "link": "artist",
+          "sub": "Oct 2026",
+          "title": "Your first big The Paper Lanterns phase"
+        }
+      ],
+      "sum": null,
+      "total": 1
+    },
+    "rule": "journey_events: phases (a stretch when one artist, album, song, genre family or style took a much bigger share of your plays than usual; 13 weeks or more is an era) and firsts (when a genre, style or big artist first became a habit), newest first (journey.load, vendored)",
+    "rules": {
+      "phase_plays": "a phase's plays and share are its own row's values (journey_events.plays, .share): the journey counts each play in a week, a style's plays outside the library by the styles most of the artist's tracks have, so they are the journey's, not a filter of listens"
+    },
+    "shown_on": [
+      "/discover"
+    ],
+    "source": "jimbo-dj's rule (releases.py, journey.py, story.py, vendored unchanged at 1d8a7cb), the page traqfreq's (T46)",
+    "timezone": null,
+    "unit": "event",
+    "value": 1,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.events?event=phase&kind=family": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "discover.events",
+    "kind": "event",
+    "label": "px.metric.discover.events",
+    "module": "D",
+    "name": null,
+    "params": {
+      "event": "phase",
+      "kind": "family"
+    },
+    "periods": null,
+    "query": "SELECT * FROM journey_events ORDER BY start DESC, event DESC",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/events?event=phase&kind=family",
+      "first": [
+        {
+          "blurb": "It took over all of March 2025. It ruled with an iron fist: 40% of everything you played.",
+          "end": "2025-03-30",
+          "event": "phase",
+          "first_seen": 0,
+          "id": "phase|family|Rock|2025-03-03",
+          "key": "Rock",
+          "kind": "family",
+          "link": {
+            "family": "Rock"
+          },
+          "name": "Rock",
+          "of": 1,
+          "ongoing": false,
+          "ordinal": 1,
+          "plays": 70,
+          "scale": "phase",
+          "share": 0.4,
+          "span": "Mar 2025",
+          "start": "2025-03-03",
+          "story": null,
+          "sub": null,
+          "title": "Your first big rock phase"
+        }
+      ],
+      "href": "/discover/rows/events?event=phase&kind=family",
+      "kind": "event",
+      "lines": [
+        {
+          "fact": "phase",
+          "key": null,
+          "link": null,
+          "sub": "Mar 2025",
+          "title": "Your first big rock phase"
+        }
+      ],
+      "sum": null,
+      "total": 1
+    },
+    "rule": "journey_events: phases (a stretch when one artist, album, song, genre family or style took a much bigger share of your plays than usual; 13 weeks or more is an era) and firsts (when a genre, style or big artist first became a habit), newest first (journey.load, vendored)",
+    "rules": {
+      "phase_plays": "a phase's plays and share are its own row's values (journey_events.plays, .share): the journey counts each play in a week, a style's plays outside the library by the styles most of the artist's tracks have, so they are the journey's, not a filter of listens"
+    },
+    "shown_on": [
+      "/discover"
+    ],
+    "source": "jimbo-dj's rule (releases.py, journey.py, story.py, vendored unchanged at 1d8a7cb), the page traqfreq's (T46)",
+    "timezone": null,
+    "unit": "event",
+    "value": 1,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.events?event=phase&kind=family&key=Rock": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "discover.events",
+    "kind": "event",
+    "label": "px.metric.discover.events",
+    "module": "D",
+    "name": null,
+    "params": {
+      "event": "phase",
+      "key": "Rock",
+      "kind": "family"
+    },
+    "periods": null,
+    "query": "SELECT * FROM journey_events ORDER BY start DESC, event DESC",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/events?event=phase&kind=family&key=Rock",
+      "first": [
+        {
+          "blurb": "It took over all of March 2025. It ruled with an iron fist: 40% of everything you played.",
+          "end": "2025-03-30",
+          "event": "phase",
+          "first_seen": 0,
+          "id": "phase|family|Rock|2025-03-03",
+          "key": "Rock",
+          "kind": "family",
+          "link": {
+            "family": "Rock"
+          },
+          "name": "Rock",
+          "of": 1,
+          "ongoing": false,
+          "ordinal": 1,
+          "plays": 70,
+          "scale": "phase",
+          "share": 0.4,
+          "span": "Mar 2025",
+          "start": "2025-03-03",
+          "story": null,
+          "sub": null,
+          "title": "Your first big rock phase"
+        }
+      ],
+      "href": "/discover/rows/events?event=phase&kind=family&key=Rock",
+      "kind": "event",
+      "lines": [
+        {
+          "fact": "phase",
+          "key": null,
+          "link": null,
+          "sub": "Mar 2025",
+          "title": "Your first big rock phase"
+        }
+      ],
+      "sum": null,
+      "total": 1
+    },
+    "rule": "journey_events: phases (a stretch when one artist, album, song, genre family or style took a much bigger share of your plays than usual; 13 weeks or more is an era) and firsts (when a genre, style or big artist first became a habit), newest first (journey.load, vendored)",
+    "rules": {
+      "phase_plays": "a phase's plays and share are its own row's values (journey_events.plays, .share): the journey counts each play in a week, a style's plays outside the library by the styles most of the artist's tracks have, so they are the journey's, not a filter of listens"
+    },
+    "shown_on": [
+      "/discover"
+    ],
+    "source": "jimbo-dj's rule (releases.py, journey.py, story.py, vendored unchanged at 1d8a7cb), the page traqfreq's (T46)",
+    "timezone": null,
+    "unit": "event",
+    "value": 1,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.events?event=phase&kind=style": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "discover.events",
+    "kind": "event",
+    "label": "px.metric.discover.events",
+    "module": "D",
+    "name": null,
+    "params": {
+      "event": "phase",
+      "kind": "style"
+    },
+    "periods": null,
+    "query": "SELECT * FROM journey_events ORDER BY start DESC, event DESC",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/events?event=phase&kind=style",
+      "first": [
+        {
+          "blurb": "It's been going since June 2026, and it isn't over yet. Tightening its grip: 18% of everything you've played lately.",
+          "end": "2026-11-04",
+          "event": "phase",
+          "first_seen": 0,
+          "id": "phase|style|Dark Ambient|2026-06-01",
+          "key": "Dark Ambient",
+          "kind": "style",
+          "link": {
+            "style": "Dark Ambient"
+          },
+          "name": "Dark Ambient",
+          "of": 1,
+          "ongoing": true,
+          "ordinal": 1,
+          "plays": 140,
+          "scale": "era",
+          "share": 0.18,
+          "span": "Since Jun 2026",
+          "start": "2026-06-01",
+          "story": {
+            "style": "Dark Ambient"
+          },
+          "sub": "Electronic",
+          "title": "We are living in the Dark Ambient Years"
+        }
+      ],
+      "href": "/discover/rows/events?event=phase&kind=style",
+      "kind": "event",
+      "lines": [
+        {
+          "fact": "era",
+          "key": null,
+          "link": null,
+          "sub": "Since Jun 2026",
+          "title": "We are living in the Dark Ambient Years"
+        }
+      ],
+      "sum": null,
+      "total": 1
+    },
+    "rule": "journey_events: phases (a stretch when one artist, album, song, genre family or style took a much bigger share of your plays than usual; 13 weeks or more is an era) and firsts (when a genre, style or big artist first became a habit), newest first (journey.load, vendored)",
+    "rules": {
+      "phase_plays": "a phase's plays and share are its own row's values (journey_events.plays, .share): the journey counts each play in a week, a style's plays outside the library by the styles most of the artist's tracks have, so they are the journey's, not a filter of listens"
+    },
+    "shown_on": [
+      "/discover"
+    ],
+    "source": "jimbo-dj's rule (releases.py, journey.py, story.py, vendored unchanged at 1d8a7cb), the page traqfreq's (T46)",
+    "timezone": null,
+    "unit": "event",
+    "value": 1,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.events?event=phase&kind=style&key=Dark+Ambient": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "discover.events",
+    "kind": "event",
+    "label": "px.metric.discover.events",
+    "module": "D",
+    "name": null,
+    "params": {
+      "event": "phase",
+      "key": "Dark Ambient",
+      "kind": "style"
+    },
+    "periods": null,
+    "query": "SELECT * FROM journey_events ORDER BY start DESC, event DESC",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/events?event=phase&kind=style&key=Dark+Ambient",
+      "first": [
+        {
+          "blurb": "It's been going since June 2026, and it isn't over yet. Tightening its grip: 18% of everything you've played lately.",
+          "end": "2026-11-04",
+          "event": "phase",
+          "first_seen": 0,
+          "id": "phase|style|Dark Ambient|2026-06-01",
+          "key": "Dark Ambient",
+          "kind": "style",
+          "link": {
+            "style": "Dark Ambient"
+          },
+          "name": "Dark Ambient",
+          "of": 1,
+          "ongoing": true,
+          "ordinal": 1,
+          "plays": 140,
+          "scale": "era",
+          "share": 0.18,
+          "span": "Since Jun 2026",
+          "start": "2026-06-01",
+          "story": {
+            "style": "Dark Ambient"
+          },
+          "sub": "Electronic",
+          "title": "We are living in the Dark Ambient Years"
+        }
+      ],
+      "href": "/discover/rows/events?event=phase&kind=style&key=Dark+Ambient",
+      "kind": "event",
+      "lines": [
+        {
+          "fact": "era",
+          "key": null,
+          "link": null,
+          "sub": "Since Jun 2026",
+          "title": "We are living in the Dark Ambient Years"
+        }
+      ],
+      "sum": null,
+      "total": 1
+    },
+    "rule": "journey_events: phases (a stretch when one artist, album, song, genre family or style took a much bigger share of your plays than usual; 13 weeks or more is an era) and firsts (when a genre, style or big artist first became a habit), newest first (journey.load, vendored)",
+    "rules": {
+      "phase_plays": "a phase's plays and share are its own row's values (journey_events.plays, .share): the journey counts each play in a week, a style's plays outside the library by the styles most of the artist's tracks have, so they are the journey's, not a filter of listens"
+    },
+    "shown_on": [
+      "/discover"
+    ],
+    "source": "jimbo-dj's rule (releases.py, journey.py, story.py, vendored unchanged at 1d8a7cb), the page traqfreq's (T46)",
+    "timezone": null,
+    "unit": "event",
+    "value": 1,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.events?event=phase&kind=track": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "discover.events",
+    "kind": "event",
+    "label": "px.metric.discover.events",
+    "module": "D",
+    "name": null,
+    "params": {
+      "event": "phase",
+      "kind": "track"
+    },
+    "periods": null,
+    "query": "SELECT * FROM journey_events ORDER BY start DESC, event DESC",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/events?event=phase&kind=track",
+      "first": [
+        {
+          "blurb": "It took over 3 weeks of August 2026. 5% of everything you played, which is a lot for one song. 20 plays. The neighbours have been informed.",
+          "end": "2026-08-23",
+          "event": "phase",
+          "first_seen": 0,
+          "id": "phase|track|nobodyknown|ghostsong|2026-08-03",
+          "key": "nobodyknown|ghostsong",
+          "kind": "track",
+          "link": {
+            "artist": "Nobody Known",
+            "title": "Ghost Song (Live)"
+          },
+          "name": "Ghost Song (Live)",
+          "of": 1,
+          "ongoing": false,
+          "ordinal": 1,
+          "plays": 20,
+          "scale": "phase",
+          "share": 0.05,
+          "span": "Aug 2026",
+          "start": "2026-08-03",
+          "story": {
+            "artist": "nobodyknown"
+          },
+          "sub": "Nobody Known",
+          "title": "Your Ghost Song (Live) fixation"
+        }
+      ],
+      "href": "/discover/rows/events?event=phase&kind=track",
+      "kind": "event",
+      "lines": [
+        {
+          "fact": "phase",
+          "key": null,
+          "link": null,
+          "sub": "Aug 2026",
+          "title": "Your Ghost Song (Live) fixation"
+        }
+      ],
+      "sum": null,
+      "total": 1
+    },
+    "rule": "journey_events: phases (a stretch when one artist, album, song, genre family or style took a much bigger share of your plays than usual; 13 weeks or more is an era) and firsts (when a genre, style or big artist first became a habit), newest first (journey.load, vendored)",
+    "rules": {
+      "phase_plays": "a phase's plays and share are its own row's values (journey_events.plays, .share): the journey counts each play in a week, a style's plays outside the library by the styles most of the artist's tracks have, so they are the journey's, not a filter of listens"
+    },
+    "shown_on": [
+      "/discover"
+    ],
+    "source": "jimbo-dj's rule (releases.py, journey.py, story.py, vendored unchanged at 1d8a7cb), the page traqfreq's (T46)",
+    "timezone": null,
+    "unit": "event",
+    "value": 1,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.events?event=phase&kind=track&key=nobodyknown%7Cghostsong": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "discover.events",
+    "kind": "event",
+    "label": "px.metric.discover.events",
+    "module": "D",
+    "name": null,
+    "params": {
+      "event": "phase",
+      "key": "nobodyknown|ghostsong",
+      "kind": "track"
+    },
+    "periods": null,
+    "query": "SELECT * FROM journey_events ORDER BY start DESC, event DESC",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/events?event=phase&kind=track&key=nobodyknown%7Cghostsong",
+      "first": [
+        {
+          "blurb": "It took over 3 weeks of August 2026. 5% of everything you played, which is a lot for one song. 20 plays. The neighbours have been informed.",
+          "end": "2026-08-23",
+          "event": "phase",
+          "first_seen": 0,
+          "id": "phase|track|nobodyknown|ghostsong|2026-08-03",
+          "key": "nobodyknown|ghostsong",
+          "kind": "track",
+          "link": {
+            "artist": "Nobody Known",
+            "title": "Ghost Song (Live)"
+          },
+          "name": "Ghost Song (Live)",
+          "of": 1,
+          "ongoing": false,
+          "ordinal": 1,
+          "plays": 20,
+          "scale": "phase",
+          "share": 0.05,
+          "span": "Aug 2026",
+          "start": "2026-08-03",
+          "story": {
+            "artist": "nobodyknown"
+          },
+          "sub": "Nobody Known",
+          "title": "Your Ghost Song (Live) fixation"
+        }
+      ],
+      "href": "/discover/rows/events?event=phase&kind=track&key=nobodyknown%7Cghostsong",
+      "kind": "event",
+      "lines": [
+        {
+          "fact": "phase",
+          "key": null,
+          "link": null,
+          "sub": "Aug 2026",
+          "title": "Your Ghost Song (Live) fixation"
+        }
+      ],
+      "sum": null,
+      "total": 1
+    },
+    "rule": "journey_events: phases (a stretch when one artist, album, song, genre family or style took a much bigger share of your plays than usual; 13 weeks or more is an era) and firsts (when a genre, style or big artist first became a habit), newest first (journey.load, vendored)",
+    "rules": {
+      "phase_plays": "a phase's plays and share are its own row's values (journey_events.plays, .share): the journey counts each play in a week, a style's plays outside the library by the styles most of the artist's tracks have, so they are the journey's, not a filter of listens"
+    },
+    "shown_on": [
+      "/discover"
+    ],
+    "source": "jimbo-dj's rule (releases.py, journey.py, story.py, vendored unchanged at 1d8a7cb), the page traqfreq's (T46)",
+    "timezone": null,
+    "unit": "event",
+    "value": 1,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.events?kind=album": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {
+      "event": [
+        {
+          "href": "/discover/n/events?kind=album&event=phase",
+          "key": "phase",
+          "name": "phase",
+          "value": 1
+        }
+      ]
+    },
+    "id": "discover.events",
+    "kind": "event",
+    "label": "px.metric.discover.events",
+    "module": "D",
+    "name": null,
+    "params": {
+      "kind": "album"
+    },
+    "periods": null,
+    "query": "SELECT * FROM journey_events ORDER BY start DESC, event DESC",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/events?kind=album",
+      "first": [
+        {
+          "blurb": "It took over 2 weeks of October 2026. 12% of everything you played, which is a lot for one record.",
+          "end": "2026-11-01",
+          "event": "phase",
+          "first_seen": 0,
+          "id": "phase|album|202|2026-10-19",
+          "key": "202",
+          "kind": "album",
+          "link": {
+            "album": "Low Tide Radio",
+            "album_key": 202,
+            "artist": "The Paper Lanterns"
+          },
+          "name": "Low Tide Radio",
+          "of": 1,
+          "ongoing": false,
+          "ordinal": 1,
+          "plays": 25,
+          "scale": "phase",
+          "share": 0.12,
+          "span": "Oct 2026",
+          "start": "2026-10-19",
+          "story": {
+            "album_key": 202
+          },
+          "sub": "The Paper Lanterns",
+          "title": "Your first Low Tide Radio binge"
+        }
+      ],
+      "href": "/discover/rows/events?kind=album",
+      "kind": "event",
+      "lines": [
+        {
+          "fact": "phase",
+          "key": 202,
+          "link": "album",
+          "sub": "Oct 2026",
+          "title": "Your first Low Tide Radio binge"
+        }
+      ],
+      "sum": null,
+      "total": 1
+    },
+    "rule": "journey_events: phases (a stretch when one artist, album, song, genre family or style took a much bigger share of your plays than usual; 13 weeks or more is an era) and firsts (when a genre, style or big artist first became a habit), newest first (journey.load, vendored)",
+    "rules": {
+      "phase_plays": "a phase's plays and share are its own row's values (journey_events.plays, .share): the journey counts each play in a week, a style's plays outside the library by the styles most of the artist's tracks have, so they are the journey's, not a filter of listens"
+    },
+    "shown_on": [
+      "/discover"
+    ],
+    "source": "jimbo-dj's rule (releases.py, journey.py, story.py, vendored unchanged at 1d8a7cb), the page traqfreq's (T46)",
+    "timezone": null,
+    "unit": "event",
+    "value": 1,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.events?kind=artist": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {
+      "event": [
+        {
+          "href": "/discover/n/events?kind=artist&event=first",
+          "key": "first",
+          "name": "first",
+          "value": 1
+        },
+        {
+          "href": "/discover/n/events?kind=artist&event=phase",
+          "key": "phase",
+          "name": "phase",
+          "value": 1
+        }
+      ]
+    },
+    "id": "discover.events",
+    "kind": "event",
+    "label": "px.metric.discover.events",
+    "module": "D",
+    "name": null,
+    "params": {
+      "kind": "artist"
+    },
+    "periods": null,
+    "query": "SELECT * FROM journey_events ORDER BY start DESC, event DESC",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/events?kind=artist",
+      "first": [
+        {
+          "blurb": "It took over 3 weeks of October 2026. It ruled with an iron fist: 31% of everything you played.",
+          "end": "2026-10-25",
+          "event": "phase",
+          "first_seen": 0,
+          "id": "phase|artist|paperlanterns|2026-10-05",
+          "key": "paperlanterns",
+          "kind": "artist",
+          "link": {
+            "artist": "The Paper Lanterns"
+          },
+          "name": "The Paper Lanterns",
+          "of": 1,
+          "ongoing": false,
+          "ordinal": 1,
+          "plays": 40,
+          "scale": "phase",
+          "share": 0.31,
+          "span": "Oct 2026",
+          "start": "2026-10-05",
+          "story": {
+            "artist_key": 302
+          },
+          "sub": null,
+          "title": "Your first big The Paper Lanterns phase"
+        },
+        {
+          "blurb": "February 2025: the week it went from a curiosity to a habit. 310 plays since.",
+          "end": "2025-02-03",
+          "event": "first",
+          "first_seen": 0,
+          "id": "first|artist|kollektivnord|2025-01-06",
+          "key": "kollektivnord",
+          "kind": "artist",
+          "link": {
+            "artist": "Kollektiv Nord"
+          },
+          "name": "Kollektiv Nord",
+          "ongoing": false,
+          "ordinal": null,
+          "plays": 310,
+          "scale": null,
+          "share": null,
+          "span": "Feb 2025",
+          "start": "2025-01-06",
+          "story": {
+            "artist_key": 301
+          },
+          "sub": null,
+          "title": "You got into Kollektiv Nord"
+        }
+      ],
+      "href": "/discover/rows/events?kind=artist",
+      "kind": "event",
+      "lines": [
+        {
+          "fact": "phase",
+          "key": 302,
+          "link": "artist",
+          "sub": "Oct 2026",
+          "title": "Your first big The Paper Lanterns phase"
+        },
+        {
+          "fact": "first",
+          "key": 301,
+          "link": "artist",
+          "sub": "Feb 2025",
+          "title": "You got into Kollektiv Nord"
+        }
+      ],
+      "sum": null,
+      "total": 2
+    },
+    "rule": "journey_events: phases (a stretch when one artist, album, song, genre family or style took a much bigger share of your plays than usual; 13 weeks or more is an era) and firsts (when a genre, style or big artist first became a habit), newest first (journey.load, vendored)",
+    "rules": {
+      "phase_plays": "a phase's plays and share are its own row's values (journey_events.plays, .share): the journey counts each play in a week, a style's plays outside the library by the styles most of the artist's tracks have, so they are the journey's, not a filter of listens"
+    },
+    "shown_on": [
+      "/discover"
+    ],
+    "source": "jimbo-dj's rule (releases.py, journey.py, story.py, vendored unchanged at 1d8a7cb), the page traqfreq's (T46)",
+    "timezone": null,
+    "unit": "event",
+    "value": 2,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.events?kind=family": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {
+      "event": [
+        {
+          "href": "/discover/n/events?kind=family&event=phase",
+          "key": "phase",
+          "name": "phase",
+          "value": 1
+        }
+      ]
+    },
+    "id": "discover.events",
+    "kind": "event",
+    "label": "px.metric.discover.events",
+    "module": "D",
+    "name": null,
+    "params": {
+      "kind": "family"
+    },
+    "periods": null,
+    "query": "SELECT * FROM journey_events ORDER BY start DESC, event DESC",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/events?kind=family",
+      "first": [
+        {
+          "blurb": "It took over all of March 2025. It ruled with an iron fist: 40% of everything you played.",
+          "end": "2025-03-30",
+          "event": "phase",
+          "first_seen": 0,
+          "id": "phase|family|Rock|2025-03-03",
+          "key": "Rock",
+          "kind": "family",
+          "link": {
+            "family": "Rock"
+          },
+          "name": "Rock",
+          "of": 1,
+          "ongoing": false,
+          "ordinal": 1,
+          "plays": 70,
+          "scale": "phase",
+          "share": 0.4,
+          "span": "Mar 2025",
+          "start": "2025-03-03",
+          "story": null,
+          "sub": null,
+          "title": "Your first big rock phase"
+        }
+      ],
+      "href": "/discover/rows/events?kind=family",
+      "kind": "event",
+      "lines": [
+        {
+          "fact": "phase",
+          "key": null,
+          "link": null,
+          "sub": "Mar 2025",
+          "title": "Your first big rock phase"
+        }
+      ],
+      "sum": null,
+      "total": 1
+    },
+    "rule": "journey_events: phases (a stretch when one artist, album, song, genre family or style took a much bigger share of your plays than usual; 13 weeks or more is an era) and firsts (when a genre, style or big artist first became a habit), newest first (journey.load, vendored)",
+    "rules": {
+      "phase_plays": "a phase's plays and share are its own row's values (journey_events.plays, .share): the journey counts each play in a week, a style's plays outside the library by the styles most of the artist's tracks have, so they are the journey's, not a filter of listens"
+    },
+    "shown_on": [
+      "/discover"
+    ],
+    "source": "jimbo-dj's rule (releases.py, journey.py, story.py, vendored unchanged at 1d8a7cb), the page traqfreq's (T46)",
+    "timezone": null,
+    "unit": "event",
+    "value": 1,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.events?kind=family&key=Rock": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {
+      "event": [
+        {
+          "href": "/discover/n/events?kind=family&key=Rock&event=phase",
+          "key": "phase",
+          "name": "phase",
+          "value": 1
+        }
+      ]
+    },
+    "id": "discover.events",
+    "kind": "event",
+    "label": "px.metric.discover.events",
+    "module": "D",
+    "name": null,
+    "params": {
+      "key": "Rock",
+      "kind": "family"
+    },
+    "periods": null,
+    "query": "SELECT * FROM journey_events ORDER BY start DESC, event DESC",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/events?kind=family&key=Rock",
+      "first": [
+        {
+          "blurb": "It took over all of March 2025. It ruled with an iron fist: 40% of everything you played.",
+          "end": "2025-03-30",
+          "event": "phase",
+          "first_seen": 0,
+          "id": "phase|family|Rock|2025-03-03",
+          "key": "Rock",
+          "kind": "family",
+          "link": {
+            "family": "Rock"
+          },
+          "name": "Rock",
+          "of": 1,
+          "ongoing": false,
+          "ordinal": 1,
+          "plays": 70,
+          "scale": "phase",
+          "share": 0.4,
+          "span": "Mar 2025",
+          "start": "2025-03-03",
+          "story": null,
+          "sub": null,
+          "title": "Your first big rock phase"
+        }
+      ],
+      "href": "/discover/rows/events?kind=family&key=Rock",
+      "kind": "event",
+      "lines": [
+        {
+          "fact": "phase",
+          "key": null,
+          "link": null,
+          "sub": "Mar 2025",
+          "title": "Your first big rock phase"
+        }
+      ],
+      "sum": null,
+      "total": 1
+    },
+    "rule": "journey_events: phases (a stretch when one artist, album, song, genre family or style took a much bigger share of your plays than usual; 13 weeks or more is an era) and firsts (when a genre, style or big artist first became a habit), newest first (journey.load, vendored)",
+    "rules": {
+      "phase_plays": "a phase's plays and share are its own row's values (journey_events.plays, .share): the journey counts each play in a week, a style's plays outside the library by the styles most of the artist's tracks have, so they are the journey's, not a filter of listens"
+    },
+    "shown_on": [
+      "/discover"
+    ],
+    "source": "jimbo-dj's rule (releases.py, journey.py, story.py, vendored unchanged at 1d8a7cb), the page traqfreq's (T46)",
+    "timezone": null,
+    "unit": "event",
+    "value": 1,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.events?kind=family&key=Rock&event=phase": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "discover.events",
+    "kind": "event",
+    "label": "px.metric.discover.events",
+    "module": "D",
+    "name": null,
+    "params": {
+      "event": "phase",
+      "key": "Rock",
+      "kind": "family"
+    },
+    "periods": null,
+    "query": "SELECT * FROM journey_events ORDER BY start DESC, event DESC",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/events?kind=family&key=Rock&event=phase",
+      "first": [
+        {
+          "blurb": "It took over all of March 2025. It ruled with an iron fist: 40% of everything you played.",
+          "end": "2025-03-30",
+          "event": "phase",
+          "first_seen": 0,
+          "id": "phase|family|Rock|2025-03-03",
+          "key": "Rock",
+          "kind": "family",
+          "link": {
+            "family": "Rock"
+          },
+          "name": "Rock",
+          "of": 1,
+          "ongoing": false,
+          "ordinal": 1,
+          "plays": 70,
+          "scale": "phase",
+          "share": 0.4,
+          "span": "Mar 2025",
+          "start": "2025-03-03",
+          "story": null,
+          "sub": null,
+          "title": "Your first big rock phase"
+        }
+      ],
+      "href": "/discover/rows/events?kind=family&key=Rock&event=phase",
+      "kind": "event",
+      "lines": [
+        {
+          "fact": "phase",
+          "key": null,
+          "link": null,
+          "sub": "Mar 2025",
+          "title": "Your first big rock phase"
+        }
+      ],
+      "sum": null,
+      "total": 1
+    },
+    "rule": "journey_events: phases (a stretch when one artist, album, song, genre family or style took a much bigger share of your plays than usual; 13 weeks or more is an era) and firsts (when a genre, style or big artist first became a habit), newest first (journey.load, vendored)",
+    "rules": {
+      "phase_plays": "a phase's plays and share are its own row's values (journey_events.plays, .share): the journey counts each play in a week, a style's plays outside the library by the styles most of the artist's tracks have, so they are the journey's, not a filter of listens"
+    },
+    "shown_on": [
+      "/discover"
+    ],
+    "source": "jimbo-dj's rule (releases.py, journey.py, story.py, vendored unchanged at 1d8a7cb), the page traqfreq's (T46)",
+    "timezone": null,
+    "unit": "event",
+    "value": 1,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.events?kind=style": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {
+      "event": [
+        {
+          "href": "/discover/n/events?kind=style&event=phase",
+          "key": "phase",
+          "name": "phase",
+          "value": 1
+        }
+      ]
+    },
+    "id": "discover.events",
+    "kind": "event",
+    "label": "px.metric.discover.events",
+    "module": "D",
+    "name": null,
+    "params": {
+      "kind": "style"
+    },
+    "periods": null,
+    "query": "SELECT * FROM journey_events ORDER BY start DESC, event DESC",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/events?kind=style",
+      "first": [
+        {
+          "blurb": "It's been going since June 2026, and it isn't over yet. Tightening its grip: 18% of everything you've played lately.",
+          "end": "2026-11-04",
+          "event": "phase",
+          "first_seen": 0,
+          "id": "phase|style|Dark Ambient|2026-06-01",
+          "key": "Dark Ambient",
+          "kind": "style",
+          "link": {
+            "style": "Dark Ambient"
+          },
+          "name": "Dark Ambient",
+          "of": 1,
+          "ongoing": true,
+          "ordinal": 1,
+          "plays": 140,
+          "scale": "era",
+          "share": 0.18,
+          "span": "Since Jun 2026",
+          "start": "2026-06-01",
+          "story": {
+            "style": "Dark Ambient"
+          },
+          "sub": "Electronic",
+          "title": "We are living in the Dark Ambient Years"
+        }
+      ],
+      "href": "/discover/rows/events?kind=style",
+      "kind": "event",
+      "lines": [
+        {
+          "fact": "era",
+          "key": null,
+          "link": null,
+          "sub": "Since Jun 2026",
+          "title": "We are living in the Dark Ambient Years"
+        }
+      ],
+      "sum": null,
+      "total": 1
+    },
+    "rule": "journey_events: phases (a stretch when one artist, album, song, genre family or style took a much bigger share of your plays than usual; 13 weeks or more is an era) and firsts (when a genre, style or big artist first became a habit), newest first (journey.load, vendored)",
+    "rules": {
+      "phase_plays": "a phase's plays and share are its own row's values (journey_events.plays, .share): the journey counts each play in a week, a style's plays outside the library by the styles most of the artist's tracks have, so they are the journey's, not a filter of listens"
+    },
+    "shown_on": [
+      "/discover"
+    ],
+    "source": "jimbo-dj's rule (releases.py, journey.py, story.py, vendored unchanged at 1d8a7cb), the page traqfreq's (T46)",
+    "timezone": null,
+    "unit": "event",
+    "value": 1,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.events?kind=track": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {
+      "event": [
+        {
+          "href": "/discover/n/events?kind=track&event=phase",
+          "key": "phase",
+          "name": "phase",
+          "value": 1
+        }
+      ]
+    },
+    "id": "discover.events",
+    "kind": "event",
+    "label": "px.metric.discover.events",
+    "module": "D",
+    "name": null,
+    "params": {
+      "kind": "track"
+    },
+    "periods": null,
+    "query": "SELECT * FROM journey_events ORDER BY start DESC, event DESC",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/events?kind=track",
+      "first": [
+        {
+          "blurb": "It took over 3 weeks of August 2026. 5% of everything you played, which is a lot for one song. 20 plays. The neighbours have been informed.",
+          "end": "2026-08-23",
+          "event": "phase",
+          "first_seen": 0,
+          "id": "phase|track|nobodyknown|ghostsong|2026-08-03",
+          "key": "nobodyknown|ghostsong",
+          "kind": "track",
+          "link": {
+            "artist": "Nobody Known",
+            "title": "Ghost Song (Live)"
+          },
+          "name": "Ghost Song (Live)",
+          "of": 1,
+          "ongoing": false,
+          "ordinal": 1,
+          "plays": 20,
+          "scale": "phase",
+          "share": 0.05,
+          "span": "Aug 2026",
+          "start": "2026-08-03",
+          "story": {
+            "artist": "nobodyknown"
+          },
+          "sub": "Nobody Known",
+          "title": "Your Ghost Song (Live) fixation"
+        }
+      ],
+      "href": "/discover/rows/events?kind=track",
+      "kind": "event",
+      "lines": [
+        {
+          "fact": "phase",
+          "key": null,
+          "link": null,
+          "sub": "Aug 2026",
+          "title": "Your Ghost Song (Live) fixation"
+        }
+      ],
+      "sum": null,
+      "total": 1
+    },
+    "rule": "journey_events: phases (a stretch when one artist, album, song, genre family or style took a much bigger share of your plays than usual; 13 weeks or more is an era) and firsts (when a genre, style or big artist first became a habit), newest first (journey.load, vendored)",
+    "rules": {
+      "phase_plays": "a phase's plays and share are its own row's values (journey_events.plays, .share): the journey counts each play in a week, a style's plays outside the library by the styles most of the artist's tracks have, so they are the journey's, not a filter of listens"
+    },
+    "shown_on": [
+      "/discover"
+    ],
+    "source": "jimbo-dj's rule (releases.py, journey.py, story.py, vendored unchanged at 1d8a7cb), the page traqfreq's (T46)",
+    "timezone": null,
+    "unit": "event",
+    "value": 1,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.events?ongoing=true": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {
+      "event": [
+        {
+          "href": "/discover/n/events?ongoing=true&event=phase",
+          "key": "phase",
+          "name": "phase",
+          "value": 1
+        }
+      ],
+      "kind": [
+        {
+          "href": "/discover/n/events?ongoing=true&kind=style",
+          "key": "style",
+          "name": "style",
+          "value": 1
+        }
+      ]
+    },
+    "id": "discover.events",
+    "kind": "event",
+    "label": "px.metric.discover.events",
+    "module": "D",
+    "name": null,
+    "params": {
+      "ongoing": true
+    },
+    "periods": null,
+    "query": "SELECT * FROM journey_events ORDER BY start DESC, event DESC",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/events?ongoing=true",
+      "first": [
+        {
+          "blurb": "It's been going since June 2026, and it isn't over yet. Tightening its grip: 18% of everything you've played lately.",
+          "end": "2026-11-04",
+          "event": "phase",
+          "first_seen": 0,
+          "id": "phase|style|Dark Ambient|2026-06-01",
+          "key": "Dark Ambient",
+          "kind": "style",
+          "link": {
+            "style": "Dark Ambient"
+          },
+          "name": "Dark Ambient",
+          "of": 1,
+          "ongoing": true,
+          "ordinal": 1,
+          "plays": 140,
+          "scale": "era",
+          "share": 0.18,
+          "span": "Since Jun 2026",
+          "start": "2026-06-01",
+          "story": {
+            "style": "Dark Ambient"
+          },
+          "sub": "Electronic",
+          "title": "We are living in the Dark Ambient Years"
+        }
+      ],
+      "href": "/discover/rows/events?ongoing=true",
+      "kind": "event",
+      "lines": [
+        {
+          "fact": "era",
+          "key": null,
+          "link": null,
+          "sub": "Since Jun 2026",
+          "title": "We are living in the Dark Ambient Years"
+        }
+      ],
+      "sum": null,
+      "total": 1
+    },
+    "rule": "journey_events: phases (a stretch when one artist, album, song, genre family or style took a much bigger share of your plays than usual; 13 weeks or more is an era) and firsts (when a genre, style or big artist first became a habit), newest first (journey.load, vendored)",
+    "rules": {
+      "phase_plays": "a phase's plays and share are its own row's values (journey_events.plays, .share): the journey counts each play in a week, a style's plays outside the library by the styles most of the artist's tracks have, so they are the journey's, not a filter of listens"
+    },
+    "shown_on": [
+      "/discover"
+    ],
+    "source": "jimbo-dj's rule (releases.py, journey.py, story.py, vendored unchanged at 1d8a7cb), the page traqfreq's (T46)",
+    "timezone": null,
+    "unit": "event",
+    "value": 1,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.events?ongoing=true&event=phase": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {
+      "kind": [
+        {
+          "href": "/discover/n/events?ongoing=true&event=phase&kind=style",
+          "key": "style",
+          "name": "style",
+          "value": 1
+        }
+      ]
+    },
+    "id": "discover.events",
+    "kind": "event",
+    "label": "px.metric.discover.events",
+    "module": "D",
+    "name": null,
+    "params": {
+      "event": "phase",
+      "ongoing": true
+    },
+    "periods": null,
+    "query": "SELECT * FROM journey_events ORDER BY start DESC, event DESC",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/events?ongoing=true&event=phase",
+      "first": [
+        {
+          "blurb": "It's been going since June 2026, and it isn't over yet. Tightening its grip: 18% of everything you've played lately.",
+          "end": "2026-11-04",
+          "event": "phase",
+          "first_seen": 0,
+          "id": "phase|style|Dark Ambient|2026-06-01",
+          "key": "Dark Ambient",
+          "kind": "style",
+          "link": {
+            "style": "Dark Ambient"
+          },
+          "name": "Dark Ambient",
+          "of": 1,
+          "ongoing": true,
+          "ordinal": 1,
+          "plays": 140,
+          "scale": "era",
+          "share": 0.18,
+          "span": "Since Jun 2026",
+          "start": "2026-06-01",
+          "story": {
+            "style": "Dark Ambient"
+          },
+          "sub": "Electronic",
+          "title": "We are living in the Dark Ambient Years"
+        }
+      ],
+      "href": "/discover/rows/events?ongoing=true&event=phase",
+      "kind": "event",
+      "lines": [
+        {
+          "fact": "era",
+          "key": null,
+          "link": null,
+          "sub": "Since Jun 2026",
+          "title": "We are living in the Dark Ambient Years"
+        }
+      ],
+      "sum": null,
+      "total": 1
+    },
+    "rule": "journey_events: phases (a stretch when one artist, album, song, genre family or style took a much bigger share of your plays than usual; 13 weeks or more is an era) and firsts (when a genre, style or big artist first became a habit), newest first (journey.load, vendored)",
+    "rules": {
+      "phase_plays": "a phase's plays and share are its own row's values (journey_events.plays, .share): the journey counts each play in a week, a style's plays outside the library by the styles most of the artist's tracks have, so they are the journey's, not a filter of listens"
+    },
+    "shown_on": [
+      "/discover"
+    ],
+    "source": "jimbo-dj's rule (releases.py, journey.py, story.py, vendored unchanged at 1d8a7cb), the page traqfreq's (T46)",
+    "timezone": null,
+    "unit": "event",
+    "value": 1,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.events?ongoing=true&kind=style": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {
+      "event": [
+        {
+          "href": "/discover/n/events?ongoing=true&kind=style&event=phase",
+          "key": "phase",
+          "name": "phase",
+          "value": 1
+        }
+      ]
+    },
+    "id": "discover.events",
+    "kind": "event",
+    "label": "px.metric.discover.events",
+    "module": "D",
+    "name": null,
+    "params": {
+      "kind": "style",
+      "ongoing": true
+    },
+    "periods": null,
+    "query": "SELECT * FROM journey_events ORDER BY start DESC, event DESC",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/events?ongoing=true&kind=style",
+      "first": [
+        {
+          "blurb": "It's been going since June 2026, and it isn't over yet. Tightening its grip: 18% of everything you've played lately.",
+          "end": "2026-11-04",
+          "event": "phase",
+          "first_seen": 0,
+          "id": "phase|style|Dark Ambient|2026-06-01",
+          "key": "Dark Ambient",
+          "kind": "style",
+          "link": {
+            "style": "Dark Ambient"
+          },
+          "name": "Dark Ambient",
+          "of": 1,
+          "ongoing": true,
+          "ordinal": 1,
+          "plays": 140,
+          "scale": "era",
+          "share": 0.18,
+          "span": "Since Jun 2026",
+          "start": "2026-06-01",
+          "story": {
+            "style": "Dark Ambient"
+          },
+          "sub": "Electronic",
+          "title": "We are living in the Dark Ambient Years"
+        }
+      ],
+      "href": "/discover/rows/events?ongoing=true&kind=style",
+      "kind": "event",
+      "lines": [
+        {
+          "fact": "era",
+          "key": null,
+          "link": null,
+          "sub": "Since Jun 2026",
+          "title": "We are living in the Dark Ambient Years"
+        }
+      ],
+      "sum": null,
+      "total": 1
+    },
+    "rule": "journey_events: phases (a stretch when one artist, album, song, genre family or style took a much bigger share of your plays than usual; 13 weeks or more is an era) and firsts (when a genre, style or big artist first became a habit), newest first (journey.load, vendored)",
+    "rules": {
+      "phase_plays": "a phase's plays and share are its own row's values (journey_events.plays, .share): the journey counts each play in a week, a style's plays outside the library by the styles most of the artist's tracks have, so they are the journey's, not a filter of listens"
+    },
+    "shown_on": [
+      "/discover"
+    ],
+    "source": "jimbo-dj's rule (releases.py, journey.py, story.py, vendored unchanged at 1d8a7cb), the page traqfreq's (T46)",
+    "timezone": null,
+    "unit": "event",
+    "value": 1,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.events?scale=era": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {
+      "event": [
+        {
+          "href": "/discover/n/events?scale=era&event=phase",
+          "key": "phase",
+          "name": "phase",
+          "value": 1
+        }
+      ],
+      "kind": [
+        {
+          "href": "/discover/n/events?scale=era&kind=style",
+          "key": "style",
+          "name": "style",
+          "value": 1
+        }
+      ]
+    },
+    "id": "discover.events",
+    "kind": "event",
+    "label": "px.metric.discover.events",
+    "module": "D",
+    "name": null,
+    "params": {
+      "scale": "era"
+    },
+    "periods": null,
+    "query": "SELECT * FROM journey_events ORDER BY start DESC, event DESC",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/events?scale=era",
+      "first": [
+        {
+          "blurb": "It's been going since June 2026, and it isn't over yet. Tightening its grip: 18% of everything you've played lately.",
+          "end": "2026-11-04",
+          "event": "phase",
+          "first_seen": 0,
+          "id": "phase|style|Dark Ambient|2026-06-01",
+          "key": "Dark Ambient",
+          "kind": "style",
+          "link": {
+            "style": "Dark Ambient"
+          },
+          "name": "Dark Ambient",
+          "of": 1,
+          "ongoing": true,
+          "ordinal": 1,
+          "plays": 140,
+          "scale": "era",
+          "share": 0.18,
+          "span": "Since Jun 2026",
+          "start": "2026-06-01",
+          "story": {
+            "style": "Dark Ambient"
+          },
+          "sub": "Electronic",
+          "title": "We are living in the Dark Ambient Years"
+        }
+      ],
+      "href": "/discover/rows/events?scale=era",
+      "kind": "event",
+      "lines": [
+        {
+          "fact": "era",
+          "key": null,
+          "link": null,
+          "sub": "Since Jun 2026",
+          "title": "We are living in the Dark Ambient Years"
+        }
+      ],
+      "sum": null,
+      "total": 1
+    },
+    "rule": "journey_events: phases (a stretch when one artist, album, song, genre family or style took a much bigger share of your plays than usual; 13 weeks or more is an era) and firsts (when a genre, style or big artist first became a habit), newest first (journey.load, vendored)",
+    "rules": {
+      "phase_plays": "a phase's plays and share are its own row's values (journey_events.plays, .share): the journey counts each play in a week, a style's plays outside the library by the styles most of the artist's tracks have, so they are the journey's, not a filter of listens"
+    },
+    "shown_on": [
+      "/discover"
+    ],
+    "source": "jimbo-dj's rule (releases.py, journey.py, story.py, vendored unchanged at 1d8a7cb), the page traqfreq's (T46)",
+    "timezone": null,
+    "unit": "event",
+    "value": 1,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.events?scale=era&event=phase": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {
+      "kind": [
+        {
+          "href": "/discover/n/events?scale=era&event=phase&kind=style",
+          "key": "style",
+          "name": "style",
+          "value": 1
+        }
+      ]
+    },
+    "id": "discover.events",
+    "kind": "event",
+    "label": "px.metric.discover.events",
+    "module": "D",
+    "name": null,
+    "params": {
+      "event": "phase",
+      "scale": "era"
+    },
+    "periods": null,
+    "query": "SELECT * FROM journey_events ORDER BY start DESC, event DESC",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/events?scale=era&event=phase",
+      "first": [
+        {
+          "blurb": "It's been going since June 2026, and it isn't over yet. Tightening its grip: 18% of everything you've played lately.",
+          "end": "2026-11-04",
+          "event": "phase",
+          "first_seen": 0,
+          "id": "phase|style|Dark Ambient|2026-06-01",
+          "key": "Dark Ambient",
+          "kind": "style",
+          "link": {
+            "style": "Dark Ambient"
+          },
+          "name": "Dark Ambient",
+          "of": 1,
+          "ongoing": true,
+          "ordinal": 1,
+          "plays": 140,
+          "scale": "era",
+          "share": 0.18,
+          "span": "Since Jun 2026",
+          "start": "2026-06-01",
+          "story": {
+            "style": "Dark Ambient"
+          },
+          "sub": "Electronic",
+          "title": "We are living in the Dark Ambient Years"
+        }
+      ],
+      "href": "/discover/rows/events?scale=era&event=phase",
+      "kind": "event",
+      "lines": [
+        {
+          "fact": "era",
+          "key": null,
+          "link": null,
+          "sub": "Since Jun 2026",
+          "title": "We are living in the Dark Ambient Years"
+        }
+      ],
+      "sum": null,
+      "total": 1
+    },
+    "rule": "journey_events: phases (a stretch when one artist, album, song, genre family or style took a much bigger share of your plays than usual; 13 weeks or more is an era) and firsts (when a genre, style or big artist first became a habit), newest first (journey.load, vendored)",
+    "rules": {
+      "phase_plays": "a phase's plays and share are its own row's values (journey_events.plays, .share): the journey counts each play in a week, a style's plays outside the library by the styles most of the artist's tracks have, so they are the journey's, not a filter of listens"
+    },
+    "shown_on": [
+      "/discover"
+    ],
+    "source": "jimbo-dj's rule (releases.py, journey.py, story.py, vendored unchanged at 1d8a7cb), the page traqfreq's (T46)",
+    "timezone": null,
+    "unit": "event",
+    "value": 1,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.events?scale=era&kind=style": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {
+      "event": [
+        {
+          "href": "/discover/n/events?scale=era&kind=style&event=phase",
+          "key": "phase",
+          "name": "phase",
+          "value": 1
+        }
+      ]
+    },
+    "id": "discover.events",
+    "kind": "event",
+    "label": "px.metric.discover.events",
+    "module": "D",
+    "name": null,
+    "params": {
+      "kind": "style",
+      "scale": "era"
+    },
+    "periods": null,
+    "query": "SELECT * FROM journey_events ORDER BY start DESC, event DESC",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/events?scale=era&kind=style",
+      "first": [
+        {
+          "blurb": "It's been going since June 2026, and it isn't over yet. Tightening its grip: 18% of everything you've played lately.",
+          "end": "2026-11-04",
+          "event": "phase",
+          "first_seen": 0,
+          "id": "phase|style|Dark Ambient|2026-06-01",
+          "key": "Dark Ambient",
+          "kind": "style",
+          "link": {
+            "style": "Dark Ambient"
+          },
+          "name": "Dark Ambient",
+          "of": 1,
+          "ongoing": true,
+          "ordinal": 1,
+          "plays": 140,
+          "scale": "era",
+          "share": 0.18,
+          "span": "Since Jun 2026",
+          "start": "2026-06-01",
+          "story": {
+            "style": "Dark Ambient"
+          },
+          "sub": "Electronic",
+          "title": "We are living in the Dark Ambient Years"
+        }
+      ],
+      "href": "/discover/rows/events?scale=era&kind=style",
+      "kind": "event",
+      "lines": [
+        {
+          "fact": "era",
+          "key": null,
+          "link": null,
+          "sub": "Since Jun 2026",
+          "title": "We are living in the Dark Ambient Years"
+        }
+      ],
+      "sum": null,
+      "total": 1
+    },
+    "rule": "journey_events: phases (a stretch when one artist, album, song, genre family or style took a much bigger share of your plays than usual; 13 weeks or more is an era) and firsts (when a genre, style or big artist first became a habit), newest first (journey.load, vendored)",
+    "rules": {
+      "phase_plays": "a phase's plays and share are its own row's values (journey_events.plays, .share): the journey counts each play in a week, a style's plays outside the library by the styles most of the artist's tracks have, so they are the journey's, not a filter of listens"
+    },
+    "shown_on": [
+      "/discover"
+    ],
+    "source": "jimbo-dj's rule (releases.py, journey.py, story.py, vendored unchanged at 1d8a7cb), the page traqfreq's (T46)",
+    "timezone": null,
+    "unit": "event",
+    "value": 1,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.followed": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "discover.followed",
+    "kind": "artist",
+    "label": "px.metric.discover.followed",
+    "module": "D",
+    "name": null,
+    "params": {},
+    "periods": null,
+    "query": "releases.followed(con), releases.due(con)",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/followed",
+      "first": [
+        {
+          "checked": true,
+          "due": false,
+          "last": 1793607000,
+          "looked_up": true,
+          "matched": true,
+          "mbid": "00000000-0000-4000-8000-000000000302",
+          "name": "The Paper Lanterns",
+          "norm": "paperlanterns",
+          "plays": 5,
+          "rank": 0,
+          "story": {
+            "artist_key": 302
+          }
+        }
+      ],
+      "href": "/discover/rows/followed",
+      "kind": "artist",
+      "lines": [
+        {
+          "fact": "5",
+          "key": 302,
+          "link": "artist",
+          "sub": null,
+          "title": "The Paper Lanterns"
+        }
+      ],
+      "sum": null,
+      "total": 1
+    },
+    "rule": "every artist in the history with at least 3 counted plays, most played first, up to 2,000; matched: a MusicBrainz ID (Plex's, or a confident name match); checked: its page read at the current version; due: a check is due (releases.followed, status, due, vendored)",
+    "rules": {},
+    "shown_on": [
+      "/discover"
+    ],
+    "source": "jimbo-dj's rule (releases.py, journey.py, story.py, vendored unchanged at 1d8a7cb), the page traqfreq's (T46)",
+    "timezone": null,
+    "unit": "artist",
+    "value": 1,
+    "value_from": "page",
+    "why": null
+  },
+  "/api/numbers/discover.followed?checked=true": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "discover.followed",
+    "kind": "artist",
+    "label": "px.metric.discover.followed",
+    "module": "D",
+    "name": null,
+    "params": {
+      "checked": true
+    },
+    "periods": null,
+    "query": "releases.followed(con), releases.due(con)",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/followed?checked=true",
+      "first": [
+        {
+          "checked": true,
+          "due": false,
+          "last": 1793607000,
+          "looked_up": true,
+          "matched": true,
+          "mbid": "00000000-0000-4000-8000-000000000302",
+          "name": "The Paper Lanterns",
+          "norm": "paperlanterns",
+          "plays": 5,
+          "rank": 0,
+          "story": {
+            "artist_key": 302
+          }
+        }
+      ],
+      "href": "/discover/rows/followed?checked=true",
+      "kind": "artist",
+      "lines": [
+        {
+          "fact": "5",
+          "key": 302,
+          "link": "artist",
+          "sub": null,
+          "title": "The Paper Lanterns"
+        }
+      ],
+      "sum": null,
+      "total": 1
+    },
+    "rule": "every artist in the history with at least 3 counted plays, most played first, up to 2,000; matched: a MusicBrainz ID (Plex's, or a confident name match); checked: its page read at the current version; due: a check is due (releases.followed, status, due, vendored)",
+    "rules": {},
+    "shown_on": [
+      "/discover"
+    ],
+    "source": "jimbo-dj's rule (releases.py, journey.py, story.py, vendored unchanged at 1d8a7cb), the page traqfreq's (T46)",
+    "timezone": null,
+    "unit": "artist",
+    "value": 1,
+    "value_from": "page",
+    "why": null
+  },
+  "/api/numbers/discover.followed?due=true": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "discover.followed",
+    "kind": "artist",
+    "label": "px.metric.discover.followed",
+    "module": "D",
+    "name": null,
+    "params": {
+      "due": true
+    },
+    "periods": null,
+    "query": "releases.followed(con), releases.due(con)",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/followed?due=true",
+      "first": [],
+      "href": "/discover/rows/followed?due=true",
+      "kind": "artist",
+      "lines": [],
+      "sum": null,
+      "total": 0
+    },
+    "rule": "every artist in the history with at least 3 counted plays, most played first, up to 2,000; matched: a MusicBrainz ID (Plex's, or a confident name match); checked: its page read at the current version; due: a check is due (releases.followed, status, due, vendored)",
+    "rules": {},
+    "shown_on": [
+      "/discover"
+    ],
+    "source": "jimbo-dj's rule (releases.py, journey.py, story.py, vendored unchanged at 1d8a7cb), the page traqfreq's (T46)",
+    "timezone": null,
+    "unit": "artist",
+    "value": 0,
+    "value_from": "page",
+    "why": null
+  },
+  "/api/numbers/discover.followed?matched=true": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "discover.followed",
+    "kind": "artist",
+    "label": "px.metric.discover.followed",
+    "module": "D",
+    "name": null,
+    "params": {
+      "matched": true
+    },
+    "periods": null,
+    "query": "releases.followed(con), releases.due(con)",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/followed?matched=true",
+      "first": [
+        {
+          "checked": true,
+          "due": false,
+          "last": 1793607000,
+          "looked_up": true,
+          "matched": true,
+          "mbid": "00000000-0000-4000-8000-000000000302",
+          "name": "The Paper Lanterns",
+          "norm": "paperlanterns",
+          "plays": 5,
+          "rank": 0,
+          "story": {
+            "artist_key": 302
+          }
+        }
+      ],
+      "href": "/discover/rows/followed?matched=true",
+      "kind": "artist",
+      "lines": [
+        {
+          "fact": "5",
+          "key": 302,
+          "link": "artist",
+          "sub": null,
+          "title": "The Paper Lanterns"
+        }
+      ],
+      "sum": null,
+      "total": 1
+    },
+    "rule": "every artist in the history with at least 3 counted plays, most played first, up to 2,000; matched: a MusicBrainz ID (Plex's, or a confident name match); checked: its page read at the current version; due: a check is due (releases.followed, status, due, vendored)",
+    "rules": {},
+    "shown_on": [
+      "/discover"
+    ],
+    "source": "jimbo-dj's rule (releases.py, journey.py, story.py, vendored unchanged at 1d8a7cb), the page traqfreq's (T46)",
+    "timezone": null,
+    "unit": "artist",
+    "value": 1,
+    "value_from": "page",
+    "why": null
+  },
+  "/api/numbers/discover.plays?album_key=202": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "discover.plays",
+    "kind": "listen",
+    "label": "px.metric.discover.plays",
+    "module": "D",
+    "name": "Low Tide Radio",
+    "params": {
+      "album_key": 202
+    },
+    "periods": null,
+    "query": "story listens of album_key=202",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/plays?album_key=202",
+      "first": [
+        {
+          "album": null,
+          "artist": "Paper Lanterns",
+          "dup_of": null,
+          "id": null,
+          "ms_played": null,
+          "rating_key": 104,
+          "source": "spotify",
+          "source_name": "Spotify",
+          "started_at": "2026-11-02T08:10:00Z",
+          "title": "Static Gulls"
+        },
+        {
+          "album": "Low Tide Radio",
+          "artist": "The Paper Lanterns",
+          "dup_of": null,
+          "id": null,
+          "ms_played": null,
+          "rating_key": 103,
+          "source": "plex",
+          "source_name": "Plex",
+          "started_at": "2026-11-01T20:21:00Z",
+          "title": "Harbour Lights"
+        },
+        {
+          "album": "Low Tide Radio",
+          "artist": "The Paper Lanterns",
+          "dup_of": null,
+          "id": null,
+          "ms_played": null,
+          "rating_key": 104,
+          "source": "plex",
+          "source_name": "Plex",
+          "started_at": "2026-10-22T19:00:00Z",
+          "title": "Static Gulls"
+        },
+        {
+          "album": "Low Tide Radio",
+          "artist": "The Paper Lanterns",
+          "dup_of": null,
+          "id": null,
+          "ms_played": null,
+          "rating_key": 104,
+          "source": "plex",
+          "source_name": "Plex",
+          "started_at": "2026-10-21T19:00:00Z",
+          "title": "Static Gulls"
+        },
+        {
+          "album": "Low Tide Radio",
+          "artist": "The Paper Lanterns",
+          "dup_of": null,
+          "id": null,
+          "ms_played": null,
+          "rating_key": 104,
+          "source": "plex",
+          "source_name": "Plex",
+          "started_at": "2026-10-20T19:00:00Z",
+          "title": "Static Gulls"
+        }
+      ],
+      "href": "/discover/rows/plays?album_key=202",
+      "kind": "listen",
+      "lines": null,
+      "sum": null,
+      "total": 5
+    },
+    "rule": "the counted listens of this album's exact copies (jimbo-dj's album page), in the listening time zone",
+    "rules": {},
+    "shown_on": [
+      "/discover"
+    ],
+    "source": "jimbo-dj's rule (releases.py, journey.py, story.py, vendored unchanged at 1d8a7cb), the page traqfreq's (T46)",
+    "timezone": "America/Denver",
+    "unit": "play",
+    "value": 5,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.plays?album_key=202&period=2026-10-20": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "discover.plays",
+    "kind": "listen",
+    "label": "px.metric.discover.plays",
+    "module": "D",
+    "name": "Low Tide Radio",
+    "params": {
+      "album_key": 202,
+      "period": "2026-10-20"
+    },
+    "periods": null,
+    "query": "story listens of album_key=202, period 2026-10-20",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/plays?album_key=202&period=2026-10-20",
+      "first": [
+        {
+          "album": "Low Tide Radio",
+          "artist": "The Paper Lanterns",
+          "dup_of": null,
+          "id": null,
+          "ms_played": null,
+          "rating_key": 104,
+          "source": "plex",
+          "source_name": "Plex",
+          "started_at": "2026-10-20T19:00:00Z",
+          "title": "Static Gulls"
+        }
+      ],
+      "href": "/discover/rows/plays?album_key=202&period=2026-10-20",
+      "kind": "listen",
+      "lines": null,
+      "sum": null,
+      "total": 1
+    },
+    "rule": "the counted listens of this album's exact copies (jimbo-dj's album page), in the listening time zone",
+    "rules": {},
+    "shown_on": [
+      "/discover"
+    ],
+    "source": "jimbo-dj's rule (releases.py, journey.py, story.py, vendored unchanged at 1d8a7cb), the page traqfreq's (T46)",
+    "timezone": "America/Denver",
+    "unit": "play",
+    "value": 1,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.plays?album_key=202&start=1792476000&end=1792735200": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "discover.plays",
+    "kind": "listen",
+    "label": "px.metric.discover.plays",
+    "module": "D",
+    "name": "Low Tide Radio · 20 Oct 2026 – 22 Oct 2026",
+    "params": {
+      "album_key": 202,
+      "end": 1792735200,
+      "start": 1792476000
+    },
+    "periods": null,
+    "query": "story listens of album_key=202",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/plays?album_key=202&start=1792476000&end=1792735200",
+      "first": [
+        {
+          "album": "Low Tide Radio",
+          "artist": "The Paper Lanterns",
+          "dup_of": null,
+          "id": null,
+          "ms_played": null,
+          "rating_key": 104,
+          "source": "plex",
+          "source_name": "Plex",
+          "started_at": "2026-10-22T19:00:00Z",
+          "title": "Static Gulls"
+        },
+        {
+          "album": "Low Tide Radio",
+          "artist": "The Paper Lanterns",
+          "dup_of": null,
+          "id": null,
+          "ms_played": null,
+          "rating_key": 104,
+          "source": "plex",
+          "source_name": "Plex",
+          "started_at": "2026-10-21T19:00:00Z",
+          "title": "Static Gulls"
+        },
+        {
+          "album": "Low Tide Radio",
+          "artist": "The Paper Lanterns",
+          "dup_of": null,
+          "id": null,
+          "ms_played": null,
+          "rating_key": 104,
+          "source": "plex",
+          "source_name": "Plex",
+          "started_at": "2026-10-20T19:00:00Z",
+          "title": "Static Gulls"
+        }
+      ],
+      "href": "/discover/rows/plays?album_key=202&start=1792476000&end=1792735200",
+      "kind": "listen",
+      "lines": null,
+      "sum": null,
+      "total": 3
+    },
+    "rule": "the counted listens of this album's exact copies (jimbo-dj's album page), in the listening time zone",
+    "rules": {},
+    "shown_on": [
+      "/discover"
+    ],
+    "source": "jimbo-dj's rule (releases.py, journey.py, story.py, vendored unchanged at 1d8a7cb), the page traqfreq's (T46)",
+    "timezone": "America/Denver",
+    "unit": "play",
+    "value": 3,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.plays?artist=nobodyknown": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "discover.plays",
+    "kind": "listen",
+    "label": "px.metric.discover.plays",
+    "module": "D",
+    "name": "Nobody Known",
+    "params": {
+      "artist": "nobodyknown"
+    },
+    "periods": null,
+    "query": "story listens of artist=nobodyknown",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/plays?artist=nobodyknown",
+      "first": [
+        {
+          "album": null,
+          "artist": "Nobody Known",
+          "dup_of": null,
+          "id": null,
+          "ms_played": null,
+          "rating_key": null,
+          "source": "lastfm",
+          "source_name": "Last.fm",
+          "started_at": "2026-11-04T19:05:00Z",
+          "title": "Ghost Song (Live)"
+        }
+      ],
+      "href": "/discover/rows/plays?artist=nobodyknown",
+      "kind": "listen",
+      "lines": null,
+      "sum": null,
+      "total": 1
+    },
+    "rule": "the counted listens of this artist: every listen whose match key starts with its normalised name (jimbo-dj's artist page), in the listening time zone",
+    "rules": {},
+    "shown_on": [
+      "/discover"
+    ],
+    "source": "jimbo-dj's rule (releases.py, journey.py, story.py, vendored unchanged at 1d8a7cb), the page traqfreq's (T46)",
+    "timezone": "America/Denver",
+    "unit": "play",
+    "value": 1,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.plays?artist=nobodyknown&period=2026-11-04": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "discover.plays",
+    "kind": "listen",
+    "label": "px.metric.discover.plays",
+    "module": "D",
+    "name": "Nobody Known",
+    "params": {
+      "artist": "nobodyknown",
+      "period": "2026-11-04"
+    },
+    "periods": null,
+    "query": "story listens of artist=nobodyknown, period 2026-11-04",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/plays?artist=nobodyknown&period=2026-11-04",
+      "first": [
+        {
+          "album": null,
+          "artist": "Nobody Known",
+          "dup_of": null,
+          "id": null,
+          "ms_played": null,
+          "rating_key": null,
+          "source": "lastfm",
+          "source_name": "Last.fm",
+          "started_at": "2026-11-04T19:05:00Z",
+          "title": "Ghost Song (Live)"
+        }
+      ],
+      "href": "/discover/rows/plays?artist=nobodyknown&period=2026-11-04",
+      "kind": "listen",
+      "lines": null,
+      "sum": null,
+      "total": 1
+    },
+    "rule": "the counted listens of this artist: every listen whose match key starts with its normalised name (jimbo-dj's artist page), in the listening time zone",
+    "rules": {},
+    "shown_on": [
+      "/discover"
+    ],
+    "source": "jimbo-dj's rule (releases.py, journey.py, story.py, vendored unchanged at 1d8a7cb), the page traqfreq's (T46)",
+    "timezone": "America/Denver",
+    "unit": "play",
+    "value": 1,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.plays?artist=paperlanterns": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "discover.plays",
+    "kind": "listen",
+    "label": "px.metric.discover.plays",
+    "module": "D",
+    "name": "The Paper Lanterns",
+    "params": {
+      "artist": "paperlanterns"
+    },
+    "periods": null,
+    "query": "story listens of artist=paperlanterns",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/plays?artist=paperlanterns",
+      "first": [
+        {
+          "album": null,
+          "artist": "Paper Lanterns",
+          "dup_of": null,
+          "id": null,
+          "ms_played": null,
+          "rating_key": 104,
+          "source": "spotify",
+          "source_name": "Spotify",
+          "started_at": "2026-11-02T08:10:00Z",
+          "title": "Static Gulls"
+        },
+        {
+          "album": "Low Tide Radio",
+          "artist": "The Paper Lanterns",
+          "dup_of": null,
+          "id": null,
+          "ms_played": null,
+          "rating_key": 103,
+          "source": "plex",
+          "source_name": "Plex",
+          "started_at": "2026-11-01T20:21:00Z",
+          "title": "Harbour Lights"
+        },
+        {
+          "album": "Low Tide Radio",
+          "artist": "The Paper Lanterns",
+          "dup_of": null,
+          "id": null,
+          "ms_played": null,
+          "rating_key": 104,
+          "source": "plex",
+          "source_name": "Plex",
+          "started_at": "2026-10-22T19:00:00Z",
+          "title": "Static Gulls"
+        },
+        {
+          "album": "Low Tide Radio",
+          "artist": "The Paper Lanterns",
+          "dup_of": null,
+          "id": null,
+          "ms_played": null,
+          "rating_key": 104,
+          "source": "plex",
+          "source_name": "Plex",
+          "started_at": "2026-10-21T19:00:00Z",
+          "title": "Static Gulls"
+        },
+        {
+          "album": "Low Tide Radio",
+          "artist": "The Paper Lanterns",
+          "dup_of": null,
+          "id": null,
+          "ms_played": null,
+          "rating_key": 104,
+          "source": "plex",
+          "source_name": "Plex",
+          "started_at": "2026-10-20T19:00:00Z",
+          "title": "Static Gulls"
+        }
+      ],
+      "href": "/discover/rows/plays?artist=paperlanterns",
+      "kind": "listen",
+      "lines": null,
+      "sum": null,
+      "total": 5
+    },
+    "rule": "the counted listens of this artist: every listen whose match key starts with its normalised name (jimbo-dj's artist page), in the listening time zone",
+    "rules": {},
+    "shown_on": [
+      "/discover"
+    ],
+    "source": "jimbo-dj's rule (releases.py, journey.py, story.py, vendored unchanged at 1d8a7cb), the page traqfreq's (T46)",
+    "timezone": "America/Denver",
+    "unit": "play",
+    "value": 5,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.plays?artist_key=301": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "discover.plays",
+    "kind": "listen",
+    "label": "px.metric.discover.plays",
+    "module": "D",
+    "name": "Kollektiv Nord",
+    "params": {
+      "artist_key": 301
+    },
+    "periods": null,
+    "query": "story listens of artist_key=301",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/plays?artist_key=301",
+      "first": [
+        {
+          "album": "Ringbahn",
+          "artist": "Kollektiv Nord",
+          "dup_of": null,
+          "id": null,
+          "ms_played": null,
+          "rating_key": 101,
+          "source": "lastfm",
+          "source_name": "Last.fm",
+          "started_at": "2026-11-01T20:15:00Z",
+          "title": "Westkreuz"
+        },
+        {
+          "album": "Ringbahn",
+          "artist": "Kollektiv Nord",
+          "dup_of": null,
+          "id": null,
+          "ms_played": null,
+          "rating_key": 102,
+          "source": "lastfm",
+          "source_name": "Last.fm",
+          "started_at": "2026-01-01T05:30:00Z",
+          "title": "Ostkreuz"
+        }
+      ],
+      "href": "/discover/rows/plays?artist_key=301",
+      "kind": "listen",
+      "lines": null,
+      "sum": null,
+      "total": 2
+    },
+    "rule": "the counted listens of this library artist: by its name, plus those matched to its tracks (jimbo-dj's artist page), in the listening time zone",
+    "rules": {},
+    "shown_on": [
+      "/discover"
+    ],
+    "source": "jimbo-dj's rule (releases.py, journey.py, story.py, vendored unchanged at 1d8a7cb), the page traqfreq's (T46)",
+    "timezone": "America/Denver",
+    "unit": "play",
+    "value": 2,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.plays?artist_key=301&period=2025-12-31": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "discover.plays",
+    "kind": "listen",
+    "label": "px.metric.discover.plays",
+    "module": "D",
+    "name": "Kollektiv Nord",
+    "params": {
+      "artist_key": 301,
+      "period": "2025-12-31"
+    },
+    "periods": null,
+    "query": "story listens of artist_key=301, period 2025-12-31",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/plays?artist_key=301&period=2025-12-31",
+      "first": [
+        {
+          "album": "Ringbahn",
+          "artist": "Kollektiv Nord",
+          "dup_of": null,
+          "id": null,
+          "ms_played": null,
+          "rating_key": 102,
+          "source": "lastfm",
+          "source_name": "Last.fm",
+          "started_at": "2026-01-01T05:30:00Z",
+          "title": "Ostkreuz"
+        }
+      ],
+      "href": "/discover/rows/plays?artist_key=301&period=2025-12-31",
+      "kind": "listen",
+      "lines": null,
+      "sum": null,
+      "total": 1
+    },
+    "rule": "the counted listens of this library artist: by its name, plus those matched to its tracks (jimbo-dj's artist page), in the listening time zone",
+    "rules": {},
+    "shown_on": [
+      "/discover"
+    ],
+    "source": "jimbo-dj's rule (releases.py, journey.py, story.py, vendored unchanged at 1d8a7cb), the page traqfreq's (T46)",
+    "timezone": "America/Denver",
+    "unit": "play",
+    "value": 1,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.plays?artist_key=301&period=2026": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "discover.plays",
+    "kind": "listen",
+    "label": "px.metric.discover.plays",
+    "module": "D",
+    "name": "Kollektiv Nord",
+    "params": {
+      "artist_key": 301,
+      "period": "2026"
+    },
+    "periods": null,
+    "query": "story listens of artist_key=301, period 2026",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/plays?artist_key=301&period=2026",
+      "first": [
+        {
+          "album": "Ringbahn",
+          "artist": "Kollektiv Nord",
+          "dup_of": null,
+          "id": null,
+          "ms_played": null,
+          "rating_key": 101,
+          "source": "lastfm",
+          "source_name": "Last.fm",
+          "started_at": "2026-11-01T20:15:00Z",
+          "title": "Westkreuz"
+        }
+      ],
+      "href": "/discover/rows/plays?artist_key=301&period=2026",
+      "kind": "listen",
+      "lines": null,
+      "sum": null,
+      "total": 1
+    },
+    "rule": "the counted listens of this library artist: by its name, plus those matched to its tracks (jimbo-dj's artist page), in the listening time zone",
+    "rules": {},
+    "shown_on": [
+      "/discover"
+    ],
+    "source": "jimbo-dj's rule (releases.py, journey.py, story.py, vendored unchanged at 1d8a7cb), the page traqfreq's (T46)",
+    "timezone": "America/Denver",
+    "unit": "play",
+    "value": 1,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.plays?artist_key=301&period=2026-11-01": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "discover.plays",
+    "kind": "listen",
+    "label": "px.metric.discover.plays",
+    "module": "D",
+    "name": "Kollektiv Nord",
+    "params": {
+      "artist_key": 301,
+      "period": "2026-11-01"
+    },
+    "periods": null,
+    "query": "story listens of artist_key=301, period 2026-11-01",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/plays?artist_key=301&period=2026-11-01",
+      "first": [
+        {
+          "album": "Ringbahn",
+          "artist": "Kollektiv Nord",
+          "dup_of": null,
+          "id": null,
+          "ms_played": null,
+          "rating_key": 101,
+          "source": "lastfm",
+          "source_name": "Last.fm",
+          "started_at": "2026-11-01T20:15:00Z",
+          "title": "Westkreuz"
+        }
+      ],
+      "href": "/discover/rows/plays?artist_key=301&period=2026-11-01",
+      "kind": "listen",
+      "lines": null,
+      "sum": null,
+      "total": 1
+    },
+    "rule": "the counted listens of this library artist: by its name, plus those matched to its tracks (jimbo-dj's artist page), in the listening time zone",
+    "rules": {},
+    "shown_on": [
+      "/discover"
+    ],
+    "source": "jimbo-dj's rule (releases.py, journey.py, story.py, vendored unchanged at 1d8a7cb), the page traqfreq's (T46)",
+    "timezone": "America/Denver",
+    "unit": "play",
+    "value": 1,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.plays?artist_key=302": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "discover.plays",
+    "kind": "listen",
+    "label": "px.metric.discover.plays",
+    "module": "D",
+    "name": "The Paper Lanterns",
+    "params": {
+      "artist_key": 302
+    },
+    "periods": null,
+    "query": "story listens of artist_key=302",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/plays?artist_key=302",
+      "first": [
+        {
+          "album": null,
+          "artist": "Paper Lanterns",
+          "dup_of": null,
+          "id": null,
+          "ms_played": null,
+          "rating_key": 104,
+          "source": "spotify",
+          "source_name": "Spotify",
+          "started_at": "2026-11-02T08:10:00Z",
+          "title": "Static Gulls"
+        },
+        {
+          "album": "Low Tide Radio",
+          "artist": "The Paper Lanterns",
+          "dup_of": null,
+          "id": null,
+          "ms_played": null,
+          "rating_key": 103,
+          "source": "plex",
+          "source_name": "Plex",
+          "started_at": "2026-11-01T20:21:00Z",
+          "title": "Harbour Lights"
+        },
+        {
+          "album": "Low Tide Radio",
+          "artist": "The Paper Lanterns",
+          "dup_of": null,
+          "id": null,
+          "ms_played": null,
+          "rating_key": 104,
+          "source": "plex",
+          "source_name": "Plex",
+          "started_at": "2026-10-22T19:00:00Z",
+          "title": "Static Gulls"
+        },
+        {
+          "album": "Low Tide Radio",
+          "artist": "The Paper Lanterns",
+          "dup_of": null,
+          "id": null,
+          "ms_played": null,
+          "rating_key": 104,
+          "source": "plex",
+          "source_name": "Plex",
+          "started_at": "2026-10-21T19:00:00Z",
+          "title": "Static Gulls"
+        },
+        {
+          "album": "Low Tide Radio",
+          "artist": "The Paper Lanterns",
+          "dup_of": null,
+          "id": null,
+          "ms_played": null,
+          "rating_key": 104,
+          "source": "plex",
+          "source_name": "Plex",
+          "started_at": "2026-10-20T19:00:00Z",
+          "title": "Static Gulls"
+        }
+      ],
+      "href": "/discover/rows/plays?artist_key=302",
+      "kind": "listen",
+      "lines": null,
+      "sum": null,
+      "total": 5
+    },
+    "rule": "the counted listens of this library artist: by its name, plus those matched to its tracks (jimbo-dj's artist page), in the listening time zone",
+    "rules": {},
+    "shown_on": [
+      "/discover"
+    ],
+    "source": "jimbo-dj's rule (releases.py, journey.py, story.py, vendored unchanged at 1d8a7cb), the page traqfreq's (T46)",
+    "timezone": "America/Denver",
+    "unit": "play",
+    "value": 5,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.plays?artist_key=302&period=2026-10-20": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "discover.plays",
+    "kind": "listen",
+    "label": "px.metric.discover.plays",
+    "module": "D",
+    "name": "The Paper Lanterns",
+    "params": {
+      "artist_key": 302,
+      "period": "2026-10-20"
+    },
+    "periods": null,
+    "query": "story listens of artist_key=302, period 2026-10-20",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/plays?artist_key=302&period=2026-10-20",
+      "first": [
+        {
+          "album": "Low Tide Radio",
+          "artist": "The Paper Lanterns",
+          "dup_of": null,
+          "id": null,
+          "ms_played": null,
+          "rating_key": 104,
+          "source": "plex",
+          "source_name": "Plex",
+          "started_at": "2026-10-20T19:00:00Z",
+          "title": "Static Gulls"
+        }
+      ],
+      "href": "/discover/rows/plays?artist_key=302&period=2026-10-20",
+      "kind": "listen",
+      "lines": null,
+      "sum": null,
+      "total": 1
+    },
+    "rule": "the counted listens of this library artist: by its name, plus those matched to its tracks (jimbo-dj's artist page), in the listening time zone",
+    "rules": {},
+    "shown_on": [
+      "/discover"
+    ],
+    "source": "jimbo-dj's rule (releases.py, journey.py, story.py, vendored unchanged at 1d8a7cb), the page traqfreq's (T46)",
+    "timezone": "America/Denver",
+    "unit": "play",
+    "value": 1,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.plays?artist_key=302&start=1792476000&end=1792735200": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "discover.plays",
+    "kind": "listen",
+    "label": "px.metric.discover.plays",
+    "module": "D",
+    "name": "The Paper Lanterns · 20 Oct 2026 – 22 Oct 2026",
+    "params": {
+      "artist_key": 302,
+      "end": 1792735200,
+      "start": 1792476000
+    },
+    "periods": null,
+    "query": "story listens of artist_key=302",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/plays?artist_key=302&start=1792476000&end=1792735200",
+      "first": [
+        {
+          "album": "Low Tide Radio",
+          "artist": "The Paper Lanterns",
+          "dup_of": null,
+          "id": null,
+          "ms_played": null,
+          "rating_key": 104,
+          "source": "plex",
+          "source_name": "Plex",
+          "started_at": "2026-10-22T19:00:00Z",
+          "title": "Static Gulls"
+        },
+        {
+          "album": "Low Tide Radio",
+          "artist": "The Paper Lanterns",
+          "dup_of": null,
+          "id": null,
+          "ms_played": null,
+          "rating_key": 104,
+          "source": "plex",
+          "source_name": "Plex",
+          "started_at": "2026-10-21T19:00:00Z",
+          "title": "Static Gulls"
+        },
+        {
+          "album": "Low Tide Radio",
+          "artist": "The Paper Lanterns",
+          "dup_of": null,
+          "id": null,
+          "ms_played": null,
+          "rating_key": 104,
+          "source": "plex",
+          "source_name": "Plex",
+          "started_at": "2026-10-20T19:00:00Z",
+          "title": "Static Gulls"
+        }
+      ],
+      "href": "/discover/rows/plays?artist_key=302&start=1792476000&end=1792735200",
+      "kind": "listen",
+      "lines": null,
+      "sum": null,
+      "total": 3
+    },
+    "rule": "the counted listens of this library artist: by its name, plus those matched to its tracks (jimbo-dj's artist page), in the listening time zone",
+    "rules": {},
+    "shown_on": [
+      "/discover"
+    ],
+    "source": "jimbo-dj's rule (releases.py, journey.py, story.py, vendored unchanged at 1d8a7cb), the page traqfreq's (T46)",
+    "timezone": "America/Denver",
+    "unit": "play",
+    "value": 3,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.plays?style=Dark+Ambient": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "discover.plays",
+    "kind": "listen",
+    "label": "px.metric.discover.plays",
+    "module": "D",
+    "name": "Dark Ambient",
+    "params": {
+      "style": "Dark Ambient"
+    },
+    "periods": null,
+    "query": "story listens of style=Dark Ambient",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/plays?style=Dark+Ambient",
+      "first": [
+        {
+          "album": "Ringbahn",
+          "artist": "Kollektiv Nord",
+          "dup_of": null,
+          "id": null,
+          "ms_played": null,
+          "rating_key": 101,
+          "source": "lastfm",
+          "source_name": "Last.fm",
+          "started_at": "2026-11-01T20:15:00Z",
+          "title": "Westkreuz"
+        }
+      ],
+      "href": "/discover/rows/plays?style=Dark+Ambient",
+      "kind": "listen",
+      "lines": null,
+      "sum": null,
+      "total": 1
+    },
+    "rule": "the counted listens of the live tracks keeping this analyzer style (jimbo-dj's style page), in the listening time zone",
+    "rules": {},
+    "shown_on": [
+      "/discover"
+    ],
+    "source": "jimbo-dj's rule (releases.py, journey.py, story.py, vendored unchanged at 1d8a7cb), the page traqfreq's (T46)",
+    "timezone": "America/Denver",
+    "unit": "play",
+    "value": 1,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.plays?style=Dark+Ambient&period=2026-11-01": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "discover.plays",
+    "kind": "listen",
+    "label": "px.metric.discover.plays",
+    "module": "D",
+    "name": "Dark Ambient",
+    "params": {
+      "period": "2026-11-01",
+      "style": "Dark Ambient"
+    },
+    "periods": null,
+    "query": "story listens of style=Dark Ambient, period 2026-11-01",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/plays?style=Dark+Ambient&period=2026-11-01",
+      "first": [
+        {
+          "album": "Ringbahn",
+          "artist": "Kollektiv Nord",
+          "dup_of": null,
+          "id": null,
+          "ms_played": null,
+          "rating_key": 101,
+          "source": "lastfm",
+          "source_name": "Last.fm",
+          "started_at": "2026-11-01T20:15:00Z",
+          "title": "Westkreuz"
+        }
+      ],
+      "href": "/discover/rows/plays?style=Dark+Ambient&period=2026-11-01",
+      "kind": "listen",
+      "lines": null,
+      "sum": null,
+      "total": 1
+    },
+    "rule": "the counted listens of the live tracks keeping this analyzer style (jimbo-dj's style page), in the listening time zone",
+    "rules": {},
+    "shown_on": [
+      "/discover"
+    ],
+    "source": "jimbo-dj's rule (releases.py, journey.py, story.py, vendored unchanged at 1d8a7cb), the page traqfreq's (T46)",
+    "timezone": "America/Denver",
+    "unit": "play",
+    "value": 1,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.plays?track=104": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "discover.plays",
+    "kind": "listen",
+    "label": "px.metric.discover.plays",
+    "module": "D",
+    "name": "Static Gulls",
+    "params": {
+      "track": 104
+    },
+    "periods": null,
+    "query": "story listens of track=104",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/plays?track=104",
+      "first": [
+        {
+          "album": null,
+          "artist": "Paper Lanterns",
+          "dup_of": null,
+          "id": null,
+          "ms_played": null,
+          "rating_key": 104,
+          "source": "spotify",
+          "source_name": "Spotify",
+          "started_at": "2026-11-02T08:10:00Z",
+          "title": "Static Gulls"
+        },
+        {
+          "album": "Low Tide Radio",
+          "artist": "The Paper Lanterns",
+          "dup_of": null,
+          "id": null,
+          "ms_played": null,
+          "rating_key": 104,
+          "source": "plex",
+          "source_name": "Plex",
+          "started_at": "2026-10-22T19:00:00Z",
+          "title": "Static Gulls"
+        },
+        {
+          "album": "Low Tide Radio",
+          "artist": "The Paper Lanterns",
+          "dup_of": null,
+          "id": null,
+          "ms_played": null,
+          "rating_key": 104,
+          "source": "plex",
+          "source_name": "Plex",
+          "started_at": "2026-10-21T19:00:00Z",
+          "title": "Static Gulls"
+        },
+        {
+          "album": "Low Tide Radio",
+          "artist": "The Paper Lanterns",
+          "dup_of": null,
+          "id": null,
+          "ms_played": null,
+          "rating_key": 104,
+          "source": "plex",
+          "source_name": "Plex",
+          "started_at": "2026-10-20T19:00:00Z",
+          "title": "Static Gulls"
+        }
+      ],
+      "href": "/discover/rows/plays?track=104",
+      "kind": "listen",
+      "lines": null,
+      "sum": null,
+      "total": 4
+    },
+    "rule": "the counted listens of every copy of this song (jimbo-dj's song page), in the listening time zone",
+    "rules": {},
+    "shown_on": [
+      "/discover"
+    ],
+    "source": "jimbo-dj's rule (releases.py, journey.py, story.py, vendored unchanged at 1d8a7cb), the page traqfreq's (T46)",
+    "timezone": "America/Denver",
+    "unit": "play",
+    "value": 4,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.plays?track=104&period=2026-10-20": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "discover.plays",
+    "kind": "listen",
+    "label": "px.metric.discover.plays",
+    "module": "D",
+    "name": "Static Gulls",
+    "params": {
+      "period": "2026-10-20",
+      "track": 104
+    },
+    "periods": null,
+    "query": "story listens of track=104, period 2026-10-20",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/plays?track=104&period=2026-10-20",
+      "first": [
+        {
+          "album": "Low Tide Radio",
+          "artist": "The Paper Lanterns",
+          "dup_of": null,
+          "id": null,
+          "ms_played": null,
+          "rating_key": 104,
+          "source": "plex",
+          "source_name": "Plex",
+          "started_at": "2026-10-20T19:00:00Z",
+          "title": "Static Gulls"
+        }
+      ],
+      "href": "/discover/rows/plays?track=104&period=2026-10-20",
+      "kind": "listen",
+      "lines": null,
+      "sum": null,
+      "total": 1
+    },
+    "rule": "the counted listens of every copy of this song (jimbo-dj's song page), in the listening time zone",
+    "rules": {},
+    "shown_on": [
+      "/discover"
+    ],
+    "source": "jimbo-dj's rule (releases.py, journey.py, story.py, vendored unchanged at 1d8a7cb), the page traqfreq's (T46)",
+    "timezone": "America/Denver",
+    "unit": "play",
+    "value": 1,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.plays?track=104&start=1792476000&end=1792735200": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "discover.plays",
+    "kind": "listen",
+    "label": "px.metric.discover.plays",
+    "module": "D",
+    "name": "Static Gulls · 20 Oct 2026 – 22 Oct 2026",
+    "params": {
+      "end": 1792735200,
+      "start": 1792476000,
+      "track": 104
+    },
+    "periods": null,
+    "query": "story listens of track=104",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/plays?track=104&start=1792476000&end=1792735200",
+      "first": [
+        {
+          "album": "Low Tide Radio",
+          "artist": "The Paper Lanterns",
+          "dup_of": null,
+          "id": null,
+          "ms_played": null,
+          "rating_key": 104,
+          "source": "plex",
+          "source_name": "Plex",
+          "started_at": "2026-10-22T19:00:00Z",
+          "title": "Static Gulls"
+        },
+        {
+          "album": "Low Tide Radio",
+          "artist": "The Paper Lanterns",
+          "dup_of": null,
+          "id": null,
+          "ms_played": null,
+          "rating_key": 104,
+          "source": "plex",
+          "source_name": "Plex",
+          "started_at": "2026-10-21T19:00:00Z",
+          "title": "Static Gulls"
+        },
+        {
+          "album": "Low Tide Radio",
+          "artist": "The Paper Lanterns",
+          "dup_of": null,
+          "id": null,
+          "ms_played": null,
+          "rating_key": 104,
+          "source": "plex",
+          "source_name": "Plex",
+          "started_at": "2026-10-20T19:00:00Z",
+          "title": "Static Gulls"
+        }
+      ],
+      "href": "/discover/rows/plays?track=104&start=1792476000&end=1792735200",
+      "kind": "listen",
+      "lines": null,
+      "sum": null,
+      "total": 3
+    },
+    "rule": "the counted listens of every copy of this song (jimbo-dj's song page), in the listening time zone",
+    "rules": {},
+    "shown_on": [
+      "/discover"
+    ],
+    "source": "jimbo-dj's rule (releases.py, journey.py, story.py, vendored unchanged at 1d8a7cb), the page traqfreq's (T46)",
+    "timezone": "America/Denver",
+    "unit": "play",
+    "value": 3,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.releases": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {
+      "artist": [
+        {
+          "href": "/discover/n/releases?artist=paperlanterns",
+          "key": "paperlanterns",
+          "name": "The Paper Lanterns",
+          "value": 3
+        }
+      ],
+      "list": [
+        {
+          "href": "/discover/n/releases?list=coming_up",
+          "key": "coming_up",
+          "name": "coming_up",
+          "value": 1
+        },
+        {
+          "href": "/discover/n/releases?list=out_now",
+          "key": "out_now",
+          "name": "out_now",
+          "value": 1
+        },
+        {
+          "href": "/discover/n/releases?list=owned",
+          "key": "owned",
+          "name": "owned",
+          "value": 1
+        }
+      ]
+    },
+    "id": "discover.releases",
+    "kind": "release",
+    "label": "px.metric.discover.releases",
+    "module": "D",
+    "name": null,
+    "params": {},
+    "periods": null,
+    "query": "releases.new_releases(con, today) → out_now, coming_up, owned",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/releases",
+      "first": [
+        {
+          "album_key": null,
+          "artist": "The Paper Lanterns",
+          "artist_mbid": "00000000-0000-4000-8000-000000000302",
+          "artist_norm": "paperlanterns",
+          "artist_plays": 5,
+          "artist_rank": 0,
+          "date": "2026-10-02",
+          "list": "out_now",
+          "mbid": "00000000-0000-4000-9000-000000000402",
+          "precision": "day",
+          "secondary": [],
+          "story": {
+            "artist_key": 302
+          },
+          "title": "Night Ferry",
+          "type": "Album",
+          "upcoming": false
+        },
+        {
+          "album_key": null,
+          "artist": "The Paper Lanterns",
+          "artist_mbid": "00000000-0000-4000-8000-000000000302",
+          "artist_norm": "paperlanterns",
+          "artist_plays": 5,
+          "artist_rank": 0,
+          "date": "2027-04-16",
+          "list": "coming_up",
+          "mbid": "00000000-0000-4000-9000-000000000403",
+          "precision": "day",
+          "secondary": [],
+          "story": {
+            "artist_key": 302
+          },
+          "title": "Spring Tide",
+          "type": "EP",
+          "upcoming": true
+        },
+        {
+          "album_key": 202,
+          "artist": "The Paper Lanterns",
+          "artist_mbid": "00000000-0000-4000-8000-000000000302",
+          "artist_norm": "paperlanterns",
+          "artist_plays": 5,
+          "artist_rank": 0,
+          "date": "2026-09-18",
+          "list": "owned",
+          "mbid": "00000000-0000-4000-9000-000000000405",
+          "precision": "day",
+          "secondary": [],
+          "story": {
+            "artist_key": 302
+          },
+          "title": "Low Tide Radio (Deluxe Edition)",
+          "type": "Album",
+          "upcoming": false
+        }
+      ],
+      "href": "/discover/rows/releases",
+      "kind": "release",
+      "lines": [
+        {
+          "fact": "out_now",
+          "key": null,
+          "link": null,
+          "sub": "The Paper Lanterns · 2026-10-02 · Album",
+          "title": "Night Ferry"
+        },
+        {
+          "fact": "coming_up",
+          "key": null,
+          "link": null,
+          "sub": "The Paper Lanterns · 2027-04-16 · EP",
+          "title": "Spring Tide"
+        },
+        {
+          "fact": "owned",
+          "key": 202,
+          "link": "album",
+          "sub": "The Paper Lanterns · 2026-09-18 · Album",
+          "title": "Low Tide Radio (Deluxe Edition)"
+        }
+      ],
+      "sum": null,
+      "total": 3
+    },
+    "rule": "release groups on each followed artist's MusicBrainz page (cached in mb_artist_pages), dated to the month or day, first released in the last 120 days (out now) or up to 365 days ahead (coming soon); one already in the library (same release group, or same artist and title without its edition) is owned. Most played artist first (releases.new_releases, vendored)",
+    "rules": {},
+    "shown_on": [
+      "/discover"
+    ],
+    "source": "jimbo-dj's rule (releases.py, journey.py, story.py, vendored unchanged at 1d8a7cb), the page traqfreq's (T46)",
+    "timezone": null,
+    "unit": "release",
+    "value": 3,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.releases?artist=paperlanterns": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {
+      "list": [
+        {
+          "href": "/discover/n/releases?artist=paperlanterns&list=coming_up",
+          "key": "coming_up",
+          "name": "coming_up",
+          "value": 1
+        },
+        {
+          "href": "/discover/n/releases?artist=paperlanterns&list=out_now",
+          "key": "out_now",
+          "name": "out_now",
+          "value": 1
+        },
+        {
+          "href": "/discover/n/releases?artist=paperlanterns&list=owned",
+          "key": "owned",
+          "name": "owned",
+          "value": 1
+        }
+      ]
+    },
+    "id": "discover.releases",
+    "kind": "release",
+    "label": "px.metric.discover.releases",
+    "module": "D",
+    "name": null,
+    "params": {
+      "artist": "paperlanterns"
+    },
+    "periods": null,
+    "query": "releases.new_releases(con, today) → out_now, coming_up, owned",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/releases?artist=paperlanterns",
+      "first": [
+        {
+          "album_key": null,
+          "artist": "The Paper Lanterns",
+          "artist_mbid": "00000000-0000-4000-8000-000000000302",
+          "artist_norm": "paperlanterns",
+          "artist_plays": 5,
+          "artist_rank": 0,
+          "date": "2026-10-02",
+          "list": "out_now",
+          "mbid": "00000000-0000-4000-9000-000000000402",
+          "precision": "day",
+          "secondary": [],
+          "story": {
+            "artist_key": 302
+          },
+          "title": "Night Ferry",
+          "type": "Album",
+          "upcoming": false
+        },
+        {
+          "album_key": null,
+          "artist": "The Paper Lanterns",
+          "artist_mbid": "00000000-0000-4000-8000-000000000302",
+          "artist_norm": "paperlanterns",
+          "artist_plays": 5,
+          "artist_rank": 0,
+          "date": "2027-04-16",
+          "list": "coming_up",
+          "mbid": "00000000-0000-4000-9000-000000000403",
+          "precision": "day",
+          "secondary": [],
+          "story": {
+            "artist_key": 302
+          },
+          "title": "Spring Tide",
+          "type": "EP",
+          "upcoming": true
+        },
+        {
+          "album_key": 202,
+          "artist": "The Paper Lanterns",
+          "artist_mbid": "00000000-0000-4000-8000-000000000302",
+          "artist_norm": "paperlanterns",
+          "artist_plays": 5,
+          "artist_rank": 0,
+          "date": "2026-09-18",
+          "list": "owned",
+          "mbid": "00000000-0000-4000-9000-000000000405",
+          "precision": "day",
+          "secondary": [],
+          "story": {
+            "artist_key": 302
+          },
+          "title": "Low Tide Radio (Deluxe Edition)",
+          "type": "Album",
+          "upcoming": false
+        }
+      ],
+      "href": "/discover/rows/releases?artist=paperlanterns",
+      "kind": "release",
+      "lines": [
+        {
+          "fact": "out_now",
+          "key": null,
+          "link": null,
+          "sub": "The Paper Lanterns · 2026-10-02 · Album",
+          "title": "Night Ferry"
+        },
+        {
+          "fact": "coming_up",
+          "key": null,
+          "link": null,
+          "sub": "The Paper Lanterns · 2027-04-16 · EP",
+          "title": "Spring Tide"
+        },
+        {
+          "fact": "owned",
+          "key": 202,
+          "link": "album",
+          "sub": "The Paper Lanterns · 2026-09-18 · Album",
+          "title": "Low Tide Radio (Deluxe Edition)"
+        }
+      ],
+      "sum": null,
+      "total": 3
+    },
+    "rule": "release groups on each followed artist's MusicBrainz page (cached in mb_artist_pages), dated to the month or day, first released in the last 120 days (out now) or up to 365 days ahead (coming soon); one already in the library (same release group, or same artist and title without its edition) is owned. Most played artist first (releases.new_releases, vendored)",
+    "rules": {},
+    "shown_on": [
+      "/discover"
+    ],
+    "source": "jimbo-dj's rule (releases.py, journey.py, story.py, vendored unchanged at 1d8a7cb), the page traqfreq's (T46)",
+    "timezone": null,
+    "unit": "release",
+    "value": 3,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.releases?list=coming_up": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {
+      "artist": [
+        {
+          "href": "/discover/n/releases?list=coming_up&artist=paperlanterns",
+          "key": "paperlanterns",
+          "name": "The Paper Lanterns",
+          "value": 1
+        }
+      ]
+    },
+    "id": "discover.releases",
+    "kind": "release",
+    "label": "px.metric.discover.releases",
+    "module": "D",
+    "name": null,
+    "params": {
+      "list": "coming_up"
+    },
+    "periods": null,
+    "query": "releases.new_releases(con, today) → out_now, coming_up, owned",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/releases?list=coming_up",
+      "first": [
+        {
+          "album_key": null,
+          "artist": "The Paper Lanterns",
+          "artist_mbid": "00000000-0000-4000-8000-000000000302",
+          "artist_norm": "paperlanterns",
+          "artist_plays": 5,
+          "artist_rank": 0,
+          "date": "2027-04-16",
+          "list": "coming_up",
+          "mbid": "00000000-0000-4000-9000-000000000403",
+          "precision": "day",
+          "secondary": [],
+          "story": {
+            "artist_key": 302
+          },
+          "title": "Spring Tide",
+          "type": "EP",
+          "upcoming": true
+        }
+      ],
+      "href": "/discover/rows/releases?list=coming_up",
+      "kind": "release",
+      "lines": [
+        {
+          "fact": "coming_up",
+          "key": null,
+          "link": null,
+          "sub": "The Paper Lanterns · 2027-04-16 · EP",
+          "title": "Spring Tide"
+        }
+      ],
+      "sum": null,
+      "total": 1
+    },
+    "rule": "release groups on each followed artist's MusicBrainz page (cached in mb_artist_pages), dated to the month or day, first released in the last 120 days (out now) or up to 365 days ahead (coming soon); one already in the library (same release group, or same artist and title without its edition) is owned. Most played artist first (releases.new_releases, vendored)",
+    "rules": {},
+    "shown_on": [
+      "/discover"
+    ],
+    "source": "jimbo-dj's rule (releases.py, journey.py, story.py, vendored unchanged at 1d8a7cb), the page traqfreq's (T46)",
+    "timezone": null,
+    "unit": "release",
+    "value": 1,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.releases?list=coming_up&artist=paperlanterns": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "discover.releases",
+    "kind": "release",
+    "label": "px.metric.discover.releases",
+    "module": "D",
+    "name": null,
+    "params": {
+      "artist": "paperlanterns",
+      "list": "coming_up"
+    },
+    "periods": null,
+    "query": "releases.new_releases(con, today) → out_now, coming_up, owned",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/releases?list=coming_up&artist=paperlanterns",
+      "first": [
+        {
+          "album_key": null,
+          "artist": "The Paper Lanterns",
+          "artist_mbid": "00000000-0000-4000-8000-000000000302",
+          "artist_norm": "paperlanterns",
+          "artist_plays": 5,
+          "artist_rank": 0,
+          "date": "2027-04-16",
+          "list": "coming_up",
+          "mbid": "00000000-0000-4000-9000-000000000403",
+          "precision": "day",
+          "secondary": [],
+          "story": {
+            "artist_key": 302
+          },
+          "title": "Spring Tide",
+          "type": "EP",
+          "upcoming": true
+        }
+      ],
+      "href": "/discover/rows/releases?list=coming_up&artist=paperlanterns",
+      "kind": "release",
+      "lines": [
+        {
+          "fact": "coming_up",
+          "key": null,
+          "link": null,
+          "sub": "The Paper Lanterns · 2027-04-16 · EP",
+          "title": "Spring Tide"
+        }
+      ],
+      "sum": null,
+      "total": 1
+    },
+    "rule": "release groups on each followed artist's MusicBrainz page (cached in mb_artist_pages), dated to the month or day, first released in the last 120 days (out now) or up to 365 days ahead (coming soon); one already in the library (same release group, or same artist and title without its edition) is owned. Most played artist first (releases.new_releases, vendored)",
+    "rules": {},
+    "shown_on": [
+      "/discover"
+    ],
+    "source": "jimbo-dj's rule (releases.py, journey.py, story.py, vendored unchanged at 1d8a7cb), the page traqfreq's (T46)",
+    "timezone": null,
+    "unit": "release",
+    "value": 1,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.releases?list=out_now": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {
+      "artist": [
+        {
+          "href": "/discover/n/releases?list=out_now&artist=paperlanterns",
+          "key": "paperlanterns",
+          "name": "The Paper Lanterns",
+          "value": 1
+        }
+      ]
+    },
+    "id": "discover.releases",
+    "kind": "release",
+    "label": "px.metric.discover.releases",
+    "module": "D",
+    "name": null,
+    "params": {
+      "list": "out_now"
+    },
+    "periods": null,
+    "query": "releases.new_releases(con, today) → out_now, coming_up, owned",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/releases?list=out_now",
+      "first": [
+        {
+          "album_key": null,
+          "artist": "The Paper Lanterns",
+          "artist_mbid": "00000000-0000-4000-8000-000000000302",
+          "artist_norm": "paperlanterns",
+          "artist_plays": 5,
+          "artist_rank": 0,
+          "date": "2026-10-02",
+          "list": "out_now",
+          "mbid": "00000000-0000-4000-9000-000000000402",
+          "precision": "day",
+          "secondary": [],
+          "story": {
+            "artist_key": 302
+          },
+          "title": "Night Ferry",
+          "type": "Album",
+          "upcoming": false
+        }
+      ],
+      "href": "/discover/rows/releases?list=out_now",
+      "kind": "release",
+      "lines": [
+        {
+          "fact": "out_now",
+          "key": null,
+          "link": null,
+          "sub": "The Paper Lanterns · 2026-10-02 · Album",
+          "title": "Night Ferry"
+        }
+      ],
+      "sum": null,
+      "total": 1
+    },
+    "rule": "release groups on each followed artist's MusicBrainz page (cached in mb_artist_pages), dated to the month or day, first released in the last 120 days (out now) or up to 365 days ahead (coming soon); one already in the library (same release group, or same artist and title without its edition) is owned. Most played artist first (releases.new_releases, vendored)",
+    "rules": {},
+    "shown_on": [
+      "/discover"
+    ],
+    "source": "jimbo-dj's rule (releases.py, journey.py, story.py, vendored unchanged at 1d8a7cb), the page traqfreq's (T46)",
+    "timezone": null,
+    "unit": "release",
+    "value": 1,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.releases?list=out_now&artist=paperlanterns": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "discover.releases",
+    "kind": "release",
+    "label": "px.metric.discover.releases",
+    "module": "D",
+    "name": null,
+    "params": {
+      "artist": "paperlanterns",
+      "list": "out_now"
+    },
+    "periods": null,
+    "query": "releases.new_releases(con, today) → out_now, coming_up, owned",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/releases?list=out_now&artist=paperlanterns",
+      "first": [
+        {
+          "album_key": null,
+          "artist": "The Paper Lanterns",
+          "artist_mbid": "00000000-0000-4000-8000-000000000302",
+          "artist_norm": "paperlanterns",
+          "artist_plays": 5,
+          "artist_rank": 0,
+          "date": "2026-10-02",
+          "list": "out_now",
+          "mbid": "00000000-0000-4000-9000-000000000402",
+          "precision": "day",
+          "secondary": [],
+          "story": {
+            "artist_key": 302
+          },
+          "title": "Night Ferry",
+          "type": "Album",
+          "upcoming": false
+        }
+      ],
+      "href": "/discover/rows/releases?list=out_now&artist=paperlanterns",
+      "kind": "release",
+      "lines": [
+        {
+          "fact": "out_now",
+          "key": null,
+          "link": null,
+          "sub": "The Paper Lanterns · 2026-10-02 · Album",
+          "title": "Night Ferry"
+        }
+      ],
+      "sum": null,
+      "total": 1
+    },
+    "rule": "release groups on each followed artist's MusicBrainz page (cached in mb_artist_pages), dated to the month or day, first released in the last 120 days (out now) or up to 365 days ahead (coming soon); one already in the library (same release group, or same artist and title without its edition) is owned. Most played artist first (releases.new_releases, vendored)",
+    "rules": {},
+    "shown_on": [
+      "/discover"
+    ],
+    "source": "jimbo-dj's rule (releases.py, journey.py, story.py, vendored unchanged at 1d8a7cb), the page traqfreq's (T46)",
+    "timezone": null,
+    "unit": "release",
+    "value": 1,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.releases?list=owned": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {
+      "artist": [
+        {
+          "href": "/discover/n/releases?list=owned&artist=paperlanterns",
+          "key": "paperlanterns",
+          "name": "The Paper Lanterns",
+          "value": 1
+        }
+      ]
+    },
+    "id": "discover.releases",
+    "kind": "release",
+    "label": "px.metric.discover.releases",
+    "module": "D",
+    "name": null,
+    "params": {
+      "list": "owned"
+    },
+    "periods": null,
+    "query": "releases.new_releases(con, today) → out_now, coming_up, owned",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/releases?list=owned",
+      "first": [
+        {
+          "album_key": 202,
+          "artist": "The Paper Lanterns",
+          "artist_mbid": "00000000-0000-4000-8000-000000000302",
+          "artist_norm": "paperlanterns",
+          "artist_plays": 5,
+          "artist_rank": 0,
+          "date": "2026-09-18",
+          "list": "owned",
+          "mbid": "00000000-0000-4000-9000-000000000405",
+          "precision": "day",
+          "secondary": [],
+          "story": {
+            "artist_key": 302
+          },
+          "title": "Low Tide Radio (Deluxe Edition)",
+          "type": "Album",
+          "upcoming": false
+        }
+      ],
+      "href": "/discover/rows/releases?list=owned",
+      "kind": "release",
+      "lines": [
+        {
+          "fact": "owned",
+          "key": 202,
+          "link": "album",
+          "sub": "The Paper Lanterns · 2026-09-18 · Album",
+          "title": "Low Tide Radio (Deluxe Edition)"
+        }
+      ],
+      "sum": null,
+      "total": 1
+    },
+    "rule": "release groups on each followed artist's MusicBrainz page (cached in mb_artist_pages), dated to the month or day, first released in the last 120 days (out now) or up to 365 days ahead (coming soon); one already in the library (same release group, or same artist and title without its edition) is owned. Most played artist first (releases.new_releases, vendored)",
+    "rules": {},
+    "shown_on": [
+      "/discover"
+    ],
+    "source": "jimbo-dj's rule (releases.py, journey.py, story.py, vendored unchanged at 1d8a7cb), the page traqfreq's (T46)",
+    "timezone": null,
+    "unit": "release",
+    "value": 1,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.releases?list=owned&artist=paperlanterns": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "discover.releases",
+    "kind": "release",
+    "label": "px.metric.discover.releases",
+    "module": "D",
+    "name": null,
+    "params": {
+      "artist": "paperlanterns",
+      "list": "owned"
+    },
+    "periods": null,
+    "query": "releases.new_releases(con, today) → out_now, coming_up, owned",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/releases?list=owned&artist=paperlanterns",
+      "first": [
+        {
+          "album_key": 202,
+          "artist": "The Paper Lanterns",
+          "artist_mbid": "00000000-0000-4000-8000-000000000302",
+          "artist_norm": "paperlanterns",
+          "artist_plays": 5,
+          "artist_rank": 0,
+          "date": "2026-09-18",
+          "list": "owned",
+          "mbid": "00000000-0000-4000-9000-000000000405",
+          "precision": "day",
+          "secondary": [],
+          "story": {
+            "artist_key": 302
+          },
+          "title": "Low Tide Radio (Deluxe Edition)",
+          "type": "Album",
+          "upcoming": false
+        }
+      ],
+      "href": "/discover/rows/releases?list=owned&artist=paperlanterns",
+      "kind": "release",
+      "lines": [
+        {
+          "fact": "owned",
+          "key": 202,
+          "link": "album",
+          "sub": "The Paper Lanterns · 2026-09-18 · Album",
+          "title": "Low Tide Radio (Deluxe Edition)"
+        }
+      ],
+      "sum": null,
+      "total": 1
+    },
+    "rule": "release groups on each followed artist's MusicBrainz page (cached in mb_artist_pages), dated to the month or day, first released in the last 120 days (out now) or up to 365 days ahead (coming soon); one already in the library (same release group, or same artist and title without its edition) is owned. Most played artist first (releases.new_releases, vendored)",
+    "rules": {},
+    "shown_on": [
+      "/discover"
+    ],
+    "source": "jimbo-dj's rule (releases.py, journey.py, story.py, vendored unchanged at 1d8a7cb), the page traqfreq's (T46)",
+    "timezone": null,
+    "unit": "release",
+    "value": 1,
+    "value_from": "rows",
+    "why": null
   },
   "/api/numbers/history.covered": {
     "adds_up": true,

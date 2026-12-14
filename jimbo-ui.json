@@ -114,6 +114,13 @@
         "note": "a tag that opens its own page (PX, TX4): a link-action Link with data-tag (genre, style, mood, spelling) for the crawl; no styles of its own"
       },
       {
+        "name": "StoryLink",
+        "path": "src/components/StoryLink.tsx",
+        "kind": "domain",
+        "matches": null,
+        "note": "T46: an artist's, album's, song's or style's page (LIBRARY, TAGS) to its story on DISCOVER: blocks' Onward (a secondary Button with a Link), only while DISCOVER is switched on (L2)"
+      },
+      {
         "name": "Check",
         "path": "src/pages/blocks.tsx",
         "kind": "domain",

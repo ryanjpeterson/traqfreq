@@ -51,7 +51,10 @@
     "/setup/servers/matches": { "crawl": ["/setup/servers/matches?server=jellyfin"] },
     "/setup/log": { "crawl": ["/setup/log"] },
     "/setup/n/:metric": { "crawl": "numbers" },
-    "/discover": { "until": "P7", "why": "DISCOVER is a placeholder until P7" },
+    "/discover": { "crawl": ["/discover"] },
+    "/discover/story": { "crawl": ["/discover/story?artist_key=302", "/discover/story?artist_key=301", "/discover/story?artist=nobodyknown", "/discover/story?album_key=202", "/discover/story?track=104", "/discover/story?style=Dark+Ambient"] },
+    "/discover/rows/:metric": { "crawl": ["/discover/rows/releases", "/discover/rows/followed", "/discover/rows/events", "/discover/rows/plays?artist=paperlanterns"] },
+    "/discover/n/:metric": { "crawl": "numbers" },
     "/mixes": { "until": "P7", "why": "MIXES is a placeholder until P7" },
     "/fetch": { "until": "P7", "why": "FETCH is a placeholder until P7" }
   }

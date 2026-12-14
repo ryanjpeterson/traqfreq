@@ -37,6 +37,7 @@ import { GenreMap, TagPage, TagTrackRows } from './pages/TagsGenre';
 import { SoundTag, SpellingTag } from './pages/TagsKinds';
 import { ServerCopies, ServerMatches, SetupServers } from './pages/Servers';
 import { SetupLog } from './pages/Jobs';
+import { Discover, DiscoverRowsPage, StoryPage } from './pages/Discover';
 
 // The jimbo-ui config page (themes, every look, the Style guide) is most of the bundle: loaded when opened.
 const JimboConfig = lazy(() => import('./pages/JimboConfig').then((m) => ({ default: m.JimboConfig })));
@@ -123,7 +124,8 @@ function Frame({ config = false }: { config?: boolean }) {
       {config && <Suspense><JimboConfig /></Suspense>}
       {!config && r.page === 'map' && <MapHome modules={modules} />}
       {!config && r.page === 'search' && <Search />}
-      {!config && r.page === 'module' && ['D', 'M', 'F'].includes(r.module) && !waiting && <ModulePage module={r.module as 'D' | 'M' | 'F'} />}
+      {!config && r.page === 'module' && ['M', 'F'].includes(r.module) && !waiting && <ModulePage module={r.module as 'M' | 'F'} />}
+      {!config && r.page === 'module' && r.module === 'D' && r.sub !== 'number' && !waiting && <DiscoverPage sub={r.sub} metric={r.ref} query={query} />}
       {!config && r.page === 'module' && r.sub === 'number' && r.ref && (waiting ? <div aria-busy="true" /> : <NumberPage key={r.ref + query} metric={r.ref} query={query} />)}
       {!config && r.page === 'module' && r.sub !== 'number' && r.module === 'S' && <SetupPage sub={r.sub} modules={modules} query={query} />}
       {!config && r.page === 'module' && r.sub !== 'number' && r.module === 'T' && (waiting ? <div aria-busy="true" /> : <TagsPage sub={r.sub} entityKey={r.key} tag={r.tag} query={query} />)}
@@ -133,6 +135,13 @@ function Frame({ config = false }: { config?: boolean }) {
       {!config && r.page === 'notFound' && <NotFound />}
     </AppShell>
   );
+}
+
+/** T46: DISCOVER's pages: new releases and the journey, a story, the rows behind a number. */
+function DiscoverPage({ sub, metric, query }: { sub?: string; metric?: string; query: string }) {
+  if (sub === 'story') return <StoryPage key={query} query={query} />;
+  if (sub === 'rows' && metric) return <DiscoverRowsPage key={metric + query} metric={metric} query={query} />;
+  return <Discover />;
 }
 
 /** SETUP's pages (jimbo-ui from T31d): the overview, SERVERS with the rows behind its counts (T15), the log (T42). */

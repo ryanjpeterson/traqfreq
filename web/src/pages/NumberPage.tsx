@@ -38,6 +38,7 @@ function paramWords(a: NumberAnswer): string[] {
   if (p.gap != null) out.push(tf('px.param.gap', { gap: String(p.gap) }));
   if (p.import != null) out.push(tf('px.param.import', { n: String(p.import) }));
   if (a.module === 'T' || a.module === 'S') return [...out, ...tsWords(a)];
+  if (a.module === 'D') return [...out, ...dWords(a)];
   if (a.module !== 'L') return out;
   // LIBRARY (TX2): the tracks' filters, a playlist's line and which number, a server's copies.
   for (const k of ['codec', 'container', 'bitrate'] as const) if (p[k] != null) out.push(valueLabel(String(p[k])));
@@ -74,6 +75,14 @@ function tsWords(a: NumberAnswer): string[] {
     else out.push(tMaybe(`px.param.${k}.${String(p[k])}`) ?? String(p[k]));
   }
   return out;
+}
+
+/** DISCOVER's params in words (T46): a list, a state, an event's kind, each by its words where it has them. */
+const D_PARAMS = ['list', 'matched', 'checked', 'due', 'event', 'scale', 'kind', 'key', 'ongoing', 'style'] as const;
+function dWords(a: NumberAnswer): string[] {
+  const p = a.params;
+  return D_PARAMS.filter((k) => p[k] != null && !(a.name && k === 'style'))
+    .map((k) => tMaybe(`px.param.${k}.${String(p[k])}`) ?? String(p[k]));
 }
 
 /** A value as its page shows it: hours and GB keep their one decimal. */
@@ -229,7 +238,7 @@ function lineHref(l: NumberLine): string | undefined {
 
 /** TAGS' and SETUP's rows (TX3), one line each as the answer gives them: what it is (opening its page), a sub line,
  *  and the row's own fact. A row that opens nothing (a run, a stored row) is a label: its digits name it. */
-function LineRows({ lines }: { lines: NumberLine[] }) {
+export function LineRows({ lines }: { lines: NumberLine[] }) {
   return (
     <List bare>
       {lines.map((l, n) => {

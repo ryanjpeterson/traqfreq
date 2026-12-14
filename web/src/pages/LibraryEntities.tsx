@@ -6,6 +6,7 @@ import { KeyValue } from '@/components/ui/kit';
 import { ModuleHead } from '@/components/ModuleHead';
 import { NumLink, Px } from '@/components/NumLink';
 import { TagLink } from '@/components/TagLink';
+import { StoryLink } from '@/components/StoryLink';
 import { libraryNum, listensNum, numHref, tagAlbumsNum } from '@/app/numbers';
 import { wrappedHref } from '@/app/periods';
 import { StatusBadge } from '@/components/StatusBadge';
@@ -210,6 +211,7 @@ function AlbumBody({ a }: { a: Album }) {
           ? <Button asChild variant="secondary" size="sm"><Link to={artistHref(info.artist_key)}>{info.artist || t('rows.unknown')}</Link></Button>
           : undefined} />
       <TagsLine tags={a.tags} />
+      <StoryLink subject={{ album_key: info.album_key }} />
       <Columns>
         <Section title={t('entity.album.facts')} flush>
           <List bare>
@@ -307,6 +309,7 @@ function ArtistBody({ a }: { a: Artist }) {
     <>
       <ModuleHead module="L" screen={a.artist.name || t('rows.unknown')} back lede={t('entity.artist.sub')} />
       <TagsLine tags={a.tags} artistKey={a.artist.artist_key} artistName={a.artist.name ?? undefined} />
+      <StoryLink subject={{ artist_key: a.artist.artist_key }} />
       <Section title={t('entity.artist.facts')} flush>
         <List bare>
           <KeyValue label={t('entity.tracks')} hint={ruleN(a.rules.tracks)}>
@@ -395,6 +398,7 @@ function TrackBody({ d }: { d: Track }) {
         </>} />
       {!d.live && <div><StatusBadge state="off" label={tf('entity.track.removed', { d: day(tr.removed_at) })} /></div>}
       {d.live && <TagsLine tags={d.tags} />}
+      <StoryLink subject={{ track: tr.rating_key }} />
       <Columns>
         <Section title={t('entity.plays')} flush>
           <Pad><StatTile label={t('entity.plays')} value={count(p.plays, 'play')} accent="accent" sub={rule(d.rules.plays)}

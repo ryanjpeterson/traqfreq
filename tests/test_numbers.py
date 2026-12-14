@@ -114,7 +114,8 @@ def test_number_pages_only_read(client, legacy_db):
              "tags.albums": "?tag=metal", "tags.artists": "?tag=metal", "tags.tracks": "?tag=metal",
              "tags.plays": "?tag=metal", "setup.table_rows": "?table=tracks",
              "setup.compared": "?gate=history", "tags.sound_tracks": "?style=Black%20Metal",
-             "tags.sound_plays": "?mood=happy", "tags.spelling": "?raw=2010s"}.get(metric, "")
+             "tags.sound_plays": "?mood=happy", "tags.spelling": "?raw=2010s",
+             "discover.plays": "?artist_key=301"}.get(metric, "")
         assert client.get(f"/api/numbers/{metric}{q}").status_code == 200
     assert legacy_db.read_bytes() == before
 
@@ -128,11 +129,26 @@ def _crawl_params() -> list[tuple[str, str]]:
     return [(mid, q) for mid, qs in json.loads(f.read_text()).items() for q in qs]
 
 
+@pytest.fixture
+def d_client(tmp_path):
+    """T46: DISCOVER's numbers on the fixture with its caches (make_fixture.build(discover=True)), DISCOVER on."""
+    from conftest import _load_make_fixture
+    from fastapi.testclient import TestClient
+    from traqfreq.app import create_app
+    from traqfreq.settings import Settings
+
+    db = _load_make_fixture().build(tmp_path / "jimbodj-discover.sqlite", discover=True)
+    s = Settings(data_dir=tmp_path / "data-discover", legacy_db=db, port=4492, host="127.0.0.1",
+                 modules=frozenset({"L", "H", "T", "D", "S"}))
+    return TestClient(create_app(s))
+
+
 @pytest.mark.parametrize("metric,query", _crawl_params())
-def test_every_number_the_pages_link_to_adds_up(client, metric, query):
+def test_every_number_the_pages_link_to_adds_up(client, request, metric, query):
     """Gate check 2 with the params the crawl saw: the number page answers, its rule isn't empty, its value equals
-    its rows' total."""
-    r = client.get(f"/api/numbers/{metric}{query}")
+    its rows' total. DISCOVER's (T46) on the fixture with DISCOVER's caches."""
+    c = request.getfixturevalue("d_client") if metric.startswith("discover.") else client
+    r = c.get(f"/api/numbers/{metric}{query}")
     assert r.status_code == 200, (query, r.text)
     j = r.json()
     assert j["rule"] and j["adds_up"], query
