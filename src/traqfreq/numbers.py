@@ -1402,7 +1402,7 @@ def _d_followed(ctx: Ctx, m: Metric, p: dict, values_only: bool) -> dict:
     from .vendor import releases
     rows = dp.followed_rows(ctx.conn, p.get("matched"), p.get("checked"), p.get("due"))
     page = None
-    if not p or (len(p) == 1 and next(iter(p.values())) is True):
+    if dp.ready(ctx.conn)["releases"] and (not p or (len(p) == 1 and next(iter(p.values())) is True)):
         st = releases.status(ctx.conn)
         page = st["followed"] if not p else st[next(iter(p))]
     out = {"total": len(rows), "page": page}

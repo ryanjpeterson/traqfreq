@@ -148,6 +148,8 @@ def _plays(s, artist: str, n: int, at: float, every: float = 3600):
         con.execute("INSERT INTO listens (id, source, started_at, ms_played, artist, title, album, counted, match_key) "
                     "VALUES (?, 'plex', ?, 200000, ?, ?, 'Some Album', 1, ?)", (first + 1 + i, at + i * every, artist,
                                                                                f"Song {i}", mk))
+    # as an import does: a newer history_version, so the play caches keyed on it (history.cache_key) are rebuilt
+    con.execute("UPDATE meta SET value = CAST(CAST(value AS REAL) + ? AS TEXT) WHERE key = 'history_version'", (n,))
     con.commit()
     con.close()
 

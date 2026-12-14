@@ -114,7 +114,8 @@ def test_number_pages_only_read(client, legacy_db):
              "tags.albums": "?tag=metal", "tags.artists": "?tag=metal", "tags.tracks": "?tag=metal",
              "tags.plays": "?tag=metal", "setup.table_rows": "?table=tracks",
              "setup.compared": "?gate=history", "tags.sound_tracks": "?style=Black%20Metal",
-             "tags.sound_plays": "?mood=happy", "tags.spelling": "?raw=2010s"}.get(metric, "")
+             "tags.sound_plays": "?mood=happy", "tags.spelling": "?raw=2010s",
+             "discover.plays": "?artist_key=301"}.get(metric, "")
         assert client.get(f"/api/numbers/{metric}{q}").status_code == 200
     assert legacy_db.read_bytes() == before
 

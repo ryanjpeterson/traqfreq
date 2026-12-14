@@ -86,7 +86,9 @@ def test_before_the_caches_each_part_says_so(tmp_path):
     assert d["ready"] == {"releases": False, "journey": False} and d["releases"] is None and d["journey"] is None
     s = c.get("/api/discover/story?artist_key=301").json()  # a story needs only the plays
     assert s["plays"] == 2 and s["phases"] == []
-    assert c.get("/api/numbers/discover.releases").status_code == 404
+    for mid in ("discover.releases", "discover.followed", "discover.events"):  # counted as none yet, adding up
+        a = c.get(f"/api/numbers/{mid}").json()
+        assert a["value"] == 0 and a["adds_up"] and a["rows"]["total"] == 0
 
 
 # --- new releases --------------------------------------------------------------------------------------------------

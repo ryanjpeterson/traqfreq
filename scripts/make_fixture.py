@@ -740,7 +740,10 @@ JOURNEY = [
      json.dumps({"family": "Rock"}), 0, SYNC - 600),
 ]
 # T46: three more invented plays of The Paper Lanterns (Plex, Static Gulls), so the artist is followed for new
-# releases (releases.MIN_PLAYS: 3); only with build(discover=True).
+# releases (releases.MIN_PLAYS: 3); only with build(discover=True). They are a later import, so that fixture's
+# meta history_version is newer (DISCOVER_HISTORY_VERSION), as jimbo-dj's import sets it: the play caches keyed on
+# it (history.cache_key) never mix the two fixtures in one test run.
+DISCOVER_HISTORY_VERSION = "1793848000.5"
 DISCOVER_LISTENS = [
     ("plex", f"2026-10-2{d}T19:00:00Z", 245000, "The Paper Lanterns", "Static Gulls", "Low Tide Radio", "plex:104", 1,
      "paperlanterns|staticgulls", 104, None) for d in (0, 1, 2)]
@@ -751,6 +754,7 @@ SETLISTS = [("setlist:7bd6b2c0", SYNC - 172800, json.dumps({"artist": "Ada Vey",
 
 def _discover(conn: sqlite3.Connection) -> None:
     conn.executescript(DISCOVER_SCHEMA)
+    conn.execute("UPDATE meta SET value = ? WHERE key = 'history_version'", (DISCOVER_HISTORY_VERSION,))
     conn.executemany("INSERT INTO mb_artist_pages VALUES (?, ?, ?, ?)", MB_PAGES)
     conn.executemany("INSERT INTO mb_artist_names VALUES (?, ?, ?, ?)", MB_NAMES)
     conn.executemany(f"INSERT INTO journey_events VALUES ({', '.join('?' * 18)})", JOURNEY)

@@ -4,6 +4,9 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 ### Added
+- T46 (P7, DISCOVER): the DISCOVER page, shown while DISCOVER is switched on: new releases from the artists you play (out now, coming soon, already in your library), most played first, each linking its artist and the artist's plays, and the artists followed; the journey's phases, eras and firsts, and what's happening now.
+- T46: a story for every artist, album, song and analyzer style (`/discover/story`): the dated moments in its plays (where it started, the biggest day, month and year, streaks, comebacks, milestones, whole-album days), each opening its own plays, and its phases and firsts. "Its story" on LIBRARY's artist, album and track pages and TAGS' style pages.
+- T46: every DISCOVER number opens its own page (new releases, artists followed, journey events, a story's plays), with all its rows a page away.
 - T45 (P7, DISCOVER): cut-over 8, `traqfreq-cutover copy discover`, copies jimbo-dj's `mb_artist_pages`, `journey_events`, `setlist_cache` and `stats` (each when jimbo-dj has made it) with the count check, rollback and the switch-off check, on SETUP's Cut-overs card.
 - T45: the `releases`, `journey` and `stats` jobs are taken over by traqfreq's scheduler (jimbo-dj's code vendored unchanged: `releases.py`, `journey.py`, `story.py`, MusicBrainz's artist pages and name search); they write only once `discover` is owned, refused and logged before, each run in the log. `stats` rebuilds traqfreq's own summaries; jimbo-dj's copied stats stay as copied.
 - T45: a DISCOVER switch on SETUP (Modules), off by default, with a reason, logged and undoable; once set it decides over `TRAQFREQ_MODULES`.

@@ -136,6 +136,8 @@ def release_rows(conn: sqlite3.Connection, default_tz: str | None, which: str | 
     """PX: ``discover.releases``' rows: one list (or all three), one artist's (its normalised name) or all."""
     if which is not None and which not in LISTS:
         raise ValueError(f"list is one of {', '.join(LISTS)}")
+    if not ready(conn)["releases"]:
+        return []  # before cut-over 8 copies the caches: nothing counted yet (the page says so)
     got = _release_list(conn, default_tz)
     rows = [r for k in LISTS if which in (None, k) for r in got["lists"][k]]
     return [r for r in rows if artist is None or r["artist_norm"] == artist]
@@ -145,7 +147,8 @@ def followed_rows(conn: sqlite3.Connection, matched: bool | None = None, checked
                   due: bool | None = None) -> list[dict]:
     """PX: ``discover.followed``' rows: the artists watched for releases, each matched, checked and due or not, as
     ``releases.status`` counts them."""
-    _need(conn, "releases")
+    if not ready(conn)["releases"]:
+        return []
     ages = releases._page_ages(conn)
     due_now = {a["norm"] for a in releases.due(conn)}
     lib = _artists(conn)
@@ -226,6 +229,8 @@ def event_rows(conn: sqlite3.Connection, event: str | None = None, scale: str | 
     for name, v, allowed in (("event", event, EVENTS), ("scale", scale, SCALES), ("kind", kind, KINDS)):
         if v is not None and v not in allowed:
             raise ValueError(f"{name} is one of {', '.join(allowed)}")
+    if not ready(conn)["journey"]:
+        return []
     return [e for e in _events(conn)
             if (event is None or e["event"] == event) and (scale is None or e["scale"] == scale)
             and (kind is None or e["kind"] == kind) and (key is None or e["key"] == key)
