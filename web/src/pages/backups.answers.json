@@ -118,16 +118,16 @@
           "at": 1794817803.0,
           "ok": true,
           "kept": "daily",
-          "bytes": 204800,
+          "bytes": 225280,
           "files": {
             "library.sqlite": {
-              "bytes": 176128,
+              "bytes": 196608,
               "differ": {},
               "integrity": "ok",
               "ok": true,
               "rows": 49,
-              "sha256": "20b91b201c0a6e035c027ce9e53fc1716b6e6457ebe5f487b099586a231bada5",
-              "tables": 20
+              "sha256": "3ec1ef7fcf2ae66b9994134b2740f6790cec4361c4f34cfce01d4d7327667e62",
+              "tables": 23
             },
             "traqfreq.sqlite": {
               "bytes": 28672,
@@ -145,16 +145,16 @@
           "at": 1794731403.0,
           "ok": true,
           "kept": "daily",
-          "bytes": 200704,
+          "bytes": 221184,
           "files": {
             "library.sqlite": {
-              "bytes": 172032,
+              "bytes": 192512,
               "differ": {},
               "integrity": "ok",
               "ok": true,
               "rows": 48,
-              "sha256": "f4926343e2e84360b1461657b3a19587135b07d96c2960804a2a6bb375dbfb23",
-              "tables": 20
+              "sha256": "5e259624894ce27e4b8a9fc7573363f2ff093e02709609073eae29ab15c6ed7f",
+              "tables": 23
             },
             "traqfreq.sqlite": {
               "bytes": 28672,
@@ -172,16 +172,16 @@
           "at": 1794645003.0,
           "ok": true,
           "kept": "daily",
-          "bytes": 200704,
+          "bytes": 221184,
           "files": {
             "library.sqlite": {
-              "bytes": 172032,
+              "bytes": 192512,
               "differ": {},
               "integrity": "ok",
               "ok": true,
               "rows": 47,
-              "sha256": "43e38a1b2c5864c57dddca6c79e59f9b87c376b7433b30ca1e5f66d41854c839",
-              "tables": 20
+              "sha256": "6ed443286bf78e3fcddeec738a8155d4c379b8e3d87963f2a9c8a27a82c7f8d8",
+              "tables": 23
             },
             "traqfreq.sqlite": {
               "bytes": 28672,
@@ -199,16 +199,16 @@
           "at": 1794558603.0,
           "ok": true,
           "kept": "daily",
-          "bytes": 200704,
+          "bytes": 221184,
           "files": {
             "library.sqlite": {
-              "bytes": 172032,
+              "bytes": 192512,
               "differ": {},
               "integrity": "ok",
               "ok": true,
               "rows": 46,
-              "sha256": "5dad5b63cb303133c944a0ff6dc8f1a94785214a1edea9b07a1512db995bb356",
-              "tables": 20
+              "sha256": "544e71b57a19496147f9b95a4cb9e54e3966758a0d1c61ac36a6c8225daa7d91",
+              "tables": 23
             },
             "traqfreq.sqlite": {
               "bytes": 28672,
@@ -226,16 +226,16 @@
           "at": 1794472203.0,
           "ok": true,
           "kept": "daily",
-          "bytes": 192512,
+          "bytes": 212992,
           "files": {
             "library.sqlite": {
-              "bytes": 163840,
+              "bytes": 184320,
               "differ": {},
               "integrity": "ok",
               "ok": true,
               "rows": 45,
-              "sha256": "b232322acb8bef495f5d996810a73373249109a55e16c96e9c31ec3e8da58b21",
-              "tables": 20
+              "sha256": "a21800cfa9bd9ea168e342ba525ce1060882a01fbc85211e2399323f1ed2720c",
+              "tables": 23
             },
             "traqfreq.sqlite": {
               "bytes": 28672,
@@ -253,16 +253,16 @@
           "at": 1794385803.0,
           "ok": true,
           "kept": "daily",
-          "bytes": 192512,
+          "bytes": 212992,
           "files": {
             "library.sqlite": {
-              "bytes": 163840,
+              "bytes": 184320,
               "differ": {},
               "integrity": "ok",
               "ok": true,
               "rows": 44,
-              "sha256": "cfcd0b2cb84225c6094946dfad35a6340d9e0693307f584d441b4b6c85fc36ea",
-              "tables": 20
+              "sha256": "bcba692bb7d19fc37d828401c767690bb8b01c5a0decd3ddb02b9a9521d22ea1",
+              "tables": 23
             },
             "traqfreq.sqlite": {
               "bytes": 28672,
@@ -280,16 +280,16 @@
           "at": 1794299403.0,
           "ok": true,
           "kept": "daily",
-          "bytes": 192512,
+          "bytes": 212992,
           "files": {
             "library.sqlite": {
-              "bytes": 163840,
+              "bytes": 184320,
               "differ": {},
               "integrity": "ok",
               "ok": true,
               "rows": 43,
-              "sha256": "b274662ddb6576638fb26dc6fe23ca28be27e56635af7e80f59e84ab57fa1648",
-              "tables": 20
+              "sha256": "7042d65542461ca440a31734e9829f1c7cc8b2883f3cedad83170a24a8d76ff8",
+              "tables": 23
             },
             "traqfreq.sqlite": {
               "bytes": 28672,
@@ -307,16 +307,16 @@
           "at": 1794213003.0,
           "ok": true,
           "kept": "weekly",
-          "bytes": 192512,
+          "bytes": 212992,
           "files": {
             "library.sqlite": {
-              "bytes": 163840,
+              "bytes": 184320,
               "differ": {},
               "integrity": "ok",
               "ok": true,
               "rows": 42,
-              "sha256": "61c61d5d747685b4b277e896522342ab7724a4766ac081a4e5405265e14fa927",
-              "tables": 20
+              "sha256": "79a60507faec45c41ae7ae95aca565cdea1fe5619fe1dd4e8558819f676ec2f1",
+              "tables": 23
             },
             "traqfreq.sqlite": {
               "bytes": 28672,
@@ -334,16 +334,16 @@
           "at": 1794126603.0,
           "ok": true,
           "kept": "weekly",
-          "bytes": 192512,
+          "bytes": 212992,
           "files": {
             "library.sqlite": {
-              "bytes": 163840,
+              "bytes": 184320,
               "differ": {},
               "integrity": "ok",
               "ok": true,
               "rows": 41,
-              "sha256": "23e0a65cc28149b1777330d41c7e18474976a390ec60a20f6e6f5b76bcea3602",
-              "tables": 20
+              "sha256": "ec674fcc1871dc00de2de58247ecf7b3f2ed85da035319a32f83c1283893c065",
+              "tables": 23
             },
             "traqfreq.sqlite": {
               "bytes": 28672,
@@ -360,7 +360,7 @@
       "latest": {
         "at": 1794817803.0,
         "id": "2026-11-16",
-        "note": "Backed up 2026-11-16: library.sqlite 49 rows in 20 tables, integrity ok, counts equal to the live file; traqfreq.sqlite 0 rows in 3 tables, integrity ok, counts equal to the live file. Kept 9 (7 daily, 2 weekly).",
+        "note": "Backed up 2026-11-16: library.sqlite 49 rows in 23 tables, integrity ok, counts equal to the live file; traqfreq.sqlite 0 rows in 3 tables, integrity ok, counts equal to the live file. Kept 9 (7 daily, 2 weekly).",
         "ok": true,
         "run_id": 9
       },
@@ -441,13 +441,13 @@
             "error": null,
             "files": {
               "library.sqlite": {
-                "bytes": 176128,
+                "bytes": 196608,
                 "differ": {},
                 "integrity": "ok",
                 "ok": true,
                 "rows": 49,
-                "sha256": "20b91b201c0a6e035c027ce9e53fc1716b6e6457ebe5f487b099586a231bada5",
-                "tables": 20
+                "sha256": "3ec1ef7fcf2ae66b9994134b2740f6790cec4361c4f34cfce01d4d7327667e62",
+                "tables": 23
               },
               "traqfreq.sqlite": {
                 "bytes": 28672,
@@ -473,7 +473,7 @@
             },
             "removed": []
           },
-          "note": "Backed up 2026-11-16: library.sqlite 49 rows in 20 tables, integrity ok, counts equal to the live file; traqfreq.sqlite 0 rows in 3 tables, integrity ok, counts equal to the live file. Kept 9 (7 daily, 2 weekly).",
+          "note": "Backed up 2026-11-16: library.sqlite 49 rows in 23 tables, integrity ok, counts equal to the live file; traqfreq.sqlite 0 rows in 3 tables, integrity ok, counts equal to the live file. Kept 9 (7 daily, 2 weekly).",
           "reason": "Scheduled: Back up traqfreq's databases (Every day at 01:30)",
           "undo": "Nothing to undo: a backup only adds backups/2026-11-16 (replacing that day's earlier one once the new one checked) and removes the backups past 7 daily and 4 weekly (none removed this time)."
         },
@@ -577,7 +577,7 @@
             "library.sqlite": {
               "ok": true,
               "integrity": "ok",
-              "tables": 20,
+              "tables": 23,
               "rows": 49,
               "differ": {},
               "sha256_same": true

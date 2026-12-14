@@ -1,5 +1,6 @@
 import { numHref, numQuery, type NumberLine, type NumParams } from './numbers';
 import type { ListenRow } from './history';
+import { post } from './api';
 
 /**
  * T46, DISCOVER (docs/specs/p7-new-modules.md, "Built in T46"): new releases, the journey and a story per artist,
@@ -15,6 +16,8 @@ export type Release = {
   mbid: string; title: string; type: string | null; secondary: string[]; date: string; precision: 'day' | 'month';
   artist: string; artist_mbid: string; artist_plays: number; artist_rank: number; upcoming: boolean;
   album_key: number | null; list: 'out_now' | 'coming_up' | 'owned'; artist_norm: string; story: StorySubject;
+  /** T47: its wishlist key (an album by its artist and title, normalised). */
+  wish: string;
 };
 
 export type Releases = {
@@ -36,7 +39,11 @@ export type Journey = {
   rules: { events: string; phase_plays: string };
 };
 
-export type DiscoverHome = { ready: { releases: boolean; journey: boolean }; releases: Releases | null; journey: Journey | null };
+export type DiscoverHome = {
+  ready: { releases: boolean; journey: boolean }; releases: Releases | null; journey: Journey | null;
+  /** T47: played not owned, missing tracks and the wishlist, counted; the wishlist's keys. */
+  parts: DiscoverParts; wished: string[];
+};
 
 export type Moment = {
   id: string; type: string; date: string; label: string; title: string; body: string; plays: NumParams; value: number;
@@ -67,3 +74,76 @@ export const playsNum = (s: StorySubject | NumParams, extra: NumParams = {}) => 
 
 /** The rows page a DISCOVER number's "All N rows" opens: /discover/rows/<metric>?<params>. */
 export const rowsApi = (metric: string, query: string) => `/api/discover/rows/${metric}${query}`;
+
+// --- T47: played not owned, missing tracks, the wishlist ---------------------------------------------------------------
+
+/** What a wish is: an artist, an album or a track, and the list it was added from. */
+export type WishKind = 'artist' | 'album' | 'track';
+export type WishOrigin = 'unowned' | 'gaps' | 'releases';
+export type WishItem = { kind: WishKind; artist: string; title?: string | null; album?: string | null; mbid?: string | null; origin: WishOrigin };
+
+/** An artist, album or song played and not owned (jimbo-dj's pages.missing), with its plays' params and wishlist key. */
+export type Unowned = {
+  kind: WishKind; key: string; name: string; artist: string | null; plays: number; artist_in_library: boolean;
+  first?: number; last?: number; params: NumParams; wish: string;
+};
+
+export type UnownedPage = {
+  artists: Unowned[]; albums: Unowned[]; tracks: Unowned[]; limit: number;
+  totals: { artists: number; albums: number; tracks: number; plays: number }; rules: { unowned: string }; wished: string[];
+};
+
+export type AlbumState = 'gaps' | 'complete' | 'no_match' | 'not_found' | 'not_checked';
+
+export type ReleaseTrack = {
+  disc: number; position: number | null; number: string | null; title: string; recording: string | null;
+  length_ms: number | null; owned_by: number | null; how: 'title' | 'position' | null;
+};
+export type Gap = ReleaseTrack & { album_key: number; album: string; artist: string; mbid: string; wish: string };
+
+export type AlbumCheck = {
+  album_key: number; album: string; artist: string; mbid: string | null; state: AlbumState; tracks_owned: number;
+  tracks_release: number | null; missing: number; release_title: string | null; checked_at: number | null;
+  tracks: ReleaseTrack[] | null; gaps: Gap[];
+};
+
+export type AlbumCounts = Record<AlbumState, number> & { albums: number; missing: number };
+
+export type JobInfo = { id: string; label: string; when: string; owned: boolean; on: boolean; next: number | null;
+  last: { started_at: number; ok: boolean; note: string } | null };
+
+export type TracksPage = {
+  albums: AlbumCheck[]; counts: AlbumCounts; rules: { albums: string; gaps: string; job: string }; job: JobInfo;
+  musicbrainz: boolean; wished: string[];
+};
+
+export type Wish = {
+  key: string; kind: WishKind; artist: string; title: string | null; album: string | null; mbid: string | null;
+  origin: WishOrigin; listed: boolean; added_at: number; reason: string; changed_at: number;
+};
+
+export type WishChange = {
+  id: number; at: number; key: string; action: 'add' | 'remove' | 'undo'; reason: string; undoes: number | null;
+  undone_by: number | null; run_id: number | null; kind: WishKind | null; what: string;
+};
+
+export type WishlistPage = {
+  items: Wish[]; total: number; kinds: Record<WishKind, number>; origins: Record<WishOrigin, number>;
+  changes: WishChange[]; changes_total: number; actions: Record<'add' | 'remove' | 'undo', number>;
+  rules: { wishlist: string; changes: string };
+};
+
+export type DiscoverParts = {
+  unowned: UnownedPage['totals'] | null; albums: AlbumCounts; wishlist: number;
+};
+
+/** What a wishlist change answers: its note, for the toast. */
+export type Noted = { note: string };
+
+export const UNOWNED = '/discover/unowned';
+export const TRACKS = '/discover/tracks';
+export const WISHLIST = '/discover/wishlist';
+export const WISHLIST_API = '/api/discover/wishlist';
+
+/** T47: a wishlist change (add, remove, undo): POSTed with its reason; the answer's note goes in a toast. */
+export const wishPost = (url: string, body: object) => post<Noted>(url, body);

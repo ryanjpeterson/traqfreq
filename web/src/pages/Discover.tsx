@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Columns, KeyValue, List, Page, Section, StatGrid, StatTile } from '@/components/ui/kit';
 import { ModuleHead } from '@/components/ModuleHead';
@@ -16,6 +17,8 @@ import { Line, Note, Onward, Pad, Problem, Rows, Waiting } from './blocks';
 import { LineRows } from './NumberPage';
 import { OffsetPager } from './Tags';
 import { TrackItems, trackArt, useTrackLayout } from './TrackItems';
+import { PartsPart } from './DiscoverParts';
+import { WishButton, useWish, type Wishes } from '@/components/WishButton';
 
 /**
  * T46, DISCOVER (D4; docs/specs/p7-new-modules.md, "Built in T46"): new releases from the artists you play (out now,
@@ -48,16 +51,20 @@ function homeOf(s: StorySubject): string | null {
 
 /** DISCOVER's own page, /discover. */
 export function Discover() {
-  const load = useGet<DiscoverHome>(DISCOVER_API);
+  const [reload, setReload] = useState(0);
+  const load = useGet<DiscoverHome>(DISCOVER_API, reload);
   const d = load.state === 'ok' ? load.data : null;
+  // T47: a new release can go on the wishlist, with a reason (logged, undone on the wishlist's page)
+  const wishes = useWish(d?.wished ?? [], () => setReload((n) => n + 1));
   return (
     <Page>
       <ModuleHead module="D" lede={t('discover.lede')} />
-      {load.state === 'loading' && <Waiting text={t('discover.loading')} />}
+      {load.state === 'loading' && !d && <Waiting text={t('discover.loading')} />}
       {load.state === 'failed' && <Problem title={t('discover.failed')} body={t('discover.failedBody')} />}
       {d && (
         <>
-          {d.releases ? <ReleasesPart r={d.releases} /> : (
+          <PartsPart p={d.parts} />
+          {d.releases ? <ReleasesPart r={d.releases} wishes={wishes} /> : (
             <Section title={t('discover.releases.title')}><Note>{t('discover.releases.notReady')}</Note></Section>
           )}
           {d.journey ? <JourneyPart j={d.journey} /> : (
@@ -69,7 +76,7 @@ export function Discover() {
   );
 }
 
-function ReleasesPart({ r }: { r: Releases }) {
+function ReleasesPart({ r, wishes }: { r: Releases; wishes: Wishes }) {
   const st = r.status;
   return (
     <>
@@ -94,6 +101,7 @@ function ReleasesPart({ r }: { r: Releases }) {
           {!st.enabled && <Note>{t('discover.mbOff')}</Note>}
           <div data-px="rule"><Note>{r.rules.releases}</Note></div>
           <div data-px="rule"><Note>{r.rules.followed}</Note></div>
+          {wishes.field}
         </Pad>
       </Section>
       <Columns>
@@ -103,7 +111,7 @@ function ReleasesPart({ r }: { r: Releases }) {
               action={r[k].length > 0 ? <Onward to={numHref('discover.releases', { list: k })} label={t('px.about')} /> : undefined}>
               {r[k].length === 0 ? <Pad><p>{t(`discover.list.${k}.none` as StringKey)}</p></Pad> : (
                 <Rows label={t(`discover.list.${k}` as StringKey)}>
-                  {r[k].map((x) => <ReleaseLine key={x.mbid} x={x} />)}
+                  {r[k].map((x) => <ReleaseLine key={x.mbid} x={x} wishes={k === 'owned' ? null : wishes} />)}
                 </Rows>
               )}
             </Section>
@@ -116,7 +124,7 @@ function ReleasesPart({ r }: { r: Releases }) {
 
 /** A release: its title (its album's page once it's in the library), its artist (the library's page, else the
  *  artist's story), its date and kind, and the artist's plays (the reason it ranks where it does). */
-function ReleaseLine({ x }: { x: Release }) {
+function ReleaseLine({ x, wishes }: { x: Release; wishes: Wishes | null }) {
   const artistTo = x.story.artist_key != null ? artistHref(x.story.artist_key) : storyHref(x.story);
   return (
     <Line
@@ -126,7 +134,11 @@ function ReleaseLine({ x }: { x: Release }) {
         <Px kind="date">{when(x.date, x.precision)}</Px>
         {x.type && <>{' · '}{[x.type, ...x.secondary].join(', ')}</>}
       </>}>
-      <NumLink text={count(x.artist_plays, 'play')} to={playsNum({ artist: x.artist_norm })} of={tf('discover.artistPlays', { a: x.artist })} />
+      <span className="inline-flex flex-wrap items-center justify-end gap-2">
+        <NumLink text={count(x.artist_plays, 'play')} to={playsNum({ artist: x.artist_norm })} of={tf('discover.artistPlays', { a: x.artist })} />
+        {wishes && <WishButton wishes={wishes} wish={x.wish} name={tf('discover.wish.by', { title: x.title, artist: x.artist })}
+          item={{ kind: 'album', artist: x.artist, title: x.title, mbid: x.mbid, origin: 'releases' }} />}
+      </span>
     </Line>
   );
 }

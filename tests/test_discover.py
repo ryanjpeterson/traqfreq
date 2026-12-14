@@ -101,7 +101,8 @@ class Resp:
 
 
 class FakeMB:
-    """MusicBrainz's artist lookup, release-group browse and artist search, answered from invented data."""
+    """MusicBrainz's artist lookup, release-group browse and artist search (T47: and a release's track list), answered
+    from invented data."""
 
     def __init__(self):
         self.calls: list[dict] = []
@@ -120,6 +121,11 @@ class FakeMB:
             mbid = path.split("/")[1]
             return Resp(200, {"name": "The Paper Lanterns" if mbid == LANTERNS else "Ada Vey", "type": "Group",
                               "relations": [], "life-span": {"begin": "2016"}})
+        if path.startswith("release/"):  # T47: a release's track list (release_tracks)
+            got = MF.MB_RELEASE_TRACKS.get(path.split("/")[1], "error")
+            if got == "error":
+                return Resp(500, {})
+            return Resp(404, {}) if got is None else Resp(200, got)
         if path == "release-group":
             artist = params["artist"]
             groups = [{"id": f"rg-{artist[-3:]}-1", "title": "Night Ferry", "first-release-date": "2026-10-02",

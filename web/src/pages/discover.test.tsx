@@ -1,19 +1,26 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { Shell } from '../App';
 import { parseRoute } from '../app/route';
 import { playsNum, storyHref } from '../app/discover';
 import ANSWERS from './numbers.answers.json';
-import { findSection } from '../test/find';
+import { findSection, section } from '../test/find';
 
 // T46: DISCOVER on the fixture's answers with its caches (scripts/numbers_answers.py, build(discover=True)): invented
 // rows, never real data.
 const answers = ANSWERS as Record<string, unknown>;
 const ALL = (answers['/api/modules'] as { modules: { id: string }[] }).modules;
 
+const posts: { url: string; body: Record<string, unknown> }[] = [];
+
 function open(path: string, on: (id: string) => boolean = () => true) {
   const modules = { modules: ALL.map((m) => ({ ...m, on: on(m.id) })) };
-  vi.stubGlobal('fetch', vi.fn(async (url: string) => {
+  posts.length = 0;
+  vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
+    if (init?.method === 'POST') {  // T47: a wishlist change, answered as the API does
+      posts.push({ url, body: JSON.parse(String(init.body)) });
+      return { ok: true, status: 200, json: async () => ({ ok: true, note: 'Changed.' }) };
+    }
     const data = url === '/api/modules' ? modules : answers[url];
     return data === undefined ? { ok: false, status: 404, json: async () => ({}) } : { ok: true, status: 200, json: async () => data };
   }));
@@ -86,5 +93,84 @@ describe('DISCOVER (T46)', () => {
     cleanup();
     open('/discover', (id) => id !== 'D');
     expect(await screen.findByText('No such page')).toBeTruthy();
+  });
+});
+
+// T47: played not owned, missing tracks and the wishlist, on the same answers (scripts/numbers_answers.py: the release
+// track lists loaded, three adds, a remove and its undo).
+describe('DISCOVER parts (T47)', () => {
+  it('routes the three pages and counts each part on /discover, every count a number page', async () => {
+    expect(parseRoute('/discover/unowned')).toEqual({ page: 'module', module: 'D', sub: 'unowned' });
+    expect(parseRoute('/discover/tracks')).toEqual({ page: 'module', module: 'D', sub: 'tracks' });
+    expect(parseRoute('/discover/wishlist')).toEqual({ page: 'module', module: 'D', sub: 'wishlist' });
+    open('/discover');
+    const next = await findSection('Where to go next');
+    expect(hrefs(next)).toEqual(expect.arrayContaining([
+      '/discover/unowned', '/discover/tracks', '/discover/wishlist', '/discover/n/unowned?kind=artist',
+      '/discover/n/unowned_plays', '/discover/n/gaps', '/discover/n/albums?state=gaps', '/discover/n/wishlist']));
+    expect(within(next).getByRole('link', { name: /^2 tracks/ }).getAttribute('href')).toBe('/discover/n/gaps');
+  });
+
+  it('adds a new release to the wishlist only with a reason; one already on it says so', async () => {
+    open('/discover');
+    const out = await findSection('Out now');
+    expect(within(out).getByText('On the wishlist')).toBeTruthy();  // Night Ferry: added, removed, undone
+    const soon = await findSection('Coming soon');
+    const add = within(soon).getByRole('button', { name: 'Add Spring Tide by The Paper Lanterns to the wishlist' });
+    expect((add as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.change(screen.getByLabelText('Reason for adding'), { target: { value: 'Next spring' } });
+    fireEvent.click(add);
+    await waitFor(() => expect(posts).toHaveLength(1));
+    expect(posts[0]).toEqual({ url: '/api/discover/wishlist', body: {
+      kind: 'album', artist: 'The Paper Lanterns', title: 'Spring Tide', mbid: '00000000-0000-4000-9000-000000000403',
+      origin: 'releases', reason: 'Next spring' } });
+  });
+
+  it("lists what you played and don't own, each with its plays and the way onto the wishlist", async () => {
+    open('/discover/unowned');
+    expect(await screen.findByRole('heading', { level: 1, name: 'Played, not owned' })).toBeTruthy();
+    const artists = await findSection('Artists');
+    expect(within(artists).getByRole('link', { name: 'Marram Grass' }).getAttribute('href')).toBe('/discover/story?artist=marramgrass');
+    expect(hrefs(artists)).toContain('/discover/n/unowned_plays?artist=marramgrass');
+    const albums = section('Albums');
+    expect(within(albums).getByText('On the wishlist')).toBeTruthy();  // Shore Lines
+    expect(hrefs(albums)).toContain('/discover/n/unowned_plays?album=adavey%7Cliveatthehall');
+    expect(within(albums).getByText('artist in your library', { exact: false })).toBeTruthy();
+    fireEvent.change(screen.getByLabelText('Reason for adding'), { target: { value: 'Heard it live' } });
+    fireEvent.click(within(albums).getByRole('button', { name: 'Add Live at the Hall by Ada Vey to the wishlist' }));
+    await waitFor(() => expect(posts).toHaveLength(1));
+    expect(posts[0].body).toEqual({ kind: 'album', artist: 'Ada Vey', title: 'Live at the Hall', origin: 'unowned',
+      reason: 'Heard it live' });
+  });
+
+  it('checks each album against its release: the missing tracks, and the albums with no match say so', async () => {
+    open('/discover/tracks');
+    const low = await findSection('Low Tide Radio');
+    expect(within(low).getByRole('link', { name: /^2 tracks of 4 missing/ }).getAttribute('href')).toBe('/discover/n/gaps?album_key=202');
+    expect(within(low).getByText('Paper Boats')).toBeTruthy();
+    expect(within(low).getByText('On the wishlist')).toBeTruthy();
+    expect(within(low).getByRole('button', { name: 'Add Lighthouse (Reprise) by The Paper Lanterns to the wishlist' })).toBeTruthy();
+    const unchecked = section('Not checked');
+    expect(within(unchecked).getByText('No MusicBrainz match')).toBeTruthy();  // Ringbahn: no release ID
+    expect(within(unchecked).getByText('Not in MusicBrainz')).toBeTruthy();  // Quiet Engines: MusicBrainz has none
+    expect(hrefs(document.body)).toEqual(expect.arrayContaining(['/discover/n/albums?state=no_match', '/discover/n/albums?state=not_found']));
+  });
+
+  it('shows the wishlist and every change; removing and undoing need a reason', async () => {
+    open('/discover/wishlist');
+    const on = await findSection('On the wishlist');
+    expect(within(on).getByRole('link', { name: 'Shore Lines by Marram Grass' })).toBeTruthy();
+    const changes = section('Changes');
+    expect(within(changes).getByText('#5 undid #4: Night Ferry by The Paper Lanterns')).toBeTruthy();
+    expect(within(changes).getByText('undone by #5')).toBeTruthy();
+    const undo = within(changes).getByRole('button', { name: 'Undo change #5' }) as HTMLButtonElement;
+    expect(undo.disabled).toBe(true);
+    fireEvent.change(screen.getByLabelText('Reason for removing or undoing'), { target: { value: 'Got it' } });
+    fireEvent.click(within(on).getByRole('button', { name: 'Remove Shore Lines by Marram Grass from the wishlist' }));
+    await waitFor(() => expect(posts).toHaveLength(1));
+    expect(posts[0]).toEqual({ url: '/api/discover/wishlist/remove', body: { key: 'album:marramgrass|shorelines', reason: 'Got it' } });
+    fireEvent.click(undo);
+    await waitFor(() => expect(posts).toHaveLength(2));
+    expect(posts[1]).toEqual({ url: '/api/discover/wishlist/undo/5', body: { reason: 'Got it' } });
   });
 });

@@ -126,7 +126,8 @@ def _release_list(conn: sqlite3.Connection, default_tz: str | None) -> dict:
         for r in new[k]:
             a = followed.get(r["artist_mbid"])
             norm = a["norm"] if a else norm_artist(r["artist"])
-            out[k].append({**r, "list": k, "artist_norm": norm, "story": artist_subject(conn, norm, r["artist_mbid"], lib)})
+            out[k].append({**r, "list": k, "artist_norm": norm, "story": artist_subject(conn, norm, r["artist_mbid"], lib),
+                           "wish": f"album:{norm}|{norm_title(r['title'])}"})  # T47: its wishlist key
     return {"today": today.isoformat(), "lists": out, "out_now_days": new["out_now_days"],
             "ahead_days": new["ahead_days"]}
 

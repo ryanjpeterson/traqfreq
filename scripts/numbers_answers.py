@@ -136,6 +136,19 @@ with tempfile.TemporaryDirectory() as d, mock.patch("time.time", lambda: NOW):
     def q(params: dict) -> str:
         return urlencode({k: ("true" if v is True else "false" if v is False else v) for k, v in params.items()})
 
+    # T47: the release_tracks job's rows for the fixture's releases, and a wishlist made the way the page makes it (each
+    # change with its reason: three adds, a remove and its undo), before any DISCOVER answer is read.
+    mf.load_release_tracks(ds.data_dir)
+    for item in ({"kind": "album", "artist": "Marram Grass", "title": "Shore Lines", "origin": "unowned"},
+                 {"kind": "track", "artist": "The Paper Lanterns", "title": "Paper Boats", "album": "Low Tide Radio",
+                  "origin": "gaps"},
+                 {"kind": "album", "artist": "The Paper Lanterns", "title": "Night Ferry", "origin": "releases",
+                  "mbid": "00000000-0000-4000-9000-000000000402"}):
+        assert dc.post("/api/discover/wishlist", json={**item, "reason": "Fixture: wanted"}).status_code == 200
+    assert dc.post("/api/discover/wishlist/remove", json={"key": "album:paperlanterns|nightferry",
+                                                          "reason": "Fixture: changed my mind"}).status_code == 200
+    assert dc.post("/api/discover/wishlist/undo/4", json={"reason": "Fixture: wanted after all"}).status_code == 200
+
     home = dc.get("/api/discover").json()
     out["/api/discover"] = home
     nums: list[tuple[str, dict]] = [("discover.releases", {}), ("discover.followed", {}), ("discover.events", {})]
@@ -163,7 +176,22 @@ with tempfile.TemporaryDirectory() as d, mock.patch("time.time", lambda: NOW):
         for e in page["phases"]:
             if e["event"] == "phase":
                 nums.append(("discover.events", {"event": "phase", "kind": e["kind"], "key": e["key"]}))
-    for name, params in (("releases", {}), ("followed", {}), ("events", {}), ("plays", {"artist": "paperlanterns"})):
+    # T47: played not owned, missing tracks and the wishlist: their pages, every number they link to, their rows.
+    for url in ("/api/discover/unowned", "/api/discover/tracks", "/api/discover/wishlist"):
+        out[url] = dc.get(url).json()
+    nums += [("discover.unowned", {"kind": k}) for k in ("artist", "album", "track")] + [("discover.unowned_plays", {})]
+    for part in ("artists", "albums", "tracks"):
+        nums += [("discover.unowned_plays", x["params"]) for x in out["/api/discover/unowned"][part]]
+    nums += [("discover.albums", {})] + [("discover.albums", {"state": st}) for st in
+                                          ("gaps", "complete", "no_match", "not_found", "not_checked")]
+    nums += [("discover.gaps", {})] + [("discover.gaps", {"album_key": a["album_key"]})
+                                       for a in out["/api/discover/tracks"]["albums"] if a["state"] == "gaps"]
+    nums += [("discover.wishlist", {})] + [("discover.wishlist", {"kind": k}) for k in ("artist", "album", "track")]
+    nums += [("discover.wishlist", {"origin": o}) for o in ("unowned", "gaps", "releases")]
+    nums += [("discover.wishlist_changes", {})]
+    for name, params in (("releases", {}), ("followed", {}), ("events", {}), ("plays", {"artist": "paperlanterns"}),
+                         ("unowned", {"kind": "artist"}), ("unowned", {"kind": "album"}), ("unowned_plays", {}),
+                         ("albums", {}), ("gaps", {}), ("wishlist", {}), ("wishlist_changes", {})):
         url = f"/api/discover/rows/{name}?{q({**params, 'limit': 100})}"
         out[url] = dc.get(url).json()
     seen = set()
