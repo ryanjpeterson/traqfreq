@@ -4,11 +4,15 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 ### Added
+- T45 (P7, DISCOVER): cut-over 8, `traqfreq-cutover copy discover`, copies jimbo-dj's `mb_artist_pages`, `journey_events`, `setlist_cache` and `stats` (each when jimbo-dj has made it) with the count check, rollback and the switch-off check, on SETUP's Cut-overs card.
+- T45: the `releases`, `journey` and `stats` jobs are taken over by traqfreq's scheduler (jimbo-dj's code vendored unchanged: `releases.py`, `journey.py`, `story.py`, MusicBrainz's artist pages and name search); they write only once `discover` is owned, refused and logged before, each run in the log. `stats` rebuilds traqfreq's own summaries; jimbo-dj's copied stats stay as copied.
+- T45: a DISCOVER switch on SETUP (Modules), off by default, with a reason, logged and undoable; once set it decides over `TRAQFREQ_MODULES`.
 - TX5 (PX): every number on every page opens its own page or its rows, zero counts and every bar of a chart too; the rest (dates, ranks, versions, rules, phase names) are marked, and the crawl now fails if a page shows a number that goes nowhere or a tag name that isn't a link. `scripts/px_gate.py --url …` checks it on live data: every number page adds up, every tag has a page (GET only).
 - The PX gate passed on live data (2026-12-10): every number page adds up (4,565 asked) and every tag has a page (1,219).
 - TX5: the Tracks list takes `bitrate=none` (the tracks with no bitrate); HISTORY's heatmap gives its span, so a day opens its plays.
 
 ### Fixed
+- The log called a play recount (`dedupe_order`) by its job id; it is "Plays recounted".
 - A sync was reported as not ok whenever MusicBrainz had nothing new to look up: jimbo-dj's count of lookups found ("ok": 0) overwrote the step's own result. The count is now "found".
 
 ### Changed
