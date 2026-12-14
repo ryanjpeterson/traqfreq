@@ -23,8 +23,11 @@ cut-over 5's file_tags read). This module replaces all three with one scheduler,
 - **traqfreq's own jobs** (T44): ``backup`` (traqfreq.backups) has no jimbo-dj counterpart and no cut-over to wait
   for: it is due once ``library.sqlite`` exists, at ``TRAQFREQ_BACKUP`` (01:30 by default), after jimbo-dj's jobs in
   ``ORDER``. ``MOVED`` is jimbo-dj's jobs only (cut-over 6's gate counts those).
-- **What's left of jimbo-dj's list** (``releases``, ``journey``, ``stats``) is named for P7 with the reason: each
-  writes a cache or a DISCOVER table traqfreq doesn't own (``P7``).
+- **What was left of jimbo-dj's list** (``releases``, ``journey``, ``stats``) was named for P7 until T45; they are
+  taken over now (traqfreq.discover), due once cut-over 8 (``discover``) is owned, at jimbo-dj's times (``SCHEDULE_*``),
+  ``TRAQFREQ_DISCOVER_JOBS=off`` turning the three off. ``MOVED`` stays cut-over 6's eight (its gate counts those);
+  ``DISCOVER`` is the three, which DISCOVER's gate counts (T48). ``P7`` is empty: every one of jimbo-dj's jobs is
+  traqfreq's.
 
 Each run is logged by the job itself in ``runs`` (``own.log_run``), with its reason, note, counts and undo: the log
 page (``log``) reads them back, newest first.
@@ -40,7 +43,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from urllib.parse import quote
 
-from . import backups, file_tags, legacy, nightly, own, playlist_jobs, plexsync
+from . import backups, discover, file_tags, legacy, nightly, own, playlist_jobs, plexsync
 from .playlog import StepFailed, StepRefused
 from .playlist_writes import BadRequest, NotFound
 from .settings import Settings
@@ -71,21 +74,18 @@ TAKEN: dict[str, Job] = {
     **{j: Job(j, playlist_jobs.pw.CUTOVER, playlist_jobs.RUN_JOB[j], "TRAQFREQ_PLAYLIST_JOBS") for j in playlist_jobs.JOBS},
     "file_tags": Job("file_tags", file_tags.CUTOVER, file_tags.JOB, "TRAQFREQ_FILE_TAGS"),
     "backup": Job("backup", None, backups.JOB, "TRAQFREQ_BACKUP"),
+    # T45, cut-over 8 (P7): DISCOVER's three, logged under their own names.
+    **{j: Job(j, discover.CUTOVER, j, "TRAQFREQ_DISCOVER_JOBS") for j in discover.JOBS},
 }
 OWN = ("backup",)  # traqfreq's own jobs (no jimbo-dj counterpart, no cut-over), after jimbo-dj's
-MOVED = tuple(j for j in schedule.JOBS if j in TAKEN)  # jimbo-dj's jobs, in jimbo-dj's order
-ORDER = MOVED + OWN
+DISCOVER = discover.JOBS  # T45: taken over with cut-over 8; DISCOVER's gate (T48) counts them
+# jimbo-dj's jobs taken over in P6, in jimbo-dj's order: cut-over 6's gate counts these.
+MOVED = tuple(j for j in schedule.JOBS if j in TAKEN and j not in DISCOVER)
+ORDER = tuple(j for j in schedule.JOBS if j in TAKEN) + OWN  # every job, in jimbo-dj's order, then traqfreq's own
 
-# What's left of jimbo-dj's job list, and why each waits for P7 (spec: "Not in P6").
-P7 = {
-    "releases": "Checks MusicBrainz for new releases of the artists you play and keeps them in jimbo-dj's releases "
-                "tables, which DISCOVER reads. DISCOVER and its tables move in P7; until then the check is jimbo-dj's.",
-    "journey": "Finds your listening phases again and keeps them in jimbo-dj's journey_events (DISCOVER's journey). A "
-               "P7 cache: jimbo-dj also rebuilds it when it starts, and its history no longer changes once the play "
-               "log is traqfreq's, so nothing goes stale while it waits.",
-    "stats": "Rebuilds jimbo-dj's cached stats rows (statcache) that the P1 and P2 gates compare with. A P7 cache: "
-             "rebuilt from jimbo-dj's own tables, which no longer change once they're traqfreq's.",
-}
+# What's left of jimbo-dj's job list, and why each waits (T42 named releases, journey and stats here; T45 took them
+# over). Kept, empty, so the API and SETUP still answer it.
+P7: dict[str, str] = {}
 
 _run_lock = threading.Lock()  # one job at a time: the scheduled runs and Run now
 _state: dict = {"started": False, "started_at": None, "running": None, "thread": None}
@@ -131,6 +131,8 @@ def env_on(settings: Settings, job: str) -> bool:
         return bool(settings.file_tags)
     if job == "backup":
         return bool(settings.backup)
+    if job in DISCOVER:
+        return bool(settings.discover_jobs)
     return bool(settings.playlist_jobs)
 
 
@@ -230,6 +232,8 @@ def _call(settings: Settings, job: str, reason: str, transport=None) -> dict:
             out = file_tags.run(settings, reason)
         elif job == "backup":
             out = backups.run(settings, reason)
+        elif job in DISCOVER:
+            out = discover.run(settings, job, reason)
         else:
             out = playlist_jobs.run(settings, job, reason)
         return {"job": job, "ok": bool(out.get("ok")), "note": out.get("note") or "", "run_id": out.get("run_id")}

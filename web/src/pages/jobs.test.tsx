@@ -43,15 +43,15 @@ describe("traqfreq's scheduler (T42)", () => {
     api({ [JOBS_API]: J.before.jobs, [JOBS_GATE_API]: J.before.gate });
     render(<MemoryRouter><JobsCard /><JobsGateCard /></MemoryRouter>);
     const list = await screen.findByRole('list', { name: 'Scheduled jobs' });
-    expect(within(list).getAllByRole('listitem')).toHaveLength(9); // T44: the backup after jimbo-dj's eight
+    expect(within(list).getAllByRole('listitem')).toHaveLength(12); // T44: the backup after jimbo-dj's; T45: DISCOVER's three
+    expect(within(list).getAllByText(/Waits for the discover cut-over/)).toHaveLength(3);
     expect(within(list).getAllByText(/Waits for the playlists cut-over: jimbo-dj still runs it/)).toHaveLength(6);
     expect(within(list).getByText(/Every day at 02:00 \(TRAQFREQ_NIGHTLY\) · Waits for the plex cut-over/)).toBeTruthy();
     expect(screen.getByText('Scheduler off')).toBeTruthy(); // a Settings made in code: TRAQFREQ_SCHEDULER off
     expect(within(list).queryByText(/ · Next /)).toBeNull(); // nothing runs at its time while it's off
     for (const b of within(list).getAllByRole('button', { name: /Run now/ })) expect((b as HTMLButtonElement).disabled).toBe(true);
-    const p7 = screen.getByRole('list', { name: "Still jimbo-dj's, until P7" });
-    expect(within(p7).getAllByRole('listitem')).toHaveLength(3);
-    expect(within(p7).getByText('Check for new releases')).toBeTruthy();
+    expect(screen.queryByRole('list', { name: "Still jimbo-dj's, until P7" })).toBeNull(); // T45: none left
+    expect(within(list).getByText('Check for new releases')).toBeTruthy();
     expect(screen.getByText('No job run recorded in jimbo-dj')).toBeTruthy();
     const gate = await screen.findByRole('list', { name: 'Cut-over 6 gate' });
     expect(within(gate).getAllByRole('listitem')).toHaveLength(4);

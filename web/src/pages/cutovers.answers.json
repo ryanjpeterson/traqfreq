@@ -18,6 +18,7 @@
         "optional": [
           "mb_artist_names"
         ],
+        "own_tables": [],
         "meta": [
           "last_sync",
           "server",
@@ -45,6 +46,7 @@
           "retagged"
         ],
         "optional": [],
+        "own_tables": [],
         "meta": [
           "analyzer_settings",
           "analyzer_command",
@@ -53,6 +55,74 @@
           "analyzer_last_start",
           "analyzer_last_run",
           "analysis_pause"
+        ],
+        "state": "not_copied",
+        "copied_at": null,
+        "stamp": null,
+        "check": null,
+        "note": null,
+        "switch_off": null
+      },
+      {
+        "name": "playlists",
+        "title": "Playlists",
+        "tables": [
+          "saved_playlists"
+        ],
+        "optional": [
+          "mixes",
+          "cluster_runs",
+          "clusters",
+          "cluster_members",
+          "bans"
+        ],
+        "own_tables": [
+          "playlist_servers"
+        ],
+        "meta": [
+          "cluster_run",
+          "bans_version",
+          "store_adopted",
+          "cover_style"
+        ],
+        "state": "not_copied",
+        "copied_at": null,
+        "stamp": null,
+        "check": null,
+        "note": null,
+        "switch_off": null
+      },
+      {
+        "name": "tags",
+        "title": "Fix in Plex",
+        "tables": [],
+        "optional": [
+          "tag_edits",
+          "tag_file_edits",
+          "file_tags"
+        ],
+        "own_tables": [],
+        "meta": [],
+        "state": "not_copied",
+        "copied_at": null,
+        "stamp": null,
+        "check": null,
+        "note": null,
+        "switch_off": null
+      },
+      {
+        "name": "discover",
+        "title": "DISCOVER's caches",
+        "tables": [],
+        "optional": [
+          "mb_artist_pages",
+          "journey_events",
+          "setlist_cache",
+          "stats"
+        ],
+        "own_tables": [],
+        "meta": [
+          "journey_state"
         ],
         "state": "not_copied",
         "copied_at": null,
@@ -89,7 +159,7 @@
       "at": "02:00",
       "tz": "America/Denver",
       "enabled": true,
-      "started": true,
+      "started": false,
       "next": 1794214800.0,
       "last": null,
       "env": "TRAQFREQ_NIGHTLY"
@@ -135,6 +205,7 @@
         "optional": [
           "mb_artist_names"
         ],
+        "own_tables": [],
         "meta": [
           "last_sync",
           "server",
@@ -402,6 +473,7 @@
           "retagged"
         ],
         "optional": [],
+        "own_tables": [],
         "meta": [
           "analyzer_settings",
           "analyzer_command",
@@ -410,6 +482,74 @@
           "analyzer_last_start",
           "analyzer_last_run",
           "analysis_pause"
+        ],
+        "state": "not_copied",
+        "copied_at": null,
+        "stamp": null,
+        "check": null,
+        "note": null,
+        "switch_off": null
+      },
+      {
+        "name": "playlists",
+        "title": "Playlists",
+        "tables": [
+          "saved_playlists"
+        ],
+        "optional": [
+          "mixes",
+          "cluster_runs",
+          "clusters",
+          "cluster_members",
+          "bans"
+        ],
+        "own_tables": [
+          "playlist_servers"
+        ],
+        "meta": [
+          "cluster_run",
+          "bans_version",
+          "store_adopted",
+          "cover_style"
+        ],
+        "state": "not_copied",
+        "copied_at": null,
+        "stamp": null,
+        "check": null,
+        "note": null,
+        "switch_off": null
+      },
+      {
+        "name": "tags",
+        "title": "Fix in Plex",
+        "tables": [],
+        "optional": [
+          "tag_edits",
+          "tag_file_edits",
+          "file_tags"
+        ],
+        "own_tables": [],
+        "meta": [],
+        "state": "not_copied",
+        "copied_at": null,
+        "stamp": null,
+        "check": null,
+        "note": null,
+        "switch_off": null
+      },
+      {
+        "name": "discover",
+        "title": "DISCOVER's caches",
+        "tables": [],
+        "optional": [
+          "mb_artist_pages",
+          "journey_events",
+          "setlist_cache",
+          "stats"
+        ],
+        "own_tables": [],
+        "meta": [
+          "journey_state"
         ],
         "state": "not_copied",
         "copied_at": null,
@@ -570,10 +710,10 @@
         "ok": true,
         "counts": {
           "errors": 0,
+          "found": 1,
           "left": 0,
           "looked_up": 1,
           "missing": 0,
-          "ok": 1,
           "todo": 1
         },
         "note": "1 found, 0 not on MusicBrainz, 0 failed",
@@ -588,10 +728,10 @@
         "ok": true,
         "counts": {
           "added": 2,
-          "duplicates": 3,
-          "first_id": 12,
-          "import_id": 6,
-          "last_id": 13,
+          "duplicates": 2,
+          "first_id": 11,
+          "import_id": 5,
+          "last_id": 12,
           "matched": 5,
           "rows": 4,
           "songs": 7,
@@ -599,36 +739,13 @@
           "taken_out": 0,
           "versions": 0
         },
-        "note": "2 new listens of 4 read (3 listens in all are another play's duplicate); 5 of 7 songs are in the library",
+        "note": "2 new listens of 4 read (2 listens in all are another play's duplicate); 5 of 7 songs are in the library",
         "reason": "Nightly (02:00)",
-        "undo": "Import 6 added listens ids 12–13: traqfreq-cutover undo 6 --reason … sets them aside, then dedupes and rematches."
+        "undo": "Import 5 added listens ids 11–12: traqfreq-cutover undo 5 --reason … sets them aside, then dedupes and rematches."
       },
       {
         "id": 3,
         "job": "listenbrainz_import",
-        "started_at": 1794200400.0,
-        "seconds": 0.0,
-        "ok": true,
-        "counts": {
-          "added": 1,
-          "duplicates": 3,
-          "first_id": 11,
-          "import_id": 5,
-          "last_id": 11,
-          "matched": 4,
-          "rows": 1,
-          "songs": 6,
-          "source": "listenbrainz",
-          "taken_out": 0,
-          "versions": 0
-        },
-        "note": "1 new listens of 1 read (3 listens in all are another play's duplicate); 4 of 6 songs are in the library",
-        "reason": "Nightly (02:00)",
-        "undo": "Import 5 added listens id 11: traqfreq-cutover undo 5 --reason … sets them aside, then dedupes and rematches."
-      },
-      {
-        "id": 2,
-        "job": "lastfm_import",
         "started_at": 1794200400.0,
         "seconds": 0.0,
         "ok": true,
@@ -641,13 +758,42 @@
           "matched": 4,
           "rows": 1,
           "songs": 6,
-          "source": "lastfm",
+          "source": "listenbrainz",
           "taken_out": 0,
           "versions": 0
         },
         "note": "1 new listens of 1 read (2 listens in all are another play's duplicate); 4 of 6 songs are in the library",
         "reason": "Nightly (02:00)",
         "undo": "Import 4 added listens id 10: traqfreq-cutover undo 4 --reason … sets them aside, then dedupes and rematches."
+      },
+      {
+        "id": 2,
+        "job": "dedupe_order",
+        "started_at": 1794200400.0,
+        "seconds": 0.0,
+        "ok": true,
+        "counts": {
+          "after": {
+            "applemusic": 1,
+            "lastfm": 2,
+            "plex": 2,
+            "spotify": 1
+          },
+          "before": {
+            "applemusic": 1,
+            "lastfm": 3,
+            "plex": 1,
+            "spotify": 1
+          },
+          "duplicates": 2,
+          "order": "plex,spotify,applemusic,lastfm,listenbrainz;lastfm-gaps-from=2025-08-01;gap=10800s",
+          "plays_after": 6,
+          "plays_before": 6,
+          "was": "lastfm,plex,spotify,applemusic,listenbrainz"
+        },
+        "note": "Every listen counted again in the order Plex, Spotify, Apple Music, Last.fm, ListenBrainz; from 2025-08-01 Last.fm only where no other source has a listen within 3 h (was Last.fm, Plex, Spotify, Apple Music, ListenBrainz): 6 plays before, 6 after; Last.fm -1, Plex +1; 2 listens are another play's duplicate.",
+        "reason": "Nightly (02:00)",
+        "undo": "Nothing was added or deleted, only which listen of a play counts. Putting the order Last.fm, Plex, Spotify, Apple Music, ListenBrainz back in sources.py counts them by it again at the next sync."
       },
       {
         "id": 1,
@@ -693,7 +839,7 @@
       "at": "02:00",
       "tz": "America/Denver",
       "enabled": true,
-      "started": true,
+      "started": false,
       "next": 1794214800.0,
       "last": 1794200400.0,
       "env": "TRAQFREQ_NIGHTLY"
@@ -753,6 +899,7 @@
         "optional": [
           "mb_artist_names"
         ],
+        "own_tables": [],
         "meta": [
           "last_sync",
           "server",
@@ -1028,6 +1175,7 @@
           "retagged"
         ],
         "optional": [],
+        "own_tables": [],
         "meta": [
           "analyzer_settings",
           "analyzer_command",
@@ -1036,6 +1184,74 @@
           "analyzer_last_start",
           "analyzer_last_run",
           "analysis_pause"
+        ],
+        "state": "not_copied",
+        "copied_at": null,
+        "stamp": null,
+        "check": null,
+        "note": null,
+        "switch_off": null
+      },
+      {
+        "name": "playlists",
+        "title": "Playlists",
+        "tables": [
+          "saved_playlists"
+        ],
+        "optional": [
+          "mixes",
+          "cluster_runs",
+          "clusters",
+          "cluster_members",
+          "bans"
+        ],
+        "own_tables": [
+          "playlist_servers"
+        ],
+        "meta": [
+          "cluster_run",
+          "bans_version",
+          "store_adopted",
+          "cover_style"
+        ],
+        "state": "not_copied",
+        "copied_at": null,
+        "stamp": null,
+        "check": null,
+        "note": null,
+        "switch_off": null
+      },
+      {
+        "name": "tags",
+        "title": "Fix in Plex",
+        "tables": [],
+        "optional": [
+          "tag_edits",
+          "tag_file_edits",
+          "file_tags"
+        ],
+        "own_tables": [],
+        "meta": [],
+        "state": "not_copied",
+        "copied_at": null,
+        "stamp": null,
+        "check": null,
+        "note": null,
+        "switch_off": null
+      },
+      {
+        "name": "discover",
+        "title": "DISCOVER's caches",
+        "tables": [],
+        "optional": [
+          "mb_artist_pages",
+          "journey_events",
+          "setlist_cache",
+          "stats"
+        ],
+        "own_tables": [],
+        "meta": [
+          "journey_state"
         ],
         "state": "not_copied",
         "copied_at": null,
@@ -1196,10 +1412,10 @@
         "ok": true,
         "counts": {
           "errors": 0,
+          "found": 1,
           "left": 0,
           "looked_up": 1,
           "missing": 0,
-          "ok": 1,
           "todo": 1
         },
         "note": "1 found, 0 not on MusicBrainz, 0 failed",
@@ -1214,10 +1430,10 @@
         "ok": true,
         "counts": {
           "added": 2,
-          "duplicates": 3,
-          "first_id": 12,
-          "import_id": 6,
-          "last_id": 13,
+          "duplicates": 2,
+          "first_id": 11,
+          "import_id": 5,
+          "last_id": 12,
           "matched": 5,
           "rows": 4,
           "songs": 7,
@@ -1225,36 +1441,13 @@
           "taken_out": 0,
           "versions": 0
         },
-        "note": "2 new listens of 4 read (3 listens in all are another play's duplicate); 5 of 7 songs are in the library",
+        "note": "2 new listens of 4 read (2 listens in all are another play's duplicate); 5 of 7 songs are in the library",
         "reason": "Nightly (02:00)",
-        "undo": "Import 6 added listens ids 12–13: traqfreq-cutover undo 6 --reason … sets them aside, then dedupes and rematches."
+        "undo": "Import 5 added listens ids 11–12: traqfreq-cutover undo 5 --reason … sets them aside, then dedupes and rematches."
       },
       {
         "id": 3,
         "job": "listenbrainz_import",
-        "started_at": 1794200400.0,
-        "seconds": 0.0,
-        "ok": true,
-        "counts": {
-          "added": 1,
-          "duplicates": 3,
-          "first_id": 11,
-          "import_id": 5,
-          "last_id": 11,
-          "matched": 4,
-          "rows": 1,
-          "songs": 6,
-          "source": "listenbrainz",
-          "taken_out": 0,
-          "versions": 0
-        },
-        "note": "1 new listens of 1 read (3 listens in all are another play's duplicate); 4 of 6 songs are in the library",
-        "reason": "Nightly (02:00)",
-        "undo": "Import 5 added listens id 11: traqfreq-cutover undo 5 --reason … sets them aside, then dedupes and rematches."
-      },
-      {
-        "id": 2,
-        "job": "lastfm_import",
         "started_at": 1794200400.0,
         "seconds": 0.0,
         "ok": true,
@@ -1267,13 +1460,42 @@
           "matched": 4,
           "rows": 1,
           "songs": 6,
-          "source": "lastfm",
+          "source": "listenbrainz",
           "taken_out": 0,
           "versions": 0
         },
         "note": "1 new listens of 1 read (2 listens in all are another play's duplicate); 4 of 6 songs are in the library",
         "reason": "Nightly (02:00)",
         "undo": "Import 4 added listens id 10: traqfreq-cutover undo 4 --reason … sets them aside, then dedupes and rematches."
+      },
+      {
+        "id": 2,
+        "job": "dedupe_order",
+        "started_at": 1794200400.0,
+        "seconds": 0.0,
+        "ok": true,
+        "counts": {
+          "after": {
+            "applemusic": 1,
+            "lastfm": 2,
+            "plex": 2,
+            "spotify": 1
+          },
+          "before": {
+            "applemusic": 1,
+            "lastfm": 3,
+            "plex": 1,
+            "spotify": 1
+          },
+          "duplicates": 2,
+          "order": "plex,spotify,applemusic,lastfm,listenbrainz;lastfm-gaps-from=2025-08-01;gap=10800s",
+          "plays_after": 6,
+          "plays_before": 6,
+          "was": "lastfm,plex,spotify,applemusic,listenbrainz"
+        },
+        "note": "Every listen counted again in the order Plex, Spotify, Apple Music, Last.fm, ListenBrainz; from 2025-08-01 Last.fm only where no other source has a listen within 3 h (was Last.fm, Plex, Spotify, Apple Music, ListenBrainz): 6 plays before, 6 after; Last.fm -1, Plex +1; 2 listens are another play's duplicate.",
+        "reason": "Nightly (02:00)",
+        "undo": "Nothing was added or deleted, only which listen of a play counts. Putting the order Last.fm, Plex, Spotify, Apple Music, ListenBrainz back in sources.py counts them by it again at the next sync."
       },
       {
         "id": 1,
@@ -1319,7 +1541,7 @@
       "at": "02:00",
       "tz": "America/Denver",
       "enabled": true,
-      "started": true,
+      "started": false,
       "next": 1794214800.0,
       "last": 1794200400.0,
       "env": "TRAQFREQ_NIGHTLY"

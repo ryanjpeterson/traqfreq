@@ -280,9 +280,30 @@
         "switch_off": null,
         "tables": [],
         "title": "Fix in Plex"
+      },
+      {
+        "check": null,
+        "copied_at": null,
+        "meta": [
+          "journey_state"
+        ],
+        "name": "discover",
+        "note": null,
+        "optional": [
+          "mb_artist_pages",
+          "journey_events",
+          "setlist_cache",
+          "stats"
+        ],
+        "own_tables": [],
+        "stamp": null,
+        "state": "not_copied",
+        "switch_off": null,
+        "tables": [],
+        "title": "DISCOVER's caches"
       }
     ],
-    "file": "/var/folders/6r/2w0n2y551ws85t74tc3d24jh0000gn/T/tmpu3d58vor/data/library.sqlite",
+    "file": "/var/folders/6r/2w0n2y551ws85t74tc3d24jh0000gn/T/tmpvcuxf0xn/data/library.sqlite",
     "lastfm": {
       "env": [
         "TRAQFREQ_LASTFM_USER",
@@ -341,7 +362,7 @@
     "cache": {
       "built_at": 1794200400.0,
       "hit": false,
-      "key": "v2|1793847900.5|3|1793844000|America/Denver|p1|2026-12-10|2026-12-10|5|1793844120.0",
+      "key": "v2|1793847900.5|3|1793844000|America/Denver|p1|2026-12-14|2026-12-14|5|1793844120.0",
       "name": "history.compare",
       "seconds": 0.0
     },
@@ -687,7 +708,7 @@
     "stamp": "[\"1793847900.5\", \"1793844000\", null]",
     "stored": 5,
     "timezone": "America/Denver",
-    "today": "2026-12-10"
+    "today": "2026-12-14"
   },
   "/api/history/counted": {
     "cache": {
@@ -842,41 +863,6 @@
       "seconds": 0.0
     },
     "cells": [
-      {
-        "date": "2025-12-08",
-        "level": 0,
-        "plays": 0
-      },
-      {
-        "date": "2025-12-09",
-        "level": 0,
-        "plays": 0
-      },
-      {
-        "date": "2025-12-10",
-        "level": 0,
-        "plays": 0
-      },
-      {
-        "date": "2025-12-11",
-        "level": 0,
-        "plays": 0
-      },
-      {
-        "date": "2025-12-12",
-        "level": 0,
-        "plays": 0
-      },
-      {
-        "date": "2025-12-13",
-        "level": 0,
-        "plays": 0
-      },
-      {
-        "date": "2025-12-14",
-        "level": 0,
-        "plays": 0
-      },
       {
         "date": "2025-12-15",
         "level": 0,
@@ -2681,6 +2667,26 @@
         "date": "2026-12-10",
         "level": 0,
         "plays": 0
+      },
+      {
+        "date": "2026-12-11",
+        "level": 0,
+        "plays": 0
+      },
+      {
+        "date": "2026-12-12",
+        "level": 0,
+        "plays": 0
+      },
+      {
+        "date": "2026-12-13",
+        "level": 0,
+        "plays": 0
+      },
+      {
+        "date": "2026-12-14",
+        "level": 0,
+        "plays": 0
       }
     ],
     "cuts": [
@@ -2688,11 +2694,11 @@
       1,
       1
     ],
-    "days": 368,
+    "days": 365,
     "days_played": 5,
-    "end": 1796972400,
-    "first": "2025-12-08",
-    "last": "2026-12-10",
+    "end": 1797318000,
+    "first": "2025-12-15",
+    "last": "2026-12-14",
     "levels": [
       {
         "level": 0,
@@ -2726,7 +2732,7 @@
           "date": "2025-12-31",
           "plays": 1
         },
-        "days": 24,
+        "days": 17,
         "days_played": 1,
         "month": "2025-12",
         "plays": 1
@@ -2813,7 +2819,7 @@
       },
       {
         "busiest": null,
-        "days": 10,
+        "days": 14,
         "days_played": 0,
         "month": "2026-12",
         "plays": 0
@@ -2824,7 +2830,7 @@
       "levels": "level 0: no plays; levels 1-4: the quarters of this view's days with plays, by plays that day",
       "plays": "plays (listens WHERE counted = 1) grouped by day in the listening time zone"
     },
-    "start": 1765177200,
+    "start": 1765782000,
     "timezone": "America/Denver",
     "year": null,
     "years": [
@@ -5194,7 +5200,7 @@
   },
   "/api/history/period?kind=year": {
     "before": {
-      "end": 1765386912,
+      "end": 1765721091,
       "first": "2025-01-01",
       "last": "2025-12-31",
       "period": "2025",
@@ -5204,11 +5210,11 @@
     "cache": {
       "built_at": 1794200400.0,
       "hit": false,
-      "key": "v2|1793847900.5|3|1793844000|America/Denver|p1|r4|2026-12-10|10",
+      "key": "v2|1793847900.5|3|1793844000|America/Denver|p1|r4|2026-12-14|7",
       "name": "history.recap:year:2026-01-01",
       "seconds": 0.0
     },
-    "end": 1796922913,
+    "end": 1797257092,
     "first": "2026-01-01",
     "kind": "year",
     "last": "2026-12-31",
@@ -7403,7 +7409,7 @@
     "cache": {
       "built_at": 1794200400.0,
       "hit": true,
-      "key": "v2|1793847900.5|3|1793844000|America/Denver|p1|2026-12-10",
+      "key": "v2|1793847900.5|3|1793844000|America/Denver|p1|2026-12-14",
       "name": "history.daily",
       "seconds": 0.0
     },
@@ -7421,22 +7427,6 @@
         "title": "Ostkreuz"
       },
       "last_30": [
-        {
-          "date": "2026-11-11",
-          "plays": 0
-        },
-        {
-          "date": "2026-11-12",
-          "plays": 0
-        },
-        {
-          "date": "2026-11-13",
-          "plays": 0
-        },
-        {
-          "date": "2026-11-14",
-          "plays": 0
-        },
         {
           "date": "2026-11-15",
           "plays": 0
@@ -7540,37 +7530,25 @@
         {
           "date": "2026-12-10",
           "plays": 0
+        },
+        {
+          "date": "2026-12-11",
+          "plays": 0
+        },
+        {
+          "date": "2026-12-12",
+          "plays": 0
+        },
+        {
+          "date": "2026-12-13",
+          "plays": 0
+        },
+        {
+          "date": "2026-12-14",
+          "plays": 0
         }
       ],
       "last_year": [
-        {
-          "date": "2025-12-08",
-          "plays": 0
-        },
-        {
-          "date": "2025-12-09",
-          "plays": 0
-        },
-        {
-          "date": "2025-12-10",
-          "plays": 0
-        },
-        {
-          "date": "2025-12-11",
-          "plays": 0
-        },
-        {
-          "date": "2025-12-12",
-          "plays": 0
-        },
-        {
-          "date": "2025-12-13",
-          "plays": 0
-        },
-        {
-          "date": "2025-12-14",
-          "plays": 0
-        },
         {
           "date": "2025-12-15",
           "plays": 0
@@ -9014,6 +8992,22 @@
         {
           "date": "2026-12-10",
           "plays": 0
+        },
+        {
+          "date": "2026-12-11",
+          "plays": 0
+        },
+        {
+          "date": "2026-12-12",
+          "plays": 0
+        },
+        {
+          "date": "2026-12-13",
+          "plays": 0
+        },
+        {
+          "date": "2026-12-14",
+          "plays": 0
         }
       ],
       "peak_year": {
@@ -9112,7 +9106,7 @@
       }
     ],
     "timezone": "America/Denver",
-    "today": "2026-12-10",
+    "today": "2026-12-14",
     "top_artists": [
       {
         "artist_key": 301,
@@ -9273,7 +9267,7 @@
           "last_at": null,
           "last_note": null,
           "last_ok": null,
-          "owner": "p7"
+          "owner": "traqfreq"
         },
         {
           "enabled": true,
@@ -9282,7 +9276,7 @@
           "last_at": null,
           "last_note": null,
           "last_ok": null,
-          "owner": "p7"
+          "owner": "traqfreq"
         },
         {
           "enabled": true,
@@ -9291,7 +9285,7 @@
           "last_at": null,
           "last_note": null,
           "last_ok": null,
-          "owner": "p7"
+          "owner": "traqfreq"
         },
         {
           "enabled": true,
@@ -9441,6 +9435,63 @@
         "when_env": "SCHEDULE_REFRESH"
       },
       {
+        "cutover": "discover",
+        "enabled": true,
+        "env": "TRAQFREQ_DISCOVER_JOBS",
+        "env_on": false,
+        "id": "releases",
+        "label": "Check for new releases",
+        "last": null,
+        "last_scheduled": null,
+        "logs": "releases",
+        "next": null,
+        "on": false,
+        "owned": false,
+        "running": false,
+        "set_at": null,
+        "set_reason": null,
+        "when": "Every day at 03:30",
+        "when_env": "SCHEDULE_RELEASES"
+      },
+      {
+        "cutover": "discover",
+        "enabled": true,
+        "env": "TRAQFREQ_DISCOVER_JOBS",
+        "env_on": false,
+        "id": "journey",
+        "label": "Update your journey",
+        "last": null,
+        "last_scheduled": null,
+        "logs": "journey",
+        "next": null,
+        "on": false,
+        "owned": false,
+        "running": false,
+        "set_at": null,
+        "set_reason": null,
+        "when": "Every day at 04:30",
+        "when_env": "SCHEDULE_JOURNEY"
+      },
+      {
+        "cutover": "discover",
+        "enabled": true,
+        "env": "TRAQFREQ_DISCOVER_JOBS",
+        "env_on": false,
+        "id": "stats",
+        "label": "Rebuild the stats",
+        "last": null,
+        "last_scheduled": null,
+        "logs": "stats",
+        "next": null,
+        "on": false,
+        "owned": false,
+        "running": false,
+        "set_at": null,
+        "set_reason": null,
+        "when": "Every hour at :05",
+        "when_env": "SCHEDULE_STATS"
+      },
+      {
         "cutover": "tags",
         "enabled": true,
         "env": "TRAQFREQ_FILE_TAGS",
@@ -9479,26 +9530,7 @@
         "when_env": "TRAQFREQ_BACKUP"
       }
     ],
-    "p7": [
-      {
-        "id": "releases",
-        "label": "Check for new releases",
-        "when": "Every day at 03:30",
-        "why": "Checks MusicBrainz for new releases of the artists you play and keeps them in jimbo-dj's releases tables, which DISCOVER reads. DISCOVER and its tables move in P7; until then the check is jimbo-dj's."
-      },
-      {
-        "id": "journey",
-        "label": "Update your journey",
-        "when": "Every day at 04:30",
-        "why": "Finds your listening phases again and keeps them in jimbo-dj's journey_events (DISCOVER's journey). A P7 cache: jimbo-dj also rebuilds it when it starts, and its history no longer changes once the play log is traqfreq's, so nothing goes stale while it waits."
-      },
-      {
-        "id": "stats",
-        "label": "Rebuild the stats",
-        "when": "Every hour at :05",
-        "why": "Rebuilds jimbo-dj's cached stats rows (statcache) that the P1 and P2 gates compare with. A P7 cache: rebuilt from jimbo-dj's own tables, which no longer change once they're traqfreq's."
-      }
-    ],
+    "p7": [],
     "scheduler": {
       "enabled": false,
       "env": "TRAQFREQ_SCHEDULER",
@@ -13591,41 +13623,70 @@
     "total": 2
   },
   "/api/modules": {
+    "env": "TRAQFREQ_MODULES",
     "modules": [
       {
         "core": true,
+        "env": true,
         "id": "L",
-        "on": true
+        "on": true,
+        "set_at": null,
+        "set_reason": null,
+        "switchable": false
       },
       {
         "core": false,
+        "env": false,
         "id": "H",
-        "on": false
+        "on": false,
+        "set_at": null,
+        "set_reason": null,
+        "switchable": false
       },
       {
         "core": false,
+        "env": false,
         "id": "T",
-        "on": false
+        "on": false,
+        "set_at": null,
+        "set_reason": null,
+        "switchable": false
       },
       {
         "core": false,
+        "env": false,
         "id": "D",
-        "on": false
+        "on": false,
+        "set_at": null,
+        "set_reason": null,
+        "switchable": true
       },
       {
         "core": false,
+        "env": false,
         "id": "M",
-        "on": false
+        "on": false,
+        "set_at": null,
+        "set_reason": null,
+        "switchable": false
       },
       {
         "core": false,
+        "env": false,
         "id": "F",
-        "on": false
+        "on": false,
+        "set_at": null,
+        "set_reason": null,
+        "switchable": false
       },
       {
         "core": true,
+        "env": true,
         "id": "S",
-        "on": true
+        "on": true,
+        "set_at": null,
+        "set_reason": null,
+        "switchable": false
       }
     ]
   },
@@ -39150,7 +39211,7 @@
       ]
     },
     "script": "python scripts/p5_gate.py --url http://macmini:4492 --jimbodj http://macmini:4490",
-    "stamp": "[[[\"/private/var/folders/6r/2w0n2y551ws85t74tc3d24jh0000gn/T/tmpu3d58vor/jimbodj.sqlite\", 4, 1793844000, \"1793844000\"], 0], [6, 1793819100], [10, 1793844280]]",
+    "stamp": "[[[\"/private/var/folders/6r/2w0n2y551ws85t74tc3d24jh0000gn/T/tmpvcuxf0xn/jimbodj.sqlite\", 4, 1793844000, \"1793844000\"], 0], [6, 1793819100], [10, 1793844280]]",
     "trees": [
       {
         "features": [

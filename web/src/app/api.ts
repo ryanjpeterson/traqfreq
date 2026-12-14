@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import type { ModuleId } from './modules';
 
-export type ModuleSwitch = { id: ModuleId; on: boolean; core: boolean };
+/** T45: `switchable` modules have a switch on SETUP (DISCOVER first); once set, it decides (else TRAQFREQ_MODULES, `env`). */
+export type ModuleSwitch = { id: ModuleId; on: boolean; core: boolean; switchable?: boolean; env?: boolean;
+  set_at?: number | null; set_reason?: string | null };
 export type MeasureId = 'tracks' | 'albums' | 'artists' | 'plays';
 /** A number jimbo-dj shows, counted its way (rule = the SQL), next to the copy jimbo-dj last stored. */
 export type Measure = {
@@ -63,8 +65,22 @@ export async function send<T>(method: 'POST' | 'PUT' | 'DELETE', url: string, pa
   }
 }
 
+/** T45: sent on `window` after a module is switched on SETUP, so the nav and every page read the switches again. */
+export const MODULES_CHANGED = 'traqfreq:modules';
+
+/** T45: switch a module on or off (only one with a switch: DISCOVER), with a reason; logged. */
+export function switchModule(id: ModuleId, on: boolean, reason: string): Promise<Posted<{ module: ModuleId; on: boolean; was: boolean; note: string }>> {
+  return post(`/api/modules/${id}`, { on, reason });
+}
+
 /** The module switches, and whether the answer is in (false while loading). */
 export function useModules(): [ModuleSwitch[], boolean] {
-  const load = useGet<{ modules: ModuleSwitch[] }>('/api/modules');
+  const [reload, setReload] = useState(0);
+  useEffect(() => {
+    const again = () => setReload((x) => x + 1);
+    window.addEventListener(MODULES_CHANGED, again);
+    return () => window.removeEventListener(MODULES_CHANGED, again);
+  }, []);
+  const load = useGet<{ modules: ModuleSwitch[] }>('/api/modules', reload);
   return [load.state === 'ok' ? load.data.modules : CORE_ONLY, load.state !== 'loading'];
 }

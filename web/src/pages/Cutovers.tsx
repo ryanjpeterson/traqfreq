@@ -92,7 +92,7 @@ const STATE = {
 function CutoverPart({ x }: { x: Cutover }) {
   const s = STATE[x.state] ?? STATE.not_copied;
   return (
-    <Check name={x.title} state={s.state} label={t(s.label)} rule={x.tables.join(', ')}>
+    <Check name={x.title} state={s.state} label={t(s.label)} rule={[...x.tables, ...(x.optional ?? [])].join(', ')}>
       <p>{x.copied_at ? `${t(s.why)} ${tf('cutover.copiedAt', { at: utc(x.copied_at) })}` : t(s.why)}</p>
       {x.switch_off && <SwitchOffPart s={x.switch_off} />}
     </Check>

@@ -144,6 +144,63 @@
           "running": false
         },
         {
+          "id": "releases",
+          "label": "Check for new releases",
+          "when": "Every day at 03:30",
+          "when_env": "SCHEDULE_RELEASES",
+          "cutover": "discover",
+          "owned": false,
+          "env": "TRAQFREQ_DISCOVER_JOBS",
+          "env_on": false,
+          "enabled": true,
+          "on": false,
+          "set_at": null,
+          "set_reason": null,
+          "last_scheduled": null,
+          "next": null,
+          "logs": "releases",
+          "last": null,
+          "running": false
+        },
+        {
+          "id": "journey",
+          "label": "Update your journey",
+          "when": "Every day at 04:30",
+          "when_env": "SCHEDULE_JOURNEY",
+          "cutover": "discover",
+          "owned": false,
+          "env": "TRAQFREQ_DISCOVER_JOBS",
+          "env_on": false,
+          "enabled": true,
+          "on": false,
+          "set_at": null,
+          "set_reason": null,
+          "last_scheduled": null,
+          "next": null,
+          "logs": "journey",
+          "last": null,
+          "running": false
+        },
+        {
+          "id": "stats",
+          "label": "Rebuild the stats",
+          "when": "Every hour at :05",
+          "when_env": "SCHEDULE_STATS",
+          "cutover": "discover",
+          "owned": false,
+          "env": "TRAQFREQ_DISCOVER_JOBS",
+          "env_on": false,
+          "enabled": true,
+          "on": false,
+          "set_at": null,
+          "set_reason": null,
+          "last_scheduled": null,
+          "next": null,
+          "logs": "stats",
+          "last": null,
+          "running": false
+        },
+        {
           "id": "file_tags",
           "label": "Read the files' genre tags",
           "when": "Every day at 02:45",
@@ -182,26 +239,7 @@
           "running": false
         }
       ],
-      "p7": [
-        {
-          "id": "releases",
-          "label": "Check for new releases",
-          "when": "Every day at 03:30",
-          "why": "Checks MusicBrainz for new releases of the artists you play and keeps them in jimbo-dj's releases tables, which DISCOVER reads. DISCOVER and its tables move in P7; until then the check is jimbo-dj's."
-        },
-        {
-          "id": "journey",
-          "label": "Update your journey",
-          "when": "Every day at 04:30",
-          "why": "Finds your listening phases again and keeps them in jimbo-dj's journey_events (DISCOVER's journey). A P7 cache: jimbo-dj also rebuilds it when it starts, and its history no longer changes once the play log is traqfreq's, so nothing goes stale while it waits."
-        },
-        {
-          "id": "stats",
-          "label": "Rebuild the stats",
-          "when": "Every hour at :05",
-          "why": "Rebuilds jimbo-dj's cached stats rows (statcache) that the P1 and P2 gates compare with. A P7 cache: rebuilt from jimbo-dj's own tables, which no longer change once they're traqfreq's."
-        }
-      ],
+      "p7": [],
       "jimbodj": {
         "env": "JIMBODJ_SCHEDULER",
         "read": true,
@@ -276,7 +314,7 @@
             "last_at": null,
             "last_ok": null,
             "last_note": null,
-            "owner": "p7"
+            "owner": "traqfreq"
           },
           {
             "id": "journey",
@@ -285,7 +323,7 @@
             "last_at": null,
             "last_ok": null,
             "last_note": null,
-            "owner": "p7"
+            "owner": "traqfreq"
           },
           {
             "id": "stats",
@@ -294,7 +332,7 @@
             "last_at": null,
             "last_ok": null,
             "last_note": null,
-            "owner": "p7"
+            "owner": "traqfreq"
           },
           {
             "id": "file_tags",
@@ -691,7 +729,7 @@
           "next": 1794918600.0,
           "logs": "playlist_job_refresh",
           "last": {
-            "id": 39,
+            "id": 221,
             "job": "playlist_job_refresh",
             "started_at": 1794837600.0,
             "seconds": 3.1,
@@ -700,6 +738,99 @@
             "note": "Refresh kept-fresh playlists: Jellyfin refused the push.",
             "reason": "Run now: after the server came back",
             "undo": "Nothing was saved: nothing to undo."
+          },
+          "running": false
+        },
+        {
+          "id": "releases",
+          "label": "Check for new releases",
+          "when": "Every day at 03:30",
+          "when_env": "SCHEDULE_RELEASES",
+          "cutover": "discover",
+          "owned": false,
+          "env": "TRAQFREQ_DISCOVER_JOBS",
+          "env_on": false,
+          "enabled": true,
+          "on": false,
+          "set_at": null,
+          "set_reason": null,
+          "last_scheduled": 1794825004.0,
+          "next": null,
+          "logs": "releases",
+          "last": {
+            "id": 38,
+            "job": "releases",
+            "started_at": 1794825004.0,
+            "seconds": 12.5,
+            "ok": true,
+            "counts": {
+              "saved": 1
+            },
+            "note": "Check for new releases: saved 1 playlist. Pushed 1.",
+            "reason": "Scheduled: Check for new releases (Every day at 03:30)",
+            "undo": "traqfreq-cutover job-undo <run> --reason …"
+          },
+          "running": false
+        },
+        {
+          "id": "journey",
+          "label": "Update your journey",
+          "when": "Every day at 04:30",
+          "when_env": "SCHEDULE_JOURNEY",
+          "cutover": "discover",
+          "owned": false,
+          "env": "TRAQFREQ_DISCOVER_JOBS",
+          "env_on": false,
+          "enabled": true,
+          "on": false,
+          "set_at": null,
+          "set_reason": null,
+          "last_scheduled": 1794828604.0,
+          "next": null,
+          "logs": "journey",
+          "last": {
+            "id": 45,
+            "job": "journey",
+            "started_at": 1794828604.0,
+            "seconds": 12.5,
+            "ok": true,
+            "counts": {
+              "saved": 1
+            },
+            "note": "Update your journey: saved 1 playlist. Pushed 1.",
+            "reason": "Scheduled: Update your journey (Every day at 04:30)",
+            "undo": "traqfreq-cutover job-undo <run> --reason …"
+          },
+          "running": false
+        },
+        {
+          "id": "stats",
+          "label": "Rebuild the stats",
+          "when": "Every hour at :05",
+          "when_env": "SCHEDULE_STATS",
+          "cutover": "discover",
+          "owned": false,
+          "env": "TRAQFREQ_DISCOVER_JOBS",
+          "env_on": false,
+          "enabled": true,
+          "on": false,
+          "set_at": null,
+          "set_reason": null,
+          "last_scheduled": 1794837904.0,
+          "next": null,
+          "logs": "stats",
+          "last": {
+            "id": 213,
+            "job": "stats",
+            "started_at": 1794837904.0,
+            "seconds": 12.5,
+            "ok": true,
+            "counts": {
+              "saved": 1
+            },
+            "note": "Rebuild the stats: saved 1 playlist. Pushed 1.",
+            "reason": "Scheduled: Rebuild the stats (Every hour at :05)",
+            "undo": "traqfreq-cutover job-undo <run> --reason …"
           },
           "running": false
         },
@@ -720,7 +851,7 @@
           "next": 1794908700.0,
           "logs": "file_tags",
           "last": {
-            "id": 38,
+            "id": 220,
             "job": "file_tags",
             "started_at": 1794822304.0,
             "seconds": 12.5,
@@ -754,26 +885,7 @@
           "running": false
         }
       ],
-      "p7": [
-        {
-          "id": "releases",
-          "label": "Check for new releases",
-          "when": "Every day at 03:30",
-          "why": "Checks MusicBrainz for new releases of the artists you play and keeps them in jimbo-dj's releases tables, which DISCOVER reads. DISCOVER and its tables move in P7; until then the check is jimbo-dj's."
-        },
-        {
-          "id": "journey",
-          "label": "Update your journey",
-          "when": "Every day at 04:30",
-          "why": "Finds your listening phases again and keeps them in jimbo-dj's journey_events (DISCOVER's journey). A P7 cache: jimbo-dj also rebuilds it when it starts, and its history no longer changes once the play log is traqfreq's, so nothing goes stale while it waits."
-        },
-        {
-          "id": "stats",
-          "label": "Rebuild the stats",
-          "when": "Every hour at :05",
-          "why": "Rebuilds jimbo-dj's cached stats rows (statcache) that the P1 and P2 gates compare with. A P7 cache: rebuilt from jimbo-dj's own tables, which no longer change once they're traqfreq's."
-        }
-      ],
+      "p7": [],
       "jimbodj": {
         "env": "JIMBODJ_SCHEDULER",
         "read": true,
@@ -848,7 +960,7 @@
             "last_at": null,
             "last_ok": null,
             "last_note": null,
-            "owner": "p7"
+            "owner": "traqfreq"
           },
           {
             "id": "journey",
@@ -857,7 +969,7 @@
             "last_at": null,
             "last_ok": null,
             "last_note": null,
-            "owner": "p7"
+            "owner": "traqfreq"
           },
           {
             "id": "stats",
@@ -866,7 +978,7 @@
             "last_at": 1794067200.0,
             "last_ok": true,
             "last_note": "Rebuilt 3 rows",
-            "owner": "p7"
+            "owner": "traqfreq"
           },
           {
             "id": "file_tags",
@@ -885,7 +997,7 @@
     "runs": {
       "runs": [
         {
-          "id": 40,
+          "id": 222,
           "job": "job_switch",
           "started_at": 1794841200.0,
           "seconds": 0.0,
@@ -900,7 +1012,7 @@
           "undo": "Switch it on again: SETUP → Scheduled jobs, or POST /api/jobs/recluster {\"enabled\": true, \"reason\": …}."
         },
         {
-          "id": 39,
+          "id": 221,
           "job": "playlist_job_refresh",
           "started_at": 1794837600.0,
           "seconds": 3.1,
@@ -911,7 +1023,7 @@
           "undo": "Nothing was saved: nothing to undo."
         },
         {
-          "id": 38,
+          "id": 220,
           "job": "file_tags",
           "started_at": 1794822304.0,
           "seconds": 12.5,
@@ -924,7 +1036,7 @@
           "undo": "Nothing to undo: the run only records what the files hold."
         },
         {
-          "id": 37,
+          "id": 219,
           "job": "file_tags",
           "started_at": 1794735904.0,
           "seconds": 12.5,
@@ -937,7 +1049,7 @@
           "undo": "Nothing to undo: the run only records what the files hold."
         },
         {
-          "id": 36,
+          "id": 218,
           "job": "file_tags",
           "started_at": 1794649504.0,
           "seconds": 12.5,
@@ -950,7 +1062,7 @@
           "undo": "Nothing to undo: the run only records what the files hold."
         },
         {
-          "id": 35,
+          "id": 217,
           "job": "file_tags",
           "started_at": 1794563104.0,
           "seconds": 12.5,
@@ -963,7 +1075,7 @@
           "undo": "Nothing to undo: the run only records what the files hold."
         },
         {
-          "id": 34,
+          "id": 216,
           "job": "file_tags",
           "started_at": 1794476704.0,
           "seconds": 12.5,
@@ -976,7 +1088,7 @@
           "undo": "Nothing to undo: the run only records what the files hold."
         },
         {
-          "id": 33,
+          "id": 215,
           "job": "file_tags",
           "started_at": 1794390304.0,
           "seconds": 12.5,
@@ -989,7 +1101,7 @@
           "undo": "Nothing to undo: the run only records what the files hold."
         },
         {
-          "id": 32,
+          "id": 214,
           "job": "file_tags",
           "started_at": 1794303904.0,
           "seconds": 12.5,
@@ -1002,146 +1114,146 @@
           "undo": "Nothing to undo: the run only records what the files hold."
         },
         {
-          "id": 31,
-          "job": "playlist_job_refresh",
-          "started_at": 1794832204.0,
+          "id": 213,
+          "job": "stats",
+          "started_at": 1794837904.0,
           "seconds": 12.5,
           "ok": true,
           "counts": {
             "saved": 1
           },
-          "note": "Refresh kept-fresh playlists: saved 1 playlist. Pushed 1.",
-          "reason": "Scheduled: Refresh kept-fresh playlists (Every day at 05:30)",
+          "note": "Rebuild the stats: saved 1 playlist. Pushed 1.",
+          "reason": "Scheduled: Rebuild the stats (Every hour at :05)",
           "undo": "traqfreq-cutover job-undo <run> --reason …"
         },
         {
-          "id": 30,
-          "job": "playlist_job_refresh",
-          "started_at": 1794745804.0,
+          "id": 212,
+          "job": "stats",
+          "started_at": 1794834304.0,
           "seconds": 12.5,
           "ok": true,
           "counts": {
             "saved": 1
           },
-          "note": "Refresh kept-fresh playlists: saved 1 playlist. Pushed 1.",
-          "reason": "Scheduled: Refresh kept-fresh playlists (Every day at 05:30)",
+          "note": "Rebuild the stats: saved 1 playlist. Pushed 1.",
+          "reason": "Scheduled: Rebuild the stats (Every hour at :05)",
           "undo": "traqfreq-cutover job-undo <run> --reason …"
         },
         {
-          "id": 29,
-          "job": "playlist_job_refresh",
-          "started_at": 1794659404.0,
+          "id": 211,
+          "job": "stats",
+          "started_at": 1794830704.0,
           "seconds": 12.5,
           "ok": true,
           "counts": {
             "saved": 1
           },
-          "note": "Refresh kept-fresh playlists: saved 1 playlist. Pushed 1.",
-          "reason": "Scheduled: Refresh kept-fresh playlists (Every day at 05:30)",
+          "note": "Rebuild the stats: saved 1 playlist. Pushed 1.",
+          "reason": "Scheduled: Rebuild the stats (Every hour at :05)",
           "undo": "traqfreq-cutover job-undo <run> --reason …"
         },
         {
-          "id": 28,
-          "job": "playlist_job_refresh",
-          "started_at": 1794573004.0,
+          "id": 210,
+          "job": "stats",
+          "started_at": 1794827104.0,
           "seconds": 12.5,
           "ok": true,
           "counts": {
             "saved": 1
           },
-          "note": "Refresh kept-fresh playlists: saved 1 playlist. Pushed 1.",
-          "reason": "Scheduled: Refresh kept-fresh playlists (Every day at 05:30)",
+          "note": "Rebuild the stats: saved 1 playlist. Pushed 1.",
+          "reason": "Scheduled: Rebuild the stats (Every hour at :05)",
           "undo": "traqfreq-cutover job-undo <run> --reason …"
         },
         {
-          "id": 27,
-          "job": "playlist_job_refresh",
-          "started_at": 1794486604.0,
+          "id": 209,
+          "job": "stats",
+          "started_at": 1794823504.0,
           "seconds": 12.5,
           "ok": true,
           "counts": {
             "saved": 1
           },
-          "note": "Refresh kept-fresh playlists: saved 1 playlist. Pushed 1.",
-          "reason": "Scheduled: Refresh kept-fresh playlists (Every day at 05:30)",
+          "note": "Rebuild the stats: saved 1 playlist. Pushed 1.",
+          "reason": "Scheduled: Rebuild the stats (Every hour at :05)",
           "undo": "traqfreq-cutover job-undo <run> --reason …"
         },
         {
-          "id": 26,
-          "job": "playlist_job_refresh",
-          "started_at": 1794400204.0,
+          "id": 208,
+          "job": "stats",
+          "started_at": 1794819904.0,
           "seconds": 12.5,
           "ok": true,
           "counts": {
             "saved": 1
           },
-          "note": "Refresh kept-fresh playlists: saved 1 playlist. Pushed 1.",
-          "reason": "Scheduled: Refresh kept-fresh playlists (Every day at 05:30)",
+          "note": "Rebuild the stats: saved 1 playlist. Pushed 1.",
+          "reason": "Scheduled: Rebuild the stats (Every hour at :05)",
           "undo": "traqfreq-cutover job-undo <run> --reason …"
         },
         {
-          "id": 25,
-          "job": "playlist_job_refresh",
-          "started_at": 1794313804.0,
+          "id": 207,
+          "job": "stats",
+          "started_at": 1794816304.0,
           "seconds": 12.5,
           "ok": true,
           "counts": {
             "saved": 1
           },
-          "note": "Refresh kept-fresh playlists: saved 1 playlist. Pushed 1.",
-          "reason": "Scheduled: Refresh kept-fresh playlists (Every day at 05:30)",
+          "note": "Rebuild the stats: saved 1 playlist. Pushed 1.",
+          "reason": "Scheduled: Rebuild the stats (Every hour at :05)",
           "undo": "traqfreq-cutover job-undo <run> --reason …"
         },
         {
-          "id": 24,
-          "job": "playlist_job_this_day",
-          "started_at": 1794833104.0,
+          "id": 206,
+          "job": "stats",
+          "started_at": 1794812704.0,
           "seconds": 12.5,
           "ok": true,
           "counts": {
             "saved": 1
           },
-          "note": "This day across the years: saved 1 playlist. Pushed 1.",
-          "reason": "Scheduled: This day across the years (Every day at 05:45)",
+          "note": "Rebuild the stats: saved 1 playlist. Pushed 1.",
+          "reason": "Scheduled: Rebuild the stats (Every hour at :05)",
           "undo": "traqfreq-cutover job-undo <run> --reason …"
         },
         {
-          "id": 23,
-          "job": "playlist_job_this_day",
-          "started_at": 1794746704.0,
+          "id": 205,
+          "job": "stats",
+          "started_at": 1794809104.0,
           "seconds": 12.5,
           "ok": true,
           "counts": {
             "saved": 1
           },
-          "note": "This day across the years: saved 1 playlist. Pushed 1.",
-          "reason": "Scheduled: This day across the years (Every day at 05:45)",
+          "note": "Rebuild the stats: saved 1 playlist. Pushed 1.",
+          "reason": "Scheduled: Rebuild the stats (Every hour at :05)",
           "undo": "traqfreq-cutover job-undo <run> --reason …"
         },
         {
-          "id": 22,
-          "job": "playlist_job_this_day",
-          "started_at": 1794660304.0,
+          "id": 204,
+          "job": "stats",
+          "started_at": 1794805504.0,
           "seconds": 12.5,
           "ok": true,
           "counts": {
             "saved": 1
           },
-          "note": "This day across the years: saved 1 playlist. Pushed 1.",
-          "reason": "Scheduled: This day across the years (Every day at 05:45)",
+          "note": "Rebuild the stats: saved 1 playlist. Pushed 1.",
+          "reason": "Scheduled: Rebuild the stats (Every hour at :05)",
           "undo": "traqfreq-cutover job-undo <run> --reason …"
         },
         {
-          "id": 21,
-          "job": "playlist_job_this_day",
-          "started_at": 1794573904.0,
+          "id": 203,
+          "job": "stats",
+          "started_at": 1794801904.0,
           "seconds": 12.5,
           "ok": true,
           "counts": {
             "saved": 1
           },
-          "note": "This day across the years: saved 1 playlist. Pushed 1.",
-          "reason": "Scheduled: This day across the years (Every day at 05:45)",
+          "note": "Rebuild the stats: saved 1 playlist. Pushed 1.",
+          "reason": "Scheduled: Rebuild the stats (Every hour at :05)",
           "undo": "traqfreq-cutover job-undo <run> --reason …"
         }
       ],
@@ -1154,6 +1266,11 @@
         {
           "job": "job_switch",
           "runs": 1,
+          "failed": 0
+        },
+        {
+          "job": "journey",
+          "runs": 7,
           "failed": 0
         },
         {
@@ -1190,9 +1307,19 @@
           "job": "plex_sync",
           "runs": 7,
           "failed": 0
+        },
+        {
+          "job": "releases",
+          "runs": 7,
+          "failed": 0
+        },
+        {
+          "job": "stats",
+          "runs": 168,
+          "failed": 0
         }
       ],
-      "total": 40,
+      "total": 222,
       "offset": 0,
       "limit": 20,
       "job": null,
@@ -1201,7 +1328,7 @@
     "failed": {
       "runs": [
         {
-          "id": 39,
+          "id": 221,
           "job": "playlist_job_refresh",
           "started_at": 1794837600.0,
           "seconds": 3.1,
@@ -1224,6 +1351,11 @@
           "failed": 0
         },
         {
+          "job": "journey",
+          "runs": 7,
+          "failed": 0
+        },
+        {
           "job": "playlist_job_daily_mix",
           "runs": 7,
           "failed": 0
@@ -1256,6 +1388,16 @@
         {
           "job": "plex_sync",
           "runs": 7,
+          "failed": 0
+        },
+        {
+          "job": "releases",
+          "runs": 7,
+          "failed": 0
+        },
+        {
+          "job": "stats",
+          "runs": 168,
           "failed": 0
         }
       ],
@@ -1442,8 +1584,8 @@
         {
           "id": "log",
           "passed": true,
-          "runs": 40,
-          "jobs": 9,
+          "runs": 221,
+          "jobs": 12,
           "bare": [],
           "bare_n": 0
         }

@@ -69,9 +69,14 @@ def _jd_meta(legacy_db, key, value):
 
 def test_registry_takes_over_the_three_threads_and_names_the_rest_for_p7():
     assert scheduler.MOVED == ("sync", "daily_mix", "weekly_mix", "recluster", "dig_mix", "this_day", "refresh", "file_tags")
-    assert scheduler.ORDER == scheduler.MOVED + ("backup",)  # T44: traqfreq's own job after jimbo-dj's
-    assert set(scheduler.MOVED) | set(scheduler.P7) == set(schedule.JOBS)  # every jimbo-dj job: taken over or P7
-    assert set(scheduler.P7) == {"releases", "journey", "stats"}
+    # T45: DISCOVER's three are taken over too (cut-over 8), in jimbo-dj's order; T44's backup after jimbo-dj's jobs
+    assert scheduler.DISCOVER == ("releases", "journey", "stats")
+    assert scheduler.ORDER == ("sync", "daily_mix", "weekly_mix", "recluster", "dig_mix", "this_day", "refresh",
+                               "releases", "journey", "stats", "file_tags", "backup")
+    assert set(scheduler.MOVED) | set(scheduler.DISCOVER) == set(schedule.JOBS)  # every jimbo-dj job is traqfreq's
+    assert scheduler.P7 == {}
+    assert {scheduler.TAKEN[j].cutover for j in scheduler.DISCOVER} == {"discover"}
+    assert {scheduler.TAKEN[j].logs for j in scheduler.DISCOVER} == {"releases", "journey", "stats"}
     assert {scheduler.TAKEN[j].cutover for j in scheduler.MOVED} == {"plex", "playlists", "tags"}
     assert scheduler.TAKEN["backup"].cutover is None and scheduler.TAKEN["backup"].logs == "backup"
     assert scheduler.TAKEN["sync"].logs == "plex_sync" and scheduler.TAKEN["file_tags"].logs == "file_tags"
@@ -95,7 +100,7 @@ def test_state_before_any_copy_writes_nothing(base):
     assert not own.path(base.data_dir).exists()  # reading creates nothing
     assert [j["id"] for j in st["jobs"]] == list(scheduler.ORDER)
     assert all(not j["owned"] and j["next"] is None and j["enabled"] for j in st["jobs"])
-    assert {p["id"] for p in st["p7"]} == {"releases", "journey", "stats"} and all(p["why"] for p in st["p7"])
+    assert st["p7"] == []  # T45: none left
     assert st["scheduler"]["env"] == "TRAQFREQ_SCHEDULER" and st["scheduler"]["running"] is None
     assert st["jimbodj"]["read"] and st["jimbodj"]["newest"] is None  # the fixture's jimbo-dj never ran a job
     sync = st["jobs"][0]
@@ -145,11 +150,9 @@ def test_env_off_wins_over_the_switch(owned):
     assert not scheduler.due(off, "file_tags", time.time() + 2 * DAY, 0)
 
 
-def test_p7_and_unknown_jobs_are_refused(owned):
-    with pytest.raises(BadRequest, match="P7"):
-        scheduler.set_enabled(owned, "releases", False, REASON)
-    with pytest.raises(BadRequest, match="P7"):
-        scheduler.run_now(owned, "stats", REASON)
+def test_unknown_jobs_are_refused(owned):
+    with pytest.raises(NotFound):
+        scheduler.set_enabled(owned, "nope", False, REASON)
     with pytest.raises(NotFound):
         scheduler.run_now(owned, "nope", REASON)
 
@@ -205,7 +208,7 @@ def test_jimbodj_schedule_is_read_from_its_meta(owned):
     _jd_meta(owned.legacy_db, "schedule_last", {"stats": {"at": at, "ok": True, "note": "rebuilt", "seconds": 1}})
     js = scheduler.jimbodj_schedule(owned)
     by = {j["id"]: j for j in js["jobs"]}
-    assert js["read"] and js["newest"] == at and by["stats"]["last_note"] == "rebuilt" and by["stats"]["owner"] == "p7"
+    assert js["read"] and js["newest"] == at and by["stats"]["last_note"] == "rebuilt" and by["stats"]["owner"] == "traqfreq"
     assert by["sync"]["enabled"] is False and by["daily_mix"]["enabled"] is True and by["sync"]["owner"] == "traqfreq"
     nothing = scheduler.jimbodj_schedule(replace(owned, legacy_db=None))
     assert not nothing["read"] and "TRAQFREQ_LEGACY_DB" in nothing["error"]
@@ -234,11 +237,11 @@ def test_runs_log_pages_and_filters(owned):
 def test_api(owned):
     c = TestClient(create_app(owned))
     st = c.get("/api/jobs").json()
-    assert [j["id"] for j in st["jobs"]] == list(scheduler.ORDER) and all(j["owned"] for j in st["jobs"])
+    assert [j["id"] for j in st["jobs"]] == list(scheduler.ORDER)
+    assert all(j["owned"] for j in st["jobs"] if j["id"] not in scheduler.DISCOVER)  # T45: discover isn't copied here
     assert all(j["next"] for j in st["jobs"] if j["id"] in scheduler.MOVED)  # the backup is off here (TRAQFREQ_BACKUP)
     assert c.post("/api/jobs/file_tags", json={"reason": REASON}).status_code == 400  # enabled missing
     assert c.post("/api/jobs/file_tags", json={"enabled": False}).status_code == 409  # no reason
-    assert c.post("/api/jobs/releases", json={"enabled": False, "reason": REASON}).status_code == 400
     assert c.post("/api/jobs/nope", json={"enabled": False, "reason": REASON}).status_code == 404
     assert c.post("/api/jobs/file_tags", json={"enabled": False, "reason": REASON}).json()["enabled"] is False
     assert c.post("/api/jobs/file_tags/run", json={}).status_code == 409
@@ -261,8 +264,8 @@ def test_command(owned, monkeypatch, capsys):
     assert [j["id"] for j in json.loads(capsys.readouterr().out)["jobs"]] == list(scheduler.ORDER)
     assert own.main(["schedule-switch", "daily_mix", "off", "--reason", REASON]) == 0
     assert json.loads(capsys.readouterr().out)["enabled"] is False
-    assert own.main(["schedule-run", "releases", "--reason", REASON]) == 1
-    assert "P7" in capsys.readouterr().out
+    assert own.main(["schedule-run", "releases", "--reason", REASON]) == 0  # T45: refused by the job, logged
+    assert "isn't owned" in json.loads(capsys.readouterr().out)["result"]["note"]
     assert own.main(["schedule-run", "file_tags", "--reason", REASON]) == 0
     assert json.loads(capsys.readouterr().out)["result"]["job"] == "file_tags"
 

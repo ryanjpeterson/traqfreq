@@ -13,7 +13,8 @@ from urllib.parse import urlencode
 from zoneinfo import ZoneInfo
 
 from . import __version__, analysis, ask, backups, brand, c1_gate, c2_gate, c3_gate, c4_gate, c5_gate, c6_gate, c7_gate, counted, entities, file_tags, history, identity, imports, junction, legacy, library, library_gate, matching, nightly, numbers, own, periods, playlog, plexsync, playlist_jobs, playlist_push, playlist_writes, playlists, playlists_compare, proposals, reach, reading, recap, scheduler, servers, servers_gate, store, tagfix, tagpages, tags, tags_gate
-from .settings import CORE, MODULES, Settings
+from .settings import Settings
+from . import modules as modules_mod
 
 
 def create_app(settings: Settings | None = None, server_transport=None, ask_transport=None) -> FastAPI:
@@ -1247,8 +1248,21 @@ def create_app(settings: Settings | None = None, server_transport=None, ask_tran
 
     @app.get("/api/modules")
     def modules() -> dict:
-        """Each module, in nav order, with whether it is switched on (TRAQFREQ_MODULES)."""
-        return {"modules": [{"id": m, "on": m in settings.modules, "core": m in CORE} for m in MODULES]}
+        """Each module, in nav order, with whether it is switched on: TRAQFREQ_MODULES, or (T45) its switch on SETUP
+        for a module that has one (DISCOVER), with when and why it was set."""
+        return modules_mod.listing(settings)
+
+    @app.post("/api/modules/{module}")
+    def modules_switch(module: str, body: dict | None = None) -> dict:
+        """T45: switch a module on or off (``{on, reason}``), logged in ``runs`` (``module_switch``) with how to switch
+        it back. 400 for a module without a switch, without a reason or without ``on``."""
+        b = body or {}
+        if not isinstance(b.get("on"), bool):
+            raise HTTPException(400, "on must be true or false")
+        try:
+            return modules_mod.switch(settings, module, b["on"], str(b.get("reason") or ""))
+        except modules_mod.Refused as e:
+            raise HTTPException(400, str(e))
 
     # --- T42, cut-over 6: the one scheduler, each job on or off, Run now, the log page and the gate ---------------
     def _job(fn):

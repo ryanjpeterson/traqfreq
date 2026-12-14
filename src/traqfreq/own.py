@@ -75,10 +75,13 @@ CREATE INDEX IF NOT EXISTS tag_log_batch ON tag_log(batch);
 CREATE TABLE IF NOT EXISTS jobs (
     id TEXT PRIMARY KEY, enabled INTEGER NOT NULL DEFAULT 1, set_at REAL, reason TEXT, last_at REAL
 );
+-- T45: a module's switch on SETUP (traqfreq.modules; DISCOVER first): on or off, when and why. Without a row,
+-- TRAQFREQ_MODULES decides. "on" is quoted: it's an SQL keyword.
+CREATE TABLE IF NOT EXISTS modules (id TEXT PRIMARY KEY, "on" INTEGER NOT NULL, set_at REAL NOT NULL, reason TEXT NOT NULL);
 """
 OWNED, ROLLED_BACK = "owned", "rolled_back"
 TRAQFREQ_TABLES = frozenset({"meta", "cutovers", "cutover_log", "runs", "listens_import", "import_aside",
-                             "import_state", "analysis_log", "playlist_log", "tag_log", "jobs"})
+                             "import_state", "analysis_log", "playlist_log", "tag_log", "jobs", "modules"})
 
 
 @dataclass(frozen=True)
@@ -154,6 +157,37 @@ def _ensure_tag_tables(conn: sqlite3.Connection) -> dict:
     return {"made": made, "copied": [t for t in TAG_TABLES if t not in made]}
 
 
+# --- T45, cut-over 8: DISCOVER's caches ------------------------------------------------------------------------
+DISCOVER_MADE = ("mb_artist_pages", "mb_artist_names", "journey_events")
+
+
+def _ensure_discover_tables(conn: sqlite3.Connection) -> dict:
+    """jimbo-dj makes mb_artist_pages (and mb_artist_names) the first time an artist page opens or the releases job runs,
+    and journey_events the first time the journey is built. When its database has none, they're made here with its own
+    schema (vendor/musicbrainz.py ``PAGE_SCHEMA``, vendor/journey.py ``SCHEMA``, one statement at a time: ``executescript``
+    would commit the copy halfway), so traqfreq's first releases and journey runs have their tables. mb_artist_names
+    stays cut-over 1's (``plex``), as before. setlist_cache and stats are copied only when there: nothing in traqfreq
+    writes them."""
+    from .vendor import journey, musicbrainz
+
+    have = _tables_in(conn, "main")
+    made = []
+    for script in (musicbrainz.PAGE_SCHEMA, journey.SCHEMA):
+        for stmt in (x.strip() for x in script.split(";")):
+            if not stmt:
+                continue
+            name = stmt.split("EXISTS", 1)[1].split()[0]
+            if stmt.upper().startswith("CREATE TABLE") and name in have:
+                continue
+            if stmt.upper().startswith("CREATE INDEX") and name in {
+                    r[0] for r in conn.execute("SELECT name FROM main.sqlite_master WHERE type = 'index'")}:
+                continue
+            conn.execute(stmt)
+            if stmt.upper().startswith("CREATE TABLE"):
+                made.append(name)
+    return {"made": made, "copied": [t for t in DISCOVER_MADE if t not in made]}
+
+
 # The registry. Later sessions add theirs (analysis T35, playlists T37, tags T40) when their writer is built,
 # so nothing can be copied before traqfreq can write it.
 CUTOVERS: dict[str, Cutover] = {
@@ -214,6 +248,19 @@ CUTOVERS: dict[str, Cutover] = {
         optional=("tag_edits", "tag_file_edits", "file_tags"),
         requires=("plex",),
         after_copy=_ensure_tag_tables,
+    ),
+    # T45, cut-over 8 (P7): DISCOVER's caches (traqfreq.discover). jimbo-dj's releases job's artist pages, the journey's
+    # events and its state, setlist.fm's cache and jimbo-dj's stats rows (statcache.py, what its stats job writes; P1's
+    # and P2's compare pages read them). Each is made by jimbo-dj only once used, so all are optional; the two the jobs
+    # write are made with jimbo-dj's schema when its database has neither (_ensure_discover_tables). After plex: the
+    # jobs read the play log, and mb_artist_names is cut-over 1's.
+    "discover": Cutover(
+        title="DISCOVER's caches",
+        tables=(),
+        optional=("mb_artist_pages", "journey_events", "setlist_cache", "stats"),
+        meta=("journey_state",),
+        requires=("plex",),
+        after_copy=_ensure_discover_tables,
     ),
 }
 
@@ -541,6 +588,13 @@ NEW_ROWS: dict[str, tuple[str, str, str]] = {
     "tag_edits": ("applied_at > ?", "copied_at", "id, batch, album_key, title, artist, applied_at, undone_at"),
     "tag_file_edits": ("applied_at > ?", "copied_at", "id, batch, album_key, rating_key, path, applied_at, undone_at"),
     "file_tags": ("read_at > ?", "copied_at", "rating_key, genres, read_at, error"),
+    # T45, cut-over 8: an artist page or a setlist is stamped when fetched, a journey event when the journey is rebuilt
+    # (jimbo-dj rebuilds it when it starts, too), a stats row when built (also when jimbo-dj starts or a page reads a
+    # stale row).
+    "mb_artist_pages": ("fetched_at > ?", "copied_at", "mbid, status, fetched_at"),
+    "journey_events": ("updated_at > ?", "copied_at", "id, event, kind, name, updated_at"),
+    "setlist_cache": ("fetched_at > ?", "copied_at", "id, fetched_at"),
+    "stats": ("built_at > ?", "copied_at", "name, params, version, built_at"),
 }
 MARKS = ("last_sync", "max_listen_id", "last_import_at", "last_analyzed_at", "last_playlist_at", "last_tag_edit_at")
 EXAMPLES = 10

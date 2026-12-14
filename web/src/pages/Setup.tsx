@@ -1,12 +1,11 @@
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { Columns, List, Page, Section, SectionMark } from '@/components/ui/kit';
+import { Columns, List, Page, Section } from '@/components/ui/kit';
 import { KeyValue } from '@/components/ui/kit';
 import { ModuleHead } from '@/components/ModuleHead';
 import { StatusBadge } from '@/components/StatusBadge';
 import { t, tMaybe, type StringKey } from '@/copy/t';
 import { useGet, type Activity, type Measure, type ModuleSwitch, type Summary } from '@/app/api';
-import { MODULE_SECTION, badge } from '@/app/modules';
 import { formatUtc } from '@/app/time';
 import { numHref, tableNum } from '@/app/numbers';
 import { NumLink, Px } from '@/components/NumLink';
@@ -24,12 +23,13 @@ import { PlaylistJobsCard, PlaylistJobsGateCard } from './PlaylistJobs';
 import { TagFilesCard, TagsFixGateCard } from './TagFiles';
 import { JobsCard, JobsGateCard } from './Jobs';
 import { BackupsCard, BackupsGateCard } from './Backups';
+import { ModulesCard } from './Modules';
 import { Group, Note, Pad, Waiting } from './blocks';
 
 /** SETUP: what traqfreq can read from jimbo-dj's database, the cut-overs, the servers, every gate, and which modules
  *  are on. On jimbo-ui from T31d. T36: the analyzer's progress and controls (each change with a reason). T42: the
  *  scheduler's jobs (on or off, Run now), onward to the log page, and cut-over 6's gate. T44: the backups and cut-over
- *  7's gate. */
+ *  7's gate. T45: the modules card has DISCOVER's switch (Modules.tsx). */
 export function Setup({ modules }: { modules: ModuleSwitch[] }) {
   const historyOn = modules.find((m) => m.id === 'H')?.on ?? false;
   const tagsOn = modules.find((m) => m.id === 'T')?.on ?? false;
@@ -74,16 +74,7 @@ export function Setup({ modules }: { modules: ModuleSwitch[] }) {
             </div>
           </Section>
           <ServersCard />
-          <Section title={t('setup.modules')} flush>
-            <Group label={t('setup.modules')}><List bare>
-              {modules.map((m) => (
-                <KeyValue key={m.id} label={<span className="inline-flex items-center gap-2" data-px="label"><SectionMark section={MODULE_SECTION[m.id]} code={badge(m.id)} size="sm" />{t(`module.${m.id}` as StringKey)}</span>}>
-                  <StatusBadge state={m.on ? 'ready' : 'off'} label={t(m.on ? 'status.on' : 'status.off')} />
-                </KeyValue>
-              ))}
-            </List></Group>
-            <Pad><Note>{t('setup.modules.source')}</Note></Pad>
-          </Section>
+          <ModulesCard modules={modules} />
         </div>
       </Columns>
 
