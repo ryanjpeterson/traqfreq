@@ -9,7 +9,7 @@ import { albumHref, artistHref, trackHref } from '@/app/entities';
 import { count, dayLabel, fmt, localTime } from '@/app/history';
 import { numHref, numQuery, type NumParams } from '@/app/numbers';
 import {
-  DISCOVER_API, playsNum, rowsApi, storyApi, storyHref,
+  DISCOVER_API, neighboursHref, playsNum, rowsApi, storyApi, storyHref,
   type DiscoverHome, type DiscoverRows, type Journey, type JourneyEvent, type Release, type Releases, type Story,
   type StorySubject,
 } from '@/app/discover';
@@ -18,6 +18,7 @@ import { LineRows } from './NumberPage';
 import { OffsetPager } from './Tags';
 import { TrackItems, trackArt, useTrackLayout } from './TrackItems';
 import { PartsPart } from './DiscoverParts';
+import { DayPart, DiscoverGateCard, NeighboursTeaser } from './DiscoverNeighbours';
 import { WishButton, useWish, type Wishes } from '@/components/WishButton';
 
 /**
@@ -63,6 +64,8 @@ export function Discover() {
       {load.state === 'failed' && <Problem title={t('discover.failed')} body={t('discover.failedBody')} />}
       {d && (
         <>
+          <DayPart d={d.day} />
+          {d.neighbours && <NeighboursTeaser n={d.neighbours} />}
           <PartsPart p={d.parts} />
           {d.releases ? <ReleasesPart r={d.releases} wishes={wishes} /> : (
             <Section title={t('discover.releases.title')}><Note>{t('discover.releases.notReady')}</Note></Section>
@@ -70,6 +73,7 @@ export function Discover() {
           {d.journey ? <JourneyPart j={d.journey} /> : (
             <Section title={t('discover.journey.title')}><Note>{t('discover.journey.notReady')}</Note></Section>
           )}
+          <DiscoverGateCard />
         </>
       )}
     </Page>
@@ -216,10 +220,15 @@ function StoryBody({ d }: { d: Story }) {
   const subject = { [s.param]: s.value } as StorySubject;
   const home = homeOf(subject);
   const lede = tf(`discover.story.of.${s.kind}` as StringKey, { sub: s.sub ?? '' });
+  // T48: an artist's (a library one) or a style's story opens its neighbours
+  const near = s.param === 'artist_key' ? { artist_key: Number(s.value) } : s.param === 'style' ? { style: String(s.value) } : null;
   return (
     <>
       <ModuleHead module="D" screen={s.name || t('rows.untitled')} back lede={lede}
-        actions={home ? <Onward to={home} label={t(s.kind === 'style' ? 'discover.story.inTags' : 'discover.story.inLibrary')} /> : undefined} />
+        actions={home || near ? <>
+          {near && <Onward to={neighboursHref(near)} label={t('discover.story.neighbours')} />}
+          {home && <Onward to={home} label={t(s.kind === 'style' ? 'discover.story.inTags' : 'discover.story.inLibrary')} />}
+        </> : undefined} />
       <StatGrid>
         <StatTile label={t('discover.story.plays')} value={fmt(d.plays)} accent="accent" sub={tMaybe(`unit.play.${d.plays === 1 ? 'one' : 'other'}`)}
           to={playsNum(subject)} />

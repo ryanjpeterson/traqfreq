@@ -23,6 +23,7 @@ import { PlaylistJobsCard, PlaylistJobsGateCard } from './PlaylistJobs';
 import { TagFilesCard, TagsFixGateCard } from './TagFiles';
 import { JobsCard, JobsGateCard } from './Jobs';
 import { BackupsCard, BackupsGateCard } from './Backups';
+import { DiscoverGateCard } from './DiscoverNeighbours';
 import { ModulesCard } from './Modules';
 import { Group, Note, Pad, Waiting } from './blocks';
 
@@ -33,6 +34,7 @@ import { Group, Note, Pad, Waiting } from './blocks';
 export function Setup({ modules }: { modules: ModuleSwitch[] }) {
   const historyOn = modules.find((m) => m.id === 'H')?.on ?? false;
   const tagsOn = modules.find((m) => m.id === 'T')?.on ?? false;
+  const discoverOn = modules.find((m) => m.id === 'D')?.on ?? false;  // T48: DISCOVER's gate, while it's switched on
   const summary = useGet<Summary>('/api/legacy/summary');
   const activity = useGet<Activity>('/api/legacy/activity');
   const libraryGate = useGet<LibraryGate>('/api/library/compare');
@@ -99,6 +101,7 @@ export function Setup({ modules }: { modules: ModuleSwitch[] }) {
         {tagsOn && <TagsFixGateCard />}
         <JobsGateCard />
         <BackupsGateCard />
+        {discoverOn && <DiscoverGateCard />}
       </Columns>
 
       <Columns>

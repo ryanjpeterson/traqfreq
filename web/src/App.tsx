@@ -39,6 +39,7 @@ import { ServerCopies, ServerMatches, SetupServers } from './pages/Servers';
 import { SetupLog } from './pages/Jobs';
 import { Discover, DiscoverRowsPage, StoryPage } from './pages/Discover';
 import { TracksPageView, UnownedPageView, WishlistPageView } from './pages/DiscoverParts';
+import { NeighboursPageView } from './pages/DiscoverNeighbours';
 
 // The jimbo-ui config page (themes, every look, the Style guide) is most of the bundle: loaded when opened.
 const JimboConfig = lazy(() => import('./pages/JimboConfig').then((m) => ({ default: m.JimboConfig })));
@@ -145,6 +146,7 @@ function DiscoverPage({ sub, metric, query }: { sub?: string; metric?: string; q
   if (sub === 'unowned') return <UnownedPageView />;
   if (sub === 'tracks') return <TracksPageView />;
   if (sub === 'wishlist') return <WishlistPageView />;
+  if (sub === 'neighbours') return <NeighboursPageView key={query} query={query} />;
   return <Discover />;
 }
 

@@ -11,7 +11,7 @@ import { libraryNum } from '@/app/numbers';
 import { fmt1, valueLabel } from '@/app/library';
 import { count, dayLabel, fmt, localTime, monthLabel, sourceName } from '@/app/history';
 import { numApi, numModule, type NumberAnswer, type NumberLine } from '@/app/numbers';
-import { tagHref } from '@/app/tags';
+import { styleHref, tagHref } from '@/app/tags';
 import { NotFound } from './NotFound';
 import { Group, Note, Onward, Pad, Problem, Waiting } from './blocks';
 import { TrackItems, trackArt, useTrackLayout } from './TrackItems';
@@ -233,6 +233,7 @@ function lineHref(l: NumberLine): string | undefined {
   if (l.link === 'artist') return artistHref(Number(l.key));
   if (l.link === 'track') return trackHref(Number(l.key));
   if (l.link === 'tag') return tagHref(String(l.key));
+  if (l.link === 'style') return styleHref(String(l.key));  // T48: an analyzer style (a style neighbour)
   return undefined;
 }
 
