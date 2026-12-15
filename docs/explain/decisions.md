@@ -2,6 +2,12 @@
 
 ## Log
 
+### 2026-12-15 — jimbo-dj's idle file is opened immutable, the mount stays read-only
+- **Context:** live, with jimbo-dj's scheduler off, a clean close of its last connection removed its WAL file's `-shm`, and SQLite can't open a WAL file `mode=ro` without one from a read-only folder: every traqfreq read of jimbo-dj failed.
+- **Decision:** `legacy.connect` and `legacy.attach` add `immutable=1` when there's no `-shm` and the folder isn't writable (and retry once that way if `mode=ro` fails to open); otherwise plain `mode=ro` as before. No `-shm` means jimbo-dj has no connection open, so nothing is writing.
+- **Alternatives:** mounting jimbo-dj's folder read-write (SQLite then makes `-shm` and `-wal` in jimbo-dj's folder, against "never write to it"); keeping jimbo-dj's file open from outside (a host process can't share `-shm` memory with the containers); changing jimbo-dj (never).
+- **Consequences:** if jimbo-dj opens and writes during a long immutable read, that read may see a stale or inconsistent page; jimbo-dj writes only when opened now, and the gates' switch-off checks name any write it makes.
+
 ### 2026-12-14 — Neighbours from Radio and cached relations only; DISCOVER's gate counts release_tracks
 - **Context:** T48 closes DISCOVER: neighbours of an artist or a tag "by sound and by MusicBrainz relations where cached", jimbo-dj's album of the day and dig "so Home can show them", and the module's gate with "a week of jobs".
 - **Decision (T48):** sound neighbours are jimbo-dj's Radio (`similar.more_like`, vendored unchanged) grouped into artists and analyzer styles; a tag's neighbours are an analyzer style's. Relations are read only from what is cached (`mb_artist_pages` members and bands, jimbo-dj's `mb_related` through the reader); no new MusicBrainz requests or job. The album of the day and the dig are on `/discover`, since traqfreq's home is the map; `GET /api/discover/day` keeps jimbo-dj's `/api/discover` shape. The gate's week of jobs includes `release_tracks` with `releases`, `journey` and `stats`: it is DISCOVER's nightly job on the same copy.
