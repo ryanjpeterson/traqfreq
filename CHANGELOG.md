@@ -3,6 +3,9 @@
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions are CalVer (`YYYY.MM.N`).
 
 ## [Unreleased]
+### Fixed
+- traqfreq reads jimbo-dj's database while jimbo-dj is idle: with no `-shm` beside the file and a read-only folder, it opens it `immutable=1` too (still `mode=ro`, nothing made in jimbo-dj's folder). Before, once jimbo-dj had closed its database, every page that reads it failed with "unable to open database file".
+
 ### Added
 - T48 (P7, DISCOVER): neighbours of an artist or an analyzer style (`/discover/neighbours`): the artists and styles that sound like it (jimbo-dj's Radio, vendored unchanged) and the artists MusicBrainz relates to it where cached, each saying why; "Its neighbours" on every artist and style story, and a teaser on `/discover`.
 - T48: Today on `/discover`: jimbo-dj's album of the day and the newest library dig (vendored unchanged), each with its tracks and plays a page away.

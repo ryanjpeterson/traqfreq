@@ -2,11 +2,19 @@
 
 traqfreq never writes to the legacy DB. The connection is opened with the
 SQLite URI ``mode=ro`` and ``PRAGMA query_only`` as a second guard.
+
+jimbo-dj's file is in WAL mode, and traqfreq's container mounts its folder read-only. SQLite can open a WAL file
+``mode=ro`` only while its ``-shm`` file exists (or could be made), and a clean close of jimbo-dj's last connection
+removes it: with jimbo-dj idle (its scheduler and watcher off after the cut-overs) every read failed with "unable
+to open database file". Then the file is opened ``immutable=1`` as well (``_uri``): no ``-shm``, no locks, nothing
+made in jimbo-dj's folder. Safe because no ``-shm`` means no jimbo-dj connection is open, so nothing is writing.
 """
 
 from __future__ import annotations
 
 import json
+import logging
+import os
 import sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
@@ -32,12 +40,40 @@ MEASURES = (
 META_TIME_HINTS = ("sync", "import", "scan")
 
 
+log = logging.getLogger(__name__)
+_said = False
+
+
 class LegacyDBMissing(FileNotFoundError):
     pass
 
 
 def _ro_uri(p: Path) -> str:
     return f"file:{quote(str(p))}?mode=ro"
+
+
+def immutable(p: Path) -> bool:
+    """Whether ``mode=ro`` alone can't open ``p``: no ``-shm`` beside it (no jimbo-dj connection is open, so it
+    isn't being written) and a folder SQLite can't make one in (traqfreq's read-only mount)."""
+    return not Path(f"{p}-shm").exists() and not os.access(p.parent, os.W_OK)
+
+
+def _uri(p: Path, force: bool = False) -> str:
+    """``mode=ro``, plus ``immutable=1`` when the ``-shm`` can't be had (``immutable``, or ``force`` after
+    ``mode=ro`` failed because jimbo-dj closed its last connection in between)."""
+    global _said
+    if force or immutable(p):
+        if not _said:  # once per process: every request opens the file
+            log.info("jimbo-dj's database has no -shm and its folder is read-only: opened immutable (%s)", p.name)
+            _said = True
+        return _ro_uri(p) + "&immutable=1"
+    return _ro_uri(p)
+
+
+def _opens(e: sqlite3.OperationalError) -> bool:
+    """The errors a WAL file gives ``mode=ro`` without its ``-shm`` (worth one retry with ``immutable=1``)."""
+    m = str(e).lower()
+    return "unable to open" in m or "readonly database" in m
 
 
 def connect(path: str | Path, own: tuple[Path, tuple[str, ...], tuple[str, ...]] | None = None) -> sqlite3.Connection:
@@ -51,7 +87,14 @@ def connect(path: str | Path, own: tuple[Path, tuple[str, ...], tuple[str, ...]]
     p = Path(path).resolve()
     if not p.is_file():
         raise LegacyDBMissing(str(p))
-    conn = sqlite3.connect(_ro_uri(p), uri=True, check_same_thread=False)
+    conn = sqlite3.connect(_uri(p), uri=True, check_same_thread=False)
+    try:
+        conn.execute("SELECT 1 FROM sqlite_master LIMIT 1").fetchall()  # SQLite opens the file on first use
+    except sqlite3.OperationalError as e:
+        conn.close()
+        if not _opens(e):
+            raise
+        conn = sqlite3.connect(_uri(p, force=True), uri=True, check_same_thread=False)
     conn.row_factory = sqlite3.Row
     if own is not None:
         lib, tables, meta_keys = own
@@ -75,7 +118,15 @@ def attach(conn: sqlite3.Connection, path: str | Path, alias: str = "legacy") ->
     p = Path(path).resolve()
     if not p.is_file():
         raise LegacyDBMissing(str(p))
-    conn.execute(f"ATTACH DATABASE ? AS {alias}", (_ro_uri(p),))
+    try:
+        conn.execute(f"ATTACH DATABASE ? AS {alias}", (_uri(p),))
+        conn.execute(f"SELECT 1 FROM {alias}.sqlite_master LIMIT 1").fetchall()
+    except sqlite3.OperationalError as e:
+        if not _opens(e):
+            raise
+        if alias in {r[1] for r in conn.execute("PRAGMA database_list")}:
+            conn.execute(f"DETACH DATABASE {alias}")
+        conn.execute(f"ATTACH DATABASE ? AS {alias}", (_uri(p, force=True),))
 
 
 def table_names(conn: sqlite3.Connection) -> set[str]:

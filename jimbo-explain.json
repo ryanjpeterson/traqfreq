@@ -1,7 +1,7 @@
 {
   "version": "0.1.0",
   "docs": "docs/explain",
-  "synced": { "commit": "03be811", "date": "2026-12-14" },
+  "synced": { "commit": "1cff39e", "date": "2026-12-15" },
   "facts": {
     "name": "traqfreq",
     "tagline": "jimbo-dj's successor, built beside it: listening history, library, servers, tags and playlists, every number showing its rows",
@@ -11,7 +11,7 @@
     "repo": "ryanjpeterson/traqfreq",
     "stack": ["Python", "FastAPI", "React", "TypeScript", "SQLite", "Tailwind CSS", "shadcn/ui (via jimbo-ui)"],
     "integrations": [
-      { "name": "jimbo-dj", "kind": "jimbo", "direction": "read", "required": true, "what": "its database: library, listening history, stored stats; for local dev, its online backup (GET /api/backup) over Tailscale (T31b)" },
+      { "name": "jimbo-dj", "kind": "jimbo", "direction": "read", "required": true, "what": "its database, read-only (mode=ro; immutable too while jimbo-dj is idle and its WAL -shm is gone): library, listening history, stored stats; for local dev, its online backup (GET /api/backup) over Tailscale (T31b)" },
       { "name": "Plex", "kind": "self-hosted", "direction": "both", "required": true, "what": "the library and Plex plays through jimbo-dj's sync; from T30–T31 traqfreq's own sync, watcher and play history import (GET only), live from cut-over 1; T38: playlists pushed through jimbo-dj's store.sync over a stand-in writing only /playlists, never metadata; T39: also by the playlist jobs, per the switches; T40: albums' genre fields (Fix in Plex, jimbo-dj's tagwrite) over a stand-in writing nothing else, previewed, locked, undoable (T41: with the files too, the files' genre tags, below); album covers for the Years cards (GET)" },
       { "name": "The music folders", "kind": "self-hosted", "direction": "both", "required": false, "what": "T41: mounted at /music/N as in jimbo-dj; the file_tags read opens files only to read their genre tags; only with MUSIC_MOUNT_MODE=rw, Fix in Plex with the files too writes a previewed file's genre tag and nothing else" },
       { "name": "Jellyfin", "kind": "self-hosted", "direction": "both", "required": false, "what": "one song across servers (P3); T38: the named user's playlists pushed, in place" },
