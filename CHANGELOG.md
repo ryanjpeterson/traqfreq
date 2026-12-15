@@ -4,6 +4,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 ### Fixed
+- A second copy of `plex` (after a rollback) dedupes the play log by traqfreq's source order again (C1b, Plex first). Before, the copy brought back jimbo-dj's order with its listens, and traqfreq's mark that the order was already applied stayed, so the next sync never counted them again.
 - traqfreq reads jimbo-dj's database while jimbo-dj is idle: with no `-shm` beside the file and a read-only folder, it opens it `immutable=1` too (still `mode=ro`, nothing made in jimbo-dj's folder). Before, once jimbo-dj had closed its database, every page that reads it failed with "unable to open database file".
 
 ### Added

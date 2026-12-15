@@ -178,6 +178,21 @@ def _ensure_tag_tables(conn: sqlite3.Connection) -> dict:
     return {"made": made, "copied": [t for t in TAG_TABLES if t not in made]}
 
 
+# --- C1b: a copy of plex brings jimbo-dj's dedupe order ----------------------------------------------------------
+ORDER_META = "dedupe_order"  # playlog.ORDER_META: the source order the listens were last deduped by
+
+
+def _clear_dedupe_order(conn: sqlite3.Connection) -> dict:
+    """The copied listens are deduped by jimbo-dj's source order, so traqfreq's mark of the order it last deduped by
+    (meta ``dedupe_order``, left from an earlier copy that was rolled back) is cleared: the next sync counts every
+    listen again by traqfreq's order (``playlog.reorder``, C1b), once, logged. Without this a second copy of plex
+    would keep jimbo-dj's order for good."""
+    row = conn.execute("SELECT value FROM main.meta WHERE key = ?", (ORDER_META,)).fetchone()
+    if row:
+        conn.execute("DELETE FROM main.meta WHERE key = ?", (ORDER_META,))
+    return {"dedupe_order_cleared": row[0] if row else None}
+
+
 # --- T45, cut-over 8: DISCOVER's caches ------------------------------------------------------------------------
 DISCOVER_MADE = ("mb_artist_pages", "mb_artist_names", "journey_events")
 
@@ -219,6 +234,7 @@ CUTOVERS: dict[str, Cutover] = {
         optional=("mb_artist_names",),
         meta=("last_sync", "server", "history_version", "match_version", "plex_history_version", "history_tz",
               "applemusic_utc", "watch_fingerprint"),  # watch_fingerprint: the watcher's (T30)
+        after_copy=_clear_dedupe_order,  # C1b: the next sync dedupes the copy again by traqfreq's order
     ),
     # T35, cut-over 3: the server side of jimbo-dj's analyzer (traqfreq.analysis). meta: analyzer_control's state
     # and settings, and pause's switch. After plex: the queue is _NEEDS_WORK against traqfreq's tracks.
