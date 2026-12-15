@@ -2,6 +2,12 @@
 
 ## Log
 
+### 2026-12-15 — Cut-over 1 is copied again rather than its check relaxed; a plex copy clears the dedupe mark
+- **Context:** jimbo-dj's `sync` kept running for a week after cut-over 1's copy, so its switch-off check and the gate's numbers check can never pass, though traqfreq has every track and Plex play jimbo-dj saw.
+- **Decision:** roll `plex` back and copy it again now that jimbo-dj is fully off, then sync at once; the week starts from the new copy. The plex copy now clears meta `dedupe_order`, so the first sync after any copy dedupes the play log by traqfreq's order (C1b).
+- **Alternatives:** a command that re-stamps the switch-off check after showing jimbo-dj's new rows are all in traqfreq (listen ids diverged after the copy, so the gate's numbers check would need rewriting too); passing the gate by hand.
+- **Consequences:** traqfreq's plex tables from 8–15 Dec are set aside (`…__rolled_back_<time>`), not lost; the first sync brings back newer Plex plays, album genres (the Fix's changes) and the order; MusicBrainz rows come back at the nightly sync.
+
 ### 2026-12-15 — jimbo-dj's idle file is opened immutable, the mount stays read-only
 - **Context:** live, with jimbo-dj's scheduler off, a clean close of its last connection removed its WAL file's `-shm`, and SQLite can't open a WAL file `mode=ro` without one from a read-only folder: every traqfreq read of jimbo-dj failed.
 - **Decision:** `legacy.connect` and `legacy.attach` add `immutable=1` when there's no `-shm` and the folder isn't writable (and retry once that way if `mode=ro` fails to open); otherwise plain `mode=ro` as before. No `-shm` means jimbo-dj has no connection open, so nothing is writing.

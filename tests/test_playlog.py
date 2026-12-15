@@ -203,6 +203,21 @@ def test_reorder_once_logged(owned):
     assert len(own.runs(owned.data_dir, job=playlog.JOB_ORDER)) == 1
 
 
+
+def test_copy_again_reorders_again(owned):
+    # A second copy of plex (after a rollback) brings jimbo-dj's order back with its listens: the copy clears
+    # traqfreq's dedupe_order mark, so the next sync dedupes them by traqfreq's order again, once.
+    assert playlog.reorder(owned, "C1b test")["ok"]
+    own.rollback(owned.data_dir, "plex", "test rollback")
+    again = own.copy(owned.legacy_db, owned.data_dir, "plex", "test copy again")
+    assert again["check"]["after_copy"] == {"dedupe_order_cleared": sources.order_key()}
+    with _ro(owned.data_dir) as c:
+        assert c.execute("SELECT value FROM meta WHERE key = 'dedupe_order'").fetchone() is None
+    r = playlog.reorder(owned, "C1b test after the copy")
+    assert r["ok"] and r["was"] == ",".join(sources.JIMBODJ_PRIORITY) and r["order"] == sources.order_key()
+    assert playlog.reorder(owned, "C1b test") is None
+
+
 def test_lastfm_errors_never_show_the_key(owned, web):
     web.lastfm_error = "Invalid API key - You must be granted a valid key by last.fm"
     with pytest.raises(playlog.StepFailed, match="Last.fm: Invalid API key"):
