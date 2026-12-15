@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 ### Added
+- T48 (P7, DISCOVER): neighbours of an artist or an analyzer style (`/discover/neighbours`): the artists and styles that sound like it (jimbo-dj's Radio, vendored unchanged) and the artists MusicBrainz relates to it where cached, each saying why; "Its neighbours" on every artist and style story, and a teaser on `/discover`.
+- T48: Today on `/discover`: jimbo-dj's album of the day and the newest library dig (vendored unchanged), each with its tracks and plays a page away.
+- T48: DISCOVER's gate (`scripts/d_gate.py --url`, cards on DISCOVER and SETUP): the same as jimbo-dj on the copy day, a week of DISCOVER's jobs (with `release_tracks`), every number and wishlist change accounted for.
+- T48: every new DISCOVER number opens its own page (neighbours, the closest tracks, the album of the day and its plays, the dig).
 - T47 (P7, DISCOVER): played not owned (`/discover/unowned`): artists, albums and songs you've played but don't have, most played first, each opening its plays (jimbo-dj's list, vendored unchanged).
 - T47: missing tracks (`/discover/tracks`): albums you own part of, against their MusicBrainz release's track list; an album with no MusicBrainz match says so. The track lists come from a new job, `release_tracks` (05:30, `TRAQFREQ_RELEASE_TRACKS`), throttled as the enricher is, once DISCOVER's cut-over has run.
 - T47: the wishlist (`/discover/wishlist`): add an artist, album or track from played not owned, missing tracks or a new release; remove it or undo any change, each with a reason and in the log. Nothing is fetched yet.
@@ -23,6 +27,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - A sync was reported as not ok whenever MusicBrainz had nothing new to look up: jimbo-dj's count of lookups found ("ok": 0) overwrote the step's own result. The count is now "found".
 
 ### Changed
+- T48: the Keep fresh job remakes kept-fresh Radio playlists as jimbo-dj does (it has jimbo-dj's Radio now); before, it named them as not remade yet.
 - From August 2025, Last.fm only fills gaps: a Last.fm listen counts only when Plex, Spotify and Apple Music have no listen within 3 hours of it. The rest are "Covered", a new status on HISTORY with its own rows and number page; most were the same Plex play under another artist name, counted twice. The next sync counts every listen again once, logged.
 - Plays count Plex first: the source order is Plex, Spotify, Apple Music, Last.fm, ListenBrainz (was jimbo-dj's, Last.fm first). Where two sources have the same play, the Plex listen counts. The first sync after this deploy counts every listen again by the new order, once, logged with the plays per source before and after; nothing is added or deleted.
 - The sync no longer reads Last.fm: its scrobble API now needs a paid Pro account. Last.fm comes in from its export (HISTORY → Imports), and the manual import stays for a Pro account. Cut-over 1's gate no longer checks Last.fm, and counts a play that moved to Plex by the new order as explained.

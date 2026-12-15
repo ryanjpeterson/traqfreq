@@ -65,6 +65,8 @@ PARAM_TYPES: dict[str, type] = {
     "list": str, "checked": bool, "due": bool, "event": str, "scale": str, "kind": str, "key": str, "ongoing": bool,
     # DISCOVER (T47): an album's state against its MusicBrainz release, where a wish came from, a wishlist change
     "state": str, "origin": str, "action": str,
+    # DISCOVER (T48): which neighbours, and one neighbour's closest tracks (an artist's, or those keeping a style)
+    "by": str, "near_artist": int, "near_style": str,
 }
 # LIBRARY's rows endpoints use some of HISTORY's names for other things: an artist, album or track is its key there.
 LIBRARY_TYPES: dict[str, type] = {"artist": int, "album": int, "song": bool}
@@ -133,6 +135,9 @@ DISCOVER = "jimbo-dj's rule (releases.py, journey.py, story.py, vendored unchang
 UNOWNED = "jimbo-dj's rule (pages.missing, vendored unchanged at 1d8a7cb), the page traqfreq's (T47)"
 GAPS = "traqfreq's rule (T47: release_tracks), each album against its MusicBrainz release's track list"
 WISHLIST = "traqfreq's wishlist (T47: the wishlist and wishlist_log tables)"
+NEIGHBOURS = ("jimbo-dj's Radio (similar.more_like and the vectors index, vendored unchanged at 1d8a7cb) and MusicBrainz's "
+              "relations as cached (mb_artist_pages, jimbo-dj's mb_related), the page traqfreq's (T48)")
+DAY = "jimbo-dj's rule (discover.album_of_the_day, mixes.latest, vendored unchanged at 1d8a7cb), the page traqfreq's (T48)"
 _COPY_PARAMS = ("issue", "song", "file", "has_file", "versions", "rating_key")
 
 REGISTRY: dict[str, Metric] = {m.id: m for m in (
@@ -238,6 +243,15 @@ REGISTRY: dict[str, Metric] = {m.id: m for m in (
            "wishlist", WISHLIST, ("/discover", "/discover/wishlist")),
     Metric("discover.wishlist_changes", "D", "px.metric.discover.wishlist_changes", "change", "change", "",
            ("action",), "changes", WISHLIST, ("/discover/wishlist",)),
+    # --- DISCOVER (T48): neighbours of an artist or a style, their closest tracks, the album of the day, the dig ---
+    Metric("discover.neighbours", "D", "px.metric.discover.neighbours", "neighbour", "neighbour", "",
+           ("artist_key", "style", "by"), "sound", NEIGHBOURS, ("/discover", "/discover/neighbours")),
+    Metric("discover.close", "D", "px.metric.discover.close", "track", "track", "",
+           ("artist_key", "style", "near_artist", "near_style"), "close", NEIGHBOURS, ("/discover/neighbours",)),
+    Metric("discover.day", "D", "px.metric.discover.day", "track", "track", "", (), "day", DAY, ("/discover",)),
+    Metric("discover.day_plays", "D", "px.metric.discover.day_plays", "track", "play", "", (), "day", DAY,
+           ("/discover",), sum="plays"),
+    Metric("discover.dig", "D", "px.metric.discover.dig", "track", "track", "", (), "dig", DAY, ("/discover",)),
 )}
 
 
@@ -1599,6 +1613,97 @@ def _d_changes(ctx: Ctx, m: Metric, p: dict, values_only: bool) -> dict:
             "api": api, "href": href_, "facets": facets, "name": None}
 
 
+# --- DISCOVER (T48): neighbours, their closest tracks, the album of the day, the dig ------------------------------------
+
+def _seed_params(p: dict) -> dict:
+    return {k: p[k] for k in ("artist_key", "style") if k in p}
+
+
+def _d_neighbour_line(r: dict) -> dict:
+    if r["by"] == "styles":
+        return _line(r["style"], None, "style", r["style"], f"{r['tracks']} of {r['of']}")
+    if r["by"] == "sound":
+        return _line(r["name"], r["closest"]["title"], "artist", r["artist_key"], f"{r['tracks']} of {r['of']}")
+    why = "; ".join(x["text"] or x["code"] for x in r["reasons"])
+    return _line(r["name"], why, "artist" if r.get("artist_key") else None, r.get("artist_key") or r["mbid"],
+                 f"{r['plays']:,}")
+
+
+def _d_neighbours(ctx: Ctx, m: Metric, p: dict, values_only: bool) -> dict:
+    from . import neighbours as nb
+    rows = nb.neighbour_rows(ctx.conn, _seed_params(p), ctx.tz, p.get("by"))
+    out = {"total": len(rows), "page": None}
+    if values_only:
+        return out
+    api, href_ = _d_urls(m, p)
+    facets = {}
+    if "by" not in p:
+        facets["by"] = _facet(m, p, "by", Counter(r["by"] for r in rows), {})
+    return {**out, "first": rows[:FIRST], "lines": [_d_neighbour_line(r) for r in rows[:FIRST]],
+            "rule": nb.RULES["sound"].format(n=nb.SOUND_N), "rules": {"relations": nb.RULES["relations"]},
+            "query": "similar.more_like(con, index, seed, n=50, exclude=bans.get) grouped by artist and kept style; "
+                     "mb_artist_pages members, member_of; mb_related artists",
+            "api": api, "href": href_, "facets": facets, "name": None}
+
+
+def _d_close_line(t: dict) -> dict:
+    return _line(t["title"], " · ".join(x for x in (t["artist"], t["album"]) if x), "track", t["rating_key"],
+                 f"{t['similarity']:.2f}")
+
+
+def _d_close(ctx: Ctx, m: Metric, p: dict, values_only: bool) -> dict:
+    from . import neighbours as nb
+    rows = nb.close_rows(ctx.conn, _seed_params(p), ctx.tz, p.get("near_artist"), p.get("near_style"))
+    out = {"total": len(rows), "page": None}
+    if values_only:
+        return out
+    api, href_ = _d_urls(m, p)
+    facets = {}
+    if "near_artist" not in p and "near_style" not in p:
+        facets["near_artist"] = _facet(m, p, "near_artist", Counter(t["artist_key"] for t in rows),
+                                       {t["artist_key"]: t["artist"] for t in rows})
+    return {**out, "first": rows[:FIRST], "lines": [_d_close_line(t) for t in rows[:FIRST]],
+            "rule": nb.RULES["close"], "rules": {"sound": nb.RULES["sound"].format(n=nb.SOUND_N)},
+            "query": "similar.more_like(con, index, seed, n=50, exclude=bans.get)['tracks']", "api": api,
+            "href": href_, "facets": facets, "name": None}
+
+
+def _d_day_line(t: dict) -> dict:
+    return _line(t["title"], t["album"], "track", t["rating_key"], f"{t['plays']:,}")
+
+
+def _d_day(ctx: Ctx, m: Metric, p: dict, values_only: bool) -> dict:
+    from . import neighbours as nb
+    rows = nb.day_rows(ctx.conn, ctx.tz)
+    plays = m.id == "discover.day_plays"
+    a = nb.day(ctx.conn, ctx.tz)
+    total = sum(t["plays"] for t in rows) if plays else len(rows)
+    page = (a["plays"] if plays else a["tracks"]) if a else None
+    out = {"total": total, "page": page, "count": len(rows)}
+    if values_only:
+        return out
+    api, href_ = _d_urls(m, p)
+    return {**out, "first": rows[:FIRST], "lines": [_d_day_line(t) for t in rows[:FIRST]], "rule": nb.RULES["day"],
+            "rules": {}, "query": "discover.album_of_the_day(con, index, track_stats, today, exclude=bans.get)",
+            "api": api, "href": href_, "facets": {}, "name": a["album"] if a else None}
+
+
+def _d_dig_line(t: dict) -> dict:
+    return _line(t["title"], " · ".join(x for x in (t["artist"], t["album"]) if x), "track", t["rating_key"], None)
+
+
+def _d_dig(ctx: Ctx, m: Metric, p: dict, values_only: bool) -> dict:
+    from . import neighbours as nb
+    rows = nb.dig_rows(ctx.conn)
+    out = {"total": len(rows), "page": None}
+    if values_only:
+        return out
+    api, href_ = _d_urls(m, p)
+    return {**out, "first": rows[:FIRST], "lines": [_d_dig_line(t) for t in rows[:FIRST]], "rule": nb.RULES["dig"],
+            "rules": {}, "query": "SELECT * FROM mixes WHERE kind='dig' ORDER BY id DESC LIMIT 1", "api": api,
+            "href": href_, "facets": {}, "name": None}
+
+
 def discover_rows(conn: sqlite3.Connection, metric_id: str, raw: dict[str, str], default_tz: str | None,
                   offset: int = 0, limit: int = 100, data_dir=None) -> dict:
     """``GET /api/discover/rows/{name}``: every row a DISCOVER number counts, paged, one line each (a story's plays as
@@ -1627,6 +1732,15 @@ def discover_rows(conn: sqlite3.Connection, metric_id: str, raw: dict[str, str],
             "discover.gaps": (lambda: rt.gap_rows(conn, data_dir, p.get("album_key")), _d_gap_line),
             "discover.wishlist": (lambda: wishlist.items(data_dir, p.get("kind"), p.get("origin")), _d_wish_line),
             "discover.wishlist_changes": (lambda: wishlist.changes(data_dir, p.get("action")), _d_change_line)}
+    from . import neighbours as nb
+    more.update({
+        "discover.neighbours": (lambda: nb.neighbour_rows(conn, _seed_params(p), default_tz, p.get("by")),
+                                _d_neighbour_line),
+        "discover.close": (lambda: nb.close_rows(conn, _seed_params(p), default_tz, p.get("near_artist"),
+                                                 p.get("near_style")), _d_close_line),
+        "discover.day": (lambda: nb.day_rows(conn, default_tz), _d_day_line),
+        "discover.day_plays": (lambda: nb.day_rows(conn, default_tz), _d_day_line),
+        "discover.dig": (lambda: nb.dig_rows(conn), _d_dig_line)})
     if m.id in more:
         rows_of, line = more[m.id]
         rows = rows_of()
@@ -1648,7 +1762,8 @@ _TS = {
     "discover.releases": _d_releases, "discover.followed": _d_followed, "discover.events": _d_events,
     "discover.plays": _d_plays, "discover.unowned": _d_unowned, "discover.unowned_plays": _d_unowned_plays,
     "discover.albums": _d_albums, "discover.gaps": _d_gaps, "discover.wishlist": _d_wishlist,
-    "discover.wishlist_changes": _d_changes,
+    "discover.wishlist_changes": _d_changes, "discover.neighbours": _d_neighbours, "discover.close": _d_close,
+    "discover.day": _d_day, "discover.day_plays": _d_day, "discover.dig": _d_dig,
     "tags.albums": _tag_albums, "tags.artists": _tag_artists, "tags.tracks": _tag_tracks, "tags.plays": _tag_tracks,
     "tags.tags": _tag_list, "tags.proposals": _proposals,
     "tags.sound_tracks": _sound_tracks, "tags.sound_plays": _sound_tracks, "tags.spelling": _spelling,

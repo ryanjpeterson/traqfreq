@@ -128,7 +128,7 @@ with tempfile.TemporaryDirectory() as d, mock.patch("time.time", lambda: NOW):
     # T46: DISCOVER on the fixture with its caches (build(discover=True): releases, the journey, three more plays), on
     # its own copy so every answer above stays as it was; DISCOVER switched on. Its pages, their stories and rows, and
     # every number they link to (each with its facets one link deep).
-    ddb = mf.build(Path(d) / "jimbodj-discover.sqlite", discover=True)
+    ddb = mf.add_day_album(mf.build(Path(d) / "jimbodj-discover.sqlite", discover=True))  # T48: an album of the day
     ds = Settings(data_dir=Path(d) / "data-discover", legacy_db=ddb, port=4492, host="127.0.0.1", tz="America/Denver",
                   modules=frozenset({"L", "H", "T", "D", "S"}))
     dc = TestClient(create_app(ds))
@@ -189,6 +189,25 @@ with tempfile.TemporaryDirectory() as d, mock.patch("time.time", lambda: NOW):
     nums += [("discover.wishlist", {})] + [("discover.wishlist", {"kind": k}) for k in ("artist", "album", "track")]
     nums += [("discover.wishlist", {"origin": o}) for o in ("unowned", "gaps", "releases")]
     nums += [("discover.wishlist_changes", {})]
+    # T48: neighbours (DISCOVER's own seed, the stories' artists and styles, and each neighbour's), the album of the day,
+    # the dig, DISCOVER's gate, and every number they link to.
+    out["/api/discover/day"] = home["day"]
+    out["/api/discover/gate"] = dc.get("/api/discover/gate").json()
+    nums += [("discover.day", {}), ("discover.day_plays", {}), ("discover.dig", {})]
+    seeds = [{"artist_key": home["neighbours"]["seed"]["value"]}] if home["neighbours"] else []
+    seeds += [{"artist_key": 301}, {"artist_key": 302}, {"style": "Dark Ambient"}, {"style": "Black Metal"}]
+    for sd in seeds:
+        page = dc.get(f"/api/discover/neighbours?{q(sd)}").json()
+        out[f"/api/discover/neighbours?{q(sd)}"] = page
+        nums += [("discover.neighbours", {**sd, "by": b}) for b in ("sound", "styles", "relations")]
+        nums += [("discover.neighbours", sd), ("discover.close", sd)]
+        nums += [("discover.close", {**sd, "near_artist": a["artist_key"]}) for a in page["sound"]["artists"]]
+        nums += [("discover.close", {**sd, "near_style": x["style"]}) for x in page["sound"]["styles"]]
+        nums += [("discover.plays", a["story"]) for a in page["relations"]["artists"] if a["story"] and a["plays"]]
+    for name, params in (("neighbours", {"artist_key": 302}), ("close", {"artist_key": 301}), ("day", {}),
+                         ("day_plays", {}), ("dig", {})):
+        url = f"/api/discover/rows/{name}?{q({**params, 'limit': 100})}"
+        out[url] = dc.get(url).json()
     for name, params in (("releases", {}), ("followed", {}), ("events", {}), ("plays", {"artist": "paperlanterns"}),
                          ("unowned", {"kind": "artist"}), ("unowned", {"kind": "album"}), ("unowned_plays", {}),
                          ("albums", {}), ("gaps", {}), ("wishlist", {}), ("wishlist_changes", {})):

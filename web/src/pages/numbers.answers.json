@@ -359,6 +359,66 @@
     }
   },
   "/api/discover": {
+    "day": {
+      "album": {
+        "added": "2026-08-01",
+        "album": "Tidal Atlas",
+        "album_key": 206,
+        "artist": "Lumen Drift",
+        "artist_key": 306,
+        "like": {
+          "album": "Ringbahn",
+          "artist": "Kollektiv Nord",
+          "rating_key": 101,
+          "title": "Westkreuz"
+        },
+        "plays": 0,
+        "similarity": -0.283,
+        "tracks": 4,
+        "why": "It sounds like Westkreuz by Kollektiv Nord, which you've been playing lately. You haven't played it once since you added it in August 2026.",
+        "year": 2024
+      },
+      "analysed": true,
+      "dig": {
+        "created_at": 1793844240,
+        "minutes": 12,
+        "period": "2026-W45",
+        "preview": [
+          {
+            "album": "Tidal Atlas",
+            "album_key": 206,
+            "artist": "Lumen Drift",
+            "artist_key": 306,
+            "rating_key": 111,
+            "title": "First Light"
+          },
+          {
+            "album": "Tidal Atlas",
+            "album_key": 206,
+            "artist": "Lumen Drift",
+            "artist_key": 306,
+            "rating_key": 113,
+            "title": "Kelp Forest"
+          },
+          {
+            "album": "Tidal Atlas",
+            "album_key": 206,
+            "artist": "Lumen Drift",
+            "artist_key": 306,
+            "rating_key": 114,
+            "title": "Neap Tide"
+          }
+        ],
+        "saved": null,
+        "title": "Library dig",
+        "tracks": 3
+      },
+      "rules": {
+        "day": "an owned album you've barely played (two plays or fewer across every track and source), four or more analysed tracks, whose sound is closest to your recent taste (the library tracks you've played most in the last 30 days, 90 when that's thin); one of the closest 30, picked the same way all day (jimbo-dj's discover.album_of_the_day, vendored); its tracks are its analysed tracks",
+        "dig": "the newest library dig (jimbo-dj's mix kind \"dig\": 50 tracks you've never played, two an artist at most, leaning to your recent taste), built by the dig_mix job (mixes.latest, vendored)"
+      },
+      "today": "2026-11-08"
+    },
     "journey": {
       "built_at": 1793843400,
       "counts": {
@@ -559,13 +619,142 @@
       },
       "seconds": 0.0
     },
+    "neighbours": {
+      "relations": {
+        "applies": true,
+        "artists": [
+          {
+            "artist_key": 303,
+            "by": "relations",
+            "mbid": "00000000-0000-4000-8000-000000000303",
+            "name": "Ada Vey",
+            "norm": "adavey",
+            "plays": 2,
+            "reasons": [
+              {
+                "code": "member",
+                "text": null
+              },
+              {
+                "code": "related",
+                "text": "A member"
+              }
+            ],
+            "story": {
+              "artist_key": 303
+            }
+          },
+          {
+            "artist_key": 301,
+            "by": "relations",
+            "mbid": "00000000-0000-4000-8000-000000000301",
+            "name": "Kollektiv Nord",
+            "norm": "kollektivnord",
+            "plays": 2,
+            "reasons": [
+              {
+                "code": "related",
+                "text": "Also on Harbour House"
+              }
+            ],
+            "story": {
+              "artist_key": 301
+            }
+          },
+          {
+            "artist_key": null,
+            "by": "relations",
+            "mbid": "00000000-0000-4000-8000-000000000305",
+            "name": "Marram Grass",
+            "norm": "marramgrass",
+            "plays": 2,
+            "reasons": [
+              {
+                "code": "band",
+                "text": null
+              }
+            ],
+            "story": {
+              "artist": "marramgrass"
+            }
+          }
+        ],
+        "mbid": "00000000-0000-4000-8000-000000000302",
+        "page": true,
+        "related": true
+      },
+      "rules": {
+        "relations": "artists MusicBrainz relates to this one, only as cached (no request is made): its members and the bands it's in (its artist page, mb_artist_pages) and jimbo-dj's related artists (mb_related: associated acts, members' other bands, collaborators, label-mates), each with MusicBrainz's reason",
+        "sound": "the 50 tracks closest in sound to the seed's analysed tracks (jimbo-dj's Radio: similar.more_like over the vectors index, CLAP and EffNet, vendored), re-ranked by your plays, rating and how lately you played them, at most 3 an artist, the same song once, Never in mixes left out; an artist neighbour has tracks among them, a style neighbour is an analyzer style some of them keep (TAGS' style sets), most tracks first"
+      },
+      "seed": {
+        "artist_key": 302,
+        "kind": "artist",
+        "name": "The Paper Lanterns",
+        "param": "artist_key",
+        "value": 302
+      },
+      "sound": {
+        "analysed": true,
+        "artists": [
+          {
+            "artist_key": 306,
+            "by": "sound",
+            "closest": {
+              "rating_key": 112,
+              "similarity": 0.3938,
+              "title": "Undertow"
+            },
+            "name": "Lumen Drift",
+            "of": 4,
+            "tracks": 3
+          },
+          {
+            "artist_key": 301,
+            "by": "sound",
+            "closest": {
+              "rating_key": 101,
+              "similarity": -0.4442,
+              "title": "Westkreuz"
+            },
+            "name": "Kollektiv Nord",
+            "of": 4,
+            "tracks": 1
+          }
+        ],
+        "n": 50,
+        "seed_analysed": 1,
+        "seed_tracks": 2,
+        "styles": [
+          {
+            "by": "styles",
+            "of": 4,
+            "style": "Ambient",
+            "tracks": 1
+          },
+          {
+            "by": "styles",
+            "of": 4,
+            "style": "Black Metal",
+            "tracks": 1
+          },
+          {
+            "by": "styles",
+            "of": 4,
+            "style": "Dark Ambient",
+            "tracks": 1
+          }
+        ],
+        "tracks": 4
+      }
+    },
     "parts": {
       "albums": {
-        "albums": 3,
+        "albums": 4,
         "complete": 0,
         "gaps": 1,
         "missing": 2,
-        "no_match": 1,
+        "no_match": 2,
         "not_checked": 0,
         "not_found": 1
       },
@@ -670,6 +859,510 @@
       "track:paperlanterns|paperboats"
     ]
   },
+  "/api/discover/day": {
+    "album": {
+      "added": "2026-08-01",
+      "album": "Tidal Atlas",
+      "album_key": 206,
+      "artist": "Lumen Drift",
+      "artist_key": 306,
+      "like": {
+        "album": "Ringbahn",
+        "artist": "Kollektiv Nord",
+        "rating_key": 101,
+        "title": "Westkreuz"
+      },
+      "plays": 0,
+      "similarity": -0.283,
+      "tracks": 4,
+      "why": "It sounds like Westkreuz by Kollektiv Nord, which you've been playing lately. You haven't played it once since you added it in August 2026.",
+      "year": 2024
+    },
+    "analysed": true,
+    "dig": {
+      "created_at": 1793844240,
+      "minutes": 12,
+      "period": "2026-W45",
+      "preview": [
+        {
+          "album": "Tidal Atlas",
+          "album_key": 206,
+          "artist": "Lumen Drift",
+          "artist_key": 306,
+          "rating_key": 111,
+          "title": "First Light"
+        },
+        {
+          "album": "Tidal Atlas",
+          "album_key": 206,
+          "artist": "Lumen Drift",
+          "artist_key": 306,
+          "rating_key": 113,
+          "title": "Kelp Forest"
+        },
+        {
+          "album": "Tidal Atlas",
+          "album_key": 206,
+          "artist": "Lumen Drift",
+          "artist_key": 306,
+          "rating_key": 114,
+          "title": "Neap Tide"
+        }
+      ],
+      "saved": null,
+      "title": "Library dig",
+      "tracks": 3
+    },
+    "rules": {
+      "day": "an owned album you've barely played (two plays or fewer across every track and source), four or more analysed tracks, whose sound is closest to your recent taste (the library tracks you've played most in the last 30 days, 90 when that's thin); one of the closest 30, picked the same way all day (jimbo-dj's discover.album_of_the_day, vendored); its tracks are its analysed tracks",
+      "dig": "the newest library dig (jimbo-dj's mix kind \"dig\": 50 tracks you've never played, two an artist at most, leaning to your recent taste), built by the dig_mix job (mixes.latest, vendored)"
+    },
+    "today": "2026-11-08"
+  },
+  "/api/discover/gate": {
+    "checked_at": "2026-11-09T05:00:00+00:00",
+    "checks": [
+      {
+        "copied": false,
+        "day": null,
+        "id": "same",
+        "note": "not_copied",
+        "passed": false,
+        "phases": null,
+        "releases": null
+      },
+      {
+        "copied": false,
+        "id": "week",
+        "off": [
+          "releases",
+          "journey",
+          "stats",
+          "release_tracks"
+        ],
+        "passed": false,
+        "rows": [
+          {
+            "job": "releases",
+            "label": "Check for new releases",
+            "off": {
+              "at": null,
+              "env": true,
+              "env_name": "TRAQFREQ_DISCOVER_JOBS",
+              "reason": null
+            },
+            "on": false,
+            "passed": null,
+            "when": "Every day at 03:30"
+          },
+          {
+            "job": "journey",
+            "label": "Update your journey",
+            "off": {
+              "at": null,
+              "env": true,
+              "env_name": "TRAQFREQ_DISCOVER_JOBS",
+              "reason": null
+            },
+            "on": false,
+            "passed": null,
+            "when": "Every day at 04:30"
+          },
+          {
+            "job": "stats",
+            "label": "Rebuild the stats",
+            "off": {
+              "at": null,
+              "env": true,
+              "env_name": "TRAQFREQ_DISCOVER_JOBS",
+              "reason": null
+            },
+            "on": false,
+            "passed": null,
+            "when": "Every hour at :05"
+          },
+          {
+            "job": "release_tracks",
+            "label": "Read albums' track lists",
+            "off": {
+              "at": null,
+              "env": true,
+              "env_name": "TRAQFREQ_RELEASE_TRACKS",
+              "reason": null
+            },
+            "on": false,
+            "passed": null,
+            "when": "Off (TRAQFREQ_RELEASE_TRACKS=off)"
+          }
+        ],
+        "switch_off": null
+      },
+      {
+        "id": "accounted",
+        "numbers": {
+          "checked": 16,
+          "fails": [],
+          "fails_n": 0,
+          "passed": true
+        },
+        "passed": true,
+        "wishlist": {
+          "actions": {
+            "add": 3,
+            "remove": 1,
+            "undo": 1
+          },
+          "bare": [],
+          "bare_n": 0,
+          "broken": [],
+          "broken_n": 0,
+          "changes": 5,
+          "passed": true,
+          "undos": 1
+        }
+      }
+    ],
+    "copied_at": null,
+    "jobs": [
+      "releases",
+      "journey",
+      "stats",
+      "release_tracks"
+    ],
+    "passed": false,
+    "tz": "America/Denver",
+    "week": false
+  },
+  "/api/discover/neighbours?artist_key=301": {
+    "relations": {
+      "applies": true,
+      "artists": [],
+      "mbid": null,
+      "page": false,
+      "related": false
+    },
+    "rules": {
+      "relations": "artists MusicBrainz relates to this one, only as cached (no request is made): its members and the bands it's in (its artist page, mb_artist_pages) and jimbo-dj's related artists (mb_related: associated acts, members' other bands, collaborators, label-mates), each with MusicBrainz's reason",
+      "sound": "the 50 tracks closest in sound to the seed's analysed tracks (jimbo-dj's Radio: similar.more_like over the vectors index, CLAP and EffNet, vendored), re-ranked by your plays, rating and how lately you played them, at most 3 an artist, the same song once, Never in mixes left out; an artist neighbour has tracks among them, a style neighbour is an analyzer style some of them keep (TAGS' style sets), most tracks first"
+    },
+    "seed": {
+      "artist_key": 301,
+      "kind": "artist",
+      "name": "Kollektiv Nord",
+      "param": "artist_key",
+      "value": 301
+    },
+    "sound": {
+      "analysed": true,
+      "artists": [
+        {
+          "artist_key": 306,
+          "by": "sound",
+          "closest": {
+            "rating_key": 113,
+            "similarity": 0.1103,
+            "title": "Kelp Forest"
+          },
+          "name": "Lumen Drift",
+          "of": 4,
+          "tracks": 3
+        },
+        {
+          "artist_key": 302,
+          "by": "sound",
+          "closest": {
+            "rating_key": 103,
+            "similarity": -0.4442,
+            "title": "Harbour Lights"
+          },
+          "name": "The Paper Lanterns",
+          "of": 4,
+          "tracks": 1
+        }
+      ],
+      "n": 50,
+      "seed_analysed": 1,
+      "seed_tracks": 2,
+      "styles": [
+        {
+          "by": "styles",
+          "of": 4,
+          "style": "Doom Metal",
+          "tracks": 1
+        },
+        {
+          "by": "styles",
+          "of": 4,
+          "style": "Shoegaze",
+          "tracks": 1
+        }
+      ],
+      "tracks": 4
+    }
+  },
+  "/api/discover/neighbours?artist_key=302": {
+    "relations": {
+      "applies": true,
+      "artists": [
+        {
+          "artist_key": 303,
+          "by": "relations",
+          "mbid": "00000000-0000-4000-8000-000000000303",
+          "name": "Ada Vey",
+          "norm": "adavey",
+          "plays": 2,
+          "reasons": [
+            {
+              "code": "member",
+              "text": null
+            },
+            {
+              "code": "related",
+              "text": "A member"
+            }
+          ],
+          "story": {
+            "artist_key": 303
+          }
+        },
+        {
+          "artist_key": 301,
+          "by": "relations",
+          "mbid": "00000000-0000-4000-8000-000000000301",
+          "name": "Kollektiv Nord",
+          "norm": "kollektivnord",
+          "plays": 2,
+          "reasons": [
+            {
+              "code": "related",
+              "text": "Also on Harbour House"
+            }
+          ],
+          "story": {
+            "artist_key": 301
+          }
+        },
+        {
+          "artist_key": null,
+          "by": "relations",
+          "mbid": "00000000-0000-4000-8000-000000000305",
+          "name": "Marram Grass",
+          "norm": "marramgrass",
+          "plays": 2,
+          "reasons": [
+            {
+              "code": "band",
+              "text": null
+            }
+          ],
+          "story": {
+            "artist": "marramgrass"
+          }
+        }
+      ],
+      "mbid": "00000000-0000-4000-8000-000000000302",
+      "page": true,
+      "related": true
+    },
+    "rules": {
+      "relations": "artists MusicBrainz relates to this one, only as cached (no request is made): its members and the bands it's in (its artist page, mb_artist_pages) and jimbo-dj's related artists (mb_related: associated acts, members' other bands, collaborators, label-mates), each with MusicBrainz's reason",
+      "sound": "the 50 tracks closest in sound to the seed's analysed tracks (jimbo-dj's Radio: similar.more_like over the vectors index, CLAP and EffNet, vendored), re-ranked by your plays, rating and how lately you played them, at most 3 an artist, the same song once, Never in mixes left out; an artist neighbour has tracks among them, a style neighbour is an analyzer style some of them keep (TAGS' style sets), most tracks first"
+    },
+    "seed": {
+      "artist_key": 302,
+      "kind": "artist",
+      "name": "The Paper Lanterns",
+      "param": "artist_key",
+      "value": 302
+    },
+    "sound": {
+      "analysed": true,
+      "artists": [
+        {
+          "artist_key": 306,
+          "by": "sound",
+          "closest": {
+            "rating_key": 112,
+            "similarity": 0.3938,
+            "title": "Undertow"
+          },
+          "name": "Lumen Drift",
+          "of": 4,
+          "tracks": 3
+        },
+        {
+          "artist_key": 301,
+          "by": "sound",
+          "closest": {
+            "rating_key": 101,
+            "similarity": -0.4442,
+            "title": "Westkreuz"
+          },
+          "name": "Kollektiv Nord",
+          "of": 4,
+          "tracks": 1
+        }
+      ],
+      "n": 50,
+      "seed_analysed": 1,
+      "seed_tracks": 2,
+      "styles": [
+        {
+          "by": "styles",
+          "of": 4,
+          "style": "Ambient",
+          "tracks": 1
+        },
+        {
+          "by": "styles",
+          "of": 4,
+          "style": "Black Metal",
+          "tracks": 1
+        },
+        {
+          "by": "styles",
+          "of": 4,
+          "style": "Dark Ambient",
+          "tracks": 1
+        }
+      ],
+      "tracks": 4
+    }
+  },
+  "/api/discover/neighbours?style=Black+Metal": {
+    "relations": {
+      "applies": false,
+      "artists": [],
+      "mbid": null,
+      "page": false,
+      "related": false
+    },
+    "rules": {
+      "relations": "artists MusicBrainz relates to this one, only as cached (no request is made): its members and the bands it's in (its artist page, mb_artist_pages) and jimbo-dj's related artists (mb_related: associated acts, members' other bands, collaborators, label-mates), each with MusicBrainz's reason",
+      "sound": "the 50 tracks closest in sound to the seed's analysed tracks (jimbo-dj's Radio: similar.more_like over the vectors index, CLAP and EffNet, vendored), re-ranked by your plays, rating and how lately you played them, at most 3 an artist, the same song once, Never in mixes left out; an artist neighbour has tracks among them, a style neighbour is an analyzer style some of them keep (TAGS' style sets), most tracks first"
+    },
+    "seed": {
+      "kind": "style",
+      "name": "Black Metal",
+      "param": "style",
+      "tracks": 2,
+      "value": "Black Metal"
+    },
+    "sound": {
+      "analysed": true,
+      "artists": [
+        {
+          "artist_key": 306,
+          "by": "sound",
+          "closest": {
+            "rating_key": 113,
+            "similarity": 0.1103,
+            "title": "Kelp Forest"
+          },
+          "name": "Lumen Drift",
+          "of": 4,
+          "tracks": 3
+        },
+        {
+          "artist_key": 302,
+          "by": "sound",
+          "closest": {
+            "rating_key": 103,
+            "similarity": -0.4442,
+            "title": "Harbour Lights"
+          },
+          "name": "The Paper Lanterns",
+          "of": 4,
+          "tracks": 1
+        }
+      ],
+      "n": 50,
+      "seed_analysed": 1,
+      "seed_tracks": 2,
+      "styles": [
+        {
+          "by": "styles",
+          "of": 4,
+          "style": "Doom Metal",
+          "tracks": 1
+        },
+        {
+          "by": "styles",
+          "of": 4,
+          "style": "Shoegaze",
+          "tracks": 1
+        }
+      ],
+      "tracks": 4
+    }
+  },
+  "/api/discover/neighbours?style=Dark+Ambient": {
+    "relations": {
+      "applies": false,
+      "artists": [],
+      "mbid": null,
+      "page": false,
+      "related": false
+    },
+    "rules": {
+      "relations": "artists MusicBrainz relates to this one, only as cached (no request is made): its members and the bands it's in (its artist page, mb_artist_pages) and jimbo-dj's related artists (mb_related: associated acts, members' other bands, collaborators, label-mates), each with MusicBrainz's reason",
+      "sound": "the 50 tracks closest in sound to the seed's analysed tracks (jimbo-dj's Radio: similar.more_like over the vectors index, CLAP and EffNet, vendored), re-ranked by your plays, rating and how lately you played them, at most 3 an artist, the same song once, Never in mixes left out; an artist neighbour has tracks among them, a style neighbour is an analyzer style some of them keep (TAGS' style sets), most tracks first"
+    },
+    "seed": {
+      "kind": "style",
+      "name": "Dark Ambient",
+      "param": "style",
+      "tracks": 1,
+      "value": "Dark Ambient"
+    },
+    "sound": {
+      "analysed": true,
+      "artists": [
+        {
+          "artist_key": 306,
+          "by": "sound",
+          "closest": {
+            "rating_key": 113,
+            "similarity": 0.1103,
+            "title": "Kelp Forest"
+          },
+          "name": "Lumen Drift",
+          "of": 4,
+          "tracks": 3
+        },
+        {
+          "artist_key": 302,
+          "by": "sound",
+          "closest": {
+            "rating_key": 103,
+            "similarity": -0.4442,
+            "title": "Harbour Lights"
+          },
+          "name": "The Paper Lanterns",
+          "of": 4,
+          "tracks": 1
+        }
+      ],
+      "n": 50,
+      "seed_analysed": 1,
+      "seed_tracks": 1,
+      "styles": [
+        {
+          "by": "styles",
+          "of": 4,
+          "style": "Doom Metal",
+          "tracks": 1
+        },
+        {
+          "by": "styles",
+          "of": 4,
+          "style": "Shoegaze",
+          "tracks": 1
+        }
+      ],
+      "tracks": 4
+    }
+  },
   "/api/discover/rows/albums?limit=100": {
     "items": null,
     "kind": "album",
@@ -690,6 +1383,13 @@
         "title": "Ringbahn"
       },
       {
+        "fact": "no_match",
+        "key": 206,
+        "link": "album",
+        "sub": "Lumen Drift",
+        "title": "Tidal Atlas"
+      },
+      {
         "fact": "not_found",
         "key": 203,
         "link": "album",
@@ -703,8 +1403,175 @@
     "offset": 0,
     "params": {},
     "timezone": null,
-    "total": 3,
+    "total": 4,
     "unit": "album"
+  },
+  "/api/discover/rows/close?artist_key=301&limit=100": {
+    "items": null,
+    "kind": "track",
+    "limit": 100,
+    "lines": [
+      {
+        "fact": "0.11",
+        "key": 113,
+        "link": "track",
+        "sub": "Lumen Drift · Tidal Atlas",
+        "title": "Kelp Forest"
+      },
+      {
+        "fact": "0.06",
+        "key": 114,
+        "link": "track",
+        "sub": "Lumen Drift · Tidal Atlas",
+        "title": "Neap Tide"
+      },
+      {
+        "fact": "-0.10",
+        "key": 111,
+        "link": "track",
+        "sub": "Lumen Drift · Tidal Atlas",
+        "title": "First Light"
+      },
+      {
+        "fact": "-0.44",
+        "key": 103,
+        "link": "track",
+        "sub": "The Paper Lanterns · Low Tide Radio",
+        "title": "Harbour Lights"
+      }
+    ],
+    "metric": "discover.close",
+    "name": null,
+    "number": "/discover/n/close?artist_key=301",
+    "offset": 0,
+    "params": {
+      "artist_key": 301
+    },
+    "timezone": null,
+    "total": 4,
+    "unit": "track"
+  },
+  "/api/discover/rows/day?limit=100": {
+    "items": null,
+    "kind": "track",
+    "limit": 100,
+    "lines": [
+      {
+        "fact": "0",
+        "key": 111,
+        "link": "track",
+        "sub": "Tidal Atlas",
+        "title": "First Light"
+      },
+      {
+        "fact": "0",
+        "key": 112,
+        "link": "track",
+        "sub": "Tidal Atlas",
+        "title": "Undertow"
+      },
+      {
+        "fact": "0",
+        "key": 113,
+        "link": "track",
+        "sub": "Tidal Atlas",
+        "title": "Kelp Forest"
+      },
+      {
+        "fact": "0",
+        "key": 114,
+        "link": "track",
+        "sub": "Tidal Atlas",
+        "title": "Neap Tide"
+      }
+    ],
+    "metric": "discover.day",
+    "name": null,
+    "number": "/discover/n/day",
+    "offset": 0,
+    "params": {},
+    "timezone": null,
+    "total": 4,
+    "unit": "track"
+  },
+  "/api/discover/rows/day_plays?limit=100": {
+    "items": null,
+    "kind": "track",
+    "limit": 100,
+    "lines": [
+      {
+        "fact": "0",
+        "key": 111,
+        "link": "track",
+        "sub": "Tidal Atlas",
+        "title": "First Light"
+      },
+      {
+        "fact": "0",
+        "key": 112,
+        "link": "track",
+        "sub": "Tidal Atlas",
+        "title": "Undertow"
+      },
+      {
+        "fact": "0",
+        "key": 113,
+        "link": "track",
+        "sub": "Tidal Atlas",
+        "title": "Kelp Forest"
+      },
+      {
+        "fact": "0",
+        "key": 114,
+        "link": "track",
+        "sub": "Tidal Atlas",
+        "title": "Neap Tide"
+      }
+    ],
+    "metric": "discover.day_plays",
+    "name": null,
+    "number": "/discover/n/day_plays",
+    "offset": 0,
+    "params": {},
+    "timezone": null,
+    "total": 4,
+    "unit": "play"
+  },
+  "/api/discover/rows/dig?limit=100": {
+    "items": null,
+    "kind": "track",
+    "limit": 100,
+    "lines": [
+      {
+        "fact": null,
+        "key": 111,
+        "link": "track",
+        "sub": "Lumen Drift · Tidal Atlas",
+        "title": "First Light"
+      },
+      {
+        "fact": null,
+        "key": 113,
+        "link": "track",
+        "sub": "Lumen Drift · Tidal Atlas",
+        "title": "Kelp Forest"
+      },
+      {
+        "fact": null,
+        "key": 114,
+        "link": "track",
+        "sub": "Lumen Drift · Tidal Atlas",
+        "title": "Neap Tide"
+      }
+    ],
+    "metric": "discover.dig",
+    "name": null,
+    "number": "/discover/n/dig",
+    "offset": 0,
+    "params": {},
+    "timezone": null,
+    "total": 3,
+    "unit": "track"
   },
   "/api/discover/rows/events?limit=100": {
     "items": null,
@@ -813,6 +1680,79 @@
     "timezone": null,
     "total": 2,
     "unit": "track"
+  },
+  "/api/discover/rows/neighbours?artist_key=302&limit=100": {
+    "items": null,
+    "kind": "neighbour",
+    "limit": 100,
+    "lines": [
+      {
+        "fact": "3 of 4",
+        "key": 306,
+        "link": "artist",
+        "sub": "Undertow",
+        "title": "Lumen Drift"
+      },
+      {
+        "fact": "1 of 4",
+        "key": 301,
+        "link": "artist",
+        "sub": "Westkreuz",
+        "title": "Kollektiv Nord"
+      },
+      {
+        "fact": "1 of 4",
+        "key": "Ambient",
+        "link": "style",
+        "sub": null,
+        "title": "Ambient"
+      },
+      {
+        "fact": "1 of 4",
+        "key": "Black Metal",
+        "link": "style",
+        "sub": null,
+        "title": "Black Metal"
+      },
+      {
+        "fact": "1 of 4",
+        "key": "Dark Ambient",
+        "link": "style",
+        "sub": null,
+        "title": "Dark Ambient"
+      },
+      {
+        "fact": "2",
+        "key": 303,
+        "link": "artist",
+        "sub": "member; A member",
+        "title": "Ada Vey"
+      },
+      {
+        "fact": "2",
+        "key": 301,
+        "link": "artist",
+        "sub": "Also on Harbour House",
+        "title": "Kollektiv Nord"
+      },
+      {
+        "fact": "2",
+        "key": "00000000-0000-4000-8000-000000000305",
+        "link": null,
+        "sub": "band",
+        "title": "Marram Grass"
+      }
+    ],
+    "metric": "discover.neighbours",
+    "name": null,
+    "number": "/discover/n/neighbours?artist_key=302",
+    "offset": 0,
+    "params": {
+      "artist_key": 302
+    },
+    "timezone": null,
+    "total": 8,
+    "unit": "neighbour"
   },
   "/api/discover/rows/plays?artist=paperlanterns&limit=100": {
     "items": [
@@ -1737,6 +2677,20 @@
         "tracks_release": null
       },
       {
+        "album": "Tidal Atlas",
+        "album_key": 206,
+        "artist": "Lumen Drift",
+        "checked_at": null,
+        "gaps": [],
+        "mbid": null,
+        "missing": 0,
+        "release_title": null,
+        "state": "no_match",
+        "tracks": null,
+        "tracks_owned": 4,
+        "tracks_release": null
+      },
+      {
         "album": "Quiet Engines",
         "album_key": 203,
         "artist": "Ada Vey",
@@ -1752,11 +2706,11 @@
       }
     ],
     "counts": {
-      "albums": 3,
+      "albums": 4,
       "complete": 0,
       "gaps": 1,
       "missing": 2,
-      "no_match": 1,
+      "no_match": 2,
       "not_checked": 0,
       "not_found": 1
     },
@@ -17650,6 +18604,109 @@
         ],
         "source": "traqfreq's wishlist (T47: the wishlist and wishlist_log tables)",
         "unit": "change"
+      },
+      {
+        "id": "discover.neighbours",
+        "kind": "neighbour",
+        "label": "px.metric.discover.neighbours",
+        "module": "D",
+        "params": [
+          {
+            "name": "artist_key",
+            "required": false,
+            "type": "int"
+          },
+          {
+            "name": "style",
+            "required": false,
+            "type": "str"
+          },
+          {
+            "name": "by",
+            "required": false,
+            "type": "str"
+          }
+        ],
+        "rowless": false,
+        "shown_on": [
+          "/discover",
+          "/discover/neighbours"
+        ],
+        "source": "jimbo-dj's Radio (similar.more_like and the vectors index, vendored unchanged at 1d8a7cb) and MusicBrainz's relations as cached (mb_artist_pages, jimbo-dj's mb_related), the page traqfreq's (T48)",
+        "unit": "neighbour"
+      },
+      {
+        "id": "discover.close",
+        "kind": "track",
+        "label": "px.metric.discover.close",
+        "module": "D",
+        "params": [
+          {
+            "name": "artist_key",
+            "required": false,
+            "type": "int"
+          },
+          {
+            "name": "style",
+            "required": false,
+            "type": "str"
+          },
+          {
+            "name": "near_artist",
+            "required": false,
+            "type": "int"
+          },
+          {
+            "name": "near_style",
+            "required": false,
+            "type": "str"
+          }
+        ],
+        "rowless": false,
+        "shown_on": [
+          "/discover/neighbours"
+        ],
+        "source": "jimbo-dj's Radio (similar.more_like and the vectors index, vendored unchanged at 1d8a7cb) and MusicBrainz's relations as cached (mb_artist_pages, jimbo-dj's mb_related), the page traqfreq's (T48)",
+        "unit": "track"
+      },
+      {
+        "id": "discover.day",
+        "kind": "track",
+        "label": "px.metric.discover.day",
+        "module": "D",
+        "params": [],
+        "rowless": false,
+        "shown_on": [
+          "/discover"
+        ],
+        "source": "jimbo-dj's rule (discover.album_of_the_day, mixes.latest, vendored unchanged at 1d8a7cb), the page traqfreq's (T48)",
+        "unit": "track"
+      },
+      {
+        "id": "discover.day_plays",
+        "kind": "track",
+        "label": "px.metric.discover.day_plays",
+        "module": "D",
+        "params": [],
+        "rowless": false,
+        "shown_on": [
+          "/discover"
+        ],
+        "source": "jimbo-dj's rule (discover.album_of_the_day, mixes.latest, vendored unchanged at 1d8a7cb), the page traqfreq's (T48)",
+        "unit": "play"
+      },
+      {
+        "id": "discover.dig",
+        "kind": "track",
+        "label": "px.metric.discover.dig",
+        "module": "D",
+        "params": [],
+        "rowless": false,
+        "shown_on": [
+          "/discover"
+        ],
+        "source": "jimbo-dj's rule (discover.album_of_the_day, mixes.latest, vendored unchanged at 1d8a7cb), the page traqfreq's (T48)",
+        "unit": "track"
       }
     ]
   },
@@ -17659,15 +18716,15 @@
     "facets": {
       "state": [
         {
-          "href": "/discover/n/albums?state=gaps",
-          "key": "gaps",
-          "name": "gaps",
-          "value": 1
-        },
-        {
           "href": "/discover/n/albums?state=no_match",
           "key": "no_match",
           "name": "no_match",
+          "value": 2
+        },
+        {
+          "href": "/discover/n/albums?state=gaps",
+          "key": "gaps",
+          "name": "gaps",
           "value": 1
         },
         {
@@ -17791,6 +18848,20 @@
           "tracks_release": null
         },
         {
+          "album": "Tidal Atlas",
+          "album_key": 206,
+          "artist": "Lumen Drift",
+          "checked_at": null,
+          "gaps": [],
+          "mbid": null,
+          "missing": 0,
+          "release_title": null,
+          "state": "no_match",
+          "tracks": null,
+          "tracks_owned": 4,
+          "tracks_release": null
+        },
+        {
           "album": "Quiet Engines",
           "album_key": 203,
           "artist": "Ada Vey",
@@ -17823,6 +18894,13 @@
           "title": "Ringbahn"
         },
         {
+          "fact": "no_match",
+          "key": 206,
+          "link": "album",
+          "sub": "Lumen Drift",
+          "title": "Tidal Atlas"
+        },
+        {
           "fact": "not_found",
           "key": 203,
           "link": "album",
@@ -17831,7 +18909,7 @@
         }
       ],
       "sum": null,
-      "total": 3
+      "total": 4
     },
     "rule": "each album with a live track: its MusicBrainz release (albums.mbid, from Plex) against the release's track list (mb_release_tracks, read by the release_tracks job). gaps: tracks on the release the library hasn't got; complete; no MusicBrainz match: Plex gave no release ID; not found: MusicBrainz has no release with that ID; not checked: the job hasn't read it yet",
     "rules": {
@@ -17844,7 +18922,7 @@
     "source": "traqfreq's rule (T47: release_tracks), each album against its MusicBrainz release's track list",
     "timezone": null,
     "unit": "album",
-    "value": 3,
+    "value": 4,
     "value_from": "rows",
     "why": null
   },
@@ -18052,6 +19130,20 @@
           "tracks": null,
           "tracks_owned": 2,
           "tracks_release": null
+        },
+        {
+          "album": "Tidal Atlas",
+          "album_key": 206,
+          "artist": "Lumen Drift",
+          "checked_at": null,
+          "gaps": [],
+          "mbid": null,
+          "missing": 0,
+          "release_title": null,
+          "state": "no_match",
+          "tracks": null,
+          "tracks_owned": 4,
+          "tracks_release": null
         }
       ],
       "href": "/discover/rows/albums?state=no_match",
@@ -18063,10 +19155,17 @@
           "link": "album",
           "sub": "Kollektiv Nord",
           "title": "Ringbahn"
+        },
+        {
+          "fact": "no_match",
+          "key": 206,
+          "link": "album",
+          "sub": "Lumen Drift",
+          "title": "Tidal Atlas"
         }
       ],
       "sum": null,
-      "total": 1
+      "total": 2
     },
     "rule": "each album with a live track: its MusicBrainz release (albums.mbid, from Plex) against the release's track list (mb_release_tracks, read by the release_tracks job). gaps: tracks on the release the library hasn't got; complete; no MusicBrainz match: Plex gave no release ID; not found: MusicBrainz has no release with that ID; not checked: the job hasn't read it yet",
     "rules": {
@@ -18079,7 +19178,7 @@
     "source": "traqfreq's rule (T47: release_tracks), each album against its MusicBrainz release's track list",
     "timezone": null,
     "unit": "album",
-    "value": 1,
+    "value": 2,
     "value_from": "rows",
     "why": null
   },
@@ -18181,6 +19280,2031 @@
     "timezone": null,
     "unit": "album",
     "value": 1,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.close?artist_key=301": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {
+      "near_artist": [
+        {
+          "href": "/discover/n/close?artist_key=301&near_artist=306",
+          "key": "306",
+          "name": "Lumen Drift",
+          "value": 3
+        },
+        {
+          "href": "/discover/n/close?artist_key=301&near_artist=302",
+          "key": "302",
+          "name": "The Paper Lanterns",
+          "value": 1
+        }
+      ]
+    },
+    "id": "discover.close",
+    "kind": "track",
+    "label": "px.metric.discover.close",
+    "module": "D",
+    "name": null,
+    "params": {
+      "artist_key": 301
+    },
+    "periods": null,
+    "query": "similar.more_like(con, index, seed, n=50, exclude=bans.get)['tracks']",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/close?artist_key=301",
+      "first": [
+        {
+          "album": "Tidal Atlas",
+          "album_key": 206,
+          "artist": "Lumen Drift",
+          "artist_key": 306,
+          "plays": 0,
+          "rating_key": 113,
+          "score": 0.1103,
+          "similarity": 0.1103,
+          "styles": [],
+          "title": "Kelp Forest"
+        },
+        {
+          "album": "Tidal Atlas",
+          "album_key": 206,
+          "artist": "Lumen Drift",
+          "artist_key": 306,
+          "plays": 0,
+          "rating_key": 114,
+          "score": 0.0596,
+          "similarity": 0.0596,
+          "styles": [],
+          "title": "Neap Tide"
+        },
+        {
+          "album": "Tidal Atlas",
+          "album_key": 206,
+          "artist": "Lumen Drift",
+          "artist_key": 306,
+          "plays": 0,
+          "rating_key": 111,
+          "score": -0.104,
+          "similarity": -0.104,
+          "styles": [],
+          "title": "First Light"
+        },
+        {
+          "album": "Low Tide Radio",
+          "album_key": 202,
+          "artist": "The Paper Lanterns",
+          "artist_key": 302,
+          "plays": 1,
+          "rating_key": 103,
+          "score": -0.4521,
+          "similarity": -0.4442,
+          "styles": [
+            "Doom Metal",
+            "Shoegaze"
+          ],
+          "title": "Harbour Lights"
+        }
+      ],
+      "href": "/discover/rows/close?artist_key=301",
+      "kind": "track",
+      "lines": [
+        {
+          "fact": "0.11",
+          "key": 113,
+          "link": "track",
+          "sub": "Lumen Drift · Tidal Atlas",
+          "title": "Kelp Forest"
+        },
+        {
+          "fact": "0.06",
+          "key": 114,
+          "link": "track",
+          "sub": "Lumen Drift · Tidal Atlas",
+          "title": "Neap Tide"
+        },
+        {
+          "fact": "-0.10",
+          "key": 111,
+          "link": "track",
+          "sub": "Lumen Drift · Tidal Atlas",
+          "title": "First Light"
+        },
+        {
+          "fact": "-0.44",
+          "key": 103,
+          "link": "track",
+          "sub": "The Paper Lanterns · Low Tide Radio",
+          "title": "Harbour Lights"
+        }
+      ],
+      "sum": null,
+      "total": 4
+    },
+    "rule": "the tracks closest in sound to the seed (the neighbours' rows), in Radio's order",
+    "rules": {
+      "sound": "the 50 tracks closest in sound to the seed's analysed tracks (jimbo-dj's Radio: similar.more_like over the vectors index, CLAP and EffNet, vendored), re-ranked by your plays, rating and how lately you played them, at most 3 an artist, the same song once, Never in mixes left out; an artist neighbour has tracks among them, a style neighbour is an analyzer style some of them keep (TAGS' style sets), most tracks first"
+    },
+    "shown_on": [
+      "/discover/neighbours"
+    ],
+    "source": "jimbo-dj's Radio (similar.more_like and the vectors index, vendored unchanged at 1d8a7cb) and MusicBrainz's relations as cached (mb_artist_pages, jimbo-dj's mb_related), the page traqfreq's (T48)",
+    "timezone": null,
+    "unit": "track",
+    "value": 4,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.close?artist_key=301&near_artist=302": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "discover.close",
+    "kind": "track",
+    "label": "px.metric.discover.close",
+    "module": "D",
+    "name": null,
+    "params": {
+      "artist_key": 301,
+      "near_artist": 302
+    },
+    "periods": null,
+    "query": "similar.more_like(con, index, seed, n=50, exclude=bans.get)['tracks']",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/close?artist_key=301&near_artist=302",
+      "first": [
+        {
+          "album": "Low Tide Radio",
+          "album_key": 202,
+          "artist": "The Paper Lanterns",
+          "artist_key": 302,
+          "plays": 1,
+          "rating_key": 103,
+          "score": -0.4521,
+          "similarity": -0.4442,
+          "styles": [
+            "Doom Metal",
+            "Shoegaze"
+          ],
+          "title": "Harbour Lights"
+        }
+      ],
+      "href": "/discover/rows/close?artist_key=301&near_artist=302",
+      "kind": "track",
+      "lines": [
+        {
+          "fact": "-0.44",
+          "key": 103,
+          "link": "track",
+          "sub": "The Paper Lanterns · Low Tide Radio",
+          "title": "Harbour Lights"
+        }
+      ],
+      "sum": null,
+      "total": 1
+    },
+    "rule": "the tracks closest in sound to the seed (the neighbours' rows), in Radio's order",
+    "rules": {
+      "sound": "the 50 tracks closest in sound to the seed's analysed tracks (jimbo-dj's Radio: similar.more_like over the vectors index, CLAP and EffNet, vendored), re-ranked by your plays, rating and how lately you played them, at most 3 an artist, the same song once, Never in mixes left out; an artist neighbour has tracks among them, a style neighbour is an analyzer style some of them keep (TAGS' style sets), most tracks first"
+    },
+    "shown_on": [
+      "/discover/neighbours"
+    ],
+    "source": "jimbo-dj's Radio (similar.more_like and the vectors index, vendored unchanged at 1d8a7cb) and MusicBrainz's relations as cached (mb_artist_pages, jimbo-dj's mb_related), the page traqfreq's (T48)",
+    "timezone": null,
+    "unit": "track",
+    "value": 1,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.close?artist_key=301&near_artist=306": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "discover.close",
+    "kind": "track",
+    "label": "px.metric.discover.close",
+    "module": "D",
+    "name": null,
+    "params": {
+      "artist_key": 301,
+      "near_artist": 306
+    },
+    "periods": null,
+    "query": "similar.more_like(con, index, seed, n=50, exclude=bans.get)['tracks']",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/close?artist_key=301&near_artist=306",
+      "first": [
+        {
+          "album": "Tidal Atlas",
+          "album_key": 206,
+          "artist": "Lumen Drift",
+          "artist_key": 306,
+          "plays": 0,
+          "rating_key": 113,
+          "score": 0.1103,
+          "similarity": 0.1103,
+          "styles": [],
+          "title": "Kelp Forest"
+        },
+        {
+          "album": "Tidal Atlas",
+          "album_key": 206,
+          "artist": "Lumen Drift",
+          "artist_key": 306,
+          "plays": 0,
+          "rating_key": 114,
+          "score": 0.0596,
+          "similarity": 0.0596,
+          "styles": [],
+          "title": "Neap Tide"
+        },
+        {
+          "album": "Tidal Atlas",
+          "album_key": 206,
+          "artist": "Lumen Drift",
+          "artist_key": 306,
+          "plays": 0,
+          "rating_key": 111,
+          "score": -0.104,
+          "similarity": -0.104,
+          "styles": [],
+          "title": "First Light"
+        }
+      ],
+      "href": "/discover/rows/close?artist_key=301&near_artist=306",
+      "kind": "track",
+      "lines": [
+        {
+          "fact": "0.11",
+          "key": 113,
+          "link": "track",
+          "sub": "Lumen Drift · Tidal Atlas",
+          "title": "Kelp Forest"
+        },
+        {
+          "fact": "0.06",
+          "key": 114,
+          "link": "track",
+          "sub": "Lumen Drift · Tidal Atlas",
+          "title": "Neap Tide"
+        },
+        {
+          "fact": "-0.10",
+          "key": 111,
+          "link": "track",
+          "sub": "Lumen Drift · Tidal Atlas",
+          "title": "First Light"
+        }
+      ],
+      "sum": null,
+      "total": 3
+    },
+    "rule": "the tracks closest in sound to the seed (the neighbours' rows), in Radio's order",
+    "rules": {
+      "sound": "the 50 tracks closest in sound to the seed's analysed tracks (jimbo-dj's Radio: similar.more_like over the vectors index, CLAP and EffNet, vendored), re-ranked by your plays, rating and how lately you played them, at most 3 an artist, the same song once, Never in mixes left out; an artist neighbour has tracks among them, a style neighbour is an analyzer style some of them keep (TAGS' style sets), most tracks first"
+    },
+    "shown_on": [
+      "/discover/neighbours"
+    ],
+    "source": "jimbo-dj's Radio (similar.more_like and the vectors index, vendored unchanged at 1d8a7cb) and MusicBrainz's relations as cached (mb_artist_pages, jimbo-dj's mb_related), the page traqfreq's (T48)",
+    "timezone": null,
+    "unit": "track",
+    "value": 3,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.close?artist_key=301&near_style=Doom+Metal": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "discover.close",
+    "kind": "track",
+    "label": "px.metric.discover.close",
+    "module": "D",
+    "name": null,
+    "params": {
+      "artist_key": 301,
+      "near_style": "Doom Metal"
+    },
+    "periods": null,
+    "query": "similar.more_like(con, index, seed, n=50, exclude=bans.get)['tracks']",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/close?artist_key=301&near_style=Doom+Metal",
+      "first": [
+        {
+          "album": "Low Tide Radio",
+          "album_key": 202,
+          "artist": "The Paper Lanterns",
+          "artist_key": 302,
+          "plays": 1,
+          "rating_key": 103,
+          "score": -0.4521,
+          "similarity": -0.4442,
+          "styles": [
+            "Doom Metal",
+            "Shoegaze"
+          ],
+          "title": "Harbour Lights"
+        }
+      ],
+      "href": "/discover/rows/close?artist_key=301&near_style=Doom+Metal",
+      "kind": "track",
+      "lines": [
+        {
+          "fact": "-0.44",
+          "key": 103,
+          "link": "track",
+          "sub": "The Paper Lanterns · Low Tide Radio",
+          "title": "Harbour Lights"
+        }
+      ],
+      "sum": null,
+      "total": 1
+    },
+    "rule": "the tracks closest in sound to the seed (the neighbours' rows), in Radio's order",
+    "rules": {
+      "sound": "the 50 tracks closest in sound to the seed's analysed tracks (jimbo-dj's Radio: similar.more_like over the vectors index, CLAP and EffNet, vendored), re-ranked by your plays, rating and how lately you played them, at most 3 an artist, the same song once, Never in mixes left out; an artist neighbour has tracks among them, a style neighbour is an analyzer style some of them keep (TAGS' style sets), most tracks first"
+    },
+    "shown_on": [
+      "/discover/neighbours"
+    ],
+    "source": "jimbo-dj's Radio (similar.more_like and the vectors index, vendored unchanged at 1d8a7cb) and MusicBrainz's relations as cached (mb_artist_pages, jimbo-dj's mb_related), the page traqfreq's (T48)",
+    "timezone": null,
+    "unit": "track",
+    "value": 1,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.close?artist_key=301&near_style=Shoegaze": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "discover.close",
+    "kind": "track",
+    "label": "px.metric.discover.close",
+    "module": "D",
+    "name": null,
+    "params": {
+      "artist_key": 301,
+      "near_style": "Shoegaze"
+    },
+    "periods": null,
+    "query": "similar.more_like(con, index, seed, n=50, exclude=bans.get)['tracks']",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/close?artist_key=301&near_style=Shoegaze",
+      "first": [
+        {
+          "album": "Low Tide Radio",
+          "album_key": 202,
+          "artist": "The Paper Lanterns",
+          "artist_key": 302,
+          "plays": 1,
+          "rating_key": 103,
+          "score": -0.4521,
+          "similarity": -0.4442,
+          "styles": [
+            "Doom Metal",
+            "Shoegaze"
+          ],
+          "title": "Harbour Lights"
+        }
+      ],
+      "href": "/discover/rows/close?artist_key=301&near_style=Shoegaze",
+      "kind": "track",
+      "lines": [
+        {
+          "fact": "-0.44",
+          "key": 103,
+          "link": "track",
+          "sub": "The Paper Lanterns · Low Tide Radio",
+          "title": "Harbour Lights"
+        }
+      ],
+      "sum": null,
+      "total": 1
+    },
+    "rule": "the tracks closest in sound to the seed (the neighbours' rows), in Radio's order",
+    "rules": {
+      "sound": "the 50 tracks closest in sound to the seed's analysed tracks (jimbo-dj's Radio: similar.more_like over the vectors index, CLAP and EffNet, vendored), re-ranked by your plays, rating and how lately you played them, at most 3 an artist, the same song once, Never in mixes left out; an artist neighbour has tracks among them, a style neighbour is an analyzer style some of them keep (TAGS' style sets), most tracks first"
+    },
+    "shown_on": [
+      "/discover/neighbours"
+    ],
+    "source": "jimbo-dj's Radio (similar.more_like and the vectors index, vendored unchanged at 1d8a7cb) and MusicBrainz's relations as cached (mb_artist_pages, jimbo-dj's mb_related), the page traqfreq's (T48)",
+    "timezone": null,
+    "unit": "track",
+    "value": 1,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.close?artist_key=302": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {
+      "near_artist": [
+        {
+          "href": "/discover/n/close?artist_key=302&near_artist=306",
+          "key": "306",
+          "name": "Lumen Drift",
+          "value": 3
+        },
+        {
+          "href": "/discover/n/close?artist_key=302&near_artist=301",
+          "key": "301",
+          "name": "Kollektiv Nord",
+          "value": 1
+        }
+      ]
+    },
+    "id": "discover.close",
+    "kind": "track",
+    "label": "px.metric.discover.close",
+    "module": "D",
+    "name": null,
+    "params": {
+      "artist_key": 302
+    },
+    "periods": null,
+    "query": "similar.more_like(con, index, seed, n=50, exclude=bans.get)['tracks']",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/close?artist_key=302",
+      "first": [
+        {
+          "album": "Tidal Atlas",
+          "album_key": 206,
+          "artist": "Lumen Drift",
+          "artist_key": 306,
+          "plays": 0,
+          "rating_key": 112,
+          "score": 0.3938,
+          "similarity": 0.3938,
+          "styles": [],
+          "title": "Undertow"
+        },
+        {
+          "album": "Tidal Atlas",
+          "album_key": 206,
+          "artist": "Lumen Drift",
+          "artist_key": 306,
+          "plays": 0,
+          "rating_key": 113,
+          "score": 0.0671,
+          "similarity": 0.0671,
+          "styles": [],
+          "title": "Kelp Forest"
+        },
+        {
+          "album": "Tidal Atlas",
+          "album_key": 206,
+          "artist": "Lumen Drift",
+          "artist_key": 306,
+          "plays": 0,
+          "rating_key": 111,
+          "score": -0.57,
+          "similarity": -0.57,
+          "styles": [],
+          "title": "First Light"
+        },
+        {
+          "album": "Ringbahn",
+          "album_key": 201,
+          "artist": "Kollektiv Nord",
+          "artist_key": 301,
+          "plays": 3,
+          "rating_key": 101,
+          "score": -0.4221,
+          "similarity": -0.4442,
+          "styles": [
+            "Ambient",
+            "Black Metal",
+            "Dark Ambient"
+          ],
+          "title": "Westkreuz"
+        }
+      ],
+      "href": "/discover/rows/close?artist_key=302",
+      "kind": "track",
+      "lines": [
+        {
+          "fact": "0.39",
+          "key": 112,
+          "link": "track",
+          "sub": "Lumen Drift · Tidal Atlas",
+          "title": "Undertow"
+        },
+        {
+          "fact": "0.07",
+          "key": 113,
+          "link": "track",
+          "sub": "Lumen Drift · Tidal Atlas",
+          "title": "Kelp Forest"
+        },
+        {
+          "fact": "-0.57",
+          "key": 111,
+          "link": "track",
+          "sub": "Lumen Drift · Tidal Atlas",
+          "title": "First Light"
+        },
+        {
+          "fact": "-0.44",
+          "key": 101,
+          "link": "track",
+          "sub": "Kollektiv Nord · Ringbahn",
+          "title": "Westkreuz"
+        }
+      ],
+      "sum": null,
+      "total": 4
+    },
+    "rule": "the tracks closest in sound to the seed (the neighbours' rows), in Radio's order",
+    "rules": {
+      "sound": "the 50 tracks closest in sound to the seed's analysed tracks (jimbo-dj's Radio: similar.more_like over the vectors index, CLAP and EffNet, vendored), re-ranked by your plays, rating and how lately you played them, at most 3 an artist, the same song once, Never in mixes left out; an artist neighbour has tracks among them, a style neighbour is an analyzer style some of them keep (TAGS' style sets), most tracks first"
+    },
+    "shown_on": [
+      "/discover/neighbours"
+    ],
+    "source": "jimbo-dj's Radio (similar.more_like and the vectors index, vendored unchanged at 1d8a7cb) and MusicBrainz's relations as cached (mb_artist_pages, jimbo-dj's mb_related), the page traqfreq's (T48)",
+    "timezone": null,
+    "unit": "track",
+    "value": 4,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.close?artist_key=302&near_artist=301": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "discover.close",
+    "kind": "track",
+    "label": "px.metric.discover.close",
+    "module": "D",
+    "name": null,
+    "params": {
+      "artist_key": 302,
+      "near_artist": 301
+    },
+    "periods": null,
+    "query": "similar.more_like(con, index, seed, n=50, exclude=bans.get)['tracks']",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/close?artist_key=302&near_artist=301",
+      "first": [
+        {
+          "album": "Ringbahn",
+          "album_key": 201,
+          "artist": "Kollektiv Nord",
+          "artist_key": 301,
+          "plays": 3,
+          "rating_key": 101,
+          "score": -0.4221,
+          "similarity": -0.4442,
+          "styles": [
+            "Ambient",
+            "Black Metal",
+            "Dark Ambient"
+          ],
+          "title": "Westkreuz"
+        }
+      ],
+      "href": "/discover/rows/close?artist_key=302&near_artist=301",
+      "kind": "track",
+      "lines": [
+        {
+          "fact": "-0.44",
+          "key": 101,
+          "link": "track",
+          "sub": "Kollektiv Nord · Ringbahn",
+          "title": "Westkreuz"
+        }
+      ],
+      "sum": null,
+      "total": 1
+    },
+    "rule": "the tracks closest in sound to the seed (the neighbours' rows), in Radio's order",
+    "rules": {
+      "sound": "the 50 tracks closest in sound to the seed's analysed tracks (jimbo-dj's Radio: similar.more_like over the vectors index, CLAP and EffNet, vendored), re-ranked by your plays, rating and how lately you played them, at most 3 an artist, the same song once, Never in mixes left out; an artist neighbour has tracks among them, a style neighbour is an analyzer style some of them keep (TAGS' style sets), most tracks first"
+    },
+    "shown_on": [
+      "/discover/neighbours"
+    ],
+    "source": "jimbo-dj's Radio (similar.more_like and the vectors index, vendored unchanged at 1d8a7cb) and MusicBrainz's relations as cached (mb_artist_pages, jimbo-dj's mb_related), the page traqfreq's (T48)",
+    "timezone": null,
+    "unit": "track",
+    "value": 1,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.close?artist_key=302&near_artist=306": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "discover.close",
+    "kind": "track",
+    "label": "px.metric.discover.close",
+    "module": "D",
+    "name": null,
+    "params": {
+      "artist_key": 302,
+      "near_artist": 306
+    },
+    "periods": null,
+    "query": "similar.more_like(con, index, seed, n=50, exclude=bans.get)['tracks']",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/close?artist_key=302&near_artist=306",
+      "first": [
+        {
+          "album": "Tidal Atlas",
+          "album_key": 206,
+          "artist": "Lumen Drift",
+          "artist_key": 306,
+          "plays": 0,
+          "rating_key": 112,
+          "score": 0.3938,
+          "similarity": 0.3938,
+          "styles": [],
+          "title": "Undertow"
+        },
+        {
+          "album": "Tidal Atlas",
+          "album_key": 206,
+          "artist": "Lumen Drift",
+          "artist_key": 306,
+          "plays": 0,
+          "rating_key": 113,
+          "score": 0.0671,
+          "similarity": 0.0671,
+          "styles": [],
+          "title": "Kelp Forest"
+        },
+        {
+          "album": "Tidal Atlas",
+          "album_key": 206,
+          "artist": "Lumen Drift",
+          "artist_key": 306,
+          "plays": 0,
+          "rating_key": 111,
+          "score": -0.57,
+          "similarity": -0.57,
+          "styles": [],
+          "title": "First Light"
+        }
+      ],
+      "href": "/discover/rows/close?artist_key=302&near_artist=306",
+      "kind": "track",
+      "lines": [
+        {
+          "fact": "0.39",
+          "key": 112,
+          "link": "track",
+          "sub": "Lumen Drift · Tidal Atlas",
+          "title": "Undertow"
+        },
+        {
+          "fact": "0.07",
+          "key": 113,
+          "link": "track",
+          "sub": "Lumen Drift · Tidal Atlas",
+          "title": "Kelp Forest"
+        },
+        {
+          "fact": "-0.57",
+          "key": 111,
+          "link": "track",
+          "sub": "Lumen Drift · Tidal Atlas",
+          "title": "First Light"
+        }
+      ],
+      "sum": null,
+      "total": 3
+    },
+    "rule": "the tracks closest in sound to the seed (the neighbours' rows), in Radio's order",
+    "rules": {
+      "sound": "the 50 tracks closest in sound to the seed's analysed tracks (jimbo-dj's Radio: similar.more_like over the vectors index, CLAP and EffNet, vendored), re-ranked by your plays, rating and how lately you played them, at most 3 an artist, the same song once, Never in mixes left out; an artist neighbour has tracks among them, a style neighbour is an analyzer style some of them keep (TAGS' style sets), most tracks first"
+    },
+    "shown_on": [
+      "/discover/neighbours"
+    ],
+    "source": "jimbo-dj's Radio (similar.more_like and the vectors index, vendored unchanged at 1d8a7cb) and MusicBrainz's relations as cached (mb_artist_pages, jimbo-dj's mb_related), the page traqfreq's (T48)",
+    "timezone": null,
+    "unit": "track",
+    "value": 3,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.close?artist_key=302&near_style=Ambient": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "discover.close",
+    "kind": "track",
+    "label": "px.metric.discover.close",
+    "module": "D",
+    "name": null,
+    "params": {
+      "artist_key": 302,
+      "near_style": "Ambient"
+    },
+    "periods": null,
+    "query": "similar.more_like(con, index, seed, n=50, exclude=bans.get)['tracks']",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/close?artist_key=302&near_style=Ambient",
+      "first": [
+        {
+          "album": "Ringbahn",
+          "album_key": 201,
+          "artist": "Kollektiv Nord",
+          "artist_key": 301,
+          "plays": 3,
+          "rating_key": 101,
+          "score": -0.4221,
+          "similarity": -0.4442,
+          "styles": [
+            "Ambient",
+            "Black Metal",
+            "Dark Ambient"
+          ],
+          "title": "Westkreuz"
+        }
+      ],
+      "href": "/discover/rows/close?artist_key=302&near_style=Ambient",
+      "kind": "track",
+      "lines": [
+        {
+          "fact": "-0.44",
+          "key": 101,
+          "link": "track",
+          "sub": "Kollektiv Nord · Ringbahn",
+          "title": "Westkreuz"
+        }
+      ],
+      "sum": null,
+      "total": 1
+    },
+    "rule": "the tracks closest in sound to the seed (the neighbours' rows), in Radio's order",
+    "rules": {
+      "sound": "the 50 tracks closest in sound to the seed's analysed tracks (jimbo-dj's Radio: similar.more_like over the vectors index, CLAP and EffNet, vendored), re-ranked by your plays, rating and how lately you played them, at most 3 an artist, the same song once, Never in mixes left out; an artist neighbour has tracks among them, a style neighbour is an analyzer style some of them keep (TAGS' style sets), most tracks first"
+    },
+    "shown_on": [
+      "/discover/neighbours"
+    ],
+    "source": "jimbo-dj's Radio (similar.more_like and the vectors index, vendored unchanged at 1d8a7cb) and MusicBrainz's relations as cached (mb_artist_pages, jimbo-dj's mb_related), the page traqfreq's (T48)",
+    "timezone": null,
+    "unit": "track",
+    "value": 1,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.close?artist_key=302&near_style=Black+Metal": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "discover.close",
+    "kind": "track",
+    "label": "px.metric.discover.close",
+    "module": "D",
+    "name": null,
+    "params": {
+      "artist_key": 302,
+      "near_style": "Black Metal"
+    },
+    "periods": null,
+    "query": "similar.more_like(con, index, seed, n=50, exclude=bans.get)['tracks']",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/close?artist_key=302&near_style=Black+Metal",
+      "first": [
+        {
+          "album": "Ringbahn",
+          "album_key": 201,
+          "artist": "Kollektiv Nord",
+          "artist_key": 301,
+          "plays": 3,
+          "rating_key": 101,
+          "score": -0.4221,
+          "similarity": -0.4442,
+          "styles": [
+            "Ambient",
+            "Black Metal",
+            "Dark Ambient"
+          ],
+          "title": "Westkreuz"
+        }
+      ],
+      "href": "/discover/rows/close?artist_key=302&near_style=Black+Metal",
+      "kind": "track",
+      "lines": [
+        {
+          "fact": "-0.44",
+          "key": 101,
+          "link": "track",
+          "sub": "Kollektiv Nord · Ringbahn",
+          "title": "Westkreuz"
+        }
+      ],
+      "sum": null,
+      "total": 1
+    },
+    "rule": "the tracks closest in sound to the seed (the neighbours' rows), in Radio's order",
+    "rules": {
+      "sound": "the 50 tracks closest in sound to the seed's analysed tracks (jimbo-dj's Radio: similar.more_like over the vectors index, CLAP and EffNet, vendored), re-ranked by your plays, rating and how lately you played them, at most 3 an artist, the same song once, Never in mixes left out; an artist neighbour has tracks among them, a style neighbour is an analyzer style some of them keep (TAGS' style sets), most tracks first"
+    },
+    "shown_on": [
+      "/discover/neighbours"
+    ],
+    "source": "jimbo-dj's Radio (similar.more_like and the vectors index, vendored unchanged at 1d8a7cb) and MusicBrainz's relations as cached (mb_artist_pages, jimbo-dj's mb_related), the page traqfreq's (T48)",
+    "timezone": null,
+    "unit": "track",
+    "value": 1,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.close?artist_key=302&near_style=Dark+Ambient": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "discover.close",
+    "kind": "track",
+    "label": "px.metric.discover.close",
+    "module": "D",
+    "name": null,
+    "params": {
+      "artist_key": 302,
+      "near_style": "Dark Ambient"
+    },
+    "periods": null,
+    "query": "similar.more_like(con, index, seed, n=50, exclude=bans.get)['tracks']",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/close?artist_key=302&near_style=Dark+Ambient",
+      "first": [
+        {
+          "album": "Ringbahn",
+          "album_key": 201,
+          "artist": "Kollektiv Nord",
+          "artist_key": 301,
+          "plays": 3,
+          "rating_key": 101,
+          "score": -0.4221,
+          "similarity": -0.4442,
+          "styles": [
+            "Ambient",
+            "Black Metal",
+            "Dark Ambient"
+          ],
+          "title": "Westkreuz"
+        }
+      ],
+      "href": "/discover/rows/close?artist_key=302&near_style=Dark+Ambient",
+      "kind": "track",
+      "lines": [
+        {
+          "fact": "-0.44",
+          "key": 101,
+          "link": "track",
+          "sub": "Kollektiv Nord · Ringbahn",
+          "title": "Westkreuz"
+        }
+      ],
+      "sum": null,
+      "total": 1
+    },
+    "rule": "the tracks closest in sound to the seed (the neighbours' rows), in Radio's order",
+    "rules": {
+      "sound": "the 50 tracks closest in sound to the seed's analysed tracks (jimbo-dj's Radio: similar.more_like over the vectors index, CLAP and EffNet, vendored), re-ranked by your plays, rating and how lately you played them, at most 3 an artist, the same song once, Never in mixes left out; an artist neighbour has tracks among them, a style neighbour is an analyzer style some of them keep (TAGS' style sets), most tracks first"
+    },
+    "shown_on": [
+      "/discover/neighbours"
+    ],
+    "source": "jimbo-dj's Radio (similar.more_like and the vectors index, vendored unchanged at 1d8a7cb) and MusicBrainz's relations as cached (mb_artist_pages, jimbo-dj's mb_related), the page traqfreq's (T48)",
+    "timezone": null,
+    "unit": "track",
+    "value": 1,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.close?style=Black+Metal": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {
+      "near_artist": [
+        {
+          "href": "/discover/n/close?style=Black+Metal&near_artist=306",
+          "key": "306",
+          "name": "Lumen Drift",
+          "value": 3
+        },
+        {
+          "href": "/discover/n/close?style=Black+Metal&near_artist=302",
+          "key": "302",
+          "name": "The Paper Lanterns",
+          "value": 1
+        }
+      ]
+    },
+    "id": "discover.close",
+    "kind": "track",
+    "label": "px.metric.discover.close",
+    "module": "D",
+    "name": null,
+    "params": {
+      "style": "Black Metal"
+    },
+    "periods": null,
+    "query": "similar.more_like(con, index, seed, n=50, exclude=bans.get)['tracks']",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/close?style=Black+Metal",
+      "first": [
+        {
+          "album": "Tidal Atlas",
+          "album_key": 206,
+          "artist": "Lumen Drift",
+          "artist_key": 306,
+          "plays": 0,
+          "rating_key": 113,
+          "score": 0.1103,
+          "similarity": 0.1103,
+          "styles": [],
+          "title": "Kelp Forest"
+        },
+        {
+          "album": "Tidal Atlas",
+          "album_key": 206,
+          "artist": "Lumen Drift",
+          "artist_key": 306,
+          "plays": 0,
+          "rating_key": 114,
+          "score": 0.0596,
+          "similarity": 0.0596,
+          "styles": [],
+          "title": "Neap Tide"
+        },
+        {
+          "album": "Tidal Atlas",
+          "album_key": 206,
+          "artist": "Lumen Drift",
+          "artist_key": 306,
+          "plays": 0,
+          "rating_key": 111,
+          "score": -0.104,
+          "similarity": -0.104,
+          "styles": [],
+          "title": "First Light"
+        },
+        {
+          "album": "Low Tide Radio",
+          "album_key": 202,
+          "artist": "The Paper Lanterns",
+          "artist_key": 302,
+          "plays": 1,
+          "rating_key": 103,
+          "score": -0.4521,
+          "similarity": -0.4442,
+          "styles": [
+            "Doom Metal",
+            "Shoegaze"
+          ],
+          "title": "Harbour Lights"
+        }
+      ],
+      "href": "/discover/rows/close?style=Black+Metal",
+      "kind": "track",
+      "lines": [
+        {
+          "fact": "0.11",
+          "key": 113,
+          "link": "track",
+          "sub": "Lumen Drift · Tidal Atlas",
+          "title": "Kelp Forest"
+        },
+        {
+          "fact": "0.06",
+          "key": 114,
+          "link": "track",
+          "sub": "Lumen Drift · Tidal Atlas",
+          "title": "Neap Tide"
+        },
+        {
+          "fact": "-0.10",
+          "key": 111,
+          "link": "track",
+          "sub": "Lumen Drift · Tidal Atlas",
+          "title": "First Light"
+        },
+        {
+          "fact": "-0.44",
+          "key": 103,
+          "link": "track",
+          "sub": "The Paper Lanterns · Low Tide Radio",
+          "title": "Harbour Lights"
+        }
+      ],
+      "sum": null,
+      "total": 4
+    },
+    "rule": "the tracks closest in sound to the seed (the neighbours' rows), in Radio's order",
+    "rules": {
+      "sound": "the 50 tracks closest in sound to the seed's analysed tracks (jimbo-dj's Radio: similar.more_like over the vectors index, CLAP and EffNet, vendored), re-ranked by your plays, rating and how lately you played them, at most 3 an artist, the same song once, Never in mixes left out; an artist neighbour has tracks among them, a style neighbour is an analyzer style some of them keep (TAGS' style sets), most tracks first"
+    },
+    "shown_on": [
+      "/discover/neighbours"
+    ],
+    "source": "jimbo-dj's Radio (similar.more_like and the vectors index, vendored unchanged at 1d8a7cb) and MusicBrainz's relations as cached (mb_artist_pages, jimbo-dj's mb_related), the page traqfreq's (T48)",
+    "timezone": null,
+    "unit": "track",
+    "value": 4,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.close?style=Black+Metal&near_artist=302": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "discover.close",
+    "kind": "track",
+    "label": "px.metric.discover.close",
+    "module": "D",
+    "name": null,
+    "params": {
+      "near_artist": 302,
+      "style": "Black Metal"
+    },
+    "periods": null,
+    "query": "similar.more_like(con, index, seed, n=50, exclude=bans.get)['tracks']",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/close?style=Black+Metal&near_artist=302",
+      "first": [
+        {
+          "album": "Low Tide Radio",
+          "album_key": 202,
+          "artist": "The Paper Lanterns",
+          "artist_key": 302,
+          "plays": 1,
+          "rating_key": 103,
+          "score": -0.4521,
+          "similarity": -0.4442,
+          "styles": [
+            "Doom Metal",
+            "Shoegaze"
+          ],
+          "title": "Harbour Lights"
+        }
+      ],
+      "href": "/discover/rows/close?style=Black+Metal&near_artist=302",
+      "kind": "track",
+      "lines": [
+        {
+          "fact": "-0.44",
+          "key": 103,
+          "link": "track",
+          "sub": "The Paper Lanterns · Low Tide Radio",
+          "title": "Harbour Lights"
+        }
+      ],
+      "sum": null,
+      "total": 1
+    },
+    "rule": "the tracks closest in sound to the seed (the neighbours' rows), in Radio's order",
+    "rules": {
+      "sound": "the 50 tracks closest in sound to the seed's analysed tracks (jimbo-dj's Radio: similar.more_like over the vectors index, CLAP and EffNet, vendored), re-ranked by your plays, rating and how lately you played them, at most 3 an artist, the same song once, Never in mixes left out; an artist neighbour has tracks among them, a style neighbour is an analyzer style some of them keep (TAGS' style sets), most tracks first"
+    },
+    "shown_on": [
+      "/discover/neighbours"
+    ],
+    "source": "jimbo-dj's Radio (similar.more_like and the vectors index, vendored unchanged at 1d8a7cb) and MusicBrainz's relations as cached (mb_artist_pages, jimbo-dj's mb_related), the page traqfreq's (T48)",
+    "timezone": null,
+    "unit": "track",
+    "value": 1,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.close?style=Black+Metal&near_artist=306": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "discover.close",
+    "kind": "track",
+    "label": "px.metric.discover.close",
+    "module": "D",
+    "name": null,
+    "params": {
+      "near_artist": 306,
+      "style": "Black Metal"
+    },
+    "periods": null,
+    "query": "similar.more_like(con, index, seed, n=50, exclude=bans.get)['tracks']",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/close?style=Black+Metal&near_artist=306",
+      "first": [
+        {
+          "album": "Tidal Atlas",
+          "album_key": 206,
+          "artist": "Lumen Drift",
+          "artist_key": 306,
+          "plays": 0,
+          "rating_key": 113,
+          "score": 0.1103,
+          "similarity": 0.1103,
+          "styles": [],
+          "title": "Kelp Forest"
+        },
+        {
+          "album": "Tidal Atlas",
+          "album_key": 206,
+          "artist": "Lumen Drift",
+          "artist_key": 306,
+          "plays": 0,
+          "rating_key": 114,
+          "score": 0.0596,
+          "similarity": 0.0596,
+          "styles": [],
+          "title": "Neap Tide"
+        },
+        {
+          "album": "Tidal Atlas",
+          "album_key": 206,
+          "artist": "Lumen Drift",
+          "artist_key": 306,
+          "plays": 0,
+          "rating_key": 111,
+          "score": -0.104,
+          "similarity": -0.104,
+          "styles": [],
+          "title": "First Light"
+        }
+      ],
+      "href": "/discover/rows/close?style=Black+Metal&near_artist=306",
+      "kind": "track",
+      "lines": [
+        {
+          "fact": "0.11",
+          "key": 113,
+          "link": "track",
+          "sub": "Lumen Drift · Tidal Atlas",
+          "title": "Kelp Forest"
+        },
+        {
+          "fact": "0.06",
+          "key": 114,
+          "link": "track",
+          "sub": "Lumen Drift · Tidal Atlas",
+          "title": "Neap Tide"
+        },
+        {
+          "fact": "-0.10",
+          "key": 111,
+          "link": "track",
+          "sub": "Lumen Drift · Tidal Atlas",
+          "title": "First Light"
+        }
+      ],
+      "sum": null,
+      "total": 3
+    },
+    "rule": "the tracks closest in sound to the seed (the neighbours' rows), in Radio's order",
+    "rules": {
+      "sound": "the 50 tracks closest in sound to the seed's analysed tracks (jimbo-dj's Radio: similar.more_like over the vectors index, CLAP and EffNet, vendored), re-ranked by your plays, rating and how lately you played them, at most 3 an artist, the same song once, Never in mixes left out; an artist neighbour has tracks among them, a style neighbour is an analyzer style some of them keep (TAGS' style sets), most tracks first"
+    },
+    "shown_on": [
+      "/discover/neighbours"
+    ],
+    "source": "jimbo-dj's Radio (similar.more_like and the vectors index, vendored unchanged at 1d8a7cb) and MusicBrainz's relations as cached (mb_artist_pages, jimbo-dj's mb_related), the page traqfreq's (T48)",
+    "timezone": null,
+    "unit": "track",
+    "value": 3,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.close?style=Black+Metal&near_style=Doom+Metal": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "discover.close",
+    "kind": "track",
+    "label": "px.metric.discover.close",
+    "module": "D",
+    "name": null,
+    "params": {
+      "near_style": "Doom Metal",
+      "style": "Black Metal"
+    },
+    "periods": null,
+    "query": "similar.more_like(con, index, seed, n=50, exclude=bans.get)['tracks']",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/close?style=Black+Metal&near_style=Doom+Metal",
+      "first": [
+        {
+          "album": "Low Tide Radio",
+          "album_key": 202,
+          "artist": "The Paper Lanterns",
+          "artist_key": 302,
+          "plays": 1,
+          "rating_key": 103,
+          "score": -0.4521,
+          "similarity": -0.4442,
+          "styles": [
+            "Doom Metal",
+            "Shoegaze"
+          ],
+          "title": "Harbour Lights"
+        }
+      ],
+      "href": "/discover/rows/close?style=Black+Metal&near_style=Doom+Metal",
+      "kind": "track",
+      "lines": [
+        {
+          "fact": "-0.44",
+          "key": 103,
+          "link": "track",
+          "sub": "The Paper Lanterns · Low Tide Radio",
+          "title": "Harbour Lights"
+        }
+      ],
+      "sum": null,
+      "total": 1
+    },
+    "rule": "the tracks closest in sound to the seed (the neighbours' rows), in Radio's order",
+    "rules": {
+      "sound": "the 50 tracks closest in sound to the seed's analysed tracks (jimbo-dj's Radio: similar.more_like over the vectors index, CLAP and EffNet, vendored), re-ranked by your plays, rating and how lately you played them, at most 3 an artist, the same song once, Never in mixes left out; an artist neighbour has tracks among them, a style neighbour is an analyzer style some of them keep (TAGS' style sets), most tracks first"
+    },
+    "shown_on": [
+      "/discover/neighbours"
+    ],
+    "source": "jimbo-dj's Radio (similar.more_like and the vectors index, vendored unchanged at 1d8a7cb) and MusicBrainz's relations as cached (mb_artist_pages, jimbo-dj's mb_related), the page traqfreq's (T48)",
+    "timezone": null,
+    "unit": "track",
+    "value": 1,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.close?style=Black+Metal&near_style=Shoegaze": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "discover.close",
+    "kind": "track",
+    "label": "px.metric.discover.close",
+    "module": "D",
+    "name": null,
+    "params": {
+      "near_style": "Shoegaze",
+      "style": "Black Metal"
+    },
+    "periods": null,
+    "query": "similar.more_like(con, index, seed, n=50, exclude=bans.get)['tracks']",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/close?style=Black+Metal&near_style=Shoegaze",
+      "first": [
+        {
+          "album": "Low Tide Radio",
+          "album_key": 202,
+          "artist": "The Paper Lanterns",
+          "artist_key": 302,
+          "plays": 1,
+          "rating_key": 103,
+          "score": -0.4521,
+          "similarity": -0.4442,
+          "styles": [
+            "Doom Metal",
+            "Shoegaze"
+          ],
+          "title": "Harbour Lights"
+        }
+      ],
+      "href": "/discover/rows/close?style=Black+Metal&near_style=Shoegaze",
+      "kind": "track",
+      "lines": [
+        {
+          "fact": "-0.44",
+          "key": 103,
+          "link": "track",
+          "sub": "The Paper Lanterns · Low Tide Radio",
+          "title": "Harbour Lights"
+        }
+      ],
+      "sum": null,
+      "total": 1
+    },
+    "rule": "the tracks closest in sound to the seed (the neighbours' rows), in Radio's order",
+    "rules": {
+      "sound": "the 50 tracks closest in sound to the seed's analysed tracks (jimbo-dj's Radio: similar.more_like over the vectors index, CLAP and EffNet, vendored), re-ranked by your plays, rating and how lately you played them, at most 3 an artist, the same song once, Never in mixes left out; an artist neighbour has tracks among them, a style neighbour is an analyzer style some of them keep (TAGS' style sets), most tracks first"
+    },
+    "shown_on": [
+      "/discover/neighbours"
+    ],
+    "source": "jimbo-dj's Radio (similar.more_like and the vectors index, vendored unchanged at 1d8a7cb) and MusicBrainz's relations as cached (mb_artist_pages, jimbo-dj's mb_related), the page traqfreq's (T48)",
+    "timezone": null,
+    "unit": "track",
+    "value": 1,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.close?style=Dark+Ambient": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {
+      "near_artist": [
+        {
+          "href": "/discover/n/close?style=Dark+Ambient&near_artist=306",
+          "key": "306",
+          "name": "Lumen Drift",
+          "value": 3
+        },
+        {
+          "href": "/discover/n/close?style=Dark+Ambient&near_artist=302",
+          "key": "302",
+          "name": "The Paper Lanterns",
+          "value": 1
+        }
+      ]
+    },
+    "id": "discover.close",
+    "kind": "track",
+    "label": "px.metric.discover.close",
+    "module": "D",
+    "name": null,
+    "params": {
+      "style": "Dark Ambient"
+    },
+    "periods": null,
+    "query": "similar.more_like(con, index, seed, n=50, exclude=bans.get)['tracks']",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/close?style=Dark+Ambient",
+      "first": [
+        {
+          "album": "Tidal Atlas",
+          "album_key": 206,
+          "artist": "Lumen Drift",
+          "artist_key": 306,
+          "plays": 0,
+          "rating_key": 113,
+          "score": 0.1103,
+          "similarity": 0.1103,
+          "styles": [],
+          "title": "Kelp Forest"
+        },
+        {
+          "album": "Tidal Atlas",
+          "album_key": 206,
+          "artist": "Lumen Drift",
+          "artist_key": 306,
+          "plays": 0,
+          "rating_key": 114,
+          "score": 0.0596,
+          "similarity": 0.0596,
+          "styles": [],
+          "title": "Neap Tide"
+        },
+        {
+          "album": "Tidal Atlas",
+          "album_key": 206,
+          "artist": "Lumen Drift",
+          "artist_key": 306,
+          "plays": 0,
+          "rating_key": 111,
+          "score": -0.104,
+          "similarity": -0.104,
+          "styles": [],
+          "title": "First Light"
+        },
+        {
+          "album": "Low Tide Radio",
+          "album_key": 202,
+          "artist": "The Paper Lanterns",
+          "artist_key": 302,
+          "plays": 1,
+          "rating_key": 103,
+          "score": -0.4521,
+          "similarity": -0.4442,
+          "styles": [
+            "Doom Metal",
+            "Shoegaze"
+          ],
+          "title": "Harbour Lights"
+        }
+      ],
+      "href": "/discover/rows/close?style=Dark+Ambient",
+      "kind": "track",
+      "lines": [
+        {
+          "fact": "0.11",
+          "key": 113,
+          "link": "track",
+          "sub": "Lumen Drift · Tidal Atlas",
+          "title": "Kelp Forest"
+        },
+        {
+          "fact": "0.06",
+          "key": 114,
+          "link": "track",
+          "sub": "Lumen Drift · Tidal Atlas",
+          "title": "Neap Tide"
+        },
+        {
+          "fact": "-0.10",
+          "key": 111,
+          "link": "track",
+          "sub": "Lumen Drift · Tidal Atlas",
+          "title": "First Light"
+        },
+        {
+          "fact": "-0.44",
+          "key": 103,
+          "link": "track",
+          "sub": "The Paper Lanterns · Low Tide Radio",
+          "title": "Harbour Lights"
+        }
+      ],
+      "sum": null,
+      "total": 4
+    },
+    "rule": "the tracks closest in sound to the seed (the neighbours' rows), in Radio's order",
+    "rules": {
+      "sound": "the 50 tracks closest in sound to the seed's analysed tracks (jimbo-dj's Radio: similar.more_like over the vectors index, CLAP and EffNet, vendored), re-ranked by your plays, rating and how lately you played them, at most 3 an artist, the same song once, Never in mixes left out; an artist neighbour has tracks among them, a style neighbour is an analyzer style some of them keep (TAGS' style sets), most tracks first"
+    },
+    "shown_on": [
+      "/discover/neighbours"
+    ],
+    "source": "jimbo-dj's Radio (similar.more_like and the vectors index, vendored unchanged at 1d8a7cb) and MusicBrainz's relations as cached (mb_artist_pages, jimbo-dj's mb_related), the page traqfreq's (T48)",
+    "timezone": null,
+    "unit": "track",
+    "value": 4,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.close?style=Dark+Ambient&near_artist=302": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "discover.close",
+    "kind": "track",
+    "label": "px.metric.discover.close",
+    "module": "D",
+    "name": null,
+    "params": {
+      "near_artist": 302,
+      "style": "Dark Ambient"
+    },
+    "periods": null,
+    "query": "similar.more_like(con, index, seed, n=50, exclude=bans.get)['tracks']",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/close?style=Dark+Ambient&near_artist=302",
+      "first": [
+        {
+          "album": "Low Tide Radio",
+          "album_key": 202,
+          "artist": "The Paper Lanterns",
+          "artist_key": 302,
+          "plays": 1,
+          "rating_key": 103,
+          "score": -0.4521,
+          "similarity": -0.4442,
+          "styles": [
+            "Doom Metal",
+            "Shoegaze"
+          ],
+          "title": "Harbour Lights"
+        }
+      ],
+      "href": "/discover/rows/close?style=Dark+Ambient&near_artist=302",
+      "kind": "track",
+      "lines": [
+        {
+          "fact": "-0.44",
+          "key": 103,
+          "link": "track",
+          "sub": "The Paper Lanterns · Low Tide Radio",
+          "title": "Harbour Lights"
+        }
+      ],
+      "sum": null,
+      "total": 1
+    },
+    "rule": "the tracks closest in sound to the seed (the neighbours' rows), in Radio's order",
+    "rules": {
+      "sound": "the 50 tracks closest in sound to the seed's analysed tracks (jimbo-dj's Radio: similar.more_like over the vectors index, CLAP and EffNet, vendored), re-ranked by your plays, rating and how lately you played them, at most 3 an artist, the same song once, Never in mixes left out; an artist neighbour has tracks among them, a style neighbour is an analyzer style some of them keep (TAGS' style sets), most tracks first"
+    },
+    "shown_on": [
+      "/discover/neighbours"
+    ],
+    "source": "jimbo-dj's Radio (similar.more_like and the vectors index, vendored unchanged at 1d8a7cb) and MusicBrainz's relations as cached (mb_artist_pages, jimbo-dj's mb_related), the page traqfreq's (T48)",
+    "timezone": null,
+    "unit": "track",
+    "value": 1,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.close?style=Dark+Ambient&near_artist=306": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "discover.close",
+    "kind": "track",
+    "label": "px.metric.discover.close",
+    "module": "D",
+    "name": null,
+    "params": {
+      "near_artist": 306,
+      "style": "Dark Ambient"
+    },
+    "periods": null,
+    "query": "similar.more_like(con, index, seed, n=50, exclude=bans.get)['tracks']",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/close?style=Dark+Ambient&near_artist=306",
+      "first": [
+        {
+          "album": "Tidal Atlas",
+          "album_key": 206,
+          "artist": "Lumen Drift",
+          "artist_key": 306,
+          "plays": 0,
+          "rating_key": 113,
+          "score": 0.1103,
+          "similarity": 0.1103,
+          "styles": [],
+          "title": "Kelp Forest"
+        },
+        {
+          "album": "Tidal Atlas",
+          "album_key": 206,
+          "artist": "Lumen Drift",
+          "artist_key": 306,
+          "plays": 0,
+          "rating_key": 114,
+          "score": 0.0596,
+          "similarity": 0.0596,
+          "styles": [],
+          "title": "Neap Tide"
+        },
+        {
+          "album": "Tidal Atlas",
+          "album_key": 206,
+          "artist": "Lumen Drift",
+          "artist_key": 306,
+          "plays": 0,
+          "rating_key": 111,
+          "score": -0.104,
+          "similarity": -0.104,
+          "styles": [],
+          "title": "First Light"
+        }
+      ],
+      "href": "/discover/rows/close?style=Dark+Ambient&near_artist=306",
+      "kind": "track",
+      "lines": [
+        {
+          "fact": "0.11",
+          "key": 113,
+          "link": "track",
+          "sub": "Lumen Drift · Tidal Atlas",
+          "title": "Kelp Forest"
+        },
+        {
+          "fact": "0.06",
+          "key": 114,
+          "link": "track",
+          "sub": "Lumen Drift · Tidal Atlas",
+          "title": "Neap Tide"
+        },
+        {
+          "fact": "-0.10",
+          "key": 111,
+          "link": "track",
+          "sub": "Lumen Drift · Tidal Atlas",
+          "title": "First Light"
+        }
+      ],
+      "sum": null,
+      "total": 3
+    },
+    "rule": "the tracks closest in sound to the seed (the neighbours' rows), in Radio's order",
+    "rules": {
+      "sound": "the 50 tracks closest in sound to the seed's analysed tracks (jimbo-dj's Radio: similar.more_like over the vectors index, CLAP and EffNet, vendored), re-ranked by your plays, rating and how lately you played them, at most 3 an artist, the same song once, Never in mixes left out; an artist neighbour has tracks among them, a style neighbour is an analyzer style some of them keep (TAGS' style sets), most tracks first"
+    },
+    "shown_on": [
+      "/discover/neighbours"
+    ],
+    "source": "jimbo-dj's Radio (similar.more_like and the vectors index, vendored unchanged at 1d8a7cb) and MusicBrainz's relations as cached (mb_artist_pages, jimbo-dj's mb_related), the page traqfreq's (T48)",
+    "timezone": null,
+    "unit": "track",
+    "value": 3,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.close?style=Dark+Ambient&near_style=Doom+Metal": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "discover.close",
+    "kind": "track",
+    "label": "px.metric.discover.close",
+    "module": "D",
+    "name": null,
+    "params": {
+      "near_style": "Doom Metal",
+      "style": "Dark Ambient"
+    },
+    "periods": null,
+    "query": "similar.more_like(con, index, seed, n=50, exclude=bans.get)['tracks']",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/close?style=Dark+Ambient&near_style=Doom+Metal",
+      "first": [
+        {
+          "album": "Low Tide Radio",
+          "album_key": 202,
+          "artist": "The Paper Lanterns",
+          "artist_key": 302,
+          "plays": 1,
+          "rating_key": 103,
+          "score": -0.4521,
+          "similarity": -0.4442,
+          "styles": [
+            "Doom Metal",
+            "Shoegaze"
+          ],
+          "title": "Harbour Lights"
+        }
+      ],
+      "href": "/discover/rows/close?style=Dark+Ambient&near_style=Doom+Metal",
+      "kind": "track",
+      "lines": [
+        {
+          "fact": "-0.44",
+          "key": 103,
+          "link": "track",
+          "sub": "The Paper Lanterns · Low Tide Radio",
+          "title": "Harbour Lights"
+        }
+      ],
+      "sum": null,
+      "total": 1
+    },
+    "rule": "the tracks closest in sound to the seed (the neighbours' rows), in Radio's order",
+    "rules": {
+      "sound": "the 50 tracks closest in sound to the seed's analysed tracks (jimbo-dj's Radio: similar.more_like over the vectors index, CLAP and EffNet, vendored), re-ranked by your plays, rating and how lately you played them, at most 3 an artist, the same song once, Never in mixes left out; an artist neighbour has tracks among them, a style neighbour is an analyzer style some of them keep (TAGS' style sets), most tracks first"
+    },
+    "shown_on": [
+      "/discover/neighbours"
+    ],
+    "source": "jimbo-dj's Radio (similar.more_like and the vectors index, vendored unchanged at 1d8a7cb) and MusicBrainz's relations as cached (mb_artist_pages, jimbo-dj's mb_related), the page traqfreq's (T48)",
+    "timezone": null,
+    "unit": "track",
+    "value": 1,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.close?style=Dark+Ambient&near_style=Shoegaze": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "discover.close",
+    "kind": "track",
+    "label": "px.metric.discover.close",
+    "module": "D",
+    "name": null,
+    "params": {
+      "near_style": "Shoegaze",
+      "style": "Dark Ambient"
+    },
+    "periods": null,
+    "query": "similar.more_like(con, index, seed, n=50, exclude=bans.get)['tracks']",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/close?style=Dark+Ambient&near_style=Shoegaze",
+      "first": [
+        {
+          "album": "Low Tide Radio",
+          "album_key": 202,
+          "artist": "The Paper Lanterns",
+          "artist_key": 302,
+          "plays": 1,
+          "rating_key": 103,
+          "score": -0.4521,
+          "similarity": -0.4442,
+          "styles": [
+            "Doom Metal",
+            "Shoegaze"
+          ],
+          "title": "Harbour Lights"
+        }
+      ],
+      "href": "/discover/rows/close?style=Dark+Ambient&near_style=Shoegaze",
+      "kind": "track",
+      "lines": [
+        {
+          "fact": "-0.44",
+          "key": 103,
+          "link": "track",
+          "sub": "The Paper Lanterns · Low Tide Radio",
+          "title": "Harbour Lights"
+        }
+      ],
+      "sum": null,
+      "total": 1
+    },
+    "rule": "the tracks closest in sound to the seed (the neighbours' rows), in Radio's order",
+    "rules": {
+      "sound": "the 50 tracks closest in sound to the seed's analysed tracks (jimbo-dj's Radio: similar.more_like over the vectors index, CLAP and EffNet, vendored), re-ranked by your plays, rating and how lately you played them, at most 3 an artist, the same song once, Never in mixes left out; an artist neighbour has tracks among them, a style neighbour is an analyzer style some of them keep (TAGS' style sets), most tracks first"
+    },
+    "shown_on": [
+      "/discover/neighbours"
+    ],
+    "source": "jimbo-dj's Radio (similar.more_like and the vectors index, vendored unchanged at 1d8a7cb) and MusicBrainz's relations as cached (mb_artist_pages, jimbo-dj's mb_related), the page traqfreq's (T48)",
+    "timezone": null,
+    "unit": "track",
+    "value": 1,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.day": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "discover.day",
+    "kind": "track",
+    "label": "px.metric.discover.day",
+    "module": "D",
+    "name": "Tidal Atlas",
+    "params": {},
+    "periods": null,
+    "query": "discover.album_of_the_day(con, index, track_stats, today, exclude=bans.get)",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/day",
+      "first": [
+        {
+          "album": "Tidal Atlas",
+          "album_key": 206,
+          "artist": "Lumen Drift",
+          "plays": 0,
+          "rating_key": 111,
+          "title": "First Light"
+        },
+        {
+          "album": "Tidal Atlas",
+          "album_key": 206,
+          "artist": "Lumen Drift",
+          "plays": 0,
+          "rating_key": 112,
+          "title": "Undertow"
+        },
+        {
+          "album": "Tidal Atlas",
+          "album_key": 206,
+          "artist": "Lumen Drift",
+          "plays": 0,
+          "rating_key": 113,
+          "title": "Kelp Forest"
+        },
+        {
+          "album": "Tidal Atlas",
+          "album_key": 206,
+          "artist": "Lumen Drift",
+          "plays": 0,
+          "rating_key": 114,
+          "title": "Neap Tide"
+        }
+      ],
+      "href": "/discover/rows/day",
+      "kind": "track",
+      "lines": [
+        {
+          "fact": "0",
+          "key": 111,
+          "link": "track",
+          "sub": "Tidal Atlas",
+          "title": "First Light"
+        },
+        {
+          "fact": "0",
+          "key": 112,
+          "link": "track",
+          "sub": "Tidal Atlas",
+          "title": "Undertow"
+        },
+        {
+          "fact": "0",
+          "key": 113,
+          "link": "track",
+          "sub": "Tidal Atlas",
+          "title": "Kelp Forest"
+        },
+        {
+          "fact": "0",
+          "key": 114,
+          "link": "track",
+          "sub": "Tidal Atlas",
+          "title": "Neap Tide"
+        }
+      ],
+      "sum": null,
+      "total": 4
+    },
+    "rule": "an owned album you've barely played (two plays or fewer across every track and source), four or more analysed tracks, whose sound is closest to your recent taste (the library tracks you've played most in the last 30 days, 90 when that's thin); one of the closest 30, picked the same way all day (jimbo-dj's discover.album_of_the_day, vendored); its tracks are its analysed tracks",
+    "rules": {},
+    "shown_on": [
+      "/discover"
+    ],
+    "source": "jimbo-dj's rule (discover.album_of_the_day, mixes.latest, vendored unchanged at 1d8a7cb), the page traqfreq's (T48)",
+    "timezone": null,
+    "unit": "track",
+    "value": 4,
+    "value_from": "page",
+    "why": null
+  },
+  "/api/numbers/discover.day_plays": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "discover.day_plays",
+    "kind": "track",
+    "label": "px.metric.discover.day_plays",
+    "module": "D",
+    "name": "Tidal Atlas",
+    "params": {},
+    "periods": null,
+    "query": "discover.album_of_the_day(con, index, track_stats, today, exclude=bans.get)",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/day_plays",
+      "first": [
+        {
+          "album": "Tidal Atlas",
+          "album_key": 206,
+          "artist": "Lumen Drift",
+          "plays": 0,
+          "rating_key": 111,
+          "title": "First Light"
+        },
+        {
+          "album": "Tidal Atlas",
+          "album_key": 206,
+          "artist": "Lumen Drift",
+          "plays": 0,
+          "rating_key": 112,
+          "title": "Undertow"
+        },
+        {
+          "album": "Tidal Atlas",
+          "album_key": 206,
+          "artist": "Lumen Drift",
+          "plays": 0,
+          "rating_key": 113,
+          "title": "Kelp Forest"
+        },
+        {
+          "album": "Tidal Atlas",
+          "album_key": 206,
+          "artist": "Lumen Drift",
+          "plays": 0,
+          "rating_key": 114,
+          "title": "Neap Tide"
+        }
+      ],
+      "href": "/discover/rows/day_plays",
+      "kind": "track",
+      "lines": [
+        {
+          "fact": "0",
+          "key": 111,
+          "link": "track",
+          "sub": "Tidal Atlas",
+          "title": "First Light"
+        },
+        {
+          "fact": "0",
+          "key": 112,
+          "link": "track",
+          "sub": "Tidal Atlas",
+          "title": "Undertow"
+        },
+        {
+          "fact": "0",
+          "key": 113,
+          "link": "track",
+          "sub": "Tidal Atlas",
+          "title": "Kelp Forest"
+        },
+        {
+          "fact": "0",
+          "key": 114,
+          "link": "track",
+          "sub": "Tidal Atlas",
+          "title": "Neap Tide"
+        }
+      ],
+      "sum": 0,
+      "total": 4
+    },
+    "rule": "an owned album you've barely played (two plays or fewer across every track and source), four or more analysed tracks, whose sound is closest to your recent taste (the library tracks you've played most in the last 30 days, 90 when that's thin); one of the closest 30, picked the same way all day (jimbo-dj's discover.album_of_the_day, vendored); its tracks are its analysed tracks",
+    "rules": {},
+    "shown_on": [
+      "/discover"
+    ],
+    "source": "jimbo-dj's rule (discover.album_of_the_day, mixes.latest, vendored unchanged at 1d8a7cb), the page traqfreq's (T48)",
+    "timezone": null,
+    "unit": "play",
+    "value": 0,
+    "value_from": "page",
+    "why": null
+  },
+  "/api/numbers/discover.dig": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "discover.dig",
+    "kind": "track",
+    "label": "px.metric.discover.dig",
+    "module": "D",
+    "name": null,
+    "params": {},
+    "periods": null,
+    "query": "SELECT * FROM mixes WHERE kind='dig' ORDER BY id DESC LIMIT 1",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/dig",
+      "first": [
+        {
+          "album": "Tidal Atlas",
+          "album_key": 206,
+          "artist": "Lumen Drift",
+          "artist_key": 306,
+          "rating_key": 111,
+          "title": "First Light"
+        },
+        {
+          "album": "Tidal Atlas",
+          "album_key": 206,
+          "artist": "Lumen Drift",
+          "artist_key": 306,
+          "rating_key": 113,
+          "title": "Kelp Forest"
+        },
+        {
+          "album": "Tidal Atlas",
+          "album_key": 206,
+          "artist": "Lumen Drift",
+          "artist_key": 306,
+          "rating_key": 114,
+          "title": "Neap Tide"
+        }
+      ],
+      "href": "/discover/rows/dig",
+      "kind": "track",
+      "lines": [
+        {
+          "fact": null,
+          "key": 111,
+          "link": "track",
+          "sub": "Lumen Drift · Tidal Atlas",
+          "title": "First Light"
+        },
+        {
+          "fact": null,
+          "key": 113,
+          "link": "track",
+          "sub": "Lumen Drift · Tidal Atlas",
+          "title": "Kelp Forest"
+        },
+        {
+          "fact": null,
+          "key": 114,
+          "link": "track",
+          "sub": "Lumen Drift · Tidal Atlas",
+          "title": "Neap Tide"
+        }
+      ],
+      "sum": null,
+      "total": 3
+    },
+    "rule": "the newest library dig (jimbo-dj's mix kind \"dig\": 50 tracks you've never played, two an artist at most, leaning to your recent taste), built by the dig_mix job (mixes.latest, vendored)",
+    "rules": {},
+    "shown_on": [
+      "/discover"
+    ],
+    "source": "jimbo-dj's rule (discover.album_of_the_day, mixes.latest, vendored unchanged at 1d8a7cb), the page traqfreq's (T48)",
+    "timezone": null,
+    "unit": "track",
+    "value": 3,
     "value_from": "rows",
     "why": null
   },
@@ -21113,6 +24237,1424 @@
     "value_from": "rows",
     "why": null
   },
+  "/api/numbers/discover.neighbours?artist_key=301": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {
+      "by": [
+        {
+          "href": "/discover/n/neighbours?artist_key=301&by=sound",
+          "key": "sound",
+          "name": "sound",
+          "value": 2
+        },
+        {
+          "href": "/discover/n/neighbours?artist_key=301&by=styles",
+          "key": "styles",
+          "name": "styles",
+          "value": 2
+        }
+      ]
+    },
+    "id": "discover.neighbours",
+    "kind": "neighbour",
+    "label": "px.metric.discover.neighbours",
+    "module": "D",
+    "name": null,
+    "params": {
+      "artist_key": 301
+    },
+    "periods": null,
+    "query": "similar.more_like(con, index, seed, n=50, exclude=bans.get) grouped by artist and kept style; mb_artist_pages members, member_of; mb_related artists",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/neighbours?artist_key=301",
+      "first": [
+        {
+          "artist_key": 306,
+          "by": "sound",
+          "closest": {
+            "rating_key": 113,
+            "similarity": 0.1103,
+            "title": "Kelp Forest"
+          },
+          "name": "Lumen Drift",
+          "of": 4,
+          "tracks": 3
+        },
+        {
+          "artist_key": 302,
+          "by": "sound",
+          "closest": {
+            "rating_key": 103,
+            "similarity": -0.4442,
+            "title": "Harbour Lights"
+          },
+          "name": "The Paper Lanterns",
+          "of": 4,
+          "tracks": 1
+        },
+        {
+          "by": "styles",
+          "of": 4,
+          "style": "Doom Metal",
+          "tracks": 1
+        },
+        {
+          "by": "styles",
+          "of": 4,
+          "style": "Shoegaze",
+          "tracks": 1
+        }
+      ],
+      "href": "/discover/rows/neighbours?artist_key=301",
+      "kind": "neighbour",
+      "lines": [
+        {
+          "fact": "3 of 4",
+          "key": 306,
+          "link": "artist",
+          "sub": "Kelp Forest",
+          "title": "Lumen Drift"
+        },
+        {
+          "fact": "1 of 4",
+          "key": 302,
+          "link": "artist",
+          "sub": "Harbour Lights",
+          "title": "The Paper Lanterns"
+        },
+        {
+          "fact": "1 of 4",
+          "key": "Doom Metal",
+          "link": "style",
+          "sub": null,
+          "title": "Doom Metal"
+        },
+        {
+          "fact": "1 of 4",
+          "key": "Shoegaze",
+          "link": "style",
+          "sub": null,
+          "title": "Shoegaze"
+        }
+      ],
+      "sum": null,
+      "total": 4
+    },
+    "rule": "the 50 tracks closest in sound to the seed's analysed tracks (jimbo-dj's Radio: similar.more_like over the vectors index, CLAP and EffNet, vendored), re-ranked by your plays, rating and how lately you played them, at most 3 an artist, the same song once, Never in mixes left out; an artist neighbour has tracks among them, a style neighbour is an analyzer style some of them keep (TAGS' style sets), most tracks first",
+    "rules": {
+      "relations": "artists MusicBrainz relates to this one, only as cached (no request is made): its members and the bands it's in (its artist page, mb_artist_pages) and jimbo-dj's related artists (mb_related: associated acts, members' other bands, collaborators, label-mates), each with MusicBrainz's reason"
+    },
+    "shown_on": [
+      "/discover",
+      "/discover/neighbours"
+    ],
+    "source": "jimbo-dj's Radio (similar.more_like and the vectors index, vendored unchanged at 1d8a7cb) and MusicBrainz's relations as cached (mb_artist_pages, jimbo-dj's mb_related), the page traqfreq's (T48)",
+    "timezone": null,
+    "unit": "neighbour",
+    "value": 4,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.neighbours?artist_key=301&by=relations": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "discover.neighbours",
+    "kind": "neighbour",
+    "label": "px.metric.discover.neighbours",
+    "module": "D",
+    "name": null,
+    "params": {
+      "artist_key": 301,
+      "by": "relations"
+    },
+    "periods": null,
+    "query": "similar.more_like(con, index, seed, n=50, exclude=bans.get) grouped by artist and kept style; mb_artist_pages members, member_of; mb_related artists",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/neighbours?artist_key=301&by=relations",
+      "first": [],
+      "href": "/discover/rows/neighbours?artist_key=301&by=relations",
+      "kind": "neighbour",
+      "lines": [],
+      "sum": null,
+      "total": 0
+    },
+    "rule": "the 50 tracks closest in sound to the seed's analysed tracks (jimbo-dj's Radio: similar.more_like over the vectors index, CLAP and EffNet, vendored), re-ranked by your plays, rating and how lately you played them, at most 3 an artist, the same song once, Never in mixes left out; an artist neighbour has tracks among them, a style neighbour is an analyzer style some of them keep (TAGS' style sets), most tracks first",
+    "rules": {
+      "relations": "artists MusicBrainz relates to this one, only as cached (no request is made): its members and the bands it's in (its artist page, mb_artist_pages) and jimbo-dj's related artists (mb_related: associated acts, members' other bands, collaborators, label-mates), each with MusicBrainz's reason"
+    },
+    "shown_on": [
+      "/discover",
+      "/discover/neighbours"
+    ],
+    "source": "jimbo-dj's Radio (similar.more_like and the vectors index, vendored unchanged at 1d8a7cb) and MusicBrainz's relations as cached (mb_artist_pages, jimbo-dj's mb_related), the page traqfreq's (T48)",
+    "timezone": null,
+    "unit": "neighbour",
+    "value": 0,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.neighbours?artist_key=301&by=sound": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "discover.neighbours",
+    "kind": "neighbour",
+    "label": "px.metric.discover.neighbours",
+    "module": "D",
+    "name": null,
+    "params": {
+      "artist_key": 301,
+      "by": "sound"
+    },
+    "periods": null,
+    "query": "similar.more_like(con, index, seed, n=50, exclude=bans.get) grouped by artist and kept style; mb_artist_pages members, member_of; mb_related artists",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/neighbours?artist_key=301&by=sound",
+      "first": [
+        {
+          "artist_key": 306,
+          "by": "sound",
+          "closest": {
+            "rating_key": 113,
+            "similarity": 0.1103,
+            "title": "Kelp Forest"
+          },
+          "name": "Lumen Drift",
+          "of": 4,
+          "tracks": 3
+        },
+        {
+          "artist_key": 302,
+          "by": "sound",
+          "closest": {
+            "rating_key": 103,
+            "similarity": -0.4442,
+            "title": "Harbour Lights"
+          },
+          "name": "The Paper Lanterns",
+          "of": 4,
+          "tracks": 1
+        }
+      ],
+      "href": "/discover/rows/neighbours?artist_key=301&by=sound",
+      "kind": "neighbour",
+      "lines": [
+        {
+          "fact": "3 of 4",
+          "key": 306,
+          "link": "artist",
+          "sub": "Kelp Forest",
+          "title": "Lumen Drift"
+        },
+        {
+          "fact": "1 of 4",
+          "key": 302,
+          "link": "artist",
+          "sub": "Harbour Lights",
+          "title": "The Paper Lanterns"
+        }
+      ],
+      "sum": null,
+      "total": 2
+    },
+    "rule": "the 50 tracks closest in sound to the seed's analysed tracks (jimbo-dj's Radio: similar.more_like over the vectors index, CLAP and EffNet, vendored), re-ranked by your plays, rating and how lately you played them, at most 3 an artist, the same song once, Never in mixes left out; an artist neighbour has tracks among them, a style neighbour is an analyzer style some of them keep (TAGS' style sets), most tracks first",
+    "rules": {
+      "relations": "artists MusicBrainz relates to this one, only as cached (no request is made): its members and the bands it's in (its artist page, mb_artist_pages) and jimbo-dj's related artists (mb_related: associated acts, members' other bands, collaborators, label-mates), each with MusicBrainz's reason"
+    },
+    "shown_on": [
+      "/discover",
+      "/discover/neighbours"
+    ],
+    "source": "jimbo-dj's Radio (similar.more_like and the vectors index, vendored unchanged at 1d8a7cb) and MusicBrainz's relations as cached (mb_artist_pages, jimbo-dj's mb_related), the page traqfreq's (T48)",
+    "timezone": null,
+    "unit": "neighbour",
+    "value": 2,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.neighbours?artist_key=301&by=styles": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "discover.neighbours",
+    "kind": "neighbour",
+    "label": "px.metric.discover.neighbours",
+    "module": "D",
+    "name": null,
+    "params": {
+      "artist_key": 301,
+      "by": "styles"
+    },
+    "periods": null,
+    "query": "similar.more_like(con, index, seed, n=50, exclude=bans.get) grouped by artist and kept style; mb_artist_pages members, member_of; mb_related artists",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/neighbours?artist_key=301&by=styles",
+      "first": [
+        {
+          "by": "styles",
+          "of": 4,
+          "style": "Doom Metal",
+          "tracks": 1
+        },
+        {
+          "by": "styles",
+          "of": 4,
+          "style": "Shoegaze",
+          "tracks": 1
+        }
+      ],
+      "href": "/discover/rows/neighbours?artist_key=301&by=styles",
+      "kind": "neighbour",
+      "lines": [
+        {
+          "fact": "1 of 4",
+          "key": "Doom Metal",
+          "link": "style",
+          "sub": null,
+          "title": "Doom Metal"
+        },
+        {
+          "fact": "1 of 4",
+          "key": "Shoegaze",
+          "link": "style",
+          "sub": null,
+          "title": "Shoegaze"
+        }
+      ],
+      "sum": null,
+      "total": 2
+    },
+    "rule": "the 50 tracks closest in sound to the seed's analysed tracks (jimbo-dj's Radio: similar.more_like over the vectors index, CLAP and EffNet, vendored), re-ranked by your plays, rating and how lately you played them, at most 3 an artist, the same song once, Never in mixes left out; an artist neighbour has tracks among them, a style neighbour is an analyzer style some of them keep (TAGS' style sets), most tracks first",
+    "rules": {
+      "relations": "artists MusicBrainz relates to this one, only as cached (no request is made): its members and the bands it's in (its artist page, mb_artist_pages) and jimbo-dj's related artists (mb_related: associated acts, members' other bands, collaborators, label-mates), each with MusicBrainz's reason"
+    },
+    "shown_on": [
+      "/discover",
+      "/discover/neighbours"
+    ],
+    "source": "jimbo-dj's Radio (similar.more_like and the vectors index, vendored unchanged at 1d8a7cb) and MusicBrainz's relations as cached (mb_artist_pages, jimbo-dj's mb_related), the page traqfreq's (T48)",
+    "timezone": null,
+    "unit": "neighbour",
+    "value": 2,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.neighbours?artist_key=302": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {
+      "by": [
+        {
+          "href": "/discover/n/neighbours?artist_key=302&by=relations",
+          "key": "relations",
+          "name": "relations",
+          "value": 3
+        },
+        {
+          "href": "/discover/n/neighbours?artist_key=302&by=styles",
+          "key": "styles",
+          "name": "styles",
+          "value": 3
+        },
+        {
+          "href": "/discover/n/neighbours?artist_key=302&by=sound",
+          "key": "sound",
+          "name": "sound",
+          "value": 2
+        }
+      ]
+    },
+    "id": "discover.neighbours",
+    "kind": "neighbour",
+    "label": "px.metric.discover.neighbours",
+    "module": "D",
+    "name": null,
+    "params": {
+      "artist_key": 302
+    },
+    "periods": null,
+    "query": "similar.more_like(con, index, seed, n=50, exclude=bans.get) grouped by artist and kept style; mb_artist_pages members, member_of; mb_related artists",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/neighbours?artist_key=302",
+      "first": [
+        {
+          "artist_key": 306,
+          "by": "sound",
+          "closest": {
+            "rating_key": 112,
+            "similarity": 0.3938,
+            "title": "Undertow"
+          },
+          "name": "Lumen Drift",
+          "of": 4,
+          "tracks": 3
+        },
+        {
+          "artist_key": 301,
+          "by": "sound",
+          "closest": {
+            "rating_key": 101,
+            "similarity": -0.4442,
+            "title": "Westkreuz"
+          },
+          "name": "Kollektiv Nord",
+          "of": 4,
+          "tracks": 1
+        },
+        {
+          "by": "styles",
+          "of": 4,
+          "style": "Ambient",
+          "tracks": 1
+        },
+        {
+          "by": "styles",
+          "of": 4,
+          "style": "Black Metal",
+          "tracks": 1
+        },
+        {
+          "by": "styles",
+          "of": 4,
+          "style": "Dark Ambient",
+          "tracks": 1
+        },
+        {
+          "artist_key": 303,
+          "by": "relations",
+          "mbid": "00000000-0000-4000-8000-000000000303",
+          "name": "Ada Vey",
+          "norm": "adavey",
+          "plays": 2,
+          "reasons": [
+            {
+              "code": "member",
+              "text": null
+            },
+            {
+              "code": "related",
+              "text": "A member"
+            }
+          ],
+          "story": {
+            "artist_key": 303
+          }
+        },
+        {
+          "artist_key": 301,
+          "by": "relations",
+          "mbid": "00000000-0000-4000-8000-000000000301",
+          "name": "Kollektiv Nord",
+          "norm": "kollektivnord",
+          "plays": 2,
+          "reasons": [
+            {
+              "code": "related",
+              "text": "Also on Harbour House"
+            }
+          ],
+          "story": {
+            "artist_key": 301
+          }
+        },
+        {
+          "artist_key": null,
+          "by": "relations",
+          "mbid": "00000000-0000-4000-8000-000000000305",
+          "name": "Marram Grass",
+          "norm": "marramgrass",
+          "plays": 2,
+          "reasons": [
+            {
+              "code": "band",
+              "text": null
+            }
+          ],
+          "story": {
+            "artist": "marramgrass"
+          }
+        }
+      ],
+      "href": "/discover/rows/neighbours?artist_key=302",
+      "kind": "neighbour",
+      "lines": [
+        {
+          "fact": "3 of 4",
+          "key": 306,
+          "link": "artist",
+          "sub": "Undertow",
+          "title": "Lumen Drift"
+        },
+        {
+          "fact": "1 of 4",
+          "key": 301,
+          "link": "artist",
+          "sub": "Westkreuz",
+          "title": "Kollektiv Nord"
+        },
+        {
+          "fact": "1 of 4",
+          "key": "Ambient",
+          "link": "style",
+          "sub": null,
+          "title": "Ambient"
+        },
+        {
+          "fact": "1 of 4",
+          "key": "Black Metal",
+          "link": "style",
+          "sub": null,
+          "title": "Black Metal"
+        },
+        {
+          "fact": "1 of 4",
+          "key": "Dark Ambient",
+          "link": "style",
+          "sub": null,
+          "title": "Dark Ambient"
+        },
+        {
+          "fact": "2",
+          "key": 303,
+          "link": "artist",
+          "sub": "member; A member",
+          "title": "Ada Vey"
+        },
+        {
+          "fact": "2",
+          "key": 301,
+          "link": "artist",
+          "sub": "Also on Harbour House",
+          "title": "Kollektiv Nord"
+        },
+        {
+          "fact": "2",
+          "key": "00000000-0000-4000-8000-000000000305",
+          "link": null,
+          "sub": "band",
+          "title": "Marram Grass"
+        }
+      ],
+      "sum": null,
+      "total": 8
+    },
+    "rule": "the 50 tracks closest in sound to the seed's analysed tracks (jimbo-dj's Radio: similar.more_like over the vectors index, CLAP and EffNet, vendored), re-ranked by your plays, rating and how lately you played them, at most 3 an artist, the same song once, Never in mixes left out; an artist neighbour has tracks among them, a style neighbour is an analyzer style some of them keep (TAGS' style sets), most tracks first",
+    "rules": {
+      "relations": "artists MusicBrainz relates to this one, only as cached (no request is made): its members and the bands it's in (its artist page, mb_artist_pages) and jimbo-dj's related artists (mb_related: associated acts, members' other bands, collaborators, label-mates), each with MusicBrainz's reason"
+    },
+    "shown_on": [
+      "/discover",
+      "/discover/neighbours"
+    ],
+    "source": "jimbo-dj's Radio (similar.more_like and the vectors index, vendored unchanged at 1d8a7cb) and MusicBrainz's relations as cached (mb_artist_pages, jimbo-dj's mb_related), the page traqfreq's (T48)",
+    "timezone": null,
+    "unit": "neighbour",
+    "value": 8,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.neighbours?artist_key=302&by=relations": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "discover.neighbours",
+    "kind": "neighbour",
+    "label": "px.metric.discover.neighbours",
+    "module": "D",
+    "name": null,
+    "params": {
+      "artist_key": 302,
+      "by": "relations"
+    },
+    "periods": null,
+    "query": "similar.more_like(con, index, seed, n=50, exclude=bans.get) grouped by artist and kept style; mb_artist_pages members, member_of; mb_related artists",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/neighbours?artist_key=302&by=relations",
+      "first": [
+        {
+          "artist_key": 303,
+          "by": "relations",
+          "mbid": "00000000-0000-4000-8000-000000000303",
+          "name": "Ada Vey",
+          "norm": "adavey",
+          "plays": 2,
+          "reasons": [
+            {
+              "code": "member",
+              "text": null
+            },
+            {
+              "code": "related",
+              "text": "A member"
+            }
+          ],
+          "story": {
+            "artist_key": 303
+          }
+        },
+        {
+          "artist_key": 301,
+          "by": "relations",
+          "mbid": "00000000-0000-4000-8000-000000000301",
+          "name": "Kollektiv Nord",
+          "norm": "kollektivnord",
+          "plays": 2,
+          "reasons": [
+            {
+              "code": "related",
+              "text": "Also on Harbour House"
+            }
+          ],
+          "story": {
+            "artist_key": 301
+          }
+        },
+        {
+          "artist_key": null,
+          "by": "relations",
+          "mbid": "00000000-0000-4000-8000-000000000305",
+          "name": "Marram Grass",
+          "norm": "marramgrass",
+          "plays": 2,
+          "reasons": [
+            {
+              "code": "band",
+              "text": null
+            }
+          ],
+          "story": {
+            "artist": "marramgrass"
+          }
+        }
+      ],
+      "href": "/discover/rows/neighbours?artist_key=302&by=relations",
+      "kind": "neighbour",
+      "lines": [
+        {
+          "fact": "2",
+          "key": 303,
+          "link": "artist",
+          "sub": "member; A member",
+          "title": "Ada Vey"
+        },
+        {
+          "fact": "2",
+          "key": 301,
+          "link": "artist",
+          "sub": "Also on Harbour House",
+          "title": "Kollektiv Nord"
+        },
+        {
+          "fact": "2",
+          "key": "00000000-0000-4000-8000-000000000305",
+          "link": null,
+          "sub": "band",
+          "title": "Marram Grass"
+        }
+      ],
+      "sum": null,
+      "total": 3
+    },
+    "rule": "the 50 tracks closest in sound to the seed's analysed tracks (jimbo-dj's Radio: similar.more_like over the vectors index, CLAP and EffNet, vendored), re-ranked by your plays, rating and how lately you played them, at most 3 an artist, the same song once, Never in mixes left out; an artist neighbour has tracks among them, a style neighbour is an analyzer style some of them keep (TAGS' style sets), most tracks first",
+    "rules": {
+      "relations": "artists MusicBrainz relates to this one, only as cached (no request is made): its members and the bands it's in (its artist page, mb_artist_pages) and jimbo-dj's related artists (mb_related: associated acts, members' other bands, collaborators, label-mates), each with MusicBrainz's reason"
+    },
+    "shown_on": [
+      "/discover",
+      "/discover/neighbours"
+    ],
+    "source": "jimbo-dj's Radio (similar.more_like and the vectors index, vendored unchanged at 1d8a7cb) and MusicBrainz's relations as cached (mb_artist_pages, jimbo-dj's mb_related), the page traqfreq's (T48)",
+    "timezone": null,
+    "unit": "neighbour",
+    "value": 3,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.neighbours?artist_key=302&by=sound": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "discover.neighbours",
+    "kind": "neighbour",
+    "label": "px.metric.discover.neighbours",
+    "module": "D",
+    "name": null,
+    "params": {
+      "artist_key": 302,
+      "by": "sound"
+    },
+    "periods": null,
+    "query": "similar.more_like(con, index, seed, n=50, exclude=bans.get) grouped by artist and kept style; mb_artist_pages members, member_of; mb_related artists",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/neighbours?artist_key=302&by=sound",
+      "first": [
+        {
+          "artist_key": 306,
+          "by": "sound",
+          "closest": {
+            "rating_key": 112,
+            "similarity": 0.3938,
+            "title": "Undertow"
+          },
+          "name": "Lumen Drift",
+          "of": 4,
+          "tracks": 3
+        },
+        {
+          "artist_key": 301,
+          "by": "sound",
+          "closest": {
+            "rating_key": 101,
+            "similarity": -0.4442,
+            "title": "Westkreuz"
+          },
+          "name": "Kollektiv Nord",
+          "of": 4,
+          "tracks": 1
+        }
+      ],
+      "href": "/discover/rows/neighbours?artist_key=302&by=sound",
+      "kind": "neighbour",
+      "lines": [
+        {
+          "fact": "3 of 4",
+          "key": 306,
+          "link": "artist",
+          "sub": "Undertow",
+          "title": "Lumen Drift"
+        },
+        {
+          "fact": "1 of 4",
+          "key": 301,
+          "link": "artist",
+          "sub": "Westkreuz",
+          "title": "Kollektiv Nord"
+        }
+      ],
+      "sum": null,
+      "total": 2
+    },
+    "rule": "the 50 tracks closest in sound to the seed's analysed tracks (jimbo-dj's Radio: similar.more_like over the vectors index, CLAP and EffNet, vendored), re-ranked by your plays, rating and how lately you played them, at most 3 an artist, the same song once, Never in mixes left out; an artist neighbour has tracks among them, a style neighbour is an analyzer style some of them keep (TAGS' style sets), most tracks first",
+    "rules": {
+      "relations": "artists MusicBrainz relates to this one, only as cached (no request is made): its members and the bands it's in (its artist page, mb_artist_pages) and jimbo-dj's related artists (mb_related: associated acts, members' other bands, collaborators, label-mates), each with MusicBrainz's reason"
+    },
+    "shown_on": [
+      "/discover",
+      "/discover/neighbours"
+    ],
+    "source": "jimbo-dj's Radio (similar.more_like and the vectors index, vendored unchanged at 1d8a7cb) and MusicBrainz's relations as cached (mb_artist_pages, jimbo-dj's mb_related), the page traqfreq's (T48)",
+    "timezone": null,
+    "unit": "neighbour",
+    "value": 2,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.neighbours?artist_key=302&by=styles": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "discover.neighbours",
+    "kind": "neighbour",
+    "label": "px.metric.discover.neighbours",
+    "module": "D",
+    "name": null,
+    "params": {
+      "artist_key": 302,
+      "by": "styles"
+    },
+    "periods": null,
+    "query": "similar.more_like(con, index, seed, n=50, exclude=bans.get) grouped by artist and kept style; mb_artist_pages members, member_of; mb_related artists",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/neighbours?artist_key=302&by=styles",
+      "first": [
+        {
+          "by": "styles",
+          "of": 4,
+          "style": "Ambient",
+          "tracks": 1
+        },
+        {
+          "by": "styles",
+          "of": 4,
+          "style": "Black Metal",
+          "tracks": 1
+        },
+        {
+          "by": "styles",
+          "of": 4,
+          "style": "Dark Ambient",
+          "tracks": 1
+        }
+      ],
+      "href": "/discover/rows/neighbours?artist_key=302&by=styles",
+      "kind": "neighbour",
+      "lines": [
+        {
+          "fact": "1 of 4",
+          "key": "Ambient",
+          "link": "style",
+          "sub": null,
+          "title": "Ambient"
+        },
+        {
+          "fact": "1 of 4",
+          "key": "Black Metal",
+          "link": "style",
+          "sub": null,
+          "title": "Black Metal"
+        },
+        {
+          "fact": "1 of 4",
+          "key": "Dark Ambient",
+          "link": "style",
+          "sub": null,
+          "title": "Dark Ambient"
+        }
+      ],
+      "sum": null,
+      "total": 3
+    },
+    "rule": "the 50 tracks closest in sound to the seed's analysed tracks (jimbo-dj's Radio: similar.more_like over the vectors index, CLAP and EffNet, vendored), re-ranked by your plays, rating and how lately you played them, at most 3 an artist, the same song once, Never in mixes left out; an artist neighbour has tracks among them, a style neighbour is an analyzer style some of them keep (TAGS' style sets), most tracks first",
+    "rules": {
+      "relations": "artists MusicBrainz relates to this one, only as cached (no request is made): its members and the bands it's in (its artist page, mb_artist_pages) and jimbo-dj's related artists (mb_related: associated acts, members' other bands, collaborators, label-mates), each with MusicBrainz's reason"
+    },
+    "shown_on": [
+      "/discover",
+      "/discover/neighbours"
+    ],
+    "source": "jimbo-dj's Radio (similar.more_like and the vectors index, vendored unchanged at 1d8a7cb) and MusicBrainz's relations as cached (mb_artist_pages, jimbo-dj's mb_related), the page traqfreq's (T48)",
+    "timezone": null,
+    "unit": "neighbour",
+    "value": 3,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.neighbours?style=Black+Metal": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {
+      "by": [
+        {
+          "href": "/discover/n/neighbours?style=Black+Metal&by=sound",
+          "key": "sound",
+          "name": "sound",
+          "value": 2
+        },
+        {
+          "href": "/discover/n/neighbours?style=Black+Metal&by=styles",
+          "key": "styles",
+          "name": "styles",
+          "value": 2
+        }
+      ]
+    },
+    "id": "discover.neighbours",
+    "kind": "neighbour",
+    "label": "px.metric.discover.neighbours",
+    "module": "D",
+    "name": null,
+    "params": {
+      "style": "Black Metal"
+    },
+    "periods": null,
+    "query": "similar.more_like(con, index, seed, n=50, exclude=bans.get) grouped by artist and kept style; mb_artist_pages members, member_of; mb_related artists",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/neighbours?style=Black+Metal",
+      "first": [
+        {
+          "artist_key": 306,
+          "by": "sound",
+          "closest": {
+            "rating_key": 113,
+            "similarity": 0.1103,
+            "title": "Kelp Forest"
+          },
+          "name": "Lumen Drift",
+          "of": 4,
+          "tracks": 3
+        },
+        {
+          "artist_key": 302,
+          "by": "sound",
+          "closest": {
+            "rating_key": 103,
+            "similarity": -0.4442,
+            "title": "Harbour Lights"
+          },
+          "name": "The Paper Lanterns",
+          "of": 4,
+          "tracks": 1
+        },
+        {
+          "by": "styles",
+          "of": 4,
+          "style": "Doom Metal",
+          "tracks": 1
+        },
+        {
+          "by": "styles",
+          "of": 4,
+          "style": "Shoegaze",
+          "tracks": 1
+        }
+      ],
+      "href": "/discover/rows/neighbours?style=Black+Metal",
+      "kind": "neighbour",
+      "lines": [
+        {
+          "fact": "3 of 4",
+          "key": 306,
+          "link": "artist",
+          "sub": "Kelp Forest",
+          "title": "Lumen Drift"
+        },
+        {
+          "fact": "1 of 4",
+          "key": 302,
+          "link": "artist",
+          "sub": "Harbour Lights",
+          "title": "The Paper Lanterns"
+        },
+        {
+          "fact": "1 of 4",
+          "key": "Doom Metal",
+          "link": "style",
+          "sub": null,
+          "title": "Doom Metal"
+        },
+        {
+          "fact": "1 of 4",
+          "key": "Shoegaze",
+          "link": "style",
+          "sub": null,
+          "title": "Shoegaze"
+        }
+      ],
+      "sum": null,
+      "total": 4
+    },
+    "rule": "the 50 tracks closest in sound to the seed's analysed tracks (jimbo-dj's Radio: similar.more_like over the vectors index, CLAP and EffNet, vendored), re-ranked by your plays, rating and how lately you played them, at most 3 an artist, the same song once, Never in mixes left out; an artist neighbour has tracks among them, a style neighbour is an analyzer style some of them keep (TAGS' style sets), most tracks first",
+    "rules": {
+      "relations": "artists MusicBrainz relates to this one, only as cached (no request is made): its members and the bands it's in (its artist page, mb_artist_pages) and jimbo-dj's related artists (mb_related: associated acts, members' other bands, collaborators, label-mates), each with MusicBrainz's reason"
+    },
+    "shown_on": [
+      "/discover",
+      "/discover/neighbours"
+    ],
+    "source": "jimbo-dj's Radio (similar.more_like and the vectors index, vendored unchanged at 1d8a7cb) and MusicBrainz's relations as cached (mb_artist_pages, jimbo-dj's mb_related), the page traqfreq's (T48)",
+    "timezone": null,
+    "unit": "neighbour",
+    "value": 4,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.neighbours?style=Black+Metal&by=relations": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "discover.neighbours",
+    "kind": "neighbour",
+    "label": "px.metric.discover.neighbours",
+    "module": "D",
+    "name": null,
+    "params": {
+      "by": "relations",
+      "style": "Black Metal"
+    },
+    "periods": null,
+    "query": "similar.more_like(con, index, seed, n=50, exclude=bans.get) grouped by artist and kept style; mb_artist_pages members, member_of; mb_related artists",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/neighbours?style=Black+Metal&by=relations",
+      "first": [],
+      "href": "/discover/rows/neighbours?style=Black+Metal&by=relations",
+      "kind": "neighbour",
+      "lines": [],
+      "sum": null,
+      "total": 0
+    },
+    "rule": "the 50 tracks closest in sound to the seed's analysed tracks (jimbo-dj's Radio: similar.more_like over the vectors index, CLAP and EffNet, vendored), re-ranked by your plays, rating and how lately you played them, at most 3 an artist, the same song once, Never in mixes left out; an artist neighbour has tracks among them, a style neighbour is an analyzer style some of them keep (TAGS' style sets), most tracks first",
+    "rules": {
+      "relations": "artists MusicBrainz relates to this one, only as cached (no request is made): its members and the bands it's in (its artist page, mb_artist_pages) and jimbo-dj's related artists (mb_related: associated acts, members' other bands, collaborators, label-mates), each with MusicBrainz's reason"
+    },
+    "shown_on": [
+      "/discover",
+      "/discover/neighbours"
+    ],
+    "source": "jimbo-dj's Radio (similar.more_like and the vectors index, vendored unchanged at 1d8a7cb) and MusicBrainz's relations as cached (mb_artist_pages, jimbo-dj's mb_related), the page traqfreq's (T48)",
+    "timezone": null,
+    "unit": "neighbour",
+    "value": 0,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.neighbours?style=Black+Metal&by=sound": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "discover.neighbours",
+    "kind": "neighbour",
+    "label": "px.metric.discover.neighbours",
+    "module": "D",
+    "name": null,
+    "params": {
+      "by": "sound",
+      "style": "Black Metal"
+    },
+    "periods": null,
+    "query": "similar.more_like(con, index, seed, n=50, exclude=bans.get) grouped by artist and kept style; mb_artist_pages members, member_of; mb_related artists",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/neighbours?style=Black+Metal&by=sound",
+      "first": [
+        {
+          "artist_key": 306,
+          "by": "sound",
+          "closest": {
+            "rating_key": 113,
+            "similarity": 0.1103,
+            "title": "Kelp Forest"
+          },
+          "name": "Lumen Drift",
+          "of": 4,
+          "tracks": 3
+        },
+        {
+          "artist_key": 302,
+          "by": "sound",
+          "closest": {
+            "rating_key": 103,
+            "similarity": -0.4442,
+            "title": "Harbour Lights"
+          },
+          "name": "The Paper Lanterns",
+          "of": 4,
+          "tracks": 1
+        }
+      ],
+      "href": "/discover/rows/neighbours?style=Black+Metal&by=sound",
+      "kind": "neighbour",
+      "lines": [
+        {
+          "fact": "3 of 4",
+          "key": 306,
+          "link": "artist",
+          "sub": "Kelp Forest",
+          "title": "Lumen Drift"
+        },
+        {
+          "fact": "1 of 4",
+          "key": 302,
+          "link": "artist",
+          "sub": "Harbour Lights",
+          "title": "The Paper Lanterns"
+        }
+      ],
+      "sum": null,
+      "total": 2
+    },
+    "rule": "the 50 tracks closest in sound to the seed's analysed tracks (jimbo-dj's Radio: similar.more_like over the vectors index, CLAP and EffNet, vendored), re-ranked by your plays, rating and how lately you played them, at most 3 an artist, the same song once, Never in mixes left out; an artist neighbour has tracks among them, a style neighbour is an analyzer style some of them keep (TAGS' style sets), most tracks first",
+    "rules": {
+      "relations": "artists MusicBrainz relates to this one, only as cached (no request is made): its members and the bands it's in (its artist page, mb_artist_pages) and jimbo-dj's related artists (mb_related: associated acts, members' other bands, collaborators, label-mates), each with MusicBrainz's reason"
+    },
+    "shown_on": [
+      "/discover",
+      "/discover/neighbours"
+    ],
+    "source": "jimbo-dj's Radio (similar.more_like and the vectors index, vendored unchanged at 1d8a7cb) and MusicBrainz's relations as cached (mb_artist_pages, jimbo-dj's mb_related), the page traqfreq's (T48)",
+    "timezone": null,
+    "unit": "neighbour",
+    "value": 2,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.neighbours?style=Black+Metal&by=styles": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "discover.neighbours",
+    "kind": "neighbour",
+    "label": "px.metric.discover.neighbours",
+    "module": "D",
+    "name": null,
+    "params": {
+      "by": "styles",
+      "style": "Black Metal"
+    },
+    "periods": null,
+    "query": "similar.more_like(con, index, seed, n=50, exclude=bans.get) grouped by artist and kept style; mb_artist_pages members, member_of; mb_related artists",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/neighbours?style=Black+Metal&by=styles",
+      "first": [
+        {
+          "by": "styles",
+          "of": 4,
+          "style": "Doom Metal",
+          "tracks": 1
+        },
+        {
+          "by": "styles",
+          "of": 4,
+          "style": "Shoegaze",
+          "tracks": 1
+        }
+      ],
+      "href": "/discover/rows/neighbours?style=Black+Metal&by=styles",
+      "kind": "neighbour",
+      "lines": [
+        {
+          "fact": "1 of 4",
+          "key": "Doom Metal",
+          "link": "style",
+          "sub": null,
+          "title": "Doom Metal"
+        },
+        {
+          "fact": "1 of 4",
+          "key": "Shoegaze",
+          "link": "style",
+          "sub": null,
+          "title": "Shoegaze"
+        }
+      ],
+      "sum": null,
+      "total": 2
+    },
+    "rule": "the 50 tracks closest in sound to the seed's analysed tracks (jimbo-dj's Radio: similar.more_like over the vectors index, CLAP and EffNet, vendored), re-ranked by your plays, rating and how lately you played them, at most 3 an artist, the same song once, Never in mixes left out; an artist neighbour has tracks among them, a style neighbour is an analyzer style some of them keep (TAGS' style sets), most tracks first",
+    "rules": {
+      "relations": "artists MusicBrainz relates to this one, only as cached (no request is made): its members and the bands it's in (its artist page, mb_artist_pages) and jimbo-dj's related artists (mb_related: associated acts, members' other bands, collaborators, label-mates), each with MusicBrainz's reason"
+    },
+    "shown_on": [
+      "/discover",
+      "/discover/neighbours"
+    ],
+    "source": "jimbo-dj's Radio (similar.more_like and the vectors index, vendored unchanged at 1d8a7cb) and MusicBrainz's relations as cached (mb_artist_pages, jimbo-dj's mb_related), the page traqfreq's (T48)",
+    "timezone": null,
+    "unit": "neighbour",
+    "value": 2,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.neighbours?style=Dark+Ambient": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {
+      "by": [
+        {
+          "href": "/discover/n/neighbours?style=Dark+Ambient&by=sound",
+          "key": "sound",
+          "name": "sound",
+          "value": 2
+        },
+        {
+          "href": "/discover/n/neighbours?style=Dark+Ambient&by=styles",
+          "key": "styles",
+          "name": "styles",
+          "value": 2
+        }
+      ]
+    },
+    "id": "discover.neighbours",
+    "kind": "neighbour",
+    "label": "px.metric.discover.neighbours",
+    "module": "D",
+    "name": null,
+    "params": {
+      "style": "Dark Ambient"
+    },
+    "periods": null,
+    "query": "similar.more_like(con, index, seed, n=50, exclude=bans.get) grouped by artist and kept style; mb_artist_pages members, member_of; mb_related artists",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/neighbours?style=Dark+Ambient",
+      "first": [
+        {
+          "artist_key": 306,
+          "by": "sound",
+          "closest": {
+            "rating_key": 113,
+            "similarity": 0.1103,
+            "title": "Kelp Forest"
+          },
+          "name": "Lumen Drift",
+          "of": 4,
+          "tracks": 3
+        },
+        {
+          "artist_key": 302,
+          "by": "sound",
+          "closest": {
+            "rating_key": 103,
+            "similarity": -0.4442,
+            "title": "Harbour Lights"
+          },
+          "name": "The Paper Lanterns",
+          "of": 4,
+          "tracks": 1
+        },
+        {
+          "by": "styles",
+          "of": 4,
+          "style": "Doom Metal",
+          "tracks": 1
+        },
+        {
+          "by": "styles",
+          "of": 4,
+          "style": "Shoegaze",
+          "tracks": 1
+        }
+      ],
+      "href": "/discover/rows/neighbours?style=Dark+Ambient",
+      "kind": "neighbour",
+      "lines": [
+        {
+          "fact": "3 of 4",
+          "key": 306,
+          "link": "artist",
+          "sub": "Kelp Forest",
+          "title": "Lumen Drift"
+        },
+        {
+          "fact": "1 of 4",
+          "key": 302,
+          "link": "artist",
+          "sub": "Harbour Lights",
+          "title": "The Paper Lanterns"
+        },
+        {
+          "fact": "1 of 4",
+          "key": "Doom Metal",
+          "link": "style",
+          "sub": null,
+          "title": "Doom Metal"
+        },
+        {
+          "fact": "1 of 4",
+          "key": "Shoegaze",
+          "link": "style",
+          "sub": null,
+          "title": "Shoegaze"
+        }
+      ],
+      "sum": null,
+      "total": 4
+    },
+    "rule": "the 50 tracks closest in sound to the seed's analysed tracks (jimbo-dj's Radio: similar.more_like over the vectors index, CLAP and EffNet, vendored), re-ranked by your plays, rating and how lately you played them, at most 3 an artist, the same song once, Never in mixes left out; an artist neighbour has tracks among them, a style neighbour is an analyzer style some of them keep (TAGS' style sets), most tracks first",
+    "rules": {
+      "relations": "artists MusicBrainz relates to this one, only as cached (no request is made): its members and the bands it's in (its artist page, mb_artist_pages) and jimbo-dj's related artists (mb_related: associated acts, members' other bands, collaborators, label-mates), each with MusicBrainz's reason"
+    },
+    "shown_on": [
+      "/discover",
+      "/discover/neighbours"
+    ],
+    "source": "jimbo-dj's Radio (similar.more_like and the vectors index, vendored unchanged at 1d8a7cb) and MusicBrainz's relations as cached (mb_artist_pages, jimbo-dj's mb_related), the page traqfreq's (T48)",
+    "timezone": null,
+    "unit": "neighbour",
+    "value": 4,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.neighbours?style=Dark+Ambient&by=relations": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "discover.neighbours",
+    "kind": "neighbour",
+    "label": "px.metric.discover.neighbours",
+    "module": "D",
+    "name": null,
+    "params": {
+      "by": "relations",
+      "style": "Dark Ambient"
+    },
+    "periods": null,
+    "query": "similar.more_like(con, index, seed, n=50, exclude=bans.get) grouped by artist and kept style; mb_artist_pages members, member_of; mb_related artists",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/neighbours?style=Dark+Ambient&by=relations",
+      "first": [],
+      "href": "/discover/rows/neighbours?style=Dark+Ambient&by=relations",
+      "kind": "neighbour",
+      "lines": [],
+      "sum": null,
+      "total": 0
+    },
+    "rule": "the 50 tracks closest in sound to the seed's analysed tracks (jimbo-dj's Radio: similar.more_like over the vectors index, CLAP and EffNet, vendored), re-ranked by your plays, rating and how lately you played them, at most 3 an artist, the same song once, Never in mixes left out; an artist neighbour has tracks among them, a style neighbour is an analyzer style some of them keep (TAGS' style sets), most tracks first",
+    "rules": {
+      "relations": "artists MusicBrainz relates to this one, only as cached (no request is made): its members and the bands it's in (its artist page, mb_artist_pages) and jimbo-dj's related artists (mb_related: associated acts, members' other bands, collaborators, label-mates), each with MusicBrainz's reason"
+    },
+    "shown_on": [
+      "/discover",
+      "/discover/neighbours"
+    ],
+    "source": "jimbo-dj's Radio (similar.more_like and the vectors index, vendored unchanged at 1d8a7cb) and MusicBrainz's relations as cached (mb_artist_pages, jimbo-dj's mb_related), the page traqfreq's (T48)",
+    "timezone": null,
+    "unit": "neighbour",
+    "value": 0,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.neighbours?style=Dark+Ambient&by=sound": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "discover.neighbours",
+    "kind": "neighbour",
+    "label": "px.metric.discover.neighbours",
+    "module": "D",
+    "name": null,
+    "params": {
+      "by": "sound",
+      "style": "Dark Ambient"
+    },
+    "periods": null,
+    "query": "similar.more_like(con, index, seed, n=50, exclude=bans.get) grouped by artist and kept style; mb_artist_pages members, member_of; mb_related artists",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/neighbours?style=Dark+Ambient&by=sound",
+      "first": [
+        {
+          "artist_key": 306,
+          "by": "sound",
+          "closest": {
+            "rating_key": 113,
+            "similarity": 0.1103,
+            "title": "Kelp Forest"
+          },
+          "name": "Lumen Drift",
+          "of": 4,
+          "tracks": 3
+        },
+        {
+          "artist_key": 302,
+          "by": "sound",
+          "closest": {
+            "rating_key": 103,
+            "similarity": -0.4442,
+            "title": "Harbour Lights"
+          },
+          "name": "The Paper Lanterns",
+          "of": 4,
+          "tracks": 1
+        }
+      ],
+      "href": "/discover/rows/neighbours?style=Dark+Ambient&by=sound",
+      "kind": "neighbour",
+      "lines": [
+        {
+          "fact": "3 of 4",
+          "key": 306,
+          "link": "artist",
+          "sub": "Kelp Forest",
+          "title": "Lumen Drift"
+        },
+        {
+          "fact": "1 of 4",
+          "key": 302,
+          "link": "artist",
+          "sub": "Harbour Lights",
+          "title": "The Paper Lanterns"
+        }
+      ],
+      "sum": null,
+      "total": 2
+    },
+    "rule": "the 50 tracks closest in sound to the seed's analysed tracks (jimbo-dj's Radio: similar.more_like over the vectors index, CLAP and EffNet, vendored), re-ranked by your plays, rating and how lately you played them, at most 3 an artist, the same song once, Never in mixes left out; an artist neighbour has tracks among them, a style neighbour is an analyzer style some of them keep (TAGS' style sets), most tracks first",
+    "rules": {
+      "relations": "artists MusicBrainz relates to this one, only as cached (no request is made): its members and the bands it's in (its artist page, mb_artist_pages) and jimbo-dj's related artists (mb_related: associated acts, members' other bands, collaborators, label-mates), each with MusicBrainz's reason"
+    },
+    "shown_on": [
+      "/discover",
+      "/discover/neighbours"
+    ],
+    "source": "jimbo-dj's Radio (similar.more_like and the vectors index, vendored unchanged at 1d8a7cb) and MusicBrainz's relations as cached (mb_artist_pages, jimbo-dj's mb_related), the page traqfreq's (T48)",
+    "timezone": null,
+    "unit": "neighbour",
+    "value": 2,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.neighbours?style=Dark+Ambient&by=styles": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "discover.neighbours",
+    "kind": "neighbour",
+    "label": "px.metric.discover.neighbours",
+    "module": "D",
+    "name": null,
+    "params": {
+      "by": "styles",
+      "style": "Dark Ambient"
+    },
+    "periods": null,
+    "query": "similar.more_like(con, index, seed, n=50, exclude=bans.get) grouped by artist and kept style; mb_artist_pages members, member_of; mb_related artists",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/neighbours?style=Dark+Ambient&by=styles",
+      "first": [
+        {
+          "by": "styles",
+          "of": 4,
+          "style": "Doom Metal",
+          "tracks": 1
+        },
+        {
+          "by": "styles",
+          "of": 4,
+          "style": "Shoegaze",
+          "tracks": 1
+        }
+      ],
+      "href": "/discover/rows/neighbours?style=Dark+Ambient&by=styles",
+      "kind": "neighbour",
+      "lines": [
+        {
+          "fact": "1 of 4",
+          "key": "Doom Metal",
+          "link": "style",
+          "sub": null,
+          "title": "Doom Metal"
+        },
+        {
+          "fact": "1 of 4",
+          "key": "Shoegaze",
+          "link": "style",
+          "sub": null,
+          "title": "Shoegaze"
+        }
+      ],
+      "sum": null,
+      "total": 2
+    },
+    "rule": "the 50 tracks closest in sound to the seed's analysed tracks (jimbo-dj's Radio: similar.more_like over the vectors index, CLAP and EffNet, vendored), re-ranked by your plays, rating and how lately you played them, at most 3 an artist, the same song once, Never in mixes left out; an artist neighbour has tracks among them, a style neighbour is an analyzer style some of them keep (TAGS' style sets), most tracks first",
+    "rules": {
+      "relations": "artists MusicBrainz relates to this one, only as cached (no request is made): its members and the bands it's in (its artist page, mb_artist_pages) and jimbo-dj's related artists (mb_related: associated acts, members' other bands, collaborators, label-mates), each with MusicBrainz's reason"
+    },
+    "shown_on": [
+      "/discover",
+      "/discover/neighbours"
+    ],
+    "source": "jimbo-dj's Radio (similar.more_like and the vectors index, vendored unchanged at 1d8a7cb) and MusicBrainz's relations as cached (mb_artist_pages, jimbo-dj's mb_related), the page traqfreq's (T48)",
+    "timezone": null,
+    "unit": "neighbour",
+    "value": 2,
+    "value_from": "rows",
+    "why": null
+  },
   "/api/numbers/discover.plays?album_key=202": {
     "adds_up": true,
     "elsewhere": [],
@@ -21332,6 +25874,67 @@
     "timezone": "America/Denver",
     "unit": "play",
     "value": 3,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.plays?artist=marramgrass": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "discover.plays",
+    "kind": "listen",
+    "label": "px.metric.discover.plays",
+    "module": "D",
+    "name": "Marram Grass",
+    "params": {
+      "artist": "marramgrass"
+    },
+    "periods": null,
+    "query": "story listens of artist=marramgrass",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/plays?artist=marramgrass",
+      "first": [
+        {
+          "album": "Shore Lines",
+          "artist": "Marram Grass",
+          "dup_of": null,
+          "id": null,
+          "ms_played": null,
+          "rating_key": null,
+          "source": "lastfm",
+          "source_name": "Last.fm",
+          "started_at": "2026-10-16T18:30:00Z",
+          "title": "Salt Wind"
+        },
+        {
+          "album": "Shore Lines",
+          "artist": "Marram Grass",
+          "dup_of": null,
+          "id": null,
+          "ms_played": null,
+          "rating_key": null,
+          "source": "spotify",
+          "source_name": "Spotify",
+          "started_at": "2026-10-15T18:00:00Z",
+          "title": "Dune Song"
+        }
+      ],
+      "href": "/discover/rows/plays?artist=marramgrass",
+      "kind": "listen",
+      "lines": null,
+      "sum": null,
+      "total": 2
+    },
+    "rule": "the counted listens of this artist: every listen whose match key starts with its normalised name (jimbo-dj's artist page), in the listening time zone",
+    "rules": {},
+    "shown_on": [
+      "/discover"
+    ],
+    "source": "jimbo-dj's rule (releases.py, journey.py, story.py, vendored unchanged at 1d8a7cb), the page traqfreq's (T46)",
+    "timezone": "America/Denver",
+    "unit": "play",
+    "value": 2,
     "value_from": "rows",
     "why": null
   },
@@ -21961,6 +26564,67 @@
     "timezone": "America/Denver",
     "unit": "play",
     "value": 3,
+    "value_from": "rows",
+    "why": null
+  },
+  "/api/numbers/discover.plays?artist_key=303": {
+    "adds_up": true,
+    "elsewhere": [],
+    "facets": {},
+    "id": "discover.plays",
+    "kind": "listen",
+    "label": "px.metric.discover.plays",
+    "module": "D",
+    "name": "Ada Vey",
+    "params": {
+      "artist_key": 303
+    },
+    "periods": null,
+    "query": "story listens of artist_key=303",
+    "query_params": [],
+    "rows": {
+      "api": "/api/discover/rows/plays?artist_key=303",
+      "first": [
+        {
+          "album": "Quiet Engines",
+          "artist": "Ada Vey",
+          "dup_of": null,
+          "id": null,
+          "ms_played": null,
+          "rating_key": 105,
+          "source": "applemusic",
+          "source_name": "Apple Music",
+          "started_at": "2026-11-03T22:40:00Z",
+          "title": "Coil"
+        },
+        {
+          "album": "Live at the Hall",
+          "artist": "Ada Vey",
+          "dup_of": null,
+          "id": null,
+          "ms_played": null,
+          "rating_key": null,
+          "source": "applemusic",
+          "source_name": "Apple Music",
+          "started_at": "2026-10-17T20:00:00Z",
+          "title": "Morning Static (Live)"
+        }
+      ],
+      "href": "/discover/rows/plays?artist_key=303",
+      "kind": "listen",
+      "lines": null,
+      "sum": null,
+      "total": 2
+    },
+    "rule": "the counted listens of this library artist: by its name, plus those matched to its tracks (jimbo-dj's artist page), in the listening time zone",
+    "rules": {},
+    "shown_on": [
+      "/discover"
+    ],
+    "source": "jimbo-dj's rule (releases.py, journey.py, story.py, vendored unchanged at 1d8a7cb), the page traqfreq's (T46)",
+    "timezone": "America/Denver",
+    "unit": "play",
+    "value": 2,
     "value_from": "rows",
     "why": null
   },

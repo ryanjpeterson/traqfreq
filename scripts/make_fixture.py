@@ -688,12 +688,33 @@ CREATE TABLE IF NOT EXISTS journey_events (
 );
 CREATE INDEX IF NOT EXISTS journey_start ON journey_events(start);
 CREATE TABLE IF NOT EXISTS setlist_cache (id TEXT PRIMARY KEY, fetched_at INTEGER NOT NULL, data TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS mb_related (
+    kind        TEXT NOT NULL,     -- artist | release (a release group)
+    mbid        TEXT NOT NULL,
+    fetched_at  INTEGER NOT NULL,
+    status      TEXT NOT NULL,     -- ok | missing | error
+    data        TEXT,              -- JSON: {"info": …, "artists": […], "albums": […]}
+    PRIMARY KEY (kind, mbid)
+);
+CREATE TABLE IF NOT EXISTS embeddings (
+    rating_key  INTEGER NOT NULL,
+    kind        TEXT NOT NULL,
+    dim         INTEGER NOT NULL,
+    dtype       TEXT NOT NULL,
+    vec         BLOB NOT NULL,
+    PRIMARY KEY (rating_key, kind)
+) WITHOUT ROWID;
 """
 LANTERNS = "00000000-0000-4000-8000-000000000302"
 LANTERNS_PAGE = {
     "name": "The Paper Lanterns", "disambiguation": None, "type": "Group", "country": "GB", "area": "United Kingdom",
-    "begin_area": "Brighton", "begin": "2016", "end": None, "ended": False, "genres": {}, "links": [], "members": [],
-    "member_of": [], "v": 2,
+    "begin_area": "Brighton", "begin": "2016", "end": None, "ended": False, "genres": {}, "links": [],
+    # T48: a member the library has (Ada Vey, by name) and a band only in the history (Marram Grass): neighbours by
+    # MusicBrainz relations
+    "members": [{"name": "Ada Vey", "mbid": "00000000-0000-4000-8000-000000000303", "begin": 2016, "end": None,
+                 "ended": False, "roles": ["vocals"]}],
+    "member_of": [{"name": "Marram Grass", "mbid": "00000000-0000-4000-8000-000000000305", "begin": 2019, "end": None,
+                   "ended": False, "roles": []}], "v": 2,
     "discography": [
         {"mbid": "00000000-0000-4000-9000-000000000401", "title": "Low Tide Radio", "first_release": "2021-03-12",
          "type": "Album", "secondary": []},
@@ -794,6 +815,58 @@ def load_release_tracks(data_dir: Path, at: int = SYNC + 7200) -> int:
     return len(MB_RELEASE_TRACKS)
 
 
+# T48: jimbo-dj's related.py cache (mb_related, its SCHEMA at 1d8a7cb; not copied by cut-over 8, read where cached) for
+# The Paper Lanterns: Kollektiv Nord as a label-mate and Ada Vey again (one artist, its reasons added up). And the CLAP
+# and EffNet vectors of 101-103 (as build(analyzer=True) makes them), so the sound neighbours have an index: 101 and 103
+# are analysed at the current version.
+MB_RELATED = [("artist", LANTERNS, SYNC - 5000, "ok", json.dumps({
+    "info": {"name": "The Paper Lanterns", "label": {"mbid": "00000000-0000-4000-b000-000000000001",
+                                                     "name": "Harbour House"}, "era": 2021},
+    "artists": [{"mbid": "00000000-0000-4000-8000-000000000301", "name": "Kollektiv Nord",
+                 "reasons": ["Also on Harbour House"], "score": 0.75},
+                {"mbid": "00000000-0000-4000-8000-000000000303", "name": "Ada Vey", "reasons": ["A member"],
+                 "score": 5.0}],
+    "albums": [], "v": 2}))]
+DISCOVER_EMBEDDINGS = {rk: (("clap", 512, "float32"), ("effnet", 1280, "float32")) for rk in (101, 102, 103)}
+# T48: an owned album never played, analysed whole (four tracks, vectors and features), so the album of the day has
+# one to pick: Lumen Drift's "Tidal Atlas". Not in build(): add_day_album writes it into a DISCOVER fixture (the
+# answers, the tests), so T45-T47's counts on build(discover=True) stay as they were.
+DAY_ARTIST = (306, "Lumen Drift")
+DAY_ALBUM = (206, "Tidal Atlas", 306, 2024)
+DAY_TRACKS = [(111, "First Light", 1, 233000), (112, "Undertow", 2, 251000), (113, "Kelp Forest", 3, 302000),
+              (114, "Neap Tide", 4, 188000)]
+DAY_ADDED = "2026-08-01T12:00:00Z"
+# ... and the newest library dig (jimbo-dj's mix kind "dig", as the dig_mix job keeps it): three of its tracks.
+DIG_MIX = (2, "dig", "2026-W45", SYNC + 240, "Library dig", json.dumps([[111, "unplayed"], [113, "unplayed"], [114, "unplayed"]]),
+           "3 tracks you've never played")
+
+
+def add_day_album(db: Path) -> Path:
+    """T48: write Tidal Atlas (an owned album never played, analysed whole) into a fixture database."""
+    conn = sqlite3.connect(db)
+    with conn:
+        conn.execute("INSERT INTO artists (artist_key, title, seen_at) VALUES (?, ?, ?)", (*DAY_ARTIST, SYNC))
+        conn.execute("INSERT INTO albums (album_key, title, artist_key, year, seen_at) VALUES (?, ?, ?, ?, ?)",
+                     (*DAY_ALBUM, SYNC))
+        ak, album, rk_a, year = DAY_ALBUM
+        conn.executemany(
+            "INSERT INTO tracks (rating_key, title, artist, album, album_key, artist_key, track_no, year, duration_ms,"
+            " plex_path, seen_at, removed_at, view_count, added_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, 0, ?)",
+            [(rk, t, DAY_ARTIST[1], album, ak, rk_a, n, year, d, f"/music/{DAY_ARTIST[1]}/{album}/{n:02d} {t}.flac",
+              SYNC, _t(DAY_ADDED)) for rk, t, n, d in DAY_TRACKS])
+        conn.executemany("INSERT INTO analysis (rating_key, version, status, error, analyzed_at) VALUES (?, 2, 'ok', NULL, ?)",
+                         [(rk, SYNC) for rk, *_ in DAY_TRACKS])
+        conn.executemany("INSERT INTO features (rating_key, bpm, camelot, loudness_lufs) VALUES (?, ?, ?, ?)",
+                         [(rk, 100.0 + i, "6A", -10.0) for i, (rk, *_r) in enumerate(DAY_TRACKS)])
+        conn.executescript(ANALYZER_SCHEMA)
+        conn.executemany("INSERT OR IGNORE INTO embeddings VALUES (?, ?, ?, ?, ?)",
+                         [(rk, k, d, dt, _vec(rk, k, d, dt)) for rk, *_r in DAY_TRACKS
+                          for k, d, dt in (("clap", 512, "float32"), ("effnet", 1280, "float32"))])
+        conn.execute("INSERT INTO mixes VALUES (?, ?, ?, ?, ?, ?, ?, NULL, NULL)", DIG_MIX)
+    conn.close()
+    return db
+
+
 JOURNEY_STATE = json.dumps({"stamp": ["1", 0, "2026-11-05"], "built_at": SYNC - 600, "seconds": 0.4, "events": 6,
                             "phases": 5})
 SETLISTS = [("setlist:7bd6b2c0", SYNC - 172800, json.dumps({"artist": "Ada Vey", "songs": ["Morning Static"]}))]
@@ -809,6 +882,9 @@ def _discover(conn: sqlite3.Connection) -> None:
     conn.executemany("INSERT INTO setlist_cache VALUES (?, ?, ?)", SETLISTS)
     conn.executemany("INSERT INTO listen_matches VALUES (?, ?)", DISCOVER_MATCHES)
     conn.execute("UPDATE albums SET mbid = ? WHERE album_key = 203", (QUIET_ENGINES_MBID,))
+    conn.executemany("INSERT INTO mb_related VALUES (?, ?, ?, ?, ?)", MB_RELATED)
+    conn.executemany("INSERT OR IGNORE INTO embeddings VALUES (?, ?, ?, ?, ?)",
+                     [(rk, k, d, dt, _vec(rk, k, d, dt)) for rk, kinds in DISCOVER_EMBEDDINGS.items() for k, d, dt in kinds])
 
 
 if __name__ == "__main__":

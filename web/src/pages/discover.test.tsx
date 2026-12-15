@@ -151,7 +151,7 @@ describe('DISCOVER parts (T47)', () => {
     expect(within(low).getByText('On the wishlist')).toBeTruthy();
     expect(within(low).getByRole('button', { name: 'Add Lighthouse (Reprise) by The Paper Lanterns to the wishlist' })).toBeTruthy();
     const unchecked = section('Not checked');
-    expect(within(unchecked).getByText('No MusicBrainz match')).toBeTruthy();  // Ringbahn: no release ID
+    expect(within(unchecked).getAllByText('No MusicBrainz match').length).toBeGreaterThan(0);  // Ringbahn: no release ID (T48: Tidal Atlas too)
     expect(within(unchecked).getByText('Not in MusicBrainz')).toBeTruthy();  // Quiet Engines: MusicBrainz has none
     expect(hrefs(document.body)).toEqual(expect.arrayContaining(['/discover/n/albums?state=no_match', '/discover/n/albums?state=not_found']));
   });
@@ -172,5 +172,38 @@ describe('DISCOVER parts (T47)', () => {
     fireEvent.click(undo);
     await waitFor(() => expect(posts).toHaveLength(2));
     expect(posts[1]).toEqual({ url: '/api/discover/wishlist/undo/5', body: { reason: 'Got it' } });
+  });
+});
+
+describe('DISCOVER: neighbours, today and the gate (T48)', () => {
+  it('routes the neighbours page', () => {
+    expect(parseRoute('/discover/neighbours?artist_key=302')).toEqual({ page: 'module', module: 'D', sub: 'neighbours' });
+  });
+
+  it("lists an artist's neighbours by sound and by MusicBrainz, each with why and where it opens", async () => {
+    open('/discover/neighbours?artist_key=302');
+    const rel = await findSection('By MusicBrainz');
+    expect(within(rel).getByRole('link', { name: 'Ada Vey' }).getAttribute('href')).toBe('/library/artist/303');
+    expect(within(rel).getByRole('link', { name: 'Marram Grass' }).getAttribute('href')).toBe('/discover/story?artist=marramgrass');
+    expect(within(rel).getAllByText(/A member/).length).toBeGreaterThan(0);
+    expect(within(rel).getAllByText(/Also on Harbour House/).length).toBeGreaterThan(0);
+    const sound = await findSection('By sound');
+    expect(hrefs(sound).some((h) => h?.startsWith('/discover/n/neighbours?artist_key=302'))).toBe(true);
+  });
+
+  it("a style's neighbours say MusicBrainz relates artists, not styles", async () => {
+    open('/discover/neighbours?style=Dark+Ambient');
+    expect(within(await findSection('By MusicBrainz')).getByText('MusicBrainz relates artists, not styles.')).toBeTruthy();
+  });
+
+  it('shows the album of the day and the dig on /discover, and DISCOVER gate with its three checks', async () => {
+    open('/discover');
+    const today = await findSection('Today');
+    expect(within(today).getByRole('link', { name: 'Tidal Atlas' }).getAttribute('href')).toBe('/library/album/206');
+    expect(hrefs(today)).toContain('/discover/n/day_plays');
+    await screen.findByText('A week of jobs');
+    const gate = screen.getByText('The same as jimbo-dj on the copy day').closest('section') as HTMLElement;
+    expect(within(gate).getByText('Every number and wishlist change accounted for')).toBeTruthy();
+    expect(within(gate).getAllByText("Cut-over 8 hasn't copied DISCOVER's caches yet.").length).toBeGreaterThan(0);
   });
 });

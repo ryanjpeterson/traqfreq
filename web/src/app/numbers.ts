@@ -29,7 +29,7 @@ export type NumberAnswer = {
 
 /** TX3: one of TAGS' or SETUP's rows on a number page: its title, a sub line, what it opens (an album's, artist's,
  *  track's or tag's page, by `key`) and its own fact (ok, failed, differs). */
-export type NumberLine = { title: string; sub: string | null; link: 'album' | 'artist' | 'track' | 'tag' | null; key: string | number | null; fact: string | null };
+export type NumberLine = { title: string; sub: string | null; link: 'album' | 'artist' | 'track' | 'tag' | 'style' | null; key: string | number | null; fact: string | null };
 
 /** A metric id's module path: "history.plays" → /history. */
 function modulePath(metric: string): string {

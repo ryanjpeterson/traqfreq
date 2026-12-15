@@ -43,6 +43,8 @@ export type DiscoverHome = {
   ready: { releases: boolean; journey: boolean }; releases: Releases | null; journey: Journey | null;
   /** T47: played not owned, missing tracks and the wishlist, counted; the wishlist's keys. */
   parts: DiscoverParts; wished: string[];
+  /** T48: the album of the day and the dig; the neighbours of the artist played most lately (none without plays). */
+  day: DayPage; neighbours: NeighboursPage | null;
 };
 
 export type Moment = {
@@ -147,3 +149,70 @@ export const WISHLIST_API = '/api/discover/wishlist';
 
 /** T47: a wishlist change (add, remove, undo): POSTed with its reason; the answer's note goes in a toast. */
 export const wishPost = (url: string, body: object) => post<Noted>(url, body);
+
+// --- T48: neighbours, the album of the day and the dig, DISCOVER's gate -------------------------------------------------
+
+/** What neighbours are of: a library artist (by key) or an analyzer style (by name). */
+export type NeighbourSeed = { artist_key?: number; style?: string };
+
+/** An artist neighbour by sound: how many of the closest tracks are theirs, and the closest one. */
+export type SoundArtist = {
+  by: 'sound'; artist_key: number; name: string; tracks: number; of: number;
+  closest: { rating_key: number; title: string; similarity: number };
+};
+/** A style neighbour: an analyzer style that some of the closest tracks keep. */
+export type SoundStyle = { by: 'styles'; style: string; tracks: number; of: number };
+/** Why MusicBrainz relates two artists: a member, their band, or jimbo-dj's related list (its reason as cached). */
+export type Reason = { code: 'member' | 'band' | 'related'; text: string | null };
+export type RelatedArtist = {
+  by: 'relations'; mbid: string | null; name: string; reasons: Reason[]; norm: string; artist_key: number | null;
+  plays: number; story: StorySubject | null;
+};
+
+export type NeighboursPage = {
+  seed: { param: 'artist_key' | 'style'; value: number | string; kind: 'artist' | 'style'; name: string; artist_key?: number; tracks?: number };
+  sound: { n: number; analysed: boolean; artists: SoundArtist[]; styles: SoundStyle[]; tracks: number;
+    seed_tracks: number | null; seed_analysed: number };
+  relations: { artists: RelatedArtist[]; mbid: string | null; page: boolean; related: boolean; applies: boolean };
+  rules: { sound: string; relations: string };
+};
+
+/** jimbo-dj's album of the day (discover.album_of_the_day, vendored). */
+export type DayAlbum = {
+  album_key: number; album: string; artist: string; artist_key: number; year: number | null; tracks: number; plays: number;
+  added: string | null; similarity: number; like: { artist: string; title: string; album: string; rating_key: number };
+};
+export type DigTrack = { rating_key: number; title: string; artist: string; artist_key: number; album: string; album_key: number };
+export type Dig = {
+  title: string; period: string; created_at: number; tracks: number; minutes: number; preview: DigTrack[];
+  saved: { id: number; title: string } | null;
+};
+export type DayPage = { album: DayAlbum | null; dig: Dig | null; today: string; analysed: boolean; rules: { day: string; dig: string } };
+
+export const NEIGHBOURS = '/discover/neighbours';
+export const DISCOVER_GATE_API = '/api/discover/gate';
+/** A seed's neighbours: /discover/neighbours?artist_key=302 or ?style=Shoegaze. */
+export const neighboursHref = (s: NeighbourSeed) => `${NEIGHBOURS}${numQuery(s as NumParams)}`;
+export const neighboursApi = (query: string) => `/api/discover/neighbours${query}`;
+
+/** DISCOVER's gate (GET /api/discover/gate): three checks, each with what it found. */
+export type DGateCheck = { id: 'same' | 'week' | 'accounted'; passed: boolean } & Record<string, unknown>;
+export type DGate = { passed: boolean; week: boolean; checks: DGateCheck[]; checked_at: string; copied_at: string | null;
+  tz: string; jobs: string[] };
+export type DSame = DGateCheck & {
+  copied: boolean; day: string | null;
+  releases: { jimbodj: number; traqfreq: number; equal: number; explained: number; ready: boolean;
+    only_jimbodj: { title: string; artist: string; explained: boolean }[]; only_traqfreq: { title: string; artist: string; explained: boolean }[] } | null;
+  phases: { compared: number; equal: number; differ: { title: string; fields: Record<string, unknown> }[];
+    missing: { title: string }[]; new: { title: string }[]; ready: boolean } | null;
+};
+export type DWeekRow = { job: string; label: string; passed: boolean | null; ran?: number; due?: number; days?: number;
+  week?: boolean; note?: string; missing?: string[]; failed?: { at: string; note: string }[];
+  off?: { env: boolean; env_name: string; at: string | null; reason: string | null } };
+export type DWeek = DGateCheck & { rows: DWeekRow[]; copied: boolean;
+  switch_off: { clean: boolean; missed?: number; error?: string; moved: { table: string; copied: number; now: number }[] } | null };
+export type DAccounted = DGateCheck & {
+  numbers: { checked: number; fails_n: number; fails: { number: string; why: string }[] };
+  wishlist: { changes: number; actions: Record<'add' | 'remove' | 'undo', number>; undos: number; bare_n: number; broken_n: number;
+    bare: { change: number; what: string; missing: string[] }[]; broken: { change: number | null; what: string; why: string }[] };
+};
