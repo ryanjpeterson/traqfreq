@@ -275,7 +275,10 @@ function GateLine({ c }: { c: DGateCheck }) {
       const p = s.phases;
       lines.push(<Px kind="fact">{tf('dgate.sameReleases', { day: dayLabel(s.day ?? ''), equal: fmt(r.equal), a: fmt(r.jimbodj), b: fmt(r.traqfreq) })}</Px>);
       for (const x of [...r.only_jimbodj, ...r.only_traqfreq]) {
-        lines.push(tf(x.explained ? 'dgate.onlyExplained' : 'dgate.only', { title: x.title, artist: x.artist }));
+        const ids = { jimbodj: x.ids?.jimbodj ?? '–', traqfreq: x.ids?.traqfreq ?? '–' };
+        const key = x.why === 'artist_id' ? 'dgate.onlyArtistId' : x.why === 'followed' ? 'dgate.onlyFollowed'
+          : x.explained ? 'dgate.onlyExplained' : x.ids ? 'dgate.onlyIds' : 'dgate.only';
+        lines.push(tf(key, { title: x.title, artist: x.artist, ...ids }));
       }
       lines.push(<Px kind="fact">{tf('dgate.samePhases', { equal: fmt(p.equal), n: fmt(p.compared) })}</Px>);
       for (const x of p.differ) lines.push(tf('dgate.phaseDiffers', { title: x.title, fields: Object.keys(x.fields).join(', ') }));

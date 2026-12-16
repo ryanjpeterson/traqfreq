@@ -11,6 +11,7 @@ from __future__ import annotations
 import datetime as dt
 import hashlib
 import importlib.util
+import json
 import sqlite3
 import sys
 from unittest import mock
@@ -227,6 +228,43 @@ def test_gate_names_a_phase_that_differs(owned):
     with mock.patch("time.time", lambda: NOW):
         same = d_gate.check(owned, NOW)["checks"][0]
     assert not same["passed"] and same["phases"]["differ"][0]["fields"] == {"plays": [70, 71]}
+
+
+def _write(s, sql, args=()):
+    con = sqlite3.connect(own.path(s.data_dir))
+    con.execute(sql, args)
+    con.commit()
+    con.close()
+
+
+def _only(same) -> list[dict]:
+    r = same["releases"]
+    return r["only_jimbodj"] + r["only_traqfreq"]
+
+
+def test_gate_explains_an_artist_plex_gave_another_id(owned):
+    # traqfreq's Plex sync rewrote The Paper Lanterns' MusicBrainz ID; no page is cached for the new one yet, so
+    # traqfreq follows them by an ID with no releases, and jimbo-dj's file still has the old one
+    other = "00000000-0000-4000-8000-0000000003aa"
+    _write(owned, "UPDATE artists SET mbid = ? WHERE artist_key = 302", (other,))
+    with mock.patch("time.time", lambda: NOW):
+        same = d_gate.check(owned, NOW)["checks"][0]
+    only = _only(same)
+    assert only and same["releases"]["only_traqfreq"] == []
+    assert all(x["why"] == "artist_id" and x["explained"] for x in only), only
+    assert only[0]["ids"] == {"jimbodj": MF.LANTERNS, "traqfreq": other}
+    assert same["releases"]["explained"] == len(only) and same["passed"]
+
+
+def test_gate_names_a_release_nothing_explains(owned):
+    # the same artist, the same ID, its page not read since the copy: a release gone from traqfreq's answer fails
+    page = dict(MF.LANTERNS_PAGE, discography=[g for g in MF.LANTERNS_PAGE["discography"] if g["title"] != "Night Ferry"])
+    _write(owned, "UPDATE mb_artist_pages SET data = ? WHERE mbid = ?", (json.dumps(page), MF.LANTERNS))
+    with mock.patch("time.time", lambda: NOW):
+        same = d_gate.check(owned, NOW)["checks"][0]
+    assert not same["passed"]
+    assert [(x["title"], x["why"], x["explained"], x["ids"]) for x in _only(same)] == [
+        ("Night Ferry", None, False, {"jimbodj": MF.LANTERNS, "traqfreq": MF.LANTERNS})]
 
 
 def test_gate_counts_every_wishlist_change_and_its_undo(owned):
