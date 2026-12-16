@@ -199,10 +199,17 @@ export const neighboursApi = (query: string) => `/api/discover/neighbours${query
 export type DGateCheck = { id: 'same' | 'week' | 'accounted'; passed: boolean } & Record<string, unknown>;
 export type DGate = { passed: boolean; week: boolean; checks: DGateCheck[]; checked_at: string; copied_at: string | null;
   tz: string; jobs: string[] };
+/** A release only in one file's answer, and why (d_gate._why): its page read after the copy, another MusicBrainz ID
+ * from Plex, or followed in one file only; with the artist's ID in each file. */
+export type DOnly = {
+  title: string; artist: string; explained: boolean;
+  why?: 'page' | 'artist_id' | 'followed' | null;
+  ids?: { jimbodj: string | null; traqfreq: string | null } | null;
+};
 export type DSame = DGateCheck & {
   copied: boolean; day: string | null;
   releases: { jimbodj: number; traqfreq: number; equal: number; explained: number; ready: boolean;
-    only_jimbodj: { title: string; artist: string; explained: boolean }[]; only_traqfreq: { title: string; artist: string; explained: boolean }[] } | null;
+    only_jimbodj: DOnly[]; only_traqfreq: DOnly[] } | null;
   phases: { compared: number; equal: number; differ: { title: string; fields: Record<string, unknown> }[];
     missing: { title: string }[]; new: { title: string }[]; ready: boolean } | null;
 };

@@ -5,8 +5,12 @@ Three checks, each with the rows behind it:
 1. **The same as jimbo-dj on the copy day:** on the day cut-over 8 copied DISCOVER's caches (the listening time zone),
    new releases (``releases.new_releases``, vendored) and the journey's phases (``journey.load``) read from jimbo-dj's
    own file equal traqfreq's. jimbo-dj's DISCOVER writers are off since cut-over 6, so its file is the copy day's
-   answer. A release only on one side is explained when traqfreq's ``releases`` job read that artist's page after the
-   copy (its ``fetched_at``); a phase is compared when jimbo-dj had it closed before the copy day (one still going
+   answer. A release only on one side is explained (``why``) when traqfreq's ``releases`` job read that artist's page
+   after the copy (its ``fetched_at``: ``page``), or when the two files follow that artist differently (``ids``, each
+   side's MusicBrainz ID, None when not followed): Plex gave the artist another MusicBrainz ID since jimbo-dj's last
+   scan (traqfreq's sync rewrites ``artists.mbid`` each day; ``artist_id``), or its plays took it over or under
+   ``releases.MIN_PLAYS`` (``followed``). Each file is read with the vendored caches cleared, so neither answers from
+   the other's (they're keyed on the data's version, not the file). A phase is compared when jimbo-dj had it closed before the copy day (one still going
    then may have grown since, by traqfreq's ``journey`` job). Anything else differing fails the check.
 2. **A week of jobs:** ``releases``, ``journey`` and ``stats`` (taken from jimbo-dj) and ``release_tracks`` (T47's,
    traqfreq's own: it is DISCOVER's too and runs each night on the same copy, so the rule fits it) each ran well every
@@ -30,6 +34,7 @@ import time
 from . import discover, discover_page as dp, history, legacy, numbers, own, scheduler, wishlist
 from .c1_gate import EXAMPLES, _when
 from .c6_gate import missed
+from .vendor import history as vhistory
 from .vendor import journey, releases
 
 JOBS = (*scheduler.DISCOVER, *discover.OWN_JOBS)  # releases, journey, stats; release_tracks (T47)
@@ -37,10 +42,35 @@ PHASE_FIELDS = ("start", "end", "plays", "share", "ongoing")
 
 
 # --- 1 -----------------------------------------------------------------------------------------------------------
+def _fresh() -> None:
+    """The vendored caches are keyed on the data (its history version, the day), not the file: two files, asked
+    fresh."""
+    releases._released.clear()
+    vhistory._summaries.clear()
+
+
 def _release_keys(conn, day: dt.date) -> dict[tuple, dict]:
-    releases._released.clear()  # its cache is keyed on the data, not the file: two files, asked fresh
+    _fresh()
     got = releases.new_releases(conn, today=day)
     return {(k, r["mbid"]): r for k in ("out_now", "coming_up", "owned") for r in got[k]}
+
+
+def _followed(conn) -> dict[str, str | None]:
+    """norm → the MusicBrainz ID new releases follow the artist by (None: followed, no ID)."""
+    _fresh()
+    return {a["norm"]: a["mbid"] for a in releases.followed(conn)}
+
+
+def _why(r: dict, mine: dict, other: dict, fetched: dict, copied_at: float) -> tuple[str | None, dict | None]:
+    """Why a release is only in ``mine``'s answer: ``page``, ``artist_id`` or ``followed`` (see the module doc), with
+    the artist's MusicBrainz ID on each side; (None, ids) when nothing explains it."""
+    if (fetched.get(r["artist_mbid"]) or 0) > copied_at:
+        return "page", None
+    norms = [n for n, m in mine.items() if m == r["artist_mbid"]]
+    for n in norms:
+        if other.get(n) != r["artist_mbid"]:
+            return ("artist_id" if n in other else "followed"), {"mine": r["artist_mbid"], "other": other.get(n)}
+    return None, ({"mine": r["artist_mbid"], "other": other.get(norms[0])} if norms else None)
 
 
 def _phases(conn) -> dict[str, dict]:
@@ -66,14 +96,18 @@ def same(settings, rec: dict) -> dict:
         if all(ready):
             a, b = _release_keys(jd, day), _release_keys(tq, day)
             fetched = {r["mbid"]: r["fetched_at"] for r in tq.execute("SELECT mbid, fetched_at FROM mb_artist_pages")}
+            fa, fb = _followed(jd), _followed(tq)
             rel.update(jimbodj=len(a), traqfreq=len(b), equal=len(a.keys() & b.keys()))
-            for side, mine, other in (("only_jimbodj", a, b), ("only_traqfreq", b, a)):
+            for side, mine, other, fm, fo in (("only_jimbodj", a, b, fa, fb), ("only_traqfreq", b, a, fb, fa)):
                 for k in sorted(mine.keys() - other.keys(), key=str):
                     r = mine[k]
-                    why = (fetched.get(r["artist_mbid"]) or 0) > rec["copied_at"]
-                    rel["explained"] += why
+                    why, ids = _why(r, fm, fo, fetched, rec["copied_at"])
+                    if ids is not None:  # by file, not by side
+                        ids = ({"jimbodj": ids["mine"], "traqfreq": ids["other"]} if side == "only_jimbodj"
+                               else {"jimbodj": ids["other"], "traqfreq": ids["mine"]})
+                    rel["explained"] += why is not None
                     rel[side].append({"list": k[0], "title": r["title"], "artist": r["artist"], "date": r["date"],
-                                      "explained": why})
+                                      "explained": why is not None, "why": why, "ids": ids})
         rel["passed"] = rel["ready"] and all(x["explained"] for x in rel["only_jimbodj"] + rel["only_traqfreq"])
         pa, pb = _phases(jd), _phases(tq)
         closed = {i: e for i, e in pa.items() if not e["ongoing"] and e["end"] < day.isoformat()}
