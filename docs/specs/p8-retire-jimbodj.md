@@ -113,11 +113,20 @@ drives.
   `GET /api/retire`, `GET /api/retire/gate`; `traqfreq-cutover retire-gate | retire | unretire | gate-record`;
   `scripts/p8_gate.py`; SETUP's "Retiring jimbo-dj" card. Tests: the retirement on the fixture, every GET endpoint
   without a path answering with `TRAQFREQ_LEGACY_DB` unset.
-- **T76** Running without jimbo-dj, end to end: the PX crawl's every route and number page (with their params) on a
+- **T76** *(built 2026-12-16)* Running without jimbo-dj, end to end: the PX crawl's every route and number page (with their params) on a
   retired fixture with `TRAQFREQ_LEGACY_DB` unset (Python side, like `tests/test_numbers.py`); SETUP's "Legacy database"
   and "Last scan" worded for after (traqfreq's file, its own last sync from `runs`); the `/legacy` mount made optional in
   `docker-compose.yml` (a `JIMBODJ_DATA_DIR` that's empty mounts nothing) and README; `scripts/dev.py` able to make a
   retired dev copy.
+  *As built:* `tests/test_retire_crawl.py` asks every URL in `numbers.answers.json` (every route of `px-routes.json`,
+  every number page and the links one step down: 429) of the same fixture before and after a retirement; each answers
+  the same apart from the cache times and the answers about jimbo-dj itself (`/api/cutovers`, `/api/jobs`, the log).
+  It found one bug: saved playlists after the retirement fell back to jimbo-dj's `in_plex` rule (they looked for
+  `playlist_servers` only as a temp view); fixed. SETUP's database, last scan and jobs cards and SERVERS' Plex take a
+  `retired` flag from their answers and use `*.retired` copy. Compose: `JIMBODJ_DATA_DIR=` and `TRAQFREQ_LEGACY_DB=`
+  set empty mount an empty `./data/no-legacy` and read nothing of jimbo-dj's (unset: as before). `scripts/dev.py
+  retired` makes `data/dev/retired/` from the seed (aged a week, the gates' answers marked "not checked"), and
+  `run --retired` serves it without jimbo-dj's file.
 - **T77** After the live retirement: P8's gate record in HANDOFF, `docs/explain` and the deck; anything T76's crawl
   found; the data folder's last step written out for Ryan. If nothing is left, T77 is folded into T76.
 

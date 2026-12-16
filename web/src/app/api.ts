@@ -12,11 +12,15 @@ export type Measure = {
 };
 export type Summary = {
   measures?: Measure[]; counts: Record<string, number>; missing_tables: string[]; times: Record<string, string>;
+  retired?: boolean;  // T76 (P8): jimbo-dj is retired; the counts are traqfreq's copies
 };
 export type Job = {
   id: number; kind: string; source: string; at: string | null; rows: number | null; added: number | null; note: string | null;
 };
-export type Activity = { last_scan: { at: string; source: string } | null; jobs: Job[]; jobs_source: string | null };
+export type Activity = {
+  last_scan: { at: string; source: string } | null; jobs: Job[]; jobs_source: string | null;
+  retired?: boolean;  // T76 (P8): from traqfreq's library.sqlite
+};
 
 /** Until /api/modules answers (or if it fails), only the core modules are on. */
 export const CORE_ONLY: ModuleSwitch[] = (['L', 'H', 'T', 'D', 'M', 'F', 'S'] as ModuleId[])

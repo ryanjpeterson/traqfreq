@@ -32,3 +32,9 @@ export function tfParts<N>(key: StringKey, vars: Record<string, N | string>): (N
   if (last < s.length) out.push(s.slice(last));
   return out;
 }
+
+/** T76 (P8): the copy for after jimbo-dj's retirement (``<key>.retired``) when the answer says it's retired, else the
+ *  usual copy. */
+export function tRetired(key: StringKey, retired: boolean | undefined): string {
+  return (retired && tMaybe(`${key}.retired`)) || t(key);
+}

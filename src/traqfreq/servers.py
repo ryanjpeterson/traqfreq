@@ -51,8 +51,11 @@ def _meta(conn: sqlite3.Connection, key: str) -> str | None:
 
 
 def _plex(conn: sqlite3.Connection | None, settings: Settings) -> dict:
+    from traqfreq import own  # T76: after the retirement Plex's side is traqfreq's own last sync
+    retired = own.retired(settings.data_dir) is not None
     out = {"server": "plex", "name": NAMES["plex"], "set_up": conn is not None, "read": conn is not None,
-           "source": "jimbo-dj's database, read-only (its last Plex sync)",
+           "source": "traqfreq's library.sqlite, read-only (its last Plex sync)" if retired
+           else "jimbo-dj's database, read-only (its last Plex sync)", "retired": retired,
            "settings": [{"env": "TRAQFREQ_PLEX_ROOTS", "set": bool(settings.plex_roots), "secret": False,
                          "value": ",".join(settings.plex_roots) or None}]}
     if conn is None:

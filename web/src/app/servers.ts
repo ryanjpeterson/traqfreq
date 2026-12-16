@@ -24,6 +24,7 @@ export type ServerStatus = {
   server: ServerId; name: string; set_up: boolean; read: boolean; settings: ServerSetting[]; note?: string;
   source?: string; server_name?: string | null; version?: string | null; section?: string | null;
   last_sync?: number | null; tracks?: number | null; url?: string | null; missing?: string[]; refresh?: RefreshState;
+  retired?: boolean;  // T76 (P8): Plex only: jimbo-dj is retired, its side is traqfreq's own sync
 };
 export type Servers = { servers: ServerStatus[]; read_only: string };
 

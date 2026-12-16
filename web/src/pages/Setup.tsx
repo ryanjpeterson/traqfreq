@@ -4,7 +4,7 @@ import { Columns, List, Page, Section } from '@/components/ui/kit';
 import { KeyValue } from '@/components/ui/kit';
 import { ModuleHead } from '@/components/ModuleHead';
 import { StatusBadge } from '@/components/StatusBadge';
-import { t, tMaybe, type StringKey } from '@/copy/t';
+import { t, tMaybe, tRetired, type StringKey } from '@/copy/t';
 import { useGet, type Activity, type Measure, type ModuleSwitch, type Summary } from '@/app/api';
 import { formatUtc } from '@/app/time';
 import { numHref, tableNum } from '@/app/numbers';
@@ -31,7 +31,8 @@ import { Group, Note, Pad, Waiting } from './blocks';
 /** SETUP: what traqfreq can read from jimbo-dj's database, the cut-overs, the servers, every gate, and which modules
  *  are on. On jimbo-ui from T31d. T36: the analyzer's progress and controls (each change with a reason). T42: the
  *  scheduler's jobs (on or off, Run now), onward to the log page, and cut-over 6's gate. T44: the backups and cut-over
- *  7's gate. T45: the modules card has DISCOVER's switch (Modules.tsx). T75 (P8): retiring jimbo-dj (Retire.tsx). */
+ *  7's gate. T45: the modules card has DISCOVER's switch (Modules.tsx). T75 (P8): retiring jimbo-dj (Retire.tsx).
+ *  T76: once retired, the database and scan cards say they read traqfreq's own file (``*.retired`` copy). */
 export function Setup({ modules }: { modules: ModuleSwitch[] }) {
   const historyOn = modules.find((m) => m.id === 'H')?.on ?? false;
   const tagsOn = modules.find((m) => m.id === 'T')?.on ?? false;
@@ -39,20 +40,23 @@ export function Setup({ modules }: { modules: ModuleSwitch[] }) {
   const summary = useGet<Summary>('/api/legacy/summary');
   const activity = useGet<Activity>('/api/legacy/activity');
   const libraryGate = useGet<LibraryGate>('/api/library/compare');
+  // T76 (P8): once jimbo-dj is retired, the database and scan cards are traqfreq's own file, worded for after.
+  const retired = summary.state === 'ok' ? summary.data.retired : activity.state === 'ok' ? activity.data.retired : undefined;
+  const w = (key: StringKey) => tRetired(key, retired);
   return (
     <Page>
-      <ModuleHead module="S" screen={t('setup.sub')} lede={t('setup.lede')} />
+      <ModuleHead module="S" screen={t('setup.sub')} lede={w('setup.lede')} />
       <Columns>
-        <Section title={t('setup.db')} flush
+        <Section title={w('setup.db')} flush
           action={summary.state === 'ok' ? <StatusBadge state="ready" label={t('setup.db.ok')} />
             : summary.state === 'failed' ? <StatusBadge state="needs" label={t('setup.db.failed')} /> : undefined}>
-          {summary.state === 'loading' && <Pad><Waiting text={t('setup.db.loading')} /></Pad>}
-          {summary.state === 'failed' && <Pad><p>{t('setup.db.failedBody')}</p></Pad>}
+          {summary.state === 'loading' && <Pad><Waiting text={w('setup.db.loading')} /></Pad>}
+          {summary.state === 'failed' && <Pad><p>{w('setup.db.failedBody')}</p></Pad>}
           {summary.state === 'ok' && (
             <>
               {(summary.data.measures ?? []).length > 0 && (
-                <Group label={t('setup.measures')}><List bare>
-                  {(summary.data.measures ?? []).map((m) => <MeasureRow key={m.id} m={m} />)}
+                <Group label={w('setup.measures')}><List bare>
+                  {(summary.data.measures ?? []).map((m) => <MeasureRow key={m.id} m={m} retired={retired} />)}
                 </List></Group>
               )}
               <Pad><p className="eyebrow">{t('setup.db.raw')}</p></Pad>
@@ -63,7 +67,7 @@ export function Setup({ modules }: { modules: ModuleSwitch[] }) {
               </List></Group>
               <Pad>
                 {summary.data.missing_tables.length > 0 && <p>{`${t('setup.db.missing')}: ${summary.data.missing_tables.join(', ')}`}</p>}
-                <Note>{t('setup.db.source')}</Note>
+                <Note>{w('setup.db.source')}</Note>
               </Pad>
             </>
           )}
@@ -108,24 +112,24 @@ export function Setup({ modules }: { modules: ModuleSwitch[] }) {
 
       <Columns>
         <Section title={t('setup.scan')}>
-          {activity.state === 'loading' && <Waiting text={t('setup.db.loading')} />}
+          {activity.state === 'loading' && <Waiting text={w('setup.db.loading')} />}
           {activity.state === 'failed' && <StatusBadge state="needs" label={t('setup.db.failed')} />}
           {activity.state === 'ok' && (
             <div className="space-y-2">
               {activity.data.last_scan
                 ? <p className="h-section" data-px="date">{formatUtc(activity.data.last_scan.at)}</p>
-                : <p>{t('setup.scan.none')}</p>}
-              <Note>{t('setup.scan.source')}</Note>
+                : <p>{w('setup.scan.none')}</p>}
+              <Note>{w('setup.scan.source')}</Note>
             </div>
           )}
         </Section>
 
         <Section title={t('setup.jobs')} flush>
-          {activity.state === 'loading' && <Pad><Waiting text={t('setup.db.loading')} /></Pad>}
+          {activity.state === 'loading' && <Pad><Waiting text={w('setup.db.loading')} /></Pad>}
           {activity.state === 'failed' && <Pad><StatusBadge state="needs" label={t('setup.db.failed')} /></Pad>}
           {activity.state === 'ok' && (
             <>
-              {activity.data.jobs.length === 0 ? <Pad><p>{t('setup.jobs.none')}</p></Pad> : (
+              {activity.data.jobs.length === 0 ? <Pad><p>{w('setup.jobs.none')}</p></Pad> : (
                 <Group label={t('setup.jobs')}><List bare>
                   {activity.data.jobs.map((j) => (
                     <KeyValue key={j.id} label={`${tMaybe(`source.${j.source}`) ?? j.source} ${t('setup.jobs.import')}`}
@@ -138,7 +142,7 @@ export function Setup({ modules }: { modules: ModuleSwitch[] }) {
                   ))}
                 </List></Group>
               )}
-              <Pad><Note>{t('setup.jobs.source')}</Note></Pad>
+              <Pad><Note>{w('setup.jobs.source')}</Note></Pad>
             </>
           )}
         </Section>
@@ -153,12 +157,12 @@ const MEASURE_METRIC: Record<string, string> = {
 };
 
 /** One of jimbo-dj's numbers with the rule it uses (W3) and how it compares with jimbo-dj's stored copy. */
-function MeasureRow({ m }: { m: Measure }) {
+function MeasureRow({ m, retired }: { m: Measure; retired?: boolean }) {
   // PX (TX5): the rule's words, then jimbo-dj's stored value opening traqfreq's number (the compare pages' rule).
   const to = MEASURE_METRIC[m.id] ? numHref(MEASURE_METRIC[m.id]) : null;
-  const compare = m.jimbodj == null ? t('setup.measure.unstored')
-    : m.matches ? t('setup.measure.same')
-      : <>{`${t('setup.measure.differs')}: `}<NumLink to={to} text={m.jimbodj.value.toLocaleString('en')} /></>;
+  const compare = m.jimbodj == null ? tRetired('setup.measure.unstored', retired)
+    : m.matches ? tRetired('setup.measure.same', retired)
+      : <>{`${tRetired('setup.measure.differs', retired)}: `}<NumLink to={to} text={m.jimbodj.value.toLocaleString('en')} /></>;
   return (
     <KeyValue label={t(`setup.measure.${m.id}` as StringKey)} hint={<><Px kind="rule">{t(`setup.measure.${m.id}.rule` as StringKey)}</Px> {compare}</>}>
       <NumLink to={MEASURE_METRIC[m.id] ? numHref(MEASURE_METRIC[m.id]) : null} text={m.value.toLocaleString('en')} />

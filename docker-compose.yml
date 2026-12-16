@@ -2,12 +2,16 @@ name: traqfreq
 
 # Runs beside jimbo-dj (:4490) on the Mac mini. traqfreq only reads jimbo-dj's database: its data folder is
 # mounted read-only. Override paths in .env (JIMBODJ_DATA_DIR, TRAQFREQ_MODULES); see README.
+# T76 (P8): once jimbo-dj is retired (traqfreq-cutover retire), set both empty in .env:
+#   JIMBODJ_DATA_DIR=        (mounts an empty ./data/no-legacy at /legacy instead of jimbo-dj's folder)
+#   TRAQFREQ_LEGACY_DB=      (traqfreq reads only its own library.sqlite)
+# Unset (the default), they are jimbo-dj's folder and its jimbodj.sqlite, as before.
 services:
   web:
     build: .
     restart: unless-stopped
     environment:
-      TRAQFREQ_LEGACY_DB: /legacy/jimbodj.sqlite
+      TRAQFREQ_LEGACY_DB: ${TRAQFREQ_LEGACY_DB-/legacy/jimbodj.sqlite}
       # Switched-on modules besides LIBRARY and SETUP, e.g. "H,T". Empty in P0.
       TRAQFREQ_MODULES: ${TRAQFREQ_MODULES:-}
       TZ: ${TZ:-America/Denver}
@@ -67,7 +71,8 @@ services:
     volumes:
       - ${TRAQFREQ_DATA_DIR:-./data}:/data
       # The whole folder, not just the file: SQLite needs jimbodj.sqlite-wal and -shm next to it.
-      - ${JIMBODJ_DATA_DIR:-../jimbo-dj/data}:/legacy:ro
+      # Empty (P8, retired): an empty folder, so nothing of jimbo-dj's is mounted.
+      - ${JIMBODJ_DATA_DIR:-${JIMBODJ_DATA_DIR+./data/no-legacy}${JIMBODJ_DATA_DIR-../jimbo-dj/data}}:/legacy:ro
       # T41: the music folders where jimbo-dj mounts them (/music/N, so the tracks' paths are the same), from the same
       # MUSIC_DIR_N as jimbo-dj's .env. Read-only unless MUSIC_MOUNT_MODE=rw. Unset, an empty folder: the file_tags read
       # refuses (nothing mounted) and nothing is written.
