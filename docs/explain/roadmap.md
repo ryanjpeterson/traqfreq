@@ -46,7 +46,7 @@ The phases and sessions are planned in [docs/specs/README.md](../specs/README.md
 ## Later
 
 - **P7 new modules, T45–T74** ([spec](../specs/p7-new-modules.md), planned 2026-12-10): DISCOVER first (T45–T48; it takes over jimbo-dj's `releases`, `journey` and `stats` jobs and the caches they write, named on SETUP since T42; T45 done 2026-12-14: cut-over 8 built on the fixture, the three jobs taken over, the DISCOVER switch, Ryan's live steps in HANDOFF after cut-over 6; T46 done 2026-12-14: the DISCOVER page, releases, journey and stories, every number a link; T47 done 2026-12-14: played not owned, missing tracks with the `release_tracks` job, the wishlist logged and undone; T48 done 2026-12-14: neighbours, the album of the day and the dig, DISCOVER's gate; its live run after cut-over 8 and a week is Ryan's; T49 next), then the language loop (T49–T50), FETCH (T51–T60) and MIXES (T61–T74). Six open questions for Ryan in the spec.
-- **P8** retire jimbo-dj; the other nine design directions ship as skins.
+- **P8** retire jimbo-dj ([spec](../specs/p8-retire-jimbodj.md), T75–T77; T75 done 2026-12-16: the P8 gate, `traqfreq-cutover retire` with its archive and undo, traqfreq reading only its own file once retired; Ryan's live steps in HANDOFF). The other nine design directions ship as skins: later.
 
 ## Ideas
 

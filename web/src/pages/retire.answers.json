@@ -1,0 +1,496 @@
+{
+  "before": {
+    "state": {
+      "retired": false,
+      "reads": "jimbodj",
+      "legacy_db_set": true,
+      "legacy_db_present": true,
+      "gates": [
+        "c1",
+        "c2",
+        "c3",
+        "c4",
+        "c5",
+        "c6",
+        "c7",
+        "d",
+        "p5"
+      ],
+      "records": {},
+      "runs": []
+    },
+    "gate": {
+      "passed": false,
+      "checks": [
+        {
+          "id": "owned",
+          "passed": true,
+          "rows": [
+            {
+              "name": "plex",
+              "title": "Plex scan and play log",
+              "state": "owned"
+            },
+            {
+              "name": "analysis",
+              "title": "Analyzer",
+              "state": "owned"
+            },
+            {
+              "name": "playlists",
+              "title": "Playlists",
+              "state": "owned"
+            },
+            {
+              "name": "tags",
+              "title": "Fix in Plex",
+              "state": "owned"
+            },
+            {
+              "name": "discover",
+              "title": "DISCOVER's caches",
+              "state": "owned"
+            }
+          ]
+        },
+        {
+          "id": "off",
+          "passed": false,
+          "days": 0.0,
+          "changed_at": "2026-12-16T14:46:45Z",
+          "open": false,
+          "files": {
+            "jimbodj.sqlite": {
+              "bytes": 262144,
+              "changed_at": "2026-12-16T14:46:45Z"
+            }
+          }
+        },
+        {
+          "id": "switch_off",
+          "passed": true,
+          "rows": [
+            {
+              "name": "plex",
+              "clean": true,
+              "missed": 0,
+              "error": null
+            },
+            {
+              "name": "analysis",
+              "clean": true,
+              "missed": 0,
+              "error": null
+            },
+            {
+              "name": "playlists",
+              "clean": true,
+              "missed": 0,
+              "error": null
+            },
+            {
+              "name": "tags",
+              "clean": true,
+              "missed": 0,
+              "error": null
+            },
+            {
+              "name": "discover",
+              "clean": true,
+              "missed": 0,
+              "error": null
+            }
+          ]
+        },
+        {
+          "id": "gates",
+          "passed": false,
+          "rows": [
+            {
+              "id": "c1",
+              "title": "Plex scan and play log",
+              "url": "/api/cutovers/gate",
+              "how": "live",
+              "passed": false,
+              "week": false,
+              "error": null,
+              "checked_at": "2026-12-16T14:46:45+00:00"
+            },
+            {
+              "id": "c2",
+              "title": "History imports",
+              "url": "/api/imports/gate",
+              "how": "live",
+              "passed": false,
+              "week": false,
+              "error": null,
+              "checked_at": "2026-12-16T14:46:45+00:00"
+            },
+            {
+              "id": "c3",
+              "title": "Analyzer",
+              "url": "/api/analysis/gate",
+              "how": "live",
+              "passed": false,
+              "week": false,
+              "error": null,
+              "checked_at": "2026-12-16T14:46:45+00:00"
+            },
+            {
+              "id": "c4",
+              "title": "Playlists",
+              "url": "/api/playlists/gate",
+              "how": "live",
+              "passed": false,
+              "week": false,
+              "error": null,
+              "checked_at": "2026-12-16T14:46:45+00:00"
+            },
+            {
+              "id": "c5",
+              "title": "Fix in Plex",
+              "url": "/api/tags/gate",
+              "how": "live",
+              "passed": false,
+              "week": false,
+              "error": null,
+              "checked_at": "2026-12-16T14:46:45+00:00"
+            },
+            {
+              "id": "c6",
+              "title": "Jobs and log",
+              "url": "/api/jobs/gate",
+              "how": "live",
+              "passed": false,
+              "week": true,
+              "error": null,
+              "checked_at": "2026-12-16T14:46:45+00:00"
+            },
+            {
+              "id": "c7",
+              "title": "Backups",
+              "url": "/api/backups/gate",
+              "how": "live",
+              "passed": false,
+              "week": false,
+              "error": null,
+              "checked_at": "2026-12-16T14:46:45+00:00"
+            },
+            {
+              "id": "d",
+              "title": "DISCOVER",
+              "url": "/api/discover/gate",
+              "how": "live",
+              "passed": false,
+              "week": true,
+              "error": null,
+              "checked_at": "2026-12-16T14:46:45+00:00"
+            },
+            {
+              "id": "p5",
+              "title": "Same tracks as jimbo-dj (scripts/p5_gate.py)",
+              "url": null,
+              "how": "by_hand",
+              "passed": false,
+              "record": null,
+              "error": "no pass recorded: traqfreq-cutover gate-record p5 --answer FILE --reason …"
+            }
+          ]
+        }
+      ],
+      "leftovers": {
+        "mb_related": 1
+      },
+      "checked_at": "2026-12-16T14:46:45Z",
+      "frozen": false,
+      "retired": null
+    }
+  },
+  "after": {
+    "state": {
+      "retired": true,
+      "reads": "traqfreq",
+      "legacy_db_set": false,
+      "legacy_db_present": false,
+      "gates": [
+        "c1",
+        "c2",
+        "c3",
+        "c4",
+        "c5",
+        "c6",
+        "c7",
+        "d",
+        "p5"
+      ],
+      "records": {
+        "p5": {
+          "id": 1,
+          "at": "2026-12-16T14:46:45Z",
+          "passed": true,
+          "reason": "p5_gate.py exit 0 before jimbo-dj stopped",
+          "answer": {
+            "passed": true
+          }
+        }
+      },
+      "runs": [
+        {
+          "id": 2,
+          "job": "retire",
+          "started_at": 1797432406.000948,
+          "seconds": 0.02,
+          "ok": true,
+          "counts": {
+            "archive": "jimbodj-final-2026-12-16",
+            "bytes": 262144,
+            "leftovers": {
+              "mb_related": {
+                "jimbodj": 1,
+                "only_jimbodj": 0,
+                "only_traqfreq": 0,
+                "traqfreq": 1
+              }
+            },
+            "measures": {
+              "albums": 3,
+              "artists": 3,
+              "plays": 12,
+              "tracks": 5
+            },
+            "retirement": 1
+          },
+          "note": "jimbo-dj retired: its last database archived in backups/jimbodj-final-2026-12-16; traqfreq reads only library.sqlite",
+          "reason": "jimbo-dj off for a week, every gate passed",
+          "undo": "traqfreq-cutover unretire --reason … (then set TRAQFREQ_LEGACY_DB again)"
+        }
+      ],
+      "at": "2026-12-16T14:46:45Z",
+      "reason": "jimbo-dj off for a week, every gate passed",
+      "archive": {
+        "bytes": 262144,
+        "folder": "jimbodj-final-2026-12-16",
+        "integrity": "ok",
+        "path": "backups/jimbodj-final-2026-12-16/jimbodj.sqlite",
+        "rows": 111,
+        "sha256": "fde14664ebc0beae4027462cc578e8021094673b1546e71c294b2834d4035b47",
+        "source_changed_at": "2026-12-08T14:46:45Z",
+        "tables": 26
+      },
+      "leftovers": {
+        "mb_related": {
+          "jimbodj": 1,
+          "only_jimbodj": 0,
+          "only_traqfreq": 0,
+          "traqfreq": 1
+        }
+      },
+      "measures": {
+        "albums": 3,
+        "artists": 3,
+        "plays": 12,
+        "tracks": 5
+      },
+      "archive_check": {
+        "ok": true,
+        "sha256": true,
+        "integrity": "ok",
+        "differ": {}
+      }
+    },
+    "gate": {
+      "checked_at": "2026-12-16T14:46:45Z",
+      "checks": [
+        {
+          "id": "owned",
+          "passed": true,
+          "rows": [
+            {
+              "name": "plex",
+              "state": "owned",
+              "title": "Plex scan and play log"
+            },
+            {
+              "name": "analysis",
+              "state": "owned",
+              "title": "Analyzer"
+            },
+            {
+              "name": "playlists",
+              "state": "owned",
+              "title": "Playlists"
+            },
+            {
+              "name": "tags",
+              "state": "owned",
+              "title": "Fix in Plex"
+            },
+            {
+              "name": "discover",
+              "state": "owned",
+              "title": "DISCOVER's caches"
+            }
+          ]
+        },
+        {
+          "changed_at": "2026-12-08T14:46:45Z",
+          "days": 8.0,
+          "files": {
+            "jimbodj.sqlite": {
+              "bytes": 262144,
+              "changed_at": "2026-12-08T14:46:45Z"
+            }
+          },
+          "id": "off",
+          "open": false,
+          "passed": true
+        },
+        {
+          "id": "switch_off",
+          "passed": true,
+          "rows": [
+            {
+              "clean": true,
+              "error": null,
+              "missed": 0,
+              "name": "plex"
+            },
+            {
+              "clean": true,
+              "error": null,
+              "missed": 0,
+              "name": "analysis"
+            },
+            {
+              "clean": true,
+              "error": null,
+              "missed": 0,
+              "name": "playlists"
+            },
+            {
+              "clean": true,
+              "error": null,
+              "missed": 0,
+              "name": "tags"
+            },
+            {
+              "clean": true,
+              "error": null,
+              "missed": 0,
+              "name": "discover"
+            }
+          ]
+        },
+        {
+          "id": "gates",
+          "passed": true,
+          "rows": [
+            {
+              "checked_at": null,
+              "error": null,
+              "how": "live",
+              "id": "c1",
+              "passed": true,
+              "title": "Plex scan and play log",
+              "url": "/api/cutovers/gate",
+              "week": true
+            },
+            {
+              "checked_at": null,
+              "error": null,
+              "how": "live",
+              "id": "c2",
+              "passed": true,
+              "title": "History imports",
+              "url": "/api/imports/gate",
+              "week": true
+            },
+            {
+              "checked_at": null,
+              "error": null,
+              "how": "live",
+              "id": "c3",
+              "passed": true,
+              "title": "Analyzer",
+              "url": "/api/analysis/gate",
+              "week": true
+            },
+            {
+              "checked_at": null,
+              "error": null,
+              "how": "live",
+              "id": "c4",
+              "passed": true,
+              "title": "Playlists",
+              "url": "/api/playlists/gate",
+              "week": true
+            },
+            {
+              "checked_at": null,
+              "error": null,
+              "how": "live",
+              "id": "c5",
+              "passed": true,
+              "title": "Fix in Plex",
+              "url": "/api/tags/gate",
+              "week": true
+            },
+            {
+              "checked_at": null,
+              "error": null,
+              "how": "live",
+              "id": "c6",
+              "passed": true,
+              "title": "Jobs and log",
+              "url": "/api/jobs/gate",
+              "week": true
+            },
+            {
+              "checked_at": null,
+              "error": null,
+              "how": "live",
+              "id": "c7",
+              "passed": true,
+              "title": "Backups",
+              "url": "/api/backups/gate",
+              "week": true
+            },
+            {
+              "checked_at": null,
+              "error": null,
+              "how": "live",
+              "id": "d",
+              "passed": true,
+              "title": "DISCOVER",
+              "url": "/api/discover/gate",
+              "week": true
+            },
+            {
+              "error": null,
+              "how": "by_hand",
+              "id": "p5",
+              "passed": true,
+              "record": {
+                "at": "2026-12-16T14:46:45Z",
+                "id": 1,
+                "reason": "p5_gate.py exit 0 before jimbo-dj stopped"
+              },
+              "title": "Same tracks as jimbo-dj (scripts/p5_gate.py)",
+              "url": null
+            }
+          ]
+        }
+      ],
+      "frozen": true,
+      "leftovers": {
+        "mb_related": 1
+      },
+      "passed": true,
+      "retired": {
+        "at": "2026-12-16T14:46:45Z",
+        "reason": "jimbo-dj off for a week, every gate passed"
+      },
+      "frozen_at": "2026-12-16T14:46:45Z"
+    }
+  }
+}

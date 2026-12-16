@@ -389,7 +389,10 @@ def jimbodj_schedule(settings: Settings) -> dict:
     """jimbo-dj's scheduler as its database shows it (read-only): each job on or off (``meta.schedule``) and its last
     run (``meta.schedule_last``). jimbo-dj writes ``schedule_last`` after every scheduled or Run now job, so a job of
     its own running shows here."""
-    out = {"env": "JIMBODJ_SCHEDULER", "read": False, "jobs": [], "newest": None, "error": None}
+    out = {"env": "JIMBODJ_SCHEDULER", "read": False, "jobs": [], "newest": None, "error": None, "retired": False}
+    if own.retired(settings.data_dir) is not None:  # T75: jimbo-dj is retired, its file isn't read
+        out["retired"] = True
+        return out
     if settings.legacy_db is None:
         out["error"] = "TRAQFREQ_LEGACY_DB is not set"
         return out

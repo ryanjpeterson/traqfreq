@@ -25,12 +25,13 @@ import { JobsCard, JobsGateCard } from './Jobs';
 import { BackupsCard, BackupsGateCard } from './Backups';
 import { DiscoverGateCard } from './DiscoverNeighbours';
 import { ModulesCard } from './Modules';
+import { RetireCard } from './Retire';
 import { Group, Note, Pad, Waiting } from './blocks';
 
 /** SETUP: what traqfreq can read from jimbo-dj's database, the cut-overs, the servers, every gate, and which modules
  *  are on. On jimbo-ui from T31d. T36: the analyzer's progress and controls (each change with a reason). T42: the
  *  scheduler's jobs (on or off, Run now), onward to the log page, and cut-over 6's gate. T44: the backups and cut-over
- *  7's gate. T45: the modules card has DISCOVER's switch (Modules.tsx). */
+ *  7's gate. T45: the modules card has DISCOVER's switch (Modules.tsx). T75 (P8): retiring jimbo-dj (Retire.tsx). */
 export function Setup({ modules }: { modules: ModuleSwitch[] }) {
   const historyOn = modules.find((m) => m.id === 'H')?.on ?? false;
   const tagsOn = modules.find((m) => m.id === 'T')?.on ?? false;
@@ -87,6 +88,7 @@ export function Setup({ modules }: { modules: ModuleSwitch[] }) {
       {tagsOn && <TagFilesCard />}
       <JobsCard />
       <BackupsCard />
+      <RetireCard />
 
       <h2 className="h-section">{t('setup.gates')}</h2>
       <Columns>

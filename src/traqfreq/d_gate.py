@@ -214,6 +214,9 @@ def accounted(settings) -> dict:
 
 def check(settings, now: float | None = None) -> dict:
     """The three checks, read-only. Works before cut-over 8 too (checks 1 and 2 then say the copy isn't made)."""
+    fz = own.frozen_gate(settings.data_dir, "d")  # T75: frozen once jimbo-dj is retired (P8)
+    if fz is not None:
+        return fz
     now = now or time.time()
     rec = own.record(settings.data_dir, discover.CUTOVER)
     runs = own.runs(settings.data_dir, 100_000)

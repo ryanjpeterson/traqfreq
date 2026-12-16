@@ -98,11 +98,26 @@ CREATE TABLE IF NOT EXISTS wishlist_log (
     reason TEXT NOT NULL, before TEXT, after TEXT, undoes INTEGER, undone_by INTEGER, run_id INTEGER
 );
 """
-SCHEMA += SCHEMA_RELEASE_TRACKS + SCHEMA_WISHLIST
+# T75 (P8, docs/specs/p8-retire-jimbodj.md): jimbo-dj's retirement (traqfreq.retire). One row per retirement: when,
+# why, its state (retired, or undone by unretire) and its record (the P8 gate and every cut-over gate's answer and
+# switch-off check, frozen as they were with jimbo-dj's last file; the final archive; the leftover tables copied).
+# gate_records: a gate's pass recorded by hand, for a gate traqfreq can't check itself (p5 needs jimbo-dj running).
+SCHEMA_RETIRE = """
+CREATE TABLE IF NOT EXISTS retirement (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, at REAL NOT NULL, state TEXT NOT NULL, reason TEXT NOT NULL,
+    record TEXT NOT NULL, undone_at REAL, undo_reason TEXT
+);
+CREATE TABLE IF NOT EXISTS gate_records (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, gate TEXT NOT NULL, at REAL NOT NULL, passed INTEGER NOT NULL,
+    reason TEXT NOT NULL, answer TEXT
+);
+"""
+SCHEMA += SCHEMA_RELEASE_TRACKS + SCHEMA_WISHLIST + SCHEMA_RETIRE
 OWNED, ROLLED_BACK = "owned", "rolled_back"
+RETIRED = "retired"
 TRAQFREQ_TABLES = frozenset({"meta", "cutovers", "cutover_log", "runs", "listens_import", "import_aside",
                              "import_state", "analysis_log", "playlist_log", "tag_log", "jobs", "modules",
-                             "mb_release_tracks", "wishlist", "wishlist_log"})
+                             "mb_release_tracks", "wishlist", "wishlist_log", "retirement", "gate_records"})
 
 
 @dataclass(frozen=True)
@@ -329,6 +344,16 @@ def _log(conn: sqlite3.Connection, name: str, action: str, reason: str, detail: 
                  (time.time(), name, action, reason, json.dumps(detail, sort_keys=True)))
 
 
+def _refuse_if_retired(conn: sqlite3.Connection, name: str, reason: str, what: str) -> None:
+    """T75: after jimbo-dj's retirement there's no jimbo-dj to copy from or hand back to."""
+    r = conn.execute("SELECT at FROM retirement WHERE state = ? ORDER BY id DESC LIMIT 1", (RETIRED,)).fetchone()
+    if r:
+        msg = (f"jimbo-dj is retired (since {time.strftime('%Y-%m-%d', time.gmtime(r[0]))}), so {name} can't be {what}: "
+               f"undo the retirement first (traqfreq-cutover unretire --reason …)")
+        _log(conn, name, "refused", reason, {"why": msg})
+        raise CutoverError(msg)
+
+
 def _tables_in(conn: sqlite3.Connection, schema: str) -> set[str]:
     return {r[0] for r in conn.execute(f"SELECT name FROM {schema}.sqlite_master WHERE type = 'table'")}
 
@@ -357,9 +382,70 @@ def owned(data_dir: Path) -> tuple[tuple[str, ...], tuple[str, ...]]:
         conn.close()
 
 
-def reader(legacy_db: Path, data_dir: Path) -> sqlite3.Connection:
+def _ro_own(data_dir: Path) -> sqlite3.Connection | None:
+    p = path(data_dir)
+    if not p.is_file():
+        return None
+    return sqlite3.connect(f"file:{quote(str(p.resolve()))}?mode=ro", uri=True, check_same_thread=False)
+
+
+def retired(data_dir: Path) -> dict | None:
+    """T75 (P8): jimbo-dj's retirement, if it's in force: ``{id, at, reason, record}`` (the record frozen at
+    retirement: the gates, the switch-off checks, the archive), else None. Opened read-only: reading creates nothing."""
+    conn = _ro_own(data_dir)
+    if conn is None:
+        return None
+    try:
+        if "retirement" not in _tables_in(conn, "main"):
+            return None
+        r = conn.execute("SELECT id, at, reason, record FROM retirement WHERE state = ? ORDER BY id DESC LIMIT 1",
+                         (RETIRED,)).fetchone()
+    finally:
+        conn.close()
+    if r is None:
+        return None
+    return {"id": r[0], "at": r[1], "reason": r[2], "record": json.loads(r[3])}
+
+
+def frozen_gate(data_dir: Path, gate: str) -> dict | None:
+    """T75: once jimbo-dj is retired, a cut-over gate's answer as it was at retirement (``frozen``), since its checks
+    compare against jimbo-dj's file, which traqfreq no longer reads. None while jimbo-dj isn't retired."""
+    ret = retired(data_dir)
+    if ret is None:
+        return None
+    answer = (ret["record"].get("answers") or {}).get(gate)
+    out = dict(answer) if isinstance(answer, dict) else {"passed": None, "note": "not checked at retirement"}
+    return out | {"frozen": True, "frozen_at": ret["at"], "retired_reason": ret["reason"]}
+
+
+def can_read(legacy_db: Path | None, data_dir: Path) -> bool:
+    """Whether ``reader`` can open: jimbo-dj is retired (traqfreq's own file only), or its file is there."""
+    return retired(data_dir) is not None or bool(legacy_db and Path(legacy_db).is_file())
+
+
+def _own_reader(data_dir: Path) -> sqlite3.Connection:
+    """T75: the reading connection once jimbo-dj is retired: library.sqlite alone, read-only (``mode=ro`` and
+    ``query_only``), with every table every page reads under its own name (each cut-over's copy, the leftovers the
+    retirement copied). The same file is attached read-only as ``own`` too, so a reader that names traqfreq's own
+    tables there (``own.listens_import``) reads them as before."""
+    conn = _ro_own(data_dir)
+    if conn is None:
+        raise legacy.LegacyDBMissing(str(path(data_dir)))
+    conn.row_factory = sqlite3.Row
+    conn.execute("ATTACH DATABASE ? AS own", (f"file:{quote(str(path(data_dir).resolve()))}?mode=ro",))
+    conn.execute("PRAGMA query_only = ON")
+    return conn
+
+
+def reader(legacy_db: Path | None, data_dir: Path) -> sqlite3.Connection:
     """The reading connection every page uses: jimbo-dj's database read-only, with traqfreq's copy of every
-    owned table in front of it (legacy.connect's ``own``). Before any copy it is exactly legacy.connect()."""
+    owned table in front of it (legacy.connect's ``own``). Before any copy it is exactly legacy.connect().
+    T75: once jimbo-dj is retired, traqfreq's library.sqlite alone (``_own_reader``), with or without
+    TRAQFREQ_LEGACY_DB. Raises LegacyDBMissing when neither is there."""
+    if retired(data_dir) is not None:
+        return _own_reader(data_dir)
+    if legacy_db is None:
+        raise legacy.LegacyDBMissing("TRAQFREQ_LEGACY_DB is not set")
     tables, keys = owned(data_dir)
     if not tables and not keys:
         return legacy.connect(legacy_db)
@@ -410,6 +496,7 @@ def copy(legacy_db: Path, data_dir: Path, name: str, reason: str) -> dict:
     c = CUTOVERS[name]
     conn = connect(data_dir)
     try:
+        _refuse_if_retired(conn, name, reason, "copied")
         row = conn.execute("SELECT state FROM cutovers WHERE name = ?", (name,)).fetchone()
         if row and row["state"] == OWNED:
             msg = f"{name} is already owned by traqfreq: a second copy would overwrite traqfreq's own writes"
@@ -563,6 +650,7 @@ def rollback(data_dir: Path, name: str, reason: str) -> dict:
         raise CutoverError("a reason is required")
     conn = connect(data_dir)
     try:
+        _refuse_if_retired(conn, name, reason, "rolled back")
         row = conn.execute("SELECT state FROM cutovers WHERE name = ?", (name,)).fetchone()
         if not row or row["state"] != OWNED:
             msg = f"{name} isn't owned by traqfreq, so there's nothing to roll back"
@@ -747,14 +835,19 @@ def status(data_dir: Path, log_limit: int = 20, legacy_db: Path | None = None) -
         finally:
             conn.close()
     cutovers = [record(data_dir, n) for n in CUTOVERS]
+    ret = retired(data_dir)
     for rec in cutovers:
         rec["switch_off"] = None
-        if legacy_db is not None and rec["state"] == OWNED:
+        if ret is not None:  # T75: frozen at retirement (jimbo-dj's file isn't read any more)
+            so = (ret["record"].get("switch_off") or {}).get(rec["name"])
+            rec["switch_off"] = so and {**so, "frozen": True, "frozen_at": ret["at"]}
+        elif legacy_db is not None and rec["state"] == OWNED:
             try:
                 rec["switch_off"] = switch_off(legacy_db, rec)
             except (legacy.LegacyDBMissing, sqlite3.Error) as e:
                 rec["switch_off"] = {"error": f"{type(e).__name__}: {e}"}
-    return {"file": str(path(data_dir)), "cutovers": cutovers, "log": log, "runs": runs(data_dir, 10)}
+    return {"file": str(path(data_dir)), "cutovers": cutovers, "log": log, "runs": runs(data_dir, 10),
+            "retired": ret and {"at": ret["at"], "reason": ret["reason"]}}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -763,7 +856,8 @@ def main(argv: list[str] | None = None) -> int:
     | undo <import> --reason … | redo <import> --reason … | listenbrainz --reason … | timezone <zone|default> --reason … | job <name> --reason … [--force]
     | job-undo <run id> --reason … | jobs | file-tags --reason … | schedule | schedule-run <job> --reason …
     | schedule-switch <job> on|off --reason … | backup --reason … | backups | backup-check <day>
-    | backup-restore <backup folder> <empty folder>``. Uses TRAQFREQ_DATA_DIR
+    | backup-restore <backup folder> <empty folder> | retire-gate | retire --reason … | unretire --reason …
+    | gate-record p5 --answer FILE --reason …``. Uses TRAQFREQ_DATA_DIR
     and TRAQFREQ_LEGACY_DB like the app. Run on the mini at deploy, never against real data in tests."""
     import argparse
 
@@ -822,6 +916,17 @@ def main(argv: list[str] | None = None) -> int:
                                                "(on the laptop: never into a live data folder)")
     br.add_argument("src", type=Path)
     br.add_argument("dest", type=Path)
+    sub.add_parser("retire-gate", help="T75 (P8): the P8 gate: every cut-over owned and gated, jimbo-dj off a week")
+    rt = sub.add_parser("retire", help="T75 (P8): retire jimbo-dj (refused unless the P8 gate passes): archive its last "
+                                       "database into backups/, copy the leftovers, freeze the gates; then "
+                                       "TRAQFREQ_LEGACY_DB can be unset")
+    rt.add_argument("--reason", required=True)
+    ur = sub.add_parser("unretire", help="T75 (P8): undo the retirement (reads go back to jimbo-dj's file)")
+    ur.add_argument("--reason", required=True)
+    gr = sub.add_parser("gate-record", help="T75 (P8): record a script-only gate's answer (p5_gate.py --json)")
+    gr.add_argument("gate", choices=("p5",))
+    gr.add_argument("--answer", type=Path, required=True, help="the script's --json output, saved to a file")
+    gr.add_argument("--reason", required=True)
     for cmd in ("undo", "redo"):
         p = sub.add_parser(cmd, help=f"T32: {cmd} one import (its history_imports id)")
         p.add_argument("import_id", type=int)
@@ -903,6 +1008,31 @@ def main(argv: list[str] | None = None) -> int:
             if args.cmd != "backups" and not out["ok"]:
                 print(json.dumps(out, indent=2, sort_keys=True, default=str))
                 raise CutoverError("the backup didn't check (above)")
+        elif args.cmd in ("retire-gate", "retire", "unretire", "gate-record"):
+            from . import retire
+
+            if args.cmd == "unretire":
+                out = retire.unretire(s, args.reason)
+            elif args.cmd == "gate-record":
+                try:
+                    answer = json.loads(args.answer.read_text())
+                except (OSError, ValueError) as e:
+                    raise CutoverError(f"can't read the answer: {e}") from e
+                out = retire.record_gate(s, args.gate, args.reason, answer)
+            else:
+                import dataclasses
+                import os
+
+                from .app import create_app
+
+                os.environ["TRAQFREQ_WATCH"] = "off"  # this process only asks the gates: no watcher, no scheduler
+                app = create_app(dataclasses.replace(s, scheduler=False))
+                answers = {} if retired(s.data_dir) else app.state.gate_answers()
+                out = (retire.gate(s, answers) if args.cmd == "retire-gate"
+                       else retire.retire(s, args.reason, answers))
+                if args.cmd == "retire-gate" and not out["passed"]:
+                    print(json.dumps(out, indent=2, sort_keys=True, default=str))
+                    raise CutoverError("the P8 gate hasn't passed (above)")
         elif args.cmd == "file-tags":
             from . import file_tags
 
@@ -932,7 +1062,7 @@ def main(argv: list[str] | None = None) -> int:
                                        f"so nothing was rolled back; the ones undone stay undone. Fix them and run it "
                                        f"again, or add --leave-batches.")
             out |= rollback(s.data_dir, args.name, args.reason)
-    except (CutoverError, RuntimeError, LookupError, ValueError) as e:
+    except (CutoverError, RuntimeError, LookupError, ValueError) as e:  # retire.RetireError is a RuntimeError
         print(f"refused: {e}")
         return 1
     print(json.dumps(out, indent=2, sort_keys=True, default=str))

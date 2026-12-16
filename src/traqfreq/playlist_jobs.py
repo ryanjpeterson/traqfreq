@@ -71,7 +71,7 @@ def _job_con(settings: Settings, job: str, t0: float, reason: str) -> sqlite3.Co
     """library.sqlite to write (only once playlists is owned: pw._writer refuses and logs it), with jimbo-dj's file
     read-only behind it for every table traqfreq doesn't own yet."""
     pw._writer(settings, job, t0, reason).close()
-    if settings.legacy_db is None:
+    if not own.can_read(settings.legacy_db, settings.data_dir):  # T75: or jimbo-dj retired
         raise StepRefused("TRAQFREQ_LEGACY_DB is not set")
     p = own.path(settings.data_dir)
     con = sqlite3.connect(f"file:{quote(str(p.resolve()))}", uri=True, timeout=60, check_same_thread=False)
@@ -79,6 +79,8 @@ def _job_con(settings: Settings, job: str, t0: float, reason: str) -> sqlite3.Co
     con.execute("PRAGMA journal_mode=WAL")
     con.execute("PRAGMA synchronous=NORMAL")
     con.execute("PRAGMA mmap_size=0")
+    if own.retired(settings.data_dir) is not None:  # T75: every table it reads is in library.sqlite
+        return con
     legacy.attach(con, settings.legacy_db, "jd")
     have = _tables(con, "main")
     for name in sorted(_tables(con, "jd") - have):

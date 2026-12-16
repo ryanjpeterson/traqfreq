@@ -12,7 +12,7 @@ from datetime import date, datetime
 from urllib.parse import urlencode
 from zoneinfo import ZoneInfo
 
-from . import __version__, analysis, ask, backups, brand, c1_gate, c2_gate, c3_gate, c4_gate, c5_gate, c6_gate, c7_gate, counted, d_gate, discover_page, entities, file_tags, history, identity, imports, junction, legacy, library, library_gate, matching, neighbours, nightly, numbers, own, periods, playlog, plexsync, playlist_jobs, playlist_push, playlist_writes, playlists, playlists_compare, proposals, reach, reading, recap, release_tracks, scheduler, servers, servers_gate, store, tagfix, tagpages, tags, tags_gate, wishlist
+from . import __version__, analysis, ask, backups, brand, c1_gate, c2_gate, c3_gate, c4_gate, c5_gate, c6_gate, c7_gate, counted, d_gate, discover_page, entities, file_tags, history, identity, imports, junction, legacy, library, library_gate, matching, neighbours, nightly, numbers, own, periods, playlog, plexsync, playlist_jobs, playlist_push, playlist_writes, playlists, playlists_compare, proposals, reach, reading, recap, release_tracks, retire, scheduler, servers, servers_gate, store, tagfix, tagpages, tags, tags_gate, wishlist
 from .settings import Settings
 from . import modules as modules_mod
 
@@ -34,15 +34,17 @@ def create_app(settings: Settings | None = None, server_transport=None, ask_tran
             "version": __version__,
             "legacy_db_configured": db is not None,
             "legacy_db_present": bool(db and db.is_file()),
+            "jimbodj_retired": own.retired(settings.data_dir) is not None,  # T75: reads traqfreq's file alone
         }
 
     def read_legacy(fn):
-        if settings.legacy_db is None:
-            raise HTTPException(503, "TRAQFREQ_LEGACY_DB is not set")
+        """The reading connection (own.reader): jimbo-dj's file with traqfreq's copies in front, or traqfreq's
+        library.sqlite alone once jimbo-dj is retired (T75)."""
         try:
             conn = own.reader(settings.legacy_db, settings.data_dir)
-        except legacy.LegacyDBMissing:
-            raise HTTPException(503, "legacy DB not found")
+        except legacy.LegacyDBMissing as e:
+            raise HTTPException(503, "TRAQFREQ_LEGACY_DB is not set" if settings.legacy_db is None
+                                else f"legacy DB not found: {e}")
         try:
             return fn(conn)
         finally:
@@ -779,7 +781,7 @@ def create_app(settings: Settings | None = None, server_transport=None, ask_tran
         """Plex (through jimbo-dj's database), Jellyfin and Navidrome: set up or not, with which settings
         (secrets only as set or not set). traqfreq never writes to any server."""
         conn = None
-        if settings.legacy_db is not None:
+        if own.can_read(settings.legacy_db, settings.data_dir):
             try:
                 conn = own.reader(settings.legacy_db, settings.data_dir)
             except legacy.LegacyDBMissing:
@@ -1499,6 +1501,26 @@ def create_app(settings: Settings | None = None, server_transport=None, ask_tran
         if p is None:
             raise HTTPException(404, f"no {name!r} in backup {bid!r}")
         return FileResponse(p, filename=f"traqfreq-{bid}-{name}")
+
+    # --- T75 (P8): jimbo-dj's retirement (traqfreq.retire; the step itself is traqfreq-cutover retire) ------------
+    app.state.gate_answers = lambda: retire.gate_answers(app)
+
+    @app.get("/api/retire")
+    def retire_state() -> dict:
+        """Retired or not, when and why, jimbo-dj's final archive, the leftover tables copied, where traqfreq reads
+        from, and the gates passed by hand. Read-only."""
+        out = retire.state(settings)
+        if out.get("archive"):
+            out["archive_check"] = retire.archive_ok(settings.data_dir, out["archive"]["folder"])
+        return out
+
+    @app.get("/api/retire/gate")
+    def retire_gate() -> dict:
+        """The P8 gate "jimbo-dj off for a week": every cut-over owned, jimbo-dj's file unchanged for 7 days with no
+        connection open, every switch-off check clean, every gate passed (c1–c7 and DISCOVER's asked now; P5's by
+        hand). Frozen once retired. Read-only. ``scripts/p8_gate.py --url`` prints it."""
+        retired = own.retired(settings.data_dir) is not None
+        return retire.gate(settings, {} if retired else retire.gate_answers(app))
 
     plexsync.start_watcher(settings)  # T30: only when TRAQFREQ_WATCH=on; writes only once plex is owned
     # T42: one scheduler for every job traqfreq has taken over (the nightly sync, the six playlist jobs, file_tags), at
