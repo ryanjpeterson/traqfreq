@@ -126,6 +126,9 @@ def logged(runs: list[dict], now: float) -> dict:
 
 def check(settings, now: float | None = None) -> dict:
     """The four checks, read-only. Works before every copy too (the owned check then says which cut-overs wait)."""
+    fz = own.frozen_gate(settings.data_dir, "c6")  # T75: frozen once jimbo-dj is retired (P8)
+    if fz is not None:
+        return fz
     now = now or time.time()
     runs = own.runs(settings.data_dir, 100_000)
     js = scheduler.jimbodj_schedule(settings)

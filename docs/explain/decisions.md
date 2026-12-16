@@ -2,6 +2,12 @@
 
 ## Log
 
+### 2026-12-16 — Retiring jimbo-dj is a checked step with an undo; the gates freeze; the native programs stay
+- **Context:** every jimbo-dj writer is traqfreq's now. P8 ends with traqfreq running with no `TRAQFREQ_LEGACY_DB` and jimbo-dj's last database kept as a final backup. But the cut-over gates and switch-off checks compare against jimbo-dj's file, one table traqfreq reads (`mb_related`) belongs to no cut-over, and P5's gate needs jimbo-dj running.
+- **Decision (T75):** `traqfreq-cutover retire` is refused until the P8 gate passes (every cut-over owned, jimbo-dj's file unchanged 7 days with no `-shm`, every switch-off check clean, c1–c7 and DISCOVER's gates passing as the app answers them, P5 recorded by hand from its script's answer; nothing else can be recorded by hand, so no gate is waived). It archives jimbo-dj's file with SQLite's online backup into `backups/jimbodj-final-<day>/` (checked, sha256, outside the pruned day folders), copies `mb_related`, and stores every gate's answer and switch-off check in a `retirement` row in `library.sqlite`; afterwards the gates answer frozen, copy and rollback are refused, and the reading connection is `library.sqlite` alone (attached as `own` too). `unretire` undoes it. The native analyzer agent and jimbodj-text stay as they are: they run from jimbo-dj's venv and checkout, not its container, so only the container stops.
+- **Alternatives:** dropping `TRAQFREQ_LEGACY_DB` with no step (the gates would error, the leftovers be lost, nothing recorded); keeping the gates live against the archive (they'd keep "checking" a file nothing writes); waivers by hand for any gate; moving the native programs into traqfreq (changes jimbo-dj's code).
+- **Consequences:** P5 has to be run before jimbo-dj stops, or the week starts again after a one-off start; jimbo-dj's checkout, `.env` and venv stay on the mini for the agent and the text server; P8 sessions are T75–T77 (P7 keeps T45–T74).
+
 ### 2026-12-15 — Cut-over 1 is copied again rather than its check relaxed; a plex copy clears the dedupe mark
 - **Context:** jimbo-dj's `sync` kept running for a week after cut-over 1's copy, so its switch-off check and the gate's numbers check can never pass, though traqfreq has every track and Plex play jimbo-dj saw.
 - **Decision:** roll `plex` back and copy it again now that jimbo-dj is fully off, then sync at once; the week starts from the new copy. The plex copy now clears meta `dedupe_order`, so the first sync after any copy dedupes the play log by traqfreq's order (C1b).

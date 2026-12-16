@@ -154,6 +154,9 @@ def restored(runs: list[dict], now: float) -> dict:
 
 def check(settings, now: float | None = None) -> dict:
     """The four checks, read-only (check 3 reads last night's backup files whole)."""
+    fz = own.frozen_gate(settings.data_dir, "c7")  # T75: frozen once jimbo-dj is retired (P8)
+    if fz is not None:
+        return fz
     now = now or time.time()
     runs = own.runs(settings.data_dir, 100_000)
     checks = [week(settings, now, runs), kept(settings, now), checked(settings), restored(runs, now)]

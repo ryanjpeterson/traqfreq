@@ -182,6 +182,9 @@ def runs(settings: Settings, copied_at: float, now: float) -> dict:
 
 def check(settings: Settings, transport=None, lastfm_get=None, now: float | None = None) -> dict:
     """The six checks, read-only. Raises LookupError before the copy (nothing to check yet)."""
+    fz = own.frozen_gate(settings.data_dir, "c1")  # T75: frozen once jimbo-dj is retired (P8)
+    if fz is not None:
+        return fz
     from .plexsync import config_for
     from .vendor import plex
 

@@ -270,7 +270,7 @@ def set_pause(settings: Settings, paused: bool, hours: float | None, reason: str
 
 # --- reads (the reading connection: jimbo-dj's before the copy, traqfreq's after) ----------------------------------
 def _reader(settings: Settings) -> sqlite3.Connection:
-    if settings.legacy_db is None:
+    if not own.can_read(settings.legacy_db, settings.data_dir):  # T75: or jimbo-dj retired
         raise LookupError("TRAQFREQ_LEGACY_DB is not set")
     return own.reader(settings.legacy_db, settings.data_dir)
 

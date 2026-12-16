@@ -93,6 +93,9 @@ def p4(result: dict | None) -> dict:
 def check(settings, now: float | None = None, p4_result: dict | None = None) -> dict:
     """The four checks, read-only. ``p4_result`` is the P4 gate's answer (``tags_gate.compare``) if the caller ran it.
     Raises LookupError before the copy (nothing to check yet)."""
+    fz = own.frozen_gate(settings.data_dir, "c5")  # T75: frozen once jimbo-dj is retired (P8)
+    if fz is not None:
+        return fz
     now = now or time.time()
     st = own.status(settings.data_dir, legacy_db=settings.legacy_db)
     rec = next(c for c in st["cutovers"] if c["name"] == CUTOVER)

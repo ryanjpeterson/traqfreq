@@ -14,7 +14,7 @@ One session = one 5-hour window = one pushed branch. P0–P5 (T1–T28) give a f
 | PU | traqfreq on jimbo-ui (between cut-overs 1 and 2) | T31b–T31f | Same app, jimbo-ui look: nothing lost, no binding break |
 | P7 | DISCOVER, language loop, FETCH, MIXES | T45–T74 (30) | Per module |
 | PX | Every number and tag opens its own page (Ryan, 2026-12-03; after P6, before P7) | TX1–TX5 | Every number and tag goes somewhere: the crawl, every number adds up, every tag has a page |
-| P8 | Retire jimbo-dj; other nine directions as skins | ~5 | jimbo-dj off for a week |
+| P8 | Retire jimbo-dj (skins later) | T75–T77 | jimbo-dj off for a week, then traqfreq without `TRAQFREQ_LEGACY_DB` |
 
 ## P0 Shell
 - **T1** Repo: FastAPI app, legacy DB read-only, fixture generator, tests, CI, docs. *Done.*
@@ -87,7 +87,11 @@ Spec: [px-every-number.md](px-every-number.md). Asked by Ryan on 2026-12-03, a p
 - **TX4** Every tag a page: style, mood and spelling pages, `TagLink` everywhere, the related parts on the tag page, the `tag` and `also` filters.
 - **TX5** The gaps list emptied, `scripts/px_gate.py`, a run on the dev data and Ryan's live run.
 
-## P8 Retire jimbo-dj
-The other nine design directions ship as skins.
+## P8 Retire jimbo-dj: T75–T77
+Spec: [p8-retire-jimbodj.md](p8-retire-jimbodj.md) (planned 2026-12-16; P7 keeps T45–T74). Gate: jimbo-dj off for a week (its file unchanged 7 days, no connection open), every cut-over owned with nothing missed, every gate passed (P5's recorded by hand); then `traqfreq-cutover retire` archives jimbo-dj's last database into the backups and traqfreq runs with no `TRAQFREQ_LEGACY_DB`. The native analyzer agent and jimbodj-text stay (jimbo-dj's checkout and venv stay; only its container stops).
+- **T75** Spec; the P8 gate (API, `scripts/p8_gate.py`, SETUP), P5 recorded by hand, `traqfreq-cutover retire` (refused until the gate passes; the archive; the leftover `mb_related`; the gates and switch-off checks frozen) and `unretire`; the reading connection on `library.sqlite` alone once retired; every GET endpoint answering without jimbo-dj. *Done (2026-12-16).*
+- **T76** Without jimbo-dj end to end: the PX crawl's every route and number page on a retired fixture, SETUP's legacy cards worded for after, the `/legacy` mount optional in compose, a retired dev copy.
+- **T77** After the live retirement: the gate record, docs, the data folder's last step (folded into T76 if nothing's left).
+- The other nine design directions ship as skins: later, not planned yet.
 
 Per-session specs (`tN-<slug>.md`) are added here by the session before.

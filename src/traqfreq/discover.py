@@ -87,7 +87,7 @@ def _check(settings: Settings, job: str, t0: float, reason: str) -> None:
                     f"the {name} cut-over isn't owned by traqfreq ({state.replace('_', ' ')}), so jimbo-dj still writes "
                     f"DISCOVER's caches. Run traqfreq-cutover copy {name} once jimbo-dj's scheduler is off "
                     f"(JIMBODJ_SCHEDULER=off, cut-over 6).")
-    if settings.legacy_db is None:
+    if not own.can_read(settings.legacy_db, settings.data_dir):  # T75: or jimbo-dj retired
         _refuse(settings, job, t0, reason, "TRAQFREQ_LEGACY_DB is not set")
 
 
@@ -106,6 +106,8 @@ def _job_con(settings: Settings) -> sqlite3.Connection:
     con.execute("PRAGMA journal_mode=WAL")
     con.execute("PRAGMA synchronous=NORMAL")
     con.execute("PRAGMA mmap_size=0")
+    if own.retired(settings.data_dir) is not None:  # T75: every table it reads is in library.sqlite
+        return con
     legacy.attach(con, settings.legacy_db, "jd")
     have = _tables(con, "main")
     for name in sorted(_tables(con, "jd") - have):
@@ -220,7 +222,7 @@ def state(settings: Settings) -> dict:
     """The cut-over, each job's newest run and what its tables hold (read-only: reading creates nothing)."""
     rec = own.record(settings.data_dir, CUTOVER)
     tables: dict[str, int | None] = {}
-    if settings.legacy_db is not None:
+    if own.can_read(settings.legacy_db, settings.data_dir):
         try:
             conn = own.reader(settings.legacy_db, settings.data_dir)
         except legacy.LegacyDBMissing:
