@@ -65,3 +65,31 @@ def test_dev_env_turns_off_writers_and_outside_calls(tmp_path):
         assert k not in env
     assert env["TRAQFREQ_WATCH"] == "off" and env["TRAQFREQ_NIGHTLY"] == "off" and env["TRAQFREQ_MUSICBRAINZ"] == "0"
     assert env["TRAQFREQ_HOST"] == "127.0.0.1"
+    from traqfreq.settings import Settings
+    s = Settings.from_env(env)  # T76: every job off
+    assert not (s.scheduler or s.playlist_jobs or s.file_tags or s.discover_jobs or s.backup or s.release_tracks)
+
+
+def test_retired_copy_runs_without_jimbodj(tmp_path, monkeypatch):
+    """T76 (P8): `scripts/dev.py retired` (here on the fixture as the seed): every cut-over copied, jimbo-dj retired, the
+    seed untouched, and the run's environment has no TRAQFREQ_LEGACY_DB."""
+    from fastapi.testclient import TestClient
+    from traqfreq.app import create_app
+    from traqfreq.settings import Settings
+    from conftest import _load_make_fixture
+    monkeypatch.setenv("TRAQFREQ_MUSICBRAINZ", "0")
+    legacy_db = _load_make_fixture().build(tmp_path / "seed.sqlite", analyzer=True, discover=True)
+    dev = _dev()
+    before = hashlib.sha256(legacy_db.read_bytes()).hexdigest()
+    st = dev.retired_copy(seed_db=legacy_db, out=tmp_path / "retired")
+    assert st["retired"] is True and st["reads"] == "traqfreq"
+    assert hashlib.sha256(legacy_db.read_bytes()).hexdigest() == before
+    env = dev.dev_env(db=None, data=tmp_path / "retired" / "data")
+    assert "TRAQFREQ_LEGACY_DB" not in env
+    s = Settings.from_env(env)
+    assert s.legacy_db is None
+    c = TestClient(create_app(s))
+    assert c.get("/api/health").json()["jimbodj_retired"] is True
+    assert c.get("/api/legacy/summary").json()["retired"] is True
+    again = dev.retired_copy(seed_db=legacy_db, out=tmp_path / "retired")  # fresh each time
+    assert again["retired"] is True

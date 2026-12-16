@@ -1,9 +1,14 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { RETIRE_API, RETIRE_GATE_API } from '../app/retire';
 import { RetireCard } from './Retire';
 import RETIRE from './retire.answers.json';
+import NUMBERS from './numbers.answers.json';
+import STRINGS from '../copy/strings.json';
+import { tRetired } from '../copy/t';
+import { Setup } from './Setup';
 
 // T75 (P8): "Retiring jimbo-dj" on SETUP, on traqfreq's own answers on the fixture (scripts/retire_answers.py): every
 // cut-over copied but jimbo-dj changed today, then retired and read with TRAQFREQ_LEGACY_DB unset.
@@ -51,5 +56,42 @@ describe('retiring jimbo-dj (T75)', () => {
     expect(within(gate).getAllByText('Passed').length).toBe(4);
     expect(within(gate).getByText(/^Recorded .*: p5_gate.py exit 0/)).toBeTruthy();
     expect(screen.getByText(/^Frozen at retirement/)).toBeTruthy();
+  });
+});
+
+function renderSetup() {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  render(<QueryClientProvider client={client}><MemoryRouter><Setup modules={[]} /></MemoryRouter></QueryClientProvider>);
+}
+
+// T76 (P8): SETUP's database and scan cards worded for after: the same answers with ``retired`` true.
+describe('SETUP after jimbo-dj is retired (T76)', () => {
+  it('says it reads traqfreq\'s own file', async () => {
+    const summary = (NUMBERS as Record<string, unknown>)['/api/legacy/summary'] as Record<string, unknown>;
+    const activity = (NUMBERS as Record<string, unknown>)['/api/legacy/activity'] as Record<string, unknown>;
+    api({ '/api/legacy/summary': { ...summary, retired: true }, '/api/legacy/activity': { ...activity, retired: true } });
+    renderSetup();
+    expect(await screen.findByText(/jimbo-dj is retired: traqfreq reads and writes only its own database/)).toBeTruthy();
+    expect(screen.getByText("traqfreq's database")).toBeTruthy();
+    expect(screen.getAllByText(/jimbo-dj's last stored count/).length).toBeGreaterThan(0);
+    expect(screen.getByText(/set by traqfreq's Plex sync/)).toBeTruthy();
+    expect(screen.queryByText(/set by jimbo-dj after each Plex sync/)).toBeNull();
+  });
+
+  it('before, the same answers say jimbo-dj', async () => {
+    const summary = (NUMBERS as Record<string, unknown>)['/api/legacy/summary'] as Record<string, unknown>;
+    api({ '/api/legacy/summary': { ...summary, retired: false } });
+    renderSetup();
+    expect(await screen.findByText('Legacy database')).toBeTruthy();
+    expect(screen.getByText(/traqfreq reads jimbo-dj's database and never writes to it/)).toBeTruthy();
+  });
+
+  it('every after copy has its usual copy', () => {
+    for (const k of Object.keys(STRINGS).filter((x) => x.endsWith('.retired') && !x.startsWith('retire.'))) {
+      expect(k.slice(0, -'.retired'.length) in STRINGS, k).toBe(true);
+    }
+    expect(tRetired('setup.db', true)).toBe("traqfreq's database");
+    expect(tRetired('setup.db', false)).toBe('Legacy database');
+    expect(tRetired('setup.gates', true)).toBe(STRINGS['setup.gates']);
   });
 });

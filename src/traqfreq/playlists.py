@@ -65,8 +65,12 @@ class _In:
 
 def owned_switches(conn: sqlite3.Connection) -> dict[tuple[int, str], dict] | None:
     """traqfreq's switches (T37, ``playlist_servers`` in library.sqlite, seen through the reading connection) once
-    the playlists cut-over is owned: {(playlist id, server): row}. None before the copy (jimbo-dj's in_plex rules)."""
-    if not conn.execute("SELECT 1 FROM temp.sqlite_master WHERE type = 'view' AND name = 'playlist_servers'").fetchone():
+    the playlists cut-over is owned: {(playlist id, server): row}. None before the copy (jimbo-dj's in_plex rules).
+    Seen as a temp view over library.sqlite while jimbo-dj's file is main, or as main's own table once jimbo-dj is
+    retired (T76: library.sqlite is main; jimbo-dj's file never has the table)."""
+    if not (conn.execute("SELECT 1 FROM temp.sqlite_master WHERE type = 'view' AND name = 'playlist_servers'").fetchone()
+            or conn.execute("SELECT 1 FROM main.sqlite_master WHERE type = 'table' AND name = 'playlist_servers'")
+            .fetchone()):
         return None
     return {(r["playlist_id"], r["server"]): dict(r) for r in conn.execute("SELECT * FROM playlist_servers")}
 

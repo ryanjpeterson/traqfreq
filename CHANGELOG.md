@@ -4,14 +4,19 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 ### Added
+- T76 (P8): running without jimbo-dj, checked end to end: every page and number page the crawl opens answers the same on a retired copy with `TRAQFREQ_LEGACY_DB` unset as it does reading jimbo-dj's file.
+- T76: `JIMBODJ_DATA_DIR=` and `TRAQFREQ_LEGACY_DB=` set empty in `.env` run traqfreq with nothing of jimbo-dj's mounted (for after the retirement).
+- T76: `scripts/dev.py retired` and `run --retired`: a retired dev copy (every cut-over copied, jimbo-dj retired) served without jimbo-dj's file.
 - T75 (P8, retiring jimbo-dj): the P8 gate, "jimbo-dj off for a week" (`GET /api/retire/gate`, `scripts/p8_gate.py --url`, `traqfreq-cutover retire-gate`, a card on SETUP): every cut-over owned, jimbo-dj's database unchanged for 7 days with no connection open, every switch-off check clean, and every gate passed (cut-overs 1–7 and DISCOVER's asked now; P5's, which needs jimbo-dj running, recorded by hand with `traqfreq-cutover gate-record p5 --answer FILE --reason …`).
 - T75: `traqfreq-cutover retire --reason …`, refused until the P8 gate passes: jimbo-dj's last database archived and checked in `backups/jimbodj-final-<day>/` (kept forever, copied to the backup drives with the rest), its related-artists cache copied into `library.sqlite`, every gate's answer and switch-off check frozen as they were. From then on traqfreq reads only its own `library.sqlite` and `TRAQFREQ_LEGACY_DB` can be unset. `traqfreq-cutover unretire --reason …` undoes it (the archive stays).
 - T75: SETUP's "Retiring jimbo-dj" card: where traqfreq reads from, the retirement and its archive (checked again on every look), and the P8 gate's four checks.
 
 ### Changed
+- T76: once jimbo-dj is retired, SETUP's database, last scan and jobs cards and SERVERS' Plex say they read traqfreq's own database and its own Plex sync, not jimbo-dj's.
 - T75: once jimbo-dj is retired, copying or rolling back a cut-over is refused (logged), and the cut-over gates and switch-off checks answer as they were at retirement (marked frozen).
 
 ### Fixed
+- T76: after the retirement, saved playlists showed jimbo-dj's Plex rule instead of traqfreq's own switches (and couldn't be switched): they now read traqfreq's `playlist_servers` from its own file.
 - A second copy of `plex` (after a rollback) dedupes the play log by traqfreq's source order again (C1b, Plex first). Before, the copy brought back jimbo-dj's order with its listens, and traqfreq's mark that the order was already applied stayed, so the next sync never counted them again.
 - traqfreq reads jimbo-dj's database while jimbo-dj is idle: with no `-shm` beside the file and a read-only folder, it opens it `immutable=1` too (still `mode=ro`, nothing made in jimbo-dj's folder). Before, once jimbo-dj had closed its database, every page that reads it failed with "unable to open database file".
 

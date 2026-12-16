@@ -4,6 +4,9 @@
     uv run python scripts/dev.py fetch      # jimbo-dj's GET /api/backup -> data/dev/snapshot.sqlite
     uv run python scripts/dev.py seed --tracks 2000 [--seed 7] [--full]
     uv run python scripts/dev.py run [--vite] [--build]
+    uv run python scripts/dev.py retired     # T76 (P8): a retired copy in data/dev/retired/ (every cut-over copied,
+                                             # jimbo-dj retired), served with TRAQFREQ_LEGACY_DB unset
+    uv run python scripts/dev.py run --retired [--vite] [--build]
 
 Why this shape (docs/specs/t31b-jimbo-ui.md, "Local dev"):
 - Never open jimbo-dj's SQLite over SMB from the laptop: a checkpoint from
@@ -35,6 +38,11 @@ SNAPSHOT = DEV / "snapshot.sqlite"
 SEED = DEV / "jimbodj.sqlite"
 DATA = DEV / "data"  # traqfreq's own data dir for the dev run (caches, its library.sqlite never made)
 DEFAULT_URL = "http://macmini:4490"
+# T76 (P8): the retired dev copy. Its own copy of the seed (aged a week, so the gate's "off for a week" holds) and its
+# own data dir; the seed and data/dev/data are never touched.
+RETIRED = DEV / "retired"
+RETIRED_SEED = RETIRED / "jimbodj.sqlite"
+RETIRED_DATA = RETIRED / "data"
 
 # Tables copied whole when they have no track key: small, and pages read them as a whole.
 WHOLE_LIMIT = 50_000
@@ -197,11 +205,14 @@ def seed(snapshot: Path = SNAPSHOT, out: Path = SEED, tracks: int = 2000, rng_se
 
 # ---------- run ----------
 
-def dev_env(base: dict[str, str] | None = None, db: Path = SEED, data: Path = DATA, modules: str = "L,H,T,S") -> dict[str, str]:
-    """The run's environment: every TRAQFREQ_* setting from the shell dropped, then only reads."""
+def dev_env(base: dict[str, str] | None = None, db: Path | None = SEED, data: Path = DATA,
+            modules: str = "L,H,T,S") -> dict[str, str]:
+    """The run's environment: every TRAQFREQ_* setting from the shell dropped, then only reads. ``db`` None (the
+    retired copy, T76): TRAQFREQ_LEGACY_DB unset, as on the mini after P8."""
     env = {k: v for k, v in (os.environ if base is None else base).items() if not k.startswith("TRAQFREQ_")}
+    if db is not None:
+        env["TRAQFREQ_LEGACY_DB"] = str(db)
     env.update({
-        "TRAQFREQ_LEGACY_DB": str(db),
         "TRAQFREQ_DATA_DIR": str(data),
         "TRAQFREQ_MODULES": modules,
         "TRAQFREQ_HOST": "127.0.0.1",
@@ -209,15 +220,67 @@ def dev_env(base: dict[str, str] | None = None, db: Path = SEED, data: Path = DA
         "TRAQFREQ_WATCH": "off",
         "TRAQFREQ_NIGHTLY": "off",
         "TRAQFREQ_MUSICBRAINZ": "0",
+        # T76: every job off too (the retired copy owns every cut-over, so they would run and write)
+        "TRAQFREQ_SCHEDULER": "off",
+        "TRAQFREQ_PLAYLIST_JOBS": "off",
+        "TRAQFREQ_FILE_TAGS": "off",
+        "TRAQFREQ_DISCOVER_JOBS": "off",
+        "TRAQFREQ_BACKUP": "off",
+        "TRAQFREQ_RELEASE_TRACKS": "off",
     })
     return env
 
 
-def run(vite: bool = False, build: bool = False, modules: str = "L,H,T,S") -> int:
+def retired_copy(seed_db: Path = SEED, out: Path = RETIRED, reason: str = "dev copy (scripts/dev.py retired)") -> dict:
+    """T76 (P8): a retired dev copy under ``out``: the seed copied to ``out/jimbodj.sqlite`` and aged eight days,
+    every cut-over copied into ``out/data``, P5 recorded and jimbo-dj retired, as ``traqfreq-cutover retire`` does on
+    the mini. The gates' answers aren't checked here (marked so in the retirement's record): it's a dev copy, made to
+    see traqfreq run without jimbo-dj. Made fresh each time. Never touches the seed or data/dev/data."""
+    import time
+    from dataclasses import replace
+    sys.path.insert(0, str(ROOT / "src"))
+    from traqfreq import own, retire
+    from traqfreq.settings import Settings
+    if not seed_db.exists():
+        raise SystemExit("No dev data yet: run `scripts/dev.py` (fetch + seed) first.")
+    if out.exists():
+        shutil.rmtree(out)
+    data = out / "data"
+    data.mkdir(parents=True)
+    db = out / "jimbodj.sqlite"
+    src = sqlite3.connect(f"file:{seed_db}?mode=ro", uri=True)
+    dst = sqlite3.connect(db)
+    src.backup(dst)
+    dst.execute("PRAGMA journal_mode=DELETE")
+    dst.close(); src.close()
+    week = time.time() - 8 * 86400
+    os.utime(db, (week, week))
+    s = replace(Settings.from_env(dev_env(db=db, data=data)), scheduler=False)
+    for name in own.CUTOVERS:
+        own.copy(db, data, name, reason)
+    os.utime(db, (week, week))  # the copies only read it, but keep "off for a week" true
+    retire.record_gate(s, "p5", reason, {"passed": True, "not_checked": reason})
+    answers = {g: {"passed": True, "not_checked": reason} for g, *_ in retire.GATES}
+    st = retire.retire(s, reason, answers)
+    archive = st.get("archive")
+    print(f"retired dev copy in {out}: {', '.join(own.CUTOVERS)} copied, jimbo-dj's last database archived in "
+          f"backups/{archive.get('folder') if isinstance(archive, dict) else archive}", flush=True)
+    return st
+
+
+def run(vite: bool = False, build: bool = False, modules: str = "L,H,T,S", retired: bool = False) -> int:
+    if retired:
+        if not (RETIRED_DATA / "library.sqlite").exists():
+            retired_copy()
+        env = dev_env(db=None, data=RETIRED_DATA, modules=modules)
+        return _serve(env, vite, build, "dev data, jimbo-dj retired: TRAQFREQ_LEGACY_DB unset")
     if not SEED.exists():
         raise SystemExit("No dev data yet: run `scripts/dev.py` (fetch + seed) first.")
     DATA.mkdir(parents=True, exist_ok=True)
-    env = dev_env(modules=modules)
+    return _serve(dev_env(modules=modules), vite, build, "dev data, read-only")
+
+
+def _serve(env: dict[str, str], vite: bool, build: bool, what: str) -> int:
     web = ROOT / "web"
     if build or (not vite and not (web / "dist" / "index.html").exists()):
         if not (web / "node_modules").exists():
@@ -228,7 +291,7 @@ def run(vite: bool = False, build: bool = False, modules: str = "L,H,T,S") -> in
         if vite:
             print("API on http://127.0.0.1:4492, Vite on http://localhost:5173 (the Style guide is at /jimbo-ui)", flush=True)
             return subprocess.call(["npm", "run", "dev"], cwd=web)
-        print("traqfreq on http://127.0.0.1:4492 (dev data, read-only)", flush=True)
+        print(f"traqfreq on http://127.0.0.1:4492 ({what})", flush=True)
         return api.wait()
     except KeyboardInterrupt:
         return 0
@@ -249,11 +312,17 @@ def main(argv: list[str] | None = None) -> int:
         p.add_argument("--vite", action="store_true", help="Vite dev server (hot reload) beside the API")
         p.add_argument("--build", action="store_true", help="rebuild web/dist first")
         p.add_argument("--modules", default="L,H,T,S")
+        p.add_argument("--retired", action="store_true", help="T76: the retired copy (made if missing), no jimbo-dj")
+    sub.add_parser("retired", help="T76 (P8): make a retired copy in data/dev/retired/ (fresh each time)")
     a = ap.parse_args(argv)
     if a.cmd == "fetch":
         fetch(a.url)
     elif a.cmd == "seed":
         seed(tracks=a.tracks, rng_seed=a.seed, full=a.full)
+    elif a.cmd == "retired":
+        retired_copy()
+    elif a.retired:
+        return run(vite=a.vite, build=a.build, modules=a.modules, retired=True)
     else:
         if not SNAPSHOT.exists() and not SEED.exists():
             fetch()

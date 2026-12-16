@@ -90,7 +90,7 @@ Spec: [px-every-number.md](px-every-number.md). Asked by Ryan on 2026-12-03, a p
 ## P8 Retire jimbo-dj: T75–T77
 Spec: [p8-retire-jimbodj.md](p8-retire-jimbodj.md) (planned 2026-12-16; P7 keeps T45–T74). Gate: jimbo-dj off for a week (its file unchanged 7 days, no connection open), every cut-over owned with nothing missed, every gate passed (P5's recorded by hand); then `traqfreq-cutover retire` archives jimbo-dj's last database into the backups and traqfreq runs with no `TRAQFREQ_LEGACY_DB`. The native analyzer agent and jimbodj-text stay (jimbo-dj's checkout and venv stay; only its container stops).
 - **T75** Spec; the P8 gate (API, `scripts/p8_gate.py`, SETUP), P5 recorded by hand, `traqfreq-cutover retire` (refused until the gate passes; the archive; the leftover `mb_related`; the gates and switch-off checks frozen) and `unretire`; the reading connection on `library.sqlite` alone once retired; every GET endpoint answering without jimbo-dj. *Done (2026-12-16).*
-- **T76** Without jimbo-dj end to end: the PX crawl's every route and number page on a retired fixture, SETUP's legacy cards worded for after, the `/legacy` mount optional in compose, a retired dev copy.
+- **T76** Without jimbo-dj end to end: every URL the PX crawl opens answering the same on a retired fixture with `TRAQFREQ_LEGACY_DB` unset (`tests/test_retire_crawl.py`); SETUP and SERVERS worded for after; the `/legacy` mount optional (`JIMBODJ_DATA_DIR=` empty); `scripts/dev.py retired`. *Done (2026-12-16).*
 - **T77** After the live retirement: the gate record, docs, the data folder's last step (folded into T76 if nothing's left).
 - The other nine design directions ship as skins: later, not planned yet.
 

@@ -52,7 +52,10 @@ def create_app(settings: Settings | None = None, server_transport=None, ask_tran
 
     @app.get("/api/legacy/summary")
     def legacy_summary() -> dict:
-        return read_legacy(legacy.summary)
+        """SETUP's database card: jimbo-dj's numbers counted its way (T76: after the retirement, traqfreq's copies of
+        the same tables, ``retired`` true, so SETUP words it for after)."""
+        out = read_legacy(legacy.summary)
+        return {**out, "retired": own.retired(settings.data_dir) is not None}
 
     @app.get("/api/cutovers")
     def cutovers() -> dict:
@@ -231,8 +234,9 @@ def create_app(settings: Settings | None = None, server_transport=None, ask_tran
 
     @app.get("/api/legacy/activity")
     def legacy_activity() -> dict:
-        """Last scan and recent jobs, read from jimbo-dj's DB (read-only)."""
-        return read_legacy(legacy.activity)
+        """Last scan and recent jobs, read from jimbo-dj's DB (read-only). T76: after the retirement, from
+        traqfreq's library.sqlite (its own sync's meta.last_sync, the copied imports), ``retired`` true."""
+        return {**read_legacy(legacy.activity), "retired": own.retired(settings.data_dir) is not None}
 
     def read_history(fn):
         def run(conn):

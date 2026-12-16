@@ -7,7 +7,7 @@ import { TrackRow } from '@/components/ui/kit';
 import { ModuleHead } from '@/components/ModuleHead';
 import { NumLink, Px } from '@/components/NumLink';
 import { StatusBadge } from '@/components/StatusBadge';
-import { t, tf, tfParts, tMaybe, type StringKey } from '@/copy/t';
+import { t, tf, tfParts, tMaybe, tRetired, type StringKey } from '@/copy/t';
 import { copiesNumOf, matchesNum, rowsToNumber } from '@/app/numbers';
 import { post, useGet, type Load, type Posted } from '@/app/api';
 import { MODULE_SECTION, badge, type ModuleId } from '@/app/modules';
@@ -37,7 +37,7 @@ function Failed({ load }: { load: { state: 'failed'; status?: number } }) {
 }
 
 const plexState = (s: ServerStatus) => (s.server === 'plex'
-  ? { state: s.read ? 'ready' as const : 'needs' as const, label: t(s.read ? 'servers.plex.read' : 'servers.plex.unread') }
+  ? { state: s.read ? 'ready' as const : 'needs' as const, label: s.read ? tRetired('servers.plex.read', s.retired) : t('servers.plex.unread') }
   : { state: s.set_up ? 'ready' as const : 'off' as const, label: t(s.set_up ? 'servers.setUp' : 'servers.notSetUp') });
 
 // --- SETUP's SERVERS page --------------------------------------------------------------------------------
@@ -52,7 +52,8 @@ export function SetupServers({ query }: { query: string }) {
   return (
     <Page>
       <ModuleHead module="S" screen={t('servers.title')} back={{ to: '/setup', label: backTo('servers.back') }} lede={t('servers.intro')} />
-      <Note>{t('servers.readOnly')}</Note>
+      {/* T76 (P8): once jimbo-dj is retired, Plex's side is traqfreq's own sync */}
+      <Note>{tRetired('servers.readOnly', servers.state === 'ok' && servers.data.servers.some((x) => x.retired))}</Note>
       <h2 className="h-section">{t('servers.three')}</h2>
       {servers.state === 'loading' && <Waiting text={t('servers.loading')} />}
       {servers.state === 'failed' && <Failed load={servers} />}
@@ -93,7 +94,7 @@ function ServerCard({ s, snap, reload, onRefreshed }: { s: ServerStatus; snap?: 
       <Group label={tf('servers.facts', { s: serverName(s.server) })}><List bare>
         {plex && s.server_name && <KeyValue label={t('servers.plex.name')}>{s.server_name}</KeyValue>}
         {plex && s.version && <KeyValue label={t('servers.plex.version')}><Px kind="version">{s.version}</Px></KeyValue>}
-        {plex && s.last_sync != null && <KeyValue label={t('servers.plex.sync')}><Px kind="date">{unixUtc(s.last_sync)}</Px></KeyValue>}
+        {plex && s.last_sync != null && <KeyValue label={tRetired('servers.plex.sync', s.retired)}><Px kind="date">{unixUtc(s.last_sync)}</Px></KeyValue>}
         {plex && s.tracks != null && <KeyValue label={t('servers.plex.tracks')}><NumLink text={n(s.tracks, 'copy')} to={copiesNumOf('setup.copies')} /></KeyValue>}
         {!plex && s.url && <KeyValue label={t('servers.url')}><code>{s.url}</code></KeyValue>}
         {!plex && <SnapshotFacts snap={snap} />}
@@ -104,7 +105,7 @@ function ServerCard({ s, snap, reload, onRefreshed }: { s: ServerStatus; snap?: 
         ))}
       </List></Group>
       <Pad>
-        {plex ? <Note>{t('servers.plex.snapshot')}</Note> : <SnapshotLine snap={snap} s={s.server} />}
+        {plex ? <Note>{tRetired('servers.plex.snapshot', s.retired)}</Note> : <SnapshotLine snap={snap} s={s.server} />}
         {s.note && <Note>{s.note}</Note>}
       </Pad>
       {!plex && s.refresh && <RefreshPanel s={s} st={s.refresh} reload={reload} onRefreshed={onRefreshed} />}
