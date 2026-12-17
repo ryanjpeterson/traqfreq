@@ -216,7 +216,7 @@ jimbo-dj's `sync` job also imports Plex's plays and Last.fm's scrobbles, and the
 - **Rollback:** `rollback playlists`, and every push undone from the log.
 - **Gate:**
   - The P5 gate still passes on traqfreq's copy.
-  - A week of mixes and Keep fresh on all three servers per the switches, and nothing pushed that a switch didn't name.
+  - A week of mixes and Keep fresh on every server a mix is switched on for (at least one), per the switches, and nothing pushed that a switch didn't name. (2026-12-17: a server with no mix on is not used and not required; Ryan's Jellyfin and Navidrome are backups of Plex, never pushed to.)
   - Every push in the log with its undo, and one undone and redone on live data.
 - **Sessions:**
   - **T37:** NaviBeat, the copy, saving, the switches stored.

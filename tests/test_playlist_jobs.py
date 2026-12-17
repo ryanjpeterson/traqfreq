@@ -411,6 +411,22 @@ def test_a_week_passes(owned, fakes):
     assert c.get("/api/playlists/gate").json()["cutover"] == "playlists"
 
 
+def test_a_week_on_plex_alone_passes(owned, fakes):
+    # Jellyfin and Navidrome are backups of Plex, never pushed to (2026-12-17): with no mix on, they're not required
+    _week(owned, fakes)
+    for server in ("jellyfin", "navidrome"):
+        _switch(owned, "daily-mix", server, False)
+    by = {c["id"]: c for c in c4_gate.check(owned, now=_gate_now(owned))["checks"]}
+    rows = {r["server"]: r for r in by["servers"]["rows"]}
+    assert by["servers"]["passed"] and rows["plex"]["used"] and len(rows["plex"]["days"]) == 7
+    assert rows["jellyfin"]["used"] is False and rows["jellyfin"]["passed"] and rows["jellyfin"]["missing"] == []
+    assert "jellyfin: no mix switched on, not used" in _script().report(c4_gate.check(owned, now=_gate_now(owned)))
+    # no server in use at all isn't a pass
+    _switch(owned, "daily-mix", "plex", False)
+    _lib(owned, "UPDATE playlist_servers SET \"on\" = 0")
+    assert not {c["id"]: c for c in c4_gate.check(owned, now=_gate_now(owned))["checks"]}["servers"]["passed"]
+
+
 def test_what_fails(owned, fakes):
     g = c4_gate.check(owned, now=time.time())
     by = {c["id"]: c for c in g["checks"]}
