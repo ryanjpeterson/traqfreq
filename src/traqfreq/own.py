@@ -872,7 +872,7 @@ def main(argv: list[str] | None = None) -> int:
     | job-undo <run id> --reason … | jobs | file-tags --reason … | schedule | schedule-run <job> --reason …
     | schedule-switch <job> on|off --reason … | backup --reason … | backups | backup-check <day>
     | backup-restore <backup folder> <empty folder> | retire-gate | retire --reason … | unretire --reason …
-    | gate-record p5 --answer FILE --reason …``. Uses TRAQFREQ_DATA_DIR
+    | gate-record p5 --answer FILE --reason …`` (or ``gate-record c7 --reason … --accept``). Uses TRAQFREQ_DATA_DIR
     and TRAQFREQ_LEGACY_DB like the app. Run on the mini at deploy, never against real data in tests."""
     import argparse
 
@@ -938,9 +938,10 @@ def main(argv: list[str] | None = None) -> int:
     rt.add_argument("--reason", required=True)
     ur = sub.add_parser("unretire", help="T75 (P8): undo the retirement (reads go back to jimbo-dj's file)")
     ur.add_argument("--reason", required=True)
-    gr = sub.add_parser("gate-record", help="T75 (P8): record a script-only gate's answer (p5_gate.py --json)")
-    gr.add_argument("gate", choices=("p5",))
-    gr.add_argument("--answer", type=Path, required=True, help="the script's --json output, saved to a file")
+    gr = sub.add_parser("gate-record", help="T75 (P8): record a script-only gate's answer (p5_gate.py --json), or "
+                                            "accept a gate that can't pass, with a reason (--accept)")
+    gr.add_argument("gate", choices=("p5", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "d"))
+    gr.add_argument("--answer", type=Path, help="the script's --json output, saved to a file (required for p5)")
     gr.add_argument("--reason", required=True)
     gr.add_argument("--accept", action="store_true",
                     help="accept it without the script passing (the reason says why); shown and logged as accepted")
@@ -1031,10 +1032,12 @@ def main(argv: list[str] | None = None) -> int:
             if args.cmd == "unretire":
                 out = retire.unretire(s, args.reason)
             elif args.cmd == "gate-record":
-                try:
-                    answer = json.loads(args.answer.read_text())
-                except (OSError, ValueError) as e:
-                    raise CutoverError(f"can't read the answer: {e}") from e
+                answer = None
+                if args.answer is not None:
+                    try:
+                        answer = json.loads(args.answer.read_text())
+                    except (OSError, ValueError) as e:
+                        raise CutoverError(f"can't read the answer: {e}") from e
                 out = retire.record_gate(s, args.gate, args.reason, answer, accept=args.accept)
             else:
                 import dataclasses

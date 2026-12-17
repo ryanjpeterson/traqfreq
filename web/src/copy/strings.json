@@ -2719,7 +2719,7 @@
   "retire.gate.cleanRow": "{name}: clean",
   "retire.gate.dirtyRow": "{name}: {missed} rows new on jimbo-dj's side",
   "retire.gate.gates": "Every gate passed",
-  "retire.gate.gates.rule": "Cut-overs 1 to 7 and DISCOVER's as traqfreq answers them now; P5's from its script, recorded by hand (or accepted by hand, with the reason, when it can't pass).",
+  "retire.gate.gates.rule": "Cut-overs 1 to 7 and DISCOVER's as traqfreq answers them now; P5's from its script, recorded by hand. Any of them can be accepted by hand, with the reason, when it can't pass.",
   "retire.gate.gateRow": "{title} ({how}): {state}",
   "retire.gate.live": "checked now",
   "retire.gate.byHand": "recorded by hand",

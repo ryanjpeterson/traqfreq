@@ -57,8 +57,15 @@ each source), that's for Ryan to settle on the gate itself, not on P8.
 the same, but no tree's tracks the same, since traqfreq's library and plays have moved on since jimbo-dj stopped
 syncing on 15 Dec (and only drift further). Ryan decided to accept it: `traqfreq-cutover gate-record p5 --answer FILE
 --reason … --accept` records the script's answer as it is (`passed` false) and `accepted`, which counts for the P8
-gate and shows as "Accepted without passing" with the reason. P5 is the only gate recorded by hand, so the only one
-that can be accepted.
+gate and shows as "Accepted without passing" with the reason.
+
+**c7 accepted (2026-12-17):** the laptop restore (`scripts/c7_gate.py`, run 17 Dec with the server's settings) matched
+P1 to P4, but P5 differed by a few tracks in three trees: the live library moves on after the 01:30 backup (Plex sync
+at 02:00 and on the watcher, the 06:00 daily mix), so the restored P5 only matches in a run between 01:30 and 02:00.
+Ryan decided to accept it, so a live gate can now be accepted by hand too: `traqfreq-cutover gate-record c7 --reason
+… --accept` (no answer file needed). It counts for P8's gate while the gate doesn't pass by itself, and shows as
+accepted with the reason; a live gate is never recorded as passed by hand. The same run fixed the compare leaving out
+P3's snapshot ages (`age_s`), which move with the clock (PR #88).
 
 **P5 and the week:** p5 needs jimbo-dj up at :4490, and starting jimbo-dj restarts the week (check 2). So p5 is run
 **before** jimbo-dj is stopped, and its answer recorded then. If it doesn't pass because traqfreq's data has moved on

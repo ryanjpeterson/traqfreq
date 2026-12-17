@@ -26,9 +26,10 @@ from .c6_gate import EARLY, GRACE, _dues
 
 GATES = {"P1": "/api/history/compare", "P2": "/api/library/compare", "P3": "/api/servers/compare",
          "P4": "/api/tags/compare", "P5": "/api/playlists/compare"}
-# Keys that change from one asking to the next without the data changing: never compared.
+# Keys that change from one asking to the next without the data changing: never compared. ``age`` is P3's snapshot
+# age in seconds (``age_s``), which moves with the clock between the live and the restored asking.
 VOLATILE = ("at", "time", "stamp", "seconds", "took", "elapsed", "checked", "built", "cache", "hit", "ms", "url",
-            "today", "now", "key")
+            "today", "now", "key", "age")
 
 
 # --- the gate numbers ---------------------------------------------------------------------------------------------
