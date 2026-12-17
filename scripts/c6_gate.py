@@ -28,7 +28,7 @@ NAMES = {"jimbodj": "jimbo-dj's scheduler off", "owned": "the jobs' cut-overs ow
 
 
 def from_url(url: str) -> dict:
-    with urllib.request.urlopen(url.rstrip("/") + "/api/jobs/gate", timeout=300) as r:
+    with urllib.request.urlopen(url.rstrip("/") + "/api/jobs/gate?fresh=1", timeout=300) as r:
         return json.load(r)
 
 

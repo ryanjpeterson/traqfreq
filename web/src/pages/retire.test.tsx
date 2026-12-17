@@ -97,7 +97,7 @@ describe('SETUP after jimbo-dj is retired (T76)', () => {
     api({ '/api/legacy/summary': { ...summary, retired: false } });
     renderSetup();
     expect(await screen.findByText('Legacy database')).toBeTruthy();
-    expect(screen.getByText(/traqfreq reads jimbo-dj's database and never writes to it/)).toBeTruthy();
+    expect(screen.getByText(/opens jimbo-dj's, read-only, for anything it hasn't taken over/)).toBeTruthy();
   });
 
   it('every after copy has its usual copy', () => {

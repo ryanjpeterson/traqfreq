@@ -12,7 +12,7 @@ from datetime import date, datetime
 from urllib.parse import urlencode
 from zoneinfo import ZoneInfo
 
-from . import __version__, analysis, ask, backups, brand, c1_gate, c2_gate, c3_gate, c4_gate, c5_gate, c6_gate, c7_gate, counted, d_gate, discover_page, entities, file_tags, history, identity, imports, junction, legacy, library, library_gate, matching, neighbours, nightly, numbers, own, periods, playlog, plexsync, playlist_jobs, playlist_push, playlist_writes, playlists, playlists_compare, proposals, reach, reading, recap, release_tracks, retire, scheduler, servers, servers_gate, store, tagfix, tagpages, tags, tags_gate, wishlist
+from . import __version__, analysis, ask, backups, brand, c1_gate, c2_gate, c3_gate, c4_gate, c5_gate, c6_gate, c7_gate, counted, d_gate, discover_page, entities, file_tags, gatecache, history, identity, imports, junction, legacy, library, library_gate, matching, neighbours, nightly, numbers, own, periods, playlog, plexsync, playlist_jobs, playlist_push, playlist_writes, playlists, playlists_compare, proposals, reach, reading, recap, release_tracks, retire, scheduler, servers, servers_gate, store, tagfix, tagpages, tags, tags_gate, wishlist
 from .settings import Settings
 from . import modules as modules_mod
 
@@ -77,21 +77,34 @@ def create_app(settings: Settings | None = None, server_transport=None, ask_tran
         out["musicbrainz"] = playlog.mb_status(settings)
         return out
 
+    def kept(gid: str, fresh: bool) -> dict | None:
+        """The gate's answer built this hour (traqfreq.gatecache), as it was: its refusal raised again; None to ask it."""
+        hit = None if fresh else gatecache.read(settings.data_dir, gid)
+        if hit is None:
+            return None
+        if hit["status"] != 200:
+            raise HTTPException(hit["status"], hit["value"].get("detail"))
+        return gatecache.served(hit)
+
     @app.get("/api/cutovers/gate")
-    def cutovers_gate() -> dict:
+    def cutovers_gate(fresh: bool = False) -> dict:
         """T31: the gate of cut-over 1 (c1_gate): switch-off, tracks against Plex, Plex plays, Last.fm's count, the P1
         and P2 numbers moving only by what's new, and a sync and an import every night. Read-only; Plex and Last.fm
         with GET only. 409 before the copy. ``scripts/c1_gate.py --url`` prints it."""
+        if (hit := kept("c1", fresh)) is not None:  # the hourly answer (gatecache), unless ?fresh=1
+            return hit
         try:
             return c1_gate.check(settings, app.state.server_transport)
         except LookupError as e:
             raise HTTPException(409, str(e))
 
     @app.get("/api/imports/gate")
-    def imports_gate() -> dict:
+    def imports_gate(fresh: bool = False) -> dict:
         """T34: the gate of cut-over 2 (c2_gate): a week with nothing new on jimbo-dj's side, each upload against its
         files, ListenBrainz's count against its API, counted once, undo and redo (on the fixture, in CI). Read-only;
         ListenBrainz with GET only. 409 before the copy. ``scripts/c2_gate.py --url`` prints it."""
+        if (hit := kept("c2", fresh)) is not None:  # the hourly answer (gatecache), unless ?fresh=1
+            return hit
         try:
             return c2_gate.check(settings)
         except LookupError as e:
@@ -218,10 +231,12 @@ def create_app(settings: Settings | None = None, server_transport=None, ask_tran
         return _analysis(lambda: analysis.status(settings, version))
 
     @app.get("/api/analysis/gate")
-    def analysis_gate() -> dict:
+    def analysis_gate(fresh: bool = False) -> dict:
         """T35: the gate of cut-over 3 (c3_gate): a week with jimbo-dj's analyzer tables unmoved, a nightly run every
         night, every track new since cut-over 1 analysed, the Analysis numbers explained by the logged results, and
         the P5 trees (scripts/p5_gate.py). Read-only. 409 before the copy. ``scripts/c3_gate.py --url`` prints it."""
+        if (hit := kept("c3", fresh)) is not None:  # the hourly answer (gatecache), unless ?fresh=1
+            return hit
         try:
             return c3_gate.check(settings)
         except LookupError as e:
@@ -632,10 +647,12 @@ def create_app(settings: Settings | None = None, server_transport=None, ask_tran
         return read_discover(lambda c: neighbours.day_page(c, settings.tz))
 
     @app.get("/api/discover/gate")
-    def discover_gate() -> dict:
+    def discover_gate(fresh: bool = False) -> dict:
         """T48: DISCOVER's gate (d_gate): the same as jimbo-dj on the copy day, a week of jobs, every number and
         wishlist change accounted for. Read-only; answers whatever the switch (SETUP shows it). ``scripts/d_gate.py
         --url`` prints it."""
+        if (hit := kept("d", fresh)) is not None:  # the hourly answer (gatecache), unless ?fresh=1
+            return hit
         return d_gate.check(settings)
 
     def cached_answer(conn, name: str) -> dict:
@@ -1032,10 +1049,12 @@ def create_app(settings: Settings | None = None, server_transport=None, ask_tran
         return _tf(lambda: file_tags.run(settings, _reason(body)))
 
     @app.get("/api/tags/gate")
-    def tags_gate_c5() -> dict:
+    def tags_gate_c5(fresh: bool = False) -> dict:
         """The gate of cut-over 5 (c5_gate): a week with jimbo-dj's tag tables unmoved, a file_tags read every day,
         one batch previewed, applied and undone with Plex the same afterwards, and the P4 gate. Read-only. 409 before
         the copy."""
+        if (hit := kept("c5", fresh)) is not None:  # the hourly answer (gatecache), unless ?fresh=1
+            return hit
         def p4(conn):
             return tags_gate.compare(ladder_value(conn)["check"], tracks_value(conn), proposals_value(conn)["check"])
         if not tagfix.is_owned(settings):
@@ -1256,10 +1275,12 @@ def create_app(settings: Settings | None = None, server_transport=None, ask_tran
         return _pw(lambda: playlist_jobs.run(settings, job, _reason(body)))
 
     @app.get("/api/playlists/gate")
-    def playlists_gate() -> dict:
+    def playlists_gate(fresh: bool = False) -> dict:
         """The gate of cut-over 4 (c4_gate): a week with jimbo-dj's playlist tables unmoved, the jobs every day, pushes
         to all three servers every day, nothing pushed that a switch didn't name, every push undoable and one undone and
         redone, and the P5 trees (scripts/p5_gate.py). Read-only. 409 before the copy."""
+        if (hit := kept("c4", fresh)) is not None:  # the hourly answer (gatecache), unless ?fresh=1
+            return hit
         try:
             return c4_gate.check(settings)
         except LookupError as e:
@@ -1444,10 +1465,12 @@ def create_app(settings: Settings | None = None, server_transport=None, ask_tran
         return scheduler.state(settings)
 
     @app.get("/api/jobs/gate")
-    def jobs_gate() -> dict:
+    def jobs_gate(fresh: bool = False) -> dict:
         """The gate of cut-over 6 (c6_gate): a week with jimbo-dj's scheduler off, the cut-overs the jobs need owned,
         every job's runs in traqfreq's log and none missed, every run with its reason and undo. Read-only.
         ``scripts/c6_gate.py --url`` prints it."""
+        if (hit := kept("c6", fresh)) is not None:  # the hourly answer (gatecache), unless ?fresh=1
+            return hit
         return c6_gate.check(settings)
 
     @app.post("/api/jobs/{job}/run")
@@ -1479,16 +1502,22 @@ def create_app(settings: Settings | None = None, server_transport=None, ask_tran
         return backups.listing(settings) | {"job": scheduler.job_state(settings, "backup")}
 
     @app.get("/api/backups/gate")
-    def backups_gate() -> dict:
+    def backups_gate(fresh: bool = False) -> dict:
         """The gate of cut-over 7 (c7_gate): a week of backups, kept as planned, last night's checking again, and a
         restore on the laptop with the P1–P5 numbers equal. Read-only. ``scripts/c7_gate.py --url`` prints it."""
+        if (hit := kept("c7", fresh)) is not None:  # the hourly answer (gatecache), unless ?fresh=1
+            return hit
         return c7_gate.check(settings)
 
     @app.post("/api/backups/restores")
     def backups_restored(body: dict | None = None) -> dict:
         """The record of a restore on the laptop (``scripts/c7_gate.py``): ``{backup, restore, gates, reason, host}``,
         logged as a ``backup_restore`` run. It changes nothing else."""
-        return _step(lambda: backups.record_restore(settings, body or {}))
+        def record():
+            out = backups.record_restore(settings, body or {})
+            gatecache.forget(settings.data_dir)  # cut-over 7's gate counts this restore: asked again on the next read
+            return out
+        return _step(record)
 
     @app.get("/api/backups/{bid}/check")
     def backups_check(bid: str) -> dict:
@@ -1519,10 +1548,12 @@ def create_app(settings: Settings | None = None, server_transport=None, ask_tran
         return out
 
     @app.get("/api/retire/gate")
-    def retire_gate() -> dict:
+    def retire_gate(fresh: bool = False) -> dict:
         """The P8 gate "jimbo-dj off for a week": every cut-over owned, jimbo-dj's file unchanged for 7 days with no
         connection open, every switch-off check clean, every gate passed (c1–c7 and DISCOVER's asked now; P5's by
         hand). Frozen once retired. Read-only. ``scripts/p8_gate.py --url`` prints it."""
+        if (hit := kept("p8", fresh)) is not None:  # the hourly answer (gatecache), unless ?fresh=1
+            return hit
         retired = own.retired(settings.data_dir) is not None
         return retire.gate(settings, {} if retired else retire.gate_answers(app))
 
@@ -1530,6 +1561,8 @@ def create_app(settings: Settings | None = None, server_transport=None, ask_tran
     # T42: one scheduler for every job traqfreq has taken over (the nightly sync, the six playlist jobs, file_tags), at
     # jimbo-dj's times; TRAQFREQ_SCHEDULER=off stops it. Nothing runs before a job's cut-over is copied.
     scheduler.start(settings)
+    # Every gate's answer built once an hour, so SETUP's cards don't wait on them (TRAQFREQ_GATE_CACHE=off stops it).
+    gatecache.start(app, settings)
 
     if (settings.web_dir / "index.html").is_file():
         app.mount("/", SPAStaticFiles(directory=settings.web_dir, html=True), name="web")

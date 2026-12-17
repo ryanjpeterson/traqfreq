@@ -103,6 +103,10 @@ class Settings:
     # TRAQFREQ_RELEASE_TRACKS ("HH:MM" in TZ, 05:30 by default from the environment, after the journey's 04:30), once
     # discover is owned and MusicBrainz is on; off/None for a Settings made in code (tests).
     release_tracks: str | None = None
+    # Every gate's answer built once an hour in the background (traqfreq.gatecache), so SETUP's cards load at once;
+    # TRAQFREQ_GATE_CACHE=off asks every gate on each read, as before. On from the environment; off for a Settings
+    # made in code (tests), so no thread starts there.
+    gate_cache: bool = False
 
     @classmethod
     def from_env(cls, env: dict[str, str] | None = None) -> "Settings":
@@ -143,4 +147,5 @@ class Settings:
             backup=parse_nightly(env.get("TRAQFREQ_BACKUP", "01:30"), "TRAQFREQ_BACKUP"),
             discover_jobs=(env.get("TRAQFREQ_DISCOVER_JOBS") or "on").strip().lower() not in ("0", "off", "false", "no"),
             release_tracks=parse_nightly(env.get("TRAQFREQ_RELEASE_TRACKS", "05:30"), "TRAQFREQ_RELEASE_TRACKS"),
+            gate_cache=(env.get("TRAQFREQ_GATE_CACHE") or "on").strip().lower() not in ("0", "off", "false", "no"),
         )

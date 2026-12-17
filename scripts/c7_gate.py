@@ -251,7 +251,7 @@ def main(argv: list[str] | None = None) -> int:
             compared = restore_here(args, listing)
             if not args.no_record:
                 post(args.url, "/api/backups/restores", {**compared, "reason": REASON, "host": socket.gethostname()})
-        g = get(args.url, "/api/backups/gate")
+        g = get(args.url, "/api/backups/gate?fresh=1")
     except urllib.error.HTTPError as e:
         print(f"couldn't run: {e.code} {e.read().decode(errors='replace')}", file=sys.stderr)
         return 2

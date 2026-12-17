@@ -31,7 +31,7 @@ NAMES = {"owned": "every cut-over owned", "off": "jimbo-dj off for a week", "swi
 
 
 def from_url(url: str) -> dict:
-    with urllib.request.urlopen(url.rstrip("/") + "/api/retire/gate", timeout=900) as r:
+    with urllib.request.urlopen(url.rstrip("/") + "/api/retire/gate?fresh=1", timeout=900) as r:
         return json.load(r)
 
 

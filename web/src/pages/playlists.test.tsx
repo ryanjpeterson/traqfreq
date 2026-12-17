@@ -73,7 +73,7 @@ describe('the saved playlists', () => {
 
   it('shows an empty state when jimbo-dj has no saved playlists table', async () => {
     open('/library/playlists', {});
-    expect(await screen.findByText("jimbo-dj's database has no saved playlists yet.")).toBeTruthy();
+    expect(await screen.findByText('No saved playlists yet.')).toBeTruthy();
   });
 });
 

@@ -28,7 +28,7 @@ NAMES = {"week": "week", "nights": "nightly runs", "new_tracks": "new tracks ana
 
 
 def from_url(url: str) -> dict:
-    with urllib.request.urlopen(url.rstrip("/") + "/api/analysis/gate", timeout=900) as r:
+    with urllib.request.urlopen(url.rstrip("/") + "/api/analysis/gate?fresh=1", timeout=900) as r:
         return json.load(r)
 
 

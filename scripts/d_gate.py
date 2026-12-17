@@ -146,7 +146,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args(argv)
     try:
-        s, g = get(args.url, "/api/discover/gate")
+        s, g = get(args.url, "/api/discover/gate?fresh=1")
         if s != 200 or not isinstance(g, dict):
             print(f"couldn't run: {s} {g}", file=sys.stderr)
             return 2
