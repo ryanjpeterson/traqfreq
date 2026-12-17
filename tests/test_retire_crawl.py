@@ -26,10 +26,11 @@ from traqfreq.app import create_app
 from traqfreq.settings import Settings
 
 ANSWERS = ROOT / "web/src/pages/numbers.answers.json"
-# Cache times, plus: retired (the flag itself) and stamp (the cache key names the file read, jimbodj.sqlite then
-# library.sqlite).
+# Cache times, plus: retired (the flag itself), stamp (the cache key names the file read, jimbodj.sqlite then
+# library.sqlite) and age_s (a snapshot's age in whole seconds, round(now - read_at): the two asks are a moment apart,
+# so it can tick over between them).
 VOLATILE = {"seconds", "built_at", "hit", "cache", "took", "read_at", "elapsed", "checked_at", "at_now", "now",
-            "stamp", "retired"}
+            "stamp", "retired", "age_s"}
 # Answers worded for after (SETUP's and SERVERS' copy, T76): the same apart from these keys.
 WORDED = {"/api/servers": {"source"}}
 # Answers that are about jimbo-dj or the cut-overs themselves, so they differ once it's retired, and why.
@@ -49,6 +50,13 @@ def _strip(v, drop=frozenset()):
     if isinstance(v, list):
         return [_strip(x, drop) for x in v]
     return v
+
+
+def test_strip_leaves_out_a_snapshot_age():
+    # CI on 2026-12-17: /api/servers/matches?server=jellyfin differed only by snapshots[0].age_s, a second apart
+    before = {"snapshots": [{"server": "jellyfin", "age_s": 352800, "items": 9}]}
+    after = {"snapshots": [{"server": "jellyfin", "age_s": 352801, "items": 9}]}
+    assert _strip(before) == _strip(after) == {"snapshots": [{"server": "jellyfin", "items": 9}]}
 
 
 def _differs(path: str) -> str | None:
