@@ -205,7 +205,7 @@ def test_command(legacy_db, data_dir, monkeypatch, capsys):
     assert own.main(["rollback", "plex", "--reason", "back"]) == 0
 
 
-_VOLATILE = {"seconds", "built_at", "hit", "cache", "took", "read_at", "elapsed"}
+_VOLATILE = {"seconds", "built_at", "hit", "cache", "took", "read_at", "elapsed", "age_s"}  # age_s: round(now - read_at)
 
 
 def _strip(v):
