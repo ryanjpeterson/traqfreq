@@ -13,6 +13,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - T75: SETUP's "Retiring jimbo-dj" card: where traqfreq reads from, the retirement and its archive (checked again on every look), and the P8 gate's four checks.
 
 ### Changed
+- A playlist pushed to Plex is described as traqfreq's, with when: its saved summary with "Made by jimbo-dj." replaced by "Made by traqfreq. Updated 17 Dec 2026, 06:01." (in TZ), set on every push, the nightly jobs' included. The saved summary and jimbo-dj's vendored code are unchanged.
 - Cut-over 4's gate requires nightly pushes only to servers with a mix switched on (at least one); a server with none (Jellyfin and Navidrome, kept as backups of Plex) shows as not used.
 - SETUP's gate cards load at once: every gate's answer (cut-overs 1–7, DISCOVER, P8) is built once an hour in the background and kept in `traqfreq.sqlite` (`TRAQFREQ_GATE_CACHE`, on); `?fresh=1` asks it now, as every gate script and the retirement do; a copy, rollback, gate record, restore or retirement clears them.
 - The app no longer says it reads from jimbo-dj where it reads traqfreq's own library: LIBRARY's card, SETUP's intro, and the loading, empty and error messages of HISTORY, LIBRARY, TAGS, SERVERS, playlists and DISCOVER.

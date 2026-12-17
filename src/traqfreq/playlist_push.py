@@ -33,6 +33,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import logging
 import sqlite3
 import threading
 import time
@@ -47,6 +48,25 @@ from .settings import Settings
 from .vendor import config, playlists, store
 
 SERVERS = pw.SERVERS
+log = logging.getLogger(__name__)
+# The end of every summary jimbo-dj's vendored code writes ("… Made by jimbo-dj."), and of one traqfreq wrote before.
+_MADE_BY = ("Made by jimbo-dj.", MARK)
+
+
+def description(summary: str | None, at: float, tz: str | None = None) -> str:
+    """The playlist's description on Plex: its saved summary with jimbo-dj's sign-off (and any older "Made by
+    traqfreq. Updated …") replaced by traqfreq's and when this push was made, in TZ: "… Made by traqfreq. Updated
+    17 Dec 2026, 10:28." The saved summary itself is left as it is."""
+    import datetime as dt
+    from zoneinfo import ZoneInfo
+
+    text = (summary or "").strip()
+    cut = min((i for i in (text.find(m) for m in _MADE_BY) if i >= 0), default=-1)
+    if cut >= 0:
+        text = text[:cut].rstrip()
+    when = dt.datetime.fromtimestamp(at, ZoneInfo(tz)) if tz else dt.datetime.fromtimestamp(at).astimezone()
+    stamp = f"{MARK} Updated {when.day} {when:%b %Y, %H:%M}."
+    return f"{text} {stamp}" if text else stamp
 JOB_PUSH, JOB_PUSH_UNDO = "playlist_push", "playlist_push_undo"
 REQUIRED = {"plex": (("plex_token", "TRAQFREQ_PLEX_TOKEN"),),
             "jellyfin": (("jellyfin_url", "TRAQFREQ_JELLYFIN_URL"), ("jellyfin_key", "TRAQFREQ_JELLYFIN_KEY"),
@@ -95,7 +115,19 @@ class _Plex(_Target):
 
     def __init__(self, settings: Settings):
         self.s = config.from_traqfreq(settings)
+        self.tz = settings.tz
         self.client = PlexPlaylistServer(self.s.plex_url, self.s.plex_token)
+
+    def _describe(self, con, pid: int, key: str) -> None:
+        """Plex's description of the playlist just pushed: traqfreq's, with when (``description``). A failure is only
+        logged, as jimbo-dj treats the summary: the push itself stands."""
+        row = con.execute("SELECT summary FROM saved_playlists WHERE id = ?", (pid,)).fetchone()
+        try:
+            pl = self.client.fetchPlaylist(key)
+            if pl is not None:
+                pl.editSummary(description(row[0] if row else "", time.time(), self.tz))
+        except Exception as e:  # noqa: BLE001 - the description is a nicety, as in jimbo-dj
+            log.info("couldn't set the description of Plex playlist %s: %s", key, e)
 
     def now(self, title: str, key: str | None) -> dict | None:
         pl = None
@@ -119,6 +151,7 @@ class _Plex(_Target):
     def put(self, con, pid: int, title: str, ids: list[str], now: dict | None) -> str:
         """jimbo-dj's store.sync with the switch on: playlists.push by title, in place (its ratingKey kept)."""
         r = store.sync(con, self.client, self.s, pid)
+        self._describe(con, pid, str(r["rating_key"]))
         return str(r["rating_key"])
 
     def take_off(self, con, pid: int, title: str, now: dict) -> None:
