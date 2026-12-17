@@ -2693,6 +2693,7 @@
   "retire.notRetired": "Not retired",
   "retire.passed": "Passed",
   "retire.notPassed": "Not passed",
+  "retire.accepted": "Accepted without passing",
   "retire.reads.traqfreq": "traqfreq reads only its own library.sqlite. jimbo-dj's database isn't opened any more.",
   "retire.reads.jimbodj": "traqfreq still reads jimbo-dj's database for anything it doesn't own, read-only.",
   "retire.reads.none": "No database to read: TRAQFREQ_LEGACY_DB isn't set and jimbo-dj isn't retired.",
@@ -2718,10 +2719,11 @@
   "retire.gate.cleanRow": "{name}: clean",
   "retire.gate.dirtyRow": "{name}: {missed} rows new on jimbo-dj's side",
   "retire.gate.gates": "Every gate passed",
-  "retire.gate.gates.rule": "Cut-overs 1 to 7 and DISCOVER's as traqfreq answers them now; P5's from its script, recorded by hand.",
+  "retire.gate.gates.rule": "Cut-overs 1 to 7 and DISCOVER's as traqfreq answers them now; P5's from its script, recorded by hand (or accepted by hand, with the reason, when it can't pass).",
   "retire.gate.gateRow": "{title} ({how}): {state}",
   "retire.gate.live": "checked now",
   "retire.gate.byHand": "recorded by hand",
   "retire.gate.recorded": "Recorded {at}: {reason}",
+  "retire.gate.accepted": "Accepted {at} without its script passing: {reason}",
   "retire.source": "/api/retire and /api/retire/gate · python scripts/p8_gate.py --url · traqfreq-cutover retire"
 }

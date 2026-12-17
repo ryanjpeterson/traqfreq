@@ -43,6 +43,20 @@ describe('retiring jimbo-dj (T75)', () => {
     expect(screen.queryByText(/^Frozen at retirement/)).toBeNull();
   });
 
+  it('before: P5 accepted without passing, with its reason', async () => {
+    const gate = JSON.parse(JSON.stringify(R.before.gate)) as { checks: { id: string; rows?: Record<string, unknown>[] }[] };
+    const p5 = gate.checks.find((c) => c.id === 'gates')!.rows!.find((r) => r.id === 'p5')!;
+    Object.assign(p5, { passed: true, accepted: true, error: null,
+      record: { id: 2, at: '2026-12-16T19:30:00Z', reason: "jimbo-dj's data frozen since 15 Dec", accepted: true } });
+    api({ [RETIRE_API]: R.before.state, [RETIRE_GATE_API]: gate });
+    render(<MemoryRouter><RetireCard /></MemoryRouter>);
+    const list = await screen.findByRole('list', { name: 'P8 gate' });
+    const gates = within(list).getByText('Every gate passed').closest('[data-check]') as HTMLElement;
+    expect(within(gates).getByText('Same tracks as jimbo-dj (scripts/p5_gate.py) (recorded by hand): Accepted without passing')).toBeTruthy();
+    expect(within(gates).getByText(/without its script passing: jimbo-dj's data frozen since 15 Dec$/)).toBeTruthy();
+    expect(within(gates).queryByText(/traqfreq-cutover gate-record p5/)).toBeNull();
+  });
+
   it('after: retired, the archive checks, the gate frozen as it was', async () => {
     api({ [RETIRE_API]: R.after.state, [RETIRE_GATE_API]: R.after.gate });
     render(<MemoryRouter><RetireCard /></MemoryRouter>);

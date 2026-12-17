@@ -11,14 +11,14 @@ export type RetireState = {
   retired: boolean; reads: 'traqfreq' | 'jimbodj' | null; legacy_db_set: boolean; legacy_db_present: boolean;
   at?: string; reason?: string; archive?: RetireArchive | null; archive_check?: { ok: boolean; error?: string };
   leftovers?: Record<string, { jimbodj: number; traqfreq: number }>;
-  records: Record<string, { at: string; passed: boolean; reason: string }>;
+  records: Record<string, { at: string; passed: boolean; accepted?: boolean; reason: string }>;
 };
 export type P8Check = { id: 'owned' | 'off' | 'switch_off' | 'gates'; passed: boolean } & Record<string, unknown>;
 export type P8OwnedRow = { name: string; title: string; state: string };
 export type P8SwitchRow = { name: string; clean: boolean; missed: number | null; error: string | null };
 export type P8GateRow = {
-  id: string; title: string; how: 'live' | 'by_hand'; passed: boolean; error?: string | null;
-  record?: { at: string; reason: string } | null;
+  id: string; title: string; how: 'live' | 'by_hand'; passed: boolean; accepted?: boolean; error?: string | null;
+  record?: { at: string; reason: string; accepted?: boolean } | null;
 };
 export type P8Gate = {
   passed: boolean; checks: P8Check[]; checked_at: string; frozen: boolean; frozen_at?: string;

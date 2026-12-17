@@ -81,9 +81,10 @@ function GateLine({ c }: { c: P8Check }) {
   } else if (c.id === 'gates') {
     for (const r of (c.rows as P8GateRow[] | undefined) ?? []) {
       const how = t(r.how === 'by_hand' ? 'retire.gate.byHand' : 'retire.gate.live');
-      lines.push(<Px kind="label">{tf('retire.gate.gateRow', { title: r.title, how, state: t(r.passed ? 'retire.passed' : 'retire.notPassed') })}</Px>);
+      const st = r.accepted ? 'retire.accepted' : r.passed ? 'retire.passed' : 'retire.notPassed';
+      lines.push(<Px kind="label">{tf('retire.gate.gateRow', { title: r.title, how, state: t(st) })}</Px>);
       if (!r.passed && r.error) lines.push(r.error);
-      if (r.record) lines.push(<Px kind="date">{tf('retire.gate.recorded', { at: r.record.at, reason: r.record.reason })}</Px>);
+      if (r.record) lines.push(<Px kind="date">{tf(r.accepted ? 'retire.gate.accepted' : 'retire.gate.recorded', { at: r.record.at, reason: r.record.reason })}</Px>);
     }
   }
   return (

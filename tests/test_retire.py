@@ -14,6 +14,7 @@ import os
 import sqlite3
 import time
 from dataclasses import replace
+from unittest import mock
 
 import pytest
 from fastapi.testclient import TestClient
@@ -124,6 +125,38 @@ def test_record_gate_by_hand_only(owned_all):
     assert rec["passed"] is False
     assert _p5(owned_all)["passed"] is True  # the newest record counts
     assert own.runs(owned_all.data_dir, 5, retire.RECORD_JOB)[0]["counts"]["gate"] == "p5"
+
+
+def test_record_p5_accepted_without_passing(owned_all, tmp_path):
+    # P5 can't pass once jimbo-dj's data is frozen and traqfreq's moves on: Ryan accepts it, with the reason
+    answer = {"passed": False, "trees": 10}
+    rec = retire.record_gate(owned_all, "p5", "accepted: jimbo-dj frozen since 15 Dec", answer, accept=True)
+    assert rec["passed"] is False and rec["accepted"] is True and rec["answer"] == answer
+    row = next(r for c in retire.gate(owned_all, {})["checks"] if c["id"] == "gates" for r in c["rows"] if r["id"] == "p5")
+    assert row["passed"] is True and row["accepted"] is True and row["record"]["accepted"] is True
+    run = own.runs(owned_all.data_dir, 5, retire.RECORD_JOB)[0]
+    assert run["counts"]["accepted"] is True and "accepted without passing" in run["note"]
+    # a passing answer is a pass, not an acceptance; a newer record replaces it
+    rec = retire.record_gate(owned_all, "p5", REASON, {"passed": True}, accept=True)
+    assert rec["passed"] is True and rec["accepted"] is False
+    # the command: --accept
+    ans = tmp_path / "p5.json"
+    ans.write_text(json.dumps(answer))
+    with mock.patch.dict(os.environ, {"TRAQFREQ_DATA_DIR": str(owned_all.data_dir), "TRAQFREQ_SCHEDULER": "off"}):
+        assert own.main(["gate-record", "p5", "--answer", str(ans), "--reason", REASON, "--accept"]) == 0
+    assert retire.records(owned_all.data_dir)["p5"]["accepted"] is True
+
+
+def test_gate_records_gets_its_column_on_an_older_file(owned_all):
+    # a library.sqlite made before "accepted": the column is added on the next connection, old rows not accepted
+    con = sqlite3.connect(own.path(owned_all.data_dir))
+    con.execute("DROP TABLE gate_records")
+    con.execute("CREATE TABLE gate_records (id INTEGER PRIMARY KEY AUTOINCREMENT, gate TEXT NOT NULL, at REAL NOT NULL, "
+                "passed INTEGER NOT NULL, reason TEXT NOT NULL, answer TEXT)")
+    con.execute("INSERT INTO gate_records (gate, at, passed, reason, answer) VALUES ('p5', 1, 0, 'old', NULL)")
+    con.commit()
+    con.close()
+    assert retire.records(owned_all.data_dir)["p5"]["accepted"] is False
 
 
 def test_retire_refused_until_gate(owned_all, jd):
