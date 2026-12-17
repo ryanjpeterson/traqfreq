@@ -1,11 +1,11 @@
-"""P6 cut-over 4 gate ("Playlists"): a week of mixes and Keep fresh on all three servers as the switches say, nothing
+"""P6 cut-over 4 gate ("Playlists"): a week of mixes and Keep fresh on every server in use as the switches say, nothing
 pushed that a switch didn't name, every push undoable and one undone and redone. Read-only.
 
 Asks a deployed traqfreq for ``GET /api/playlists/gate`` and prints its six checks:
 
 1. week: the playlists cut-over is owned, jimbo-dj's playlist tables haven't moved, and the copy is 7 days old;
 2. jobs: the daily mix, On this day and Keep fresh ran well every day; the weekly mix, the dig and re-clustering in the week;
-3. servers: Plex, Jellyfin and Navidrome each have a mix switched on and a job pushed to each of them every day;
+3. servers: a job pushed every day to each server with a mix switched on (at least one; one with none is not used);
 4. switches: every push went the way its switch said (made or replaced when on, taken off when off);
 5. undo: every push keeps the server's list before it, and one was undone and pushed again;
 6. P5 trees: run scripts/p5_gate.py against traqfreq and jimbo-dj (not checked here).
@@ -24,7 +24,7 @@ import sys
 import urllib.error
 import urllib.request
 
-NAMES = {"week": "week", "jobs": "the jobs", "servers": "all three servers", "switches": "only what a switch named",
+NAMES = {"week": "week", "jobs": "the jobs", "servers": "every server in use", "switches": "only what a switch named",
          "undo": "undo and redo", "p5": "P5 trees"}
 
 
@@ -55,6 +55,9 @@ def _detail(c: dict) -> list[str]:
     if i == "servers":
         out = []
         for r in c["rows"]:
+            if not r.get("used", True):
+                out.append(f"   {r['server']}: no mix switched on, not used")
+                continue
             out.append(f"   {r['server']}: {r['mixes_on']} mixes switched on, {r['job_pushes']} job pushes, "
                        f"{len(r['days'])} of 7 days" + ("" if r["passed"] else "  NOT PASSED"))
             out += [f"      failed {f['day']} {f['title']}: {f['why']}" for f in r["failed"]]

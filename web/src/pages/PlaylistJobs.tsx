@@ -89,7 +89,9 @@ function GateLine({ c }: { c: C4Check }) {
     }
   } else if (c.id === 'servers') {
     for (const r of (c.rows as C4ServerRow[]) ?? []) {
-      lines.push(tf('c4.gate.server', { server: t(`c4.server.${r.server}` as StringKey), on: n(r.mixes_on), pushes: n(r.job_pushes), days: n(r.days.length), state: ok(r.passed) }));
+      lines.push(r.used === false
+        ? tf('c4.gate.serverUnused', { server: t(`c4.server.${r.server}` as StringKey) })
+        : tf('c4.gate.server', { server: t(`c4.server.${r.server}` as StringKey), on: n(r.mixes_on), pushes: n(r.job_pushes), days: n(r.days.length), state: ok(r.passed) }));
     }
   } else if (c.id === 'switches') {
     lines.push(tf('c4.gate.switchesBody', { pushes: n(c.pushes), wrong: n(c.wrong) }));

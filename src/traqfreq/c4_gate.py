@@ -1,6 +1,6 @@
 """T39: the gate of P6 cut-over 4, "Playlists" (docs/specs/t29-cutovers.md). Read-only.
 
-A week of mixes and Keep fresh on all three servers as the switches say, nothing pushed that a switch didn't name,
+A week of mixes and Keep fresh on every server a mix is switched on for, as the switches say, nothing pushed that a switch didn't name,
 every push in the log with its undo and one undone and redone, and the P5 trees still passing. Six checks, each with
 the rows behind it:
 
@@ -10,9 +10,10 @@ the rows behind it:
 2. **The jobs, every day:** each of the last 7 days (before today, in TZ) the daily mix, On this day and Keep fresh
    ran and ended well (``runs``: ``playlist_job_<job>``); the weekly mix, the library dig and re-clustering each ran
    well within the week (a re-cluster skipped while less than 95% is analysed counts, as in jimbo-dj).
-3. **On all three servers:** for Plex, Jellyfin and Navidrome, at least one mix has its switch on, and each of the
-   last 7 days a job pushed to that server (a ``playlist_log`` push whose reason names a job). Failed job pushes are
-   named.
+3. **On every server in use:** a server is in use when at least one mix has its switch on for it; each of the last 7
+   days a job pushed to each server in use (a ``playlist_log`` push whose reason names a job), and at least one server
+   is in use. A server with no mix on (Ryan's Jellyfin and Navidrome: backups of Plex, never pushed to) is shown as
+   not used and not required (decided 2026-12-17). Failed job pushes are named.
 4. **Only what a switch named:** every push since the copy went the way its switch said at that moment: made or
    replaced with the switch on, taken off with it off.
 5. **Every push undoable, one undone and redone:** every push since the copy keeps the server's list before it (its
@@ -98,9 +99,10 @@ def servers(con, pushes: list[dict], runs: list[dict], settings, now: float) -> 
                   for r in runs if r["job"] in playlist_jobs.RUN_JOB.values()
                   for f in (r["counts"].get("push_failures") or []) if f["server"] == server]
         missing = [d for d in dates if d not in days]
-        rows.append({"server": server, "mixes_on": on, "job_pushes": len(mine), "days": days, "missing": missing,
-                     "failed": failed[:EXAMPLES], "passed": on > 0 and not missing})
-    return {"id": "servers", "passed": all(r["passed"] for r in rows), "rows": rows}
+        used = on > 0
+        rows.append({"server": server, "mixes_on": on, "used": used, "job_pushes": len(mine), "days": days,
+                     "missing": missing if used else [], "failed": failed[:EXAMPLES], "passed": not used or not missing})
+    return {"id": "servers", "passed": any(r["used"] for r in rows) and all(r["passed"] for r in rows), "rows": rows}
 
 
 # --- 4 --------------------------------------------------------------------------------------------------------

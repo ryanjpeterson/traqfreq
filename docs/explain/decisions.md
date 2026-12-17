@@ -2,6 +2,11 @@
 
 ## Log
 
+### 2026-12-17 — Cut-over 4 needs pushes only to the servers in use
+- **Context:** cut-over 4's gate wanted a mix switched on, and a job push every night, for Plex, Jellyfin and Navidrome. Ryan keeps Jellyfin and Navidrome as backups of Plex and never pushes playlists to them.
+- **Decision:** a server is in use when a mix is switched on for it; the gate needs a job push every night to each server in use and at least one in use. One with no mix on shows as "not used". The rest of the gate (the jobs, only what a switch named, one push undone and redone) is unchanged.
+- **Consequences:** switching a mix on for Jellyfin or Navidrome later makes that server count again, a week of pushes included.
+
 ### 2026-12-17 — Gates that can't pass are accepted by hand with a reason; every gate's answer is built hourly
 - **Context:** with jimbo-dj frozen since 15 Dec, P5 (its script compares against a running jimbo-dj) and cut-over 7's laptop restore (the live P5 numbers move on after the 01:30 backup) can't pass, and cut-over 2 needs uploads of exports jimbo-dj never kept, though its plays came over with cut-over 1's copy. On live data asking every gate takes 7–60 s each, and SETUP asked all of them on every load.
 - **Decision:** `traqfreq-cutover gate-record <gate> --reason … --accept` records a gate accepted without passing (P5 with its script's answer; c1–c7 and DISCOVER's with none); it counts for the P8 gate only while the gate doesn't pass by itself, and shows as accepted with the reason. Accepted on 16–17 Dec: P5, c7, c2. And a background thread (`gatecache.py`, `TRAQFREQ_GATE_CACHE`, on by default) asks every gate once an hour and keeps the answers in `traqfreq.sqlite`; the endpoints serve them (with `cached`) unless asked `?fresh=1`, which every gate script and the retirement do; a copy, rollback, gate record, restore or retirement clears them.
