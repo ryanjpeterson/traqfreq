@@ -28,7 +28,7 @@ NAMES = {"switch_off": "switch-off", "tracks": "tracks", "plex_plays": "Plex pla
 
 
 def from_url(url: str) -> dict:
-    with urllib.request.urlopen(url.rstrip("/") + "/api/cutovers/gate", timeout=900) as r:
+    with urllib.request.urlopen(url.rstrip("/") + "/api/cutovers/gate?fresh=1", timeout=900) as r:
         return json.load(r)
 
 

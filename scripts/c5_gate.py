@@ -30,7 +30,7 @@ NAMES = {"week": "week", "file_tags": "the file_tags read", "batch": "one batch 
 
 
 def from_url(url: str) -> dict:
-    with urllib.request.urlopen(url.rstrip("/") + "/api/tags/gate", timeout=900) as r:
+    with urllib.request.urlopen(url.rstrip("/") + "/api/tags/gate?fresh=1", timeout=900) as r:
         return json.load(r)
 
 

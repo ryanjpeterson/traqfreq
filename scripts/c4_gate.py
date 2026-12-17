@@ -29,7 +29,7 @@ NAMES = {"week": "week", "jobs": "the jobs", "servers": "all three servers", "sw
 
 
 def from_url(url: str) -> dict:
-    with urllib.request.urlopen(url.rstrip("/") + "/api/playlists/gate", timeout=300) as r:
+    with urllib.request.urlopen(url.rstrip("/") + "/api/playlists/gate?fresh=1", timeout=300) as r:
         return json.load(r)
 
 

@@ -2,6 +2,12 @@
 
 ## Log
 
+### 2026-12-17 — Gates that can't pass are accepted by hand with a reason; every gate's answer is built hourly
+- **Context:** with jimbo-dj frozen since 15 Dec, P5 (its script compares against a running jimbo-dj) and cut-over 7's laptop restore (the live P5 numbers move on after the 01:30 backup) can't pass, and cut-over 2 needs uploads of exports jimbo-dj never kept, though its plays came over with cut-over 1's copy. On live data asking every gate takes 7–60 s each, and SETUP asked all of them on every load.
+- **Decision:** `traqfreq-cutover gate-record <gate> --reason … --accept` records a gate accepted without passing (P5 with its script's answer; c1–c7 and DISCOVER's with none); it counts for the P8 gate only while the gate doesn't pass by itself, and shows as accepted with the reason. Accepted on 16–17 Dec: P5, c7, c2. And a background thread (`gatecache.py`, `TRAQFREQ_GATE_CACHE`, on by default) asks every gate once an hour and keeps the answers in `traqfreq.sqlite`; the endpoints serve them (with `cached`) unless asked `?fresh=1`, which every gate script and the retirement do; a copy, rollback, gate record, restore or retirement clears them.
+- **Alternatives:** relaxing each gate's checks (they'd stop saying what they check); restarting jimbo-dj for P5 (restarts P8's week); a cache built on read (the first load still waits a minute).
+- **Consequences:** no gate is waived silently: each acceptance is a logged record with its reason, on SETUP's P8 card. SETUP's gate cards can be up to an hour old (their `checked_at` says when); decisions use fresh answers.
+
 ### 2026-12-16 — After the retirement, compose mounts nothing of jimbo-dj's when its two settings are empty
 - **Context:** T75's retirement leaves `TRAQFREQ_LEGACY_DB` and the `/legacy:ro` mount in compose (ignored once retired). P8 ends with traqfreq running without them, and jimbo-dj's data folder is deleted last.
 - **Decision (T76):** compose keeps its defaults (jimbo-dj's folder, its `jimbodj.sqlite`) while the two settings are unset, and `JIMBODJ_DATA_DIR=` / `TRAQFREQ_LEGACY_DB=` set empty in `.env` mount an empty `./data/no-legacy` and read nothing of jimbo-dj's. SETUP and SERVERS word their cards for after from a `retired` flag in their answers (`*.retired` copy). Checked by asking every URL the PX crawl opens before and after a retirement on the fixture: the same answers apart from those about jimbo-dj itself (cut-overs, the scheduler check, the log).

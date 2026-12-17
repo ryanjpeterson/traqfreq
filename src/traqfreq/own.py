@@ -21,7 +21,7 @@ from pathlib import Path
 from typing import Callable
 from urllib.parse import quote
 
-from . import legacy
+from . import gatecache, legacy
 
 FILE = "library.sqlite"
 SCHEMA = """
@@ -621,6 +621,7 @@ def copy(legacy_db: Path, data_dir: Path, name: str, reason: str) -> dict:
     finally:
         conn.close()
     _check_reader(legacy_db, data_dir, name, check)
+    gatecache.forget(data_dir)  # the gates answer differently now: asked again on the next read
     return record(data_dir, name)
 
 
@@ -698,6 +699,7 @@ def rollback(data_dir: Path, name: str, reason: str) -> dict:
             raise
     finally:
         conn.close()
+    gatecache.forget(data_dir)  # the gates answer differently now: asked again on the next read
     return record(data_dir, name)
 
 

@@ -13,6 +13,8 @@ All notable changes to this project are documented here. The format follows [Kee
 - T75: SETUP's "Retiring jimbo-dj" card: where traqfreq reads from, the retirement and its archive (checked again on every look), and the P8 gate's four checks.
 
 ### Changed
+- SETUP's gate cards load at once: every gate's answer (cut-overs 1–7, DISCOVER, P8) is built once an hour in the background and kept in `traqfreq.sqlite` (`TRAQFREQ_GATE_CACHE`, on); `?fresh=1` asks it now, as every gate script and the retirement do; a copy, rollback, gate record, restore or retirement clears them.
+- The app no longer says it reads from jimbo-dj where it reads traqfreq's own library: LIBRARY's card, SETUP's intro, and the loading, empty and error messages of HISTORY, LIBRARY, TAGS, SERVERS, playlists and DISCOVER.
 - P8: a live gate that can't pass can be accepted by hand with a reason, as P5 can (`traqfreq-cutover gate-record c7 --reason … --accept`); it counts for P8's gate while it doesn't pass by itself, shown as accepted.
 - Cut-over 7's laptop restore no longer compares P3's snapshot ages (`age_s`): they move with the clock between the live and the restored asking.
 - T76: once jimbo-dj is retired, SETUP's database, last scan and jobs cards and SERVERS' Plex say they read traqfreq's own database and its own Plex sync, not jimbo-dj's.

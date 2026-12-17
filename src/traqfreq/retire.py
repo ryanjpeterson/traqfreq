@@ -31,7 +31,7 @@ import sqlite3
 import time
 from pathlib import Path
 
-from . import backups, legacy, own
+from . import backups, gatecache, legacy, own
 from .settings import Settings
 
 NAME = "jimbodj"  # its name in cutover_log
@@ -171,7 +171,7 @@ def gate_answers(app) -> dict[str, dict]:
     out = {}
     for gid, _title, url in GATES:
         try:
-            out[gid] = by_path[url].endpoint()
+            out[gid] = by_path[url].endpoint(fresh=True)  # asked now, never the hourly answer (gatecache)
         except HTTPException as e:
             out[gid] = {"passed": False, "error": str(e.detail)}
         except Exception as e:  # noqa: BLE001 - one gate failing to answer is that gate not passed, never a crash
@@ -210,6 +210,7 @@ def record_gate(settings: Settings, gid: str, reason: str, answer: dict | None =
         rid = cur.lastrowid
     finally:
         conn.close()
+    gatecache.forget(settings.data_dir)  # the P8 gate counts this record: asked again on the next read
     said = "passed" if passed else "accepted without passing" if accepted else "not passed"
     own.log_run(settings.data_dir, RECORD_JOB, t0, True, {"gate": gid, "passed": passed, "accepted": accepted, "record": rid},
                 f"{gid} recorded {said} by hand", reason,
@@ -371,6 +372,7 @@ def retire(settings: Settings, reason: str, answers: dict[str, dict], now: float
     if after != before:
         unretire(settings, f"the reading connection without jimbo-dj counted {after}, with it {before}")
         raise RetireError(f"undone: without jimbo-dj's file the numbers differ ({before} before, {after} after)")
+    gatecache.forget(settings.data_dir)
     own.log_run(settings.data_dir, JOB, t0, True,
                 {"retirement": rid, "archive": archive["folder"], "bytes": archive["bytes"], "leftovers": left,
                  "measures": after},
@@ -414,6 +416,7 @@ def unretire(settings: Settings, reason: str) -> dict:
             raise
     finally:
         conn.close()
+    gatecache.forget(settings.data_dir)
     own.log_run(settings.data_dir, UNDO_JOB, t0, True, {"retirement": ret["id"], "tables": moved},
                 "jimbo-dj's retirement undone: reads go back to its file (TRAQFREQ_LEGACY_DB)", reason,
                 "traqfreq-cutover retire --reason …")

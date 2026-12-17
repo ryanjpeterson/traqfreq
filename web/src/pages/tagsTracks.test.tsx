@@ -80,7 +80,7 @@ describe('an album, track by track', () => {
 
   it('says when the album is not there', async () => {
     open('/tags/album/999');
-    expect(await screen.findByText("No album has this key in jimbo-dj's tags. Open LIBRARY to find it again.")).toBeTruthy();
+    expect(await screen.findByText('No album has this key in the tags. Open LIBRARY to find it again.')).toBeTruthy();
   });
 
   it('explains a row in one line', () => {
