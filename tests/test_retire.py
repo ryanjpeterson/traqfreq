@@ -117,7 +117,7 @@ def test_gate_passes_with_everything(owned_all, jd):
 
 
 def test_record_gate_by_hand_only(owned_all):
-    with pytest.raises(retire.RetireError, match="only p5"):
+    with pytest.raises(retire.RetireError, match="only be accepted"):  # a live gate is never recorded passed
         retire.record_gate(owned_all, "c1", REASON, {"passed": True})
     with pytest.raises(retire.RetireError, match="answer"):
         retire.record_gate(owned_all, "p5", REASON, None)
@@ -145,6 +145,29 @@ def test_record_p5_accepted_without_passing(owned_all, tmp_path):
     with mock.patch.dict(os.environ, {"TRAQFREQ_DATA_DIR": str(owned_all.data_dir), "TRAQFREQ_SCHEDULER": "off"}):
         assert own.main(["gate-record", "p5", "--answer", str(ans), "--reason", REASON, "--accept"]) == 0
     assert retire.records(owned_all.data_dir)["p5"]["accepted"] is True
+
+
+def test_accept_a_live_gate_that_cant_pass(owned_all):
+    # c7's laptop restore can't match P5 once the library moves on after the backup: Ryan accepts c7, with the reason
+    def row(answers):
+        return next(r for c in retire.gate(owned_all, answers)["checks"] if c["id"] == "gates" for r in c["rows"]
+                    if r["id"] == "c7")
+    assert row({"c7": {"passed": False}})["passed"] is False
+    with pytest.raises(retire.RetireError, match="only be accepted"):
+        retire.record_gate(owned_all, "c7", REASON, None)
+    with pytest.raises(retire.RetireError, match="no gate"):
+        retire.record_gate(owned_all, "c9", REASON, None, accept=True)
+    rec = retire.record_gate(owned_all, "c7", "P5 drifts after the 01:30 backup", None, accept=True)
+    assert rec["accepted"] is True and rec["passed"] is False
+    r = row({"c7": {"passed": False}})
+    assert r["passed"] is True and r["accepted"] is True and r["record"]["reason"] == "P5 drifts after the 01:30 backup"
+    # passing by itself, it is passed, not accepted
+    r = row({"c7": {"passed": True}})
+    assert r["passed"] is True and r["accepted"] is False and r["record"] is None
+    # the command: no answer needed for a live gate
+    with mock.patch.dict(os.environ, {"TRAQFREQ_DATA_DIR": str(owned_all.data_dir), "TRAQFREQ_SCHEDULER": "off"}):
+        assert own.main(["gate-record", "c7", "--reason", REASON, "--accept"]) == 0
+        assert own.main(["gate-record", "p5", "--reason", REASON, "--accept"]) != 0  # p5 still needs its answer
 
 
 def test_gate_records_gets_its_column_on_an_older_file(owned_all):

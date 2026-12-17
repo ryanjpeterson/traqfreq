@@ -13,6 +13,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - T75: SETUP's "Retiring jimbo-dj" card: where traqfreq reads from, the retirement and its archive (checked again on every look), and the P8 gate's four checks.
 
 ### Changed
+- P8: a live gate that can't pass can be accepted by hand with a reason, as P5 can (`traqfreq-cutover gate-record c7 --reason … --accept`); it counts for P8's gate while it doesn't pass by itself, shown as accepted.
 - Cut-over 7's laptop restore no longer compares P3's snapshot ages (`age_s`): they move with the clock between the live and the restored asking.
 - T76: once jimbo-dj is retired, SETUP's database, last scan and jobs cards and SERVERS' Plex say they read traqfreq's own database and its own Plex sync, not jimbo-dj's.
 - T75: once jimbo-dj is retired, copying or rolling back a cut-over is refused (logged), and the cut-over gates and switch-off checks answer as they were at retirement (marked frozen).

@@ -129,7 +129,11 @@ def gate(settings: Settings, answers: dict[str, dict], now: float | None = None)
     g_rows = []
     for gid, title, url in GATES:
         a = answers.get(gid) or {"passed": False, "error": "not asked"}
-        g_rows.append({"id": gid, "title": title, "url": url, "how": "live", "passed": a.get("passed") is True,
+        live_ok = a.get("passed") is True
+        rec = hand.get(gid) if not live_ok else None
+        acc = bool(rec and rec["accepted"])  # accepted by hand while it doesn't pass by itself
+        g_rows.append({"id": gid, "title": title, "url": url, "how": "live", "passed": live_ok or acc,
+                       "accepted": acc, "record": rec and {k: rec[k] for k in ("id", "at", "reason", "accepted")},
                        "week": a.get("week"), "error": a.get("error"), "checked_at": a.get("checked_at")})
     for gid, title in BY_HAND:
         rec = hand.get(gid)
@@ -177,15 +181,21 @@ def gate_answers(app) -> dict[str, dict]:
 
 # --- by hand -------------------------------------------------------------------------------------------------------
 def record_gate(settings: Settings, gid: str, reason: str, answer: dict | None = None, accept: bool = False) -> dict:
-    """Record a gate passed (or not) by hand, from the script's own answer (``--json``): only the gates traqfreq can't
+    """Record a gate passed (or not) by hand, from the script's own answer (``--json``): the gates traqfreq can't
     check itself (``BY_HAND``). Passed means the answer says ``passed: true``. ``accept``: Ryan accepts it without the
     answer passing (the reason says why; the answer is kept, ``passed`` stays what it said); it then counts for the P8
-    gate, shown and logged as accepted, not passed. Logged; refused once retired."""
+    gate, shown and logged as accepted, not passed. A live gate (``GATES``) is only ever accepted this way, never
+    recorded as passed (it passes by itself); its answer is optional. Logged; refused once retired."""
     ids = [g for g, _ in BY_HAND]
-    if gid not in ids:
-        raise RetireError(f"only {', '.join(ids)} is recorded by hand; the others are checked by traqfreq itself")
+    live = [g for g, *_ in GATES]
+    if gid not in ids + live:
+        raise RetireError(f"no gate {gid!r}: {', '.join(ids + live)}")
+    if gid in live and not accept:
+        raise RetireError(f"{gid} is checked by traqfreq itself: it can only be accepted by hand (--accept)")
     if not reason.strip():
         raise RetireError("a reason is required")
+    if gid in live and answer is None:
+        answer = {"passed": False}
     if not isinstance(answer, dict) or "passed" not in answer:
         raise RetireError("the script's answer is required (its --json output, with passed)")
     if own.retired(settings.data_dir) is not None:
