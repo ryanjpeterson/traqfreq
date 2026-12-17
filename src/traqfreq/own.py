@@ -101,7 +101,9 @@ CREATE TABLE IF NOT EXISTS wishlist_log (
 # T75 (P8, docs/specs/p8-retire-jimbodj.md): jimbo-dj's retirement (traqfreq.retire). One row per retirement: when,
 # why, its state (retired, or undone by unretire) and its record (the P8 gate and every cut-over gate's answer and
 # switch-off check, frozen as they were with jimbo-dj's last file; the final archive; the leftover tables copied).
-# gate_records: a gate's pass recorded by hand, for a gate traqfreq can't check itself (p5 needs jimbo-dj running).
+# gate_records: a gate's pass recorded by hand, for a gate traqfreq can't check itself (p5 needs jimbo-dj running);
+# accepted: Ryan accepted it without its script passing, with the reason (2026-12-16: p5 can't pass once jimbo-dj's
+# data is frozen and traqfreq's moves on).
 SCHEMA_RETIRE = """
 CREATE TABLE IF NOT EXISTS retirement (
     id INTEGER PRIMARY KEY AUTOINCREMENT, at REAL NOT NULL, state TEXT NOT NULL, reason TEXT NOT NULL,
@@ -109,7 +111,7 @@ CREATE TABLE IF NOT EXISTS retirement (
 );
 CREATE TABLE IF NOT EXISTS gate_records (
     id INTEGER PRIMARY KEY AUTOINCREMENT, gate TEXT NOT NULL, at REAL NOT NULL, passed INTEGER NOT NULL,
-    reason TEXT NOT NULL, answer TEXT
+    reason TEXT NOT NULL, answer TEXT, accepted INTEGER NOT NULL DEFAULT 0
 );
 """
 SCHEMA += SCHEMA_RELEASE_TRACKS + SCHEMA_WISHLIST + SCHEMA_RETIRE
@@ -336,7 +338,20 @@ def connect(data_dir: Path) -> sqlite3.Connection:
     conn.execute("PRAGMA journal_mode = WAL")
     conn.execute("PRAGMA mmap_size = 0")
     conn.executescript(SCHEMA)
+    _add_columns(conn)
     return conn
+
+
+# Columns added to traqfreq's own tables after they were first made (CREATE TABLE IF NOT EXISTS doesn't add them).
+ADDED_COLUMNS = {"gate_records": (("accepted", "INTEGER NOT NULL DEFAULT 0"),)}
+
+
+def _add_columns(conn: sqlite3.Connection) -> None:
+    for table, cols in ADDED_COLUMNS.items():
+        have = {r[1] for r in conn.execute(f'PRAGMA table_info("{table}")')}
+        for name, decl in cols:
+            if name not in have:
+                conn.execute(f'ALTER TABLE "{table}" ADD COLUMN {name} {decl}')
 
 
 def _log(conn: sqlite3.Connection, name: str, action: str, reason: str, detail: dict) -> None:
@@ -927,6 +942,8 @@ def main(argv: list[str] | None = None) -> int:
     gr.add_argument("gate", choices=("p5",))
     gr.add_argument("--answer", type=Path, required=True, help="the script's --json output, saved to a file")
     gr.add_argument("--reason", required=True)
+    gr.add_argument("--accept", action="store_true",
+                    help="accept it without the script passing (the reason says why); shown and logged as accepted")
     for cmd in ("undo", "redo"):
         p = sub.add_parser(cmd, help=f"T32: {cmd} one import (its history_imports id)")
         p.add_argument("import_id", type=int)
@@ -1018,7 +1035,7 @@ def main(argv: list[str] | None = None) -> int:
                     answer = json.loads(args.answer.read_text())
                 except (OSError, ValueError) as e:
                     raise CutoverError(f"can't read the answer: {e}") from e
-                out = retire.record_gate(s, args.gate, args.reason, answer)
+                out = retire.record_gate(s, args.gate, args.reason, answer, accept=args.accept)
             else:
                 import dataclasses
                 import os

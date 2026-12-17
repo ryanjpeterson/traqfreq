@@ -4,6 +4,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 ### Added
+- P8: P5 can be accepted without passing (`traqfreq-cutover gate-record p5 --answer FILE --reason … --accept`): the script's answer kept as it is, counted for the P8 gate and shown on SETUP as "Accepted without passing" with the reason. P5 can't pass once jimbo-dj's data is frozen and traqfreq's moves on.
 - T76 (P8): running without jimbo-dj, checked end to end: every page and number page the crawl opens answers the same on a retired copy with `TRAQFREQ_LEGACY_DB` unset as it does reading jimbo-dj's file.
 - T76: `JIMBODJ_DATA_DIR=` and `TRAQFREQ_LEGACY_DB=` set empty in `.env` run traqfreq with nothing of jimbo-dj's mounted (for after the retirement).
 - T76: `scripts/dev.py retired` and `run --retired`: a retired dev copy (every cut-over copied, jimbo-dj retired) served without jimbo-dj's file.

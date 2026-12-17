@@ -53,6 +53,13 @@ variable and survives restarts and restores.
 **Decided:** retiring is refused until this gate passes. Gates aren't waived: if one can't pass (c2 needs an upload of
 each source), that's for Ryan to settle on the gate itself, not on P8.
 
+**P5 accepted (2026-12-16):** run live on 16 Dec with jimbo-dj started for it, P5 didn't pass: saved playlists 85 of 85
+the same, but no tree's tracks the same, since traqfreq's library and plays have moved on since jimbo-dj stopped
+syncing on 15 Dec (and only drift further). Ryan decided to accept it: `traqfreq-cutover gate-record p5 --answer FILE
+--reason … --accept` records the script's answer as it is (`passed` false) and `accepted`, which counts for the P8
+gate and shows as "Accepted without passing" with the reason. P5 is the only gate recorded by hand, so the only one
+that can be accepted.
+
 **P5 and the week:** p5 needs jimbo-dj up at :4490, and starting jimbo-dj restarts the week (check 2). So p5 is run
 **before** jimbo-dj is stopped, and its answer recorded then. If it doesn't pass because traqfreq's data has moved on
 since jimbo-dj stopped syncing (tracks synced since 2026-12-15), that's for Ryan: start jimbo-dj for one p5 run on 23 Dec

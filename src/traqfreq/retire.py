@@ -92,7 +92,7 @@ def jimbodj_off(legacy_db: Path | None, now: float) -> dict:
 
 
 def records(data_dir: Path) -> dict[str, dict]:
-    """The newest record of each gate passed (or not) by hand."""
+    """The newest record of each gate passed (or not, or accepted without passing) by hand."""
     p = own.path(data_dir)
     if not p.is_file():
         return {}
@@ -100,7 +100,8 @@ def records(data_dir: Path) -> dict[str, dict]:
     try:
         out = {}
         for r in conn.execute("SELECT * FROM gate_records ORDER BY id"):
-            out[r["gate"]] = {"id": r["id"], "at": _when(r["at"]), "passed": bool(r["passed"]), "reason": r["reason"],
+            out[r["gate"]] = {"id": r["id"], "at": _when(r["at"]), "passed": bool(r["passed"]),
+                              "accepted": bool(r["accepted"]), "reason": r["reason"],
                               "answer": json.loads(r["answer"]) if r["answer"] else None}
         return out
     finally:
@@ -133,7 +134,9 @@ def gate(settings: Settings, answers: dict[str, dict], now: float | None = None)
     for gid, title in BY_HAND:
         rec = hand.get(gid)
         g_rows.append({"id": gid, "title": title, "url": None, "how": "by_hand",
-                       "passed": bool(rec and rec["passed"]), "record": rec and {k: rec[k] for k in ("id", "at", "reason")},
+                       "passed": bool(rec and (rec["passed"] or rec["accepted"])),
+                       "accepted": bool(rec and rec["accepted"] and not rec["passed"]),
+                       "record": rec and {k: rec[k] for k in ("id", "at", "reason", "accepted")},
                        "error": None if rec else f"no pass recorded: traqfreq-cutover gate-record {gid} --answer FILE --reason …"})
     gates = {"id": "gates", "passed": all(r["passed"] for r in g_rows), "rows": g_rows}
     off = jimbodj_off(settings.legacy_db, now)
@@ -173,9 +176,11 @@ def gate_answers(app) -> dict[str, dict]:
 
 
 # --- by hand -------------------------------------------------------------------------------------------------------
-def record_gate(settings: Settings, gid: str, reason: str, answer: dict | None = None) -> dict:
+def record_gate(settings: Settings, gid: str, reason: str, answer: dict | None = None, accept: bool = False) -> dict:
     """Record a gate passed (or not) by hand, from the script's own answer (``--json``): only the gates traqfreq can't
-    check itself (``BY_HAND``). Passed means the answer says ``passed: true``. Logged; refused once retired."""
+    check itself (``BY_HAND``). Passed means the answer says ``passed: true``. ``accept``: Ryan accepts it without the
+    answer passing (the reason says why; the answer is kept, ``passed`` stays what it said); it then counts for the P8
+    gate, shown and logged as accepted, not passed. Logged; refused once retired."""
     ids = [g for g, _ in BY_HAND]
     if gid not in ids:
         raise RetireError(f"only {', '.join(ids)} is recorded by hand; the others are checked by traqfreq itself")
@@ -187,15 +192,17 @@ def record_gate(settings: Settings, gid: str, reason: str, answer: dict | None =
         raise RetireError("jimbo-dj is retired: the gates are frozen")
     t0 = time.time()
     passed = answer.get("passed") is True
+    accepted = accept and not passed
     conn = own.connect(settings.data_dir)
     try:
-        cur = conn.execute("INSERT INTO gate_records (gate, at, passed, reason, answer) VALUES (?, ?, ?, ?, ?)",
-                           (gid, t0, int(passed), reason, json.dumps(answer, sort_keys=True)))
+        cur = conn.execute("INSERT INTO gate_records (gate, at, passed, reason, answer, accepted) VALUES (?, ?, ?, ?, ?, ?)",
+                           (gid, t0, int(passed), reason, json.dumps(answer, sort_keys=True), int(accepted)))
         rid = cur.lastrowid
     finally:
         conn.close()
-    own.log_run(settings.data_dir, RECORD_JOB, t0, True, {"gate": gid, "passed": passed, "record": rid},
-                f"{gid} recorded {'passed' if passed else 'not passed'} by hand", reason,
+    said = "passed" if passed else "accepted without passing" if accepted else "not passed"
+    own.log_run(settings.data_dir, RECORD_JOB, t0, True, {"gate": gid, "passed": passed, "accepted": accepted, "record": rid},
+                f"{gid} recorded {said} by hand", reason,
                 "A newer record replaces it: run the script again and record its answer.")
     return records(settings.data_dir)[gid]
 
