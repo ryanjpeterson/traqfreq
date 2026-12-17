@@ -117,6 +117,8 @@ def test_plex_preview_and_take_over_in_place(owned, fakes):
     assert plex.keys(9001) == [101, 103, 102, 105] and set(plex.lists) == {9001, 9002, 7000}  # same key, none new
     assert plex.lists[7000]["title"] == "My own mix" and plex.keys(7000) == [101]  # Ryan's own untouched
     assert all(path.startswith("/playlists") for m, path in plex.requests if m != "GET")  # writes: playlists only
+    desc = plex.lists[9001]["summary"]  # Plex's description: traqfreq's, with when it was pushed
+    assert "Made by traqfreq. Updated " in desc and "jimbo-dj" not in desc
     row = _lib(owned, "SELECT pushed_at, server_key, error FROM playlist_servers WHERE playlist_id = 1 AND server = 'plex'")[0]
     assert row[0] and row[1] == "9001" and row[2] is None
     assert _lib(owned, "SELECT plex_key, plex_error FROM saved_playlists WHERE id = 1")[0] == (9001, None)
@@ -384,3 +386,13 @@ def test_api(owned, fakes):
     assert r.status_code == 502 and "plex-secret" not in r.text
     e = c.get("/api/playlists/night-lines/log").json()["entries"][0]
     assert e["action"] == "push" and isinstance(e["after"]["items"], int)
+
+
+def test_the_description_says_traqfreq_and_when():
+    at = 1797512516.0  # 2026-12-17 13:01:56 UTC
+    d = playlist_push.description("40 tracks: 2010s metal. Ordered so key and tempo flow. Made by jimbo-dj.", at,
+                                  "America/Denver")
+    assert d == "40 tracks: 2010s metal. Ordered so key and tempo flow. Made by traqfreq. Updated 17 Dec 2026, 06:01."
+    assert playlist_push.description(d, at + 3600, "America/Denver").endswith("Made by traqfreq. Updated 17 Dec 2026, 07:01.")
+    assert playlist_push.description(d, at + 3600, "America/Denver").count("Made by") == 1  # replaced, not added again
+    assert playlist_push.description("", at, "UTC") == "Made by traqfreq. Updated 17 Dec 2026, 13:01."
