@@ -368,6 +368,12 @@ def test_summary_and_compare():
     assert c7_gate.compare(live, None, restored_error="restored: 500")["error"] == "restored: 500"
 
 
+def test_summary_leaves_out_a_snapshot_age():
+    live = {"snapshots": [{"id": "jellyfin", "age_s": 1989294, "tracks": 9}]}
+    assert c7_gate.compare(live, {"snapshots": [{"id": "jellyfin", "age_s": 1989300, "tracks": 9}]})["equal"]
+    assert c7_gate.summary({"page": 2, "pages": 3}) == {"page": 2, "pages": 3}
+
+
 # --- the API ---------------------------------------------------------------------------------------------------------------
 
 def test_api(owned):
